@@ -154,3 +154,37 @@ button, input { font: inherit; color: inherit; }
 @media (max-height: 480px) { .editor { grid-template: minmax(0, 1fr) auto / 180px minmax(0, 1fr); gap: 8px; } .kiri { display: flex; flex-direction: column; justify-content: center; gap: 6px; } .lihat img { height: 30dvh; } .bawah { grid-column: 1 / -1; } .bawah .tombol { min-height: 42px; } .panel { padding: 8px 12px; gap: 6px; } .kepala h2 { font-size: 18px; } }
 .aksi.segera { background: var(--susu); color: var(--tinta); }
 @media (max-width: 459px) { .status .kata { display: none; } }
+
+/* Waiting room dan permainan */
+.ruang.diMesin .hud { visibility: hidden; }
+.layarMesin { position: absolute; inset: 0; z-index: 3; }
+.lapis { z-index: 9; }
+.ruangTunggu { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; background: var(--krem); touch-action: auto; animation: masukLayar 0.28s ease-out;
+  padding: calc(12px + var(--aman-t)) calc(14px + var(--aman-r)) calc(16px + var(--aman-b)) calc(14px + var(--aman-l)); }
+@keyframes masukLayar { from { transform: scale(0.94); opacity: 0; } }
+.ruangTunggu header { flex: none; display: flex; align-items: center; justify-content: space-between; } .ruangTunggu h2 { font-size: 32px; }
+.isiTunggu { flex: 1; min-height: 0; overflow-y: auto; width: 100%; max-width: 980px; margin: 0 auto; display: grid; gap: 14px; grid-auto-rows: max-content; align-content: start; }
+.panggungKoin { display: grid; justify-items: center; padding: 12px 12px 18px; border-radius: 28px; background: var(--karpet); border: 4px solid var(--tinta); overflow: hidden; }
+.hewanBesar { display: block; height: clamp(104px, 17dvh, 210px); transform-origin: 50% 94%; animation: napas 3.2s ease-in-out infinite; }
+.menyala .hewanBesar { animation: jingkrak 0.42s ease-in-out infinite alternate; }
+@keyframes jingkrak { from { transform: scale(1.06, 0.92); } to { transform: scale(0.96, 1.08) translateY(-10px); } }
+.duaLubang { display: flex; gap: 26px; margin-top: 8px; }
+.lubang { position: relative; width: 74px; height: 74px; border-radius: 50%; border: 4px dashed var(--krem); background: rgb(22 48 61 / 0.5); }
+.lubang img { position: absolute; inset: -4px; width: 74px; height: 74px; animation: jatuh 0.55s cubic-bezier(0.4, 0, 0.7, 1); }
+@keyframes jatuh { 0% { transform: translateY(-190px) rotate(-200deg); } 62% { transform: none; } 78% { transform: translateY(-16px); } 100% { transform: none; } }
+.duaKartu { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kartuPemain { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px; border-radius: 22px; background: var(--susu); border: 4px solid var(--tinta); }
+.kartuPemain.siap { background: var(--mint); } .kartuPemain.redup { background: transparent; border-style: dashed; }
+.kartuPemain img, .kartuPemain .kosong { flex: none; width: 54px; height: 54px; } .kartuPemain .kosong { border: 4px dashed var(--abu); border-radius: 50%; }
+.kartuPemain div { min-width: 0; } .kartuPemain b { display: block; font: 400 19px/1.1 var(--judul); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .kartuPemain span { font-size: 16px; line-height: 1.2; display: block; }
+.pilihanMesin { display: grid; gap: 12px; } .pilihanMesin .warna { padding: 8px; gap: 12px; } .pilihanMesin h3 { font-size: 18px; margin-bottom: 8px; }
+.saklar.tiga { grid-template-columns: repeat(3, 1fr); margin: 0; }
+.cara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .cara figure { margin: 0; text-align: center; font-size: 16px; line-height: 1.25; } .cara img { width: 100%; max-width: 190px; border: 4px solid var(--tinta); border-radius: 20px; }
+.ruangTunggu footer { flex: none; display: grid; gap: 10px; justify-items: center; } .ruangTunggu footer .baris { width: 100%; max-width: 620px; justify-content: center; } .ruangTunggu footer .tombol { flex: 1; padding: 8px 10px; } .infoTunggu { text-align: center; }
+@media (min-width: 800px) { .isiTunggu { grid-template-columns: 1fr 1fr; align-content: center; } .panggungKoin { grid-row: span 2; align-content: center; } .cara { grid-column: 1 / -1; } }
+@media (max-height: 480px) { .ruangTunggu { gap: 4px; padding-top: calc(6px + var(--aman-t)); padding-bottom: calc(8px + var(--aman-b)); } .ruangTunggu h2 { font-size: 22px; } .ruangTunggu footer { gap: 4px; } .ruangTunggu footer .tombol { min-height: 42px; } .hewanBesar { height: 96px; } .cara img { max-width: 120px; } .isiTunggu { align-content: start; grid-template-columns: 1fr 1.5fr; } .panggungKoin { padding: 8px; align-content: start; } .lubang, .lubang img { width: 60px; height: 60px; } .duaLubang { gap: 14px; margin-top: 4px; } .infoTunggu { font-size: 16px; line-height: 1.2; } }
+.layarGame { position: absolute; inset: 0; background: var(--karpet); overflow: hidden; animation: masukLayar 0.4s ease-out; }
+.wadahGame { position: absolute; inset: 0; } .layarGame > .ikon { position: absolute; z-index: 4; top: calc(10px + var(--aman-t)); left: calc(10px + var(--aman-l)); }
+.tombolHasil { position: absolute; z-index: 5; left: 0; right: 0; bottom: calc(14px + var(--aman-b)); display: flex; justify-content: center; gap: 12px; padding: 0 14px; animation: muncul 0.3s ease-out; } .tombolHasil .tombol { flex: 0 1 230px; padding: 8px 12px; }
+.penunjuk { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; border-radius: 18px; background: var(--kunyit); border: 4px solid var(--tinta); font-family: var(--judul); font-size: 18px; white-space: nowrap; }
+.penunjuk i { width: 0; height: 0; border: 9px solid transparent; border-left: 15px solid var(--tinta); border-right: 0; }

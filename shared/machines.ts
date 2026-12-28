@@ -1,3 +1,6 @@
+import type { Look } from "./look";
+import type { SlotId } from "./protocol";
+
 /** Info mesin yang boleh diketahui lobby. Isi gamenya ditambahkan lewat MachineDefinition di Fase 3. */
 export interface InfoMesin { id: string; name: string; tagline: string; animal: string; siap: boolean }
 
@@ -6,3 +9,45 @@ export const MESIN: Record<string, InfoMesin> = {
   foto: { id: "foto", name: "Photobooth", tagline: "Foto berdua walau jauh", animal: "kudanil", siap: false },
   balap: { id: "balap", name: "Balapan", tagline: "Go-kart tiga lap di dalam tempurung", animal: "kura", siap: true },
 };
+
+export interface Player { slot: SlotId; name: string; look: Look }
+
+/** Kontrak game. Lobby dan ruang tunggu hanya kenal bentuk ini, tidak pernah isi gamenya. */
+export interface MachineDefinition extends InfoMesin {
+  supportsSolo: boolean;
+  orientation: "any" | "landscape";
+  howTo: { image: string; text: string }[];
+  /** Teks tombol di waiting room. */
+  label: { berdua: string; sendiri: string };
+  /** Pilihan bersama, misalnya tingkat bot. Yang dikirim ke server hanya nomornya. */
+  opsi: { judul: string; pilihan: readonly string[]; awal: number } | null;
+  /** Pilihan masing-masing, misalnya warna kart. */
+  bawaan: { judul: string; warna: readonly string[] } | null;
+  load: () => Promise<{ mount: (ctx: GameContext) => GameInstance }>;
+}
+export interface GameContext {
+  container: HTMLElement;
+  mode: "berdua" | "sendiri";
+  me: Player;
+  partner: Player | null;
+  opsi: number;
+  /** Pilihan masing-masing, urut slot. */
+  bawaan: readonly [number, number];
+  /** Sama untuk dua pemain. */
+  seed: number;
+  /** Waktu server. */
+  startAt: number;
+  serverNow: () => number;
+  send: (type: string, payload: unknown) => void;
+  /** Pesan dari pasangan atau server. Hasil akhir dari server datang sebagai "hasil". */
+  on: (type: string, fn: (payload: unknown, from: SlotId | null) => void) => () => void;
+  /** Dipanggil saat layar hasil sudah tampil. Tombol "Main lagi" dan "Balik ke lobby" muncul setelah ini. */
+  finish: (result: unknown) => void;
+  settings: { reducedMotion: boolean; muted: boolean; quality: "low" | "high" };
+}
+export interface GameInstance {
+  pause(): void;
+  resume(): void;
+  /** Wajib membersihkan listener, audio, kamera, dan WebGL. */
+  destroy(): void;
+}

@@ -1,0 +1,192 @@
+import type { GameInstance, MachineDefinition, Player } from "../../shared/machines";
+import type { Profile } from "../../shared/look";
+import type { Sesi, SlotId } from "../../shared/protocol";
+import { suara } from "../audio";
+import type { Net } from "../net/net";
+import { h } from "../ui/dom";
+import { tombolIkon } from "../ui/ikon";
+import { bacaPilihan, simpanPilihan } from "../simpanan";
+import { type OrangTunggu, RuangTunggu } from "./ruangTunggu";
+
+export interface OpsiPengelola {
+  induk: HTMLElement;
+  net: Net;
+  def: MachineDefinition;
+  kamu: () => SlotId;
+  profil: () => Profile;
+  dia: () => (OrangTunggu & { online: boolean }) | null;
+  ajak: () => Promise<boolean>;
+  onBaju: () => void;
+  /** Game mulai atau berhenti tampil, supaya lobby bisa tidur. */ onMain: (v: boolean) => void;
+  onTutup: () => void;
+  muted: () => boolean;
+  tenang: boolean;
+}
+type Fn = (isi: unknown, dari: SlotId | null) => void;
+
+/** Mengurus satu mesin dari dibuka sampai ditutup: waiting room, permainan, hasil. */
+export class Pengelola {
+  readonly el = h("div", { class: "layarMesin" });
+  private tunggu: RuangTunggu;
+  private sesi: Sesi;
+  private layar: "tunggu" | "main" | "hasil" = "tunggu";
+  private solo = false;
+  private game: GameInstance | null = null;
+  private wadah: HTMLElement | null = null;
+  private pendengar = new Map<string, Set<Fn>>();
+  private muatan: ReturnType<MachineDefinition["load"]>;
+  private giliran = 0;
+  private opsi: number;
+  private bawaan: number;
+  private lepas: (() => void)[] = [];
+
+  constructor(private o: OpsiPengelola) {
+    const { def, net } = o;
+    const p = bacaPilihan(def.id);
+    this.opsi = Math.min(p.opsi ?? def.opsi?.awal ?? 0, (def.opsi?.pilihan.length ?? 1) - 1);
+    this.bawaan = Math.min(p.bawaan ?? Math.floor(Math.random() * (def.bawaan?.warna.length ?? 1)), (def.bawaan?.warna.length ?? 1) - 1);
+    this.sesi = { mesin: def.id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: this.opsi, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null };
+    // Unduh gamenya selagi pemain membaca cara main.
+    this.muatan = def.load();
+    this.muatan.catch(() => {});
+    this.tunggu = new RuangTunggu(def, {
+      onKembali: () => this.tutup(),
+      onBaju: () => { this.tarikKoin(); o.onBaju(); },
+      onSiap: (v) => { if (v) this.kirimSiap(true); else this.tarikKoin(); },
+      onSendiri: () => void this.mainSendiri(),
+      onOpsi: (n) => { this.opsi = n; this.simpan(); net.kirim({ t: "opsi", n }); this.gambar(); },
+      onBawaan: (n) => { this.bawaan = n; this.simpan(); if (this.sesi.siap[o.kamu()]) this.kirimSiap(true); this.gambar(); },
+      onAjak: o.ajak,
+    });
+    this.lepas.push(net.on("sesi", (m) => { if (m.sesi.mesin === def.id) this.terima(m.sesi); }));
+    this.lepas.push(net.on("game", (m) => this.sebar(m.tipe, m.isi, m.dari)));
+    const terlihat = () => { if (this.solo) { if (document.hidden) this.game?.pause(); else this.game?.resume(); } };
+    document.addEventListener("visibilitychange", terlihat);
+    this.lepas.push(() => document.removeEventListener("visibilitychange", terlihat));
+    this.el.append(this.tunggu.el);
+    o.induk.append(this.el);
+    this.masuk();
+    this.gambar();
+  }
+
+  /** Beri tahu server kita ada di mesin ini. Dipanggil lagi setelah reconnect. */
+  masuk() {
+    this.o.net.kirim({ t: "mesin", id: this.o.def.id });
+    if (this.solo) this.o.net.kirim({ t: "solo", v: true });
+    else if (this.sesi.opsi !== this.opsi && !this.sesi.hadir.some(Boolean)) this.o.net.kirim({ t: "opsi", n: this.opsi });
+  }
+  sedangMain() { return this.layar === "main" || this.sesi.status === "countdown"; }
+  /** Profil atau keadaan pasangan berubah. */
+  gambar() {
+    if (this.layar !== "tunggu") return;
+    const { o } = this;
+    const p = o.profil();
+    this.tunggu.tampil({ kamu: o.kamu(), aku: { nama: p.name, look: p.look, online: true, solo: false }, dia: o.dia(), sesi: this.sesi, opsi: this.opsi, bawaan: this.bawaan });
+  }
+  tarikKoin() { if (this.sesi.siap[this.o.kamu()] && this.sesi.status === "waiting") this.kirimSiap(false); }
+
+  terima(s: Sesi) {
+    const tadi = this.sesi.status;
+    this.sesi = s;
+    if (this.solo) return;
+    this.opsi = s.opsi;
+    if (s.status === "countdown" && this.layar === "tunggu") {
+      this.gambar();
+      suara.fanfare();
+      this.o.onMain(true);
+      // Beri waktu untuk melihat koin jatuh dan hewannya senang.
+      const g = ++this.giliran;
+      setTimeout(() => { if (g === this.giliran && this.sesi.status !== "waiting") void this.mulai("berdua", s.mulaiAt, s.seed, g); }, 1400);
+      return;
+    }
+    if (s.status === "waiting" && tadi === "countdown") { this.bongkar(); this.o.onMain(false); }
+    if (s.status === "result" && this.layar !== "tunggu") { this.sebar("hasil", s.hasil, null); }
+    this.gambar();
+  }
+
+  tutup() {
+    this.giliran++;
+    this.bongkar();
+    this.o.onMain(false);
+    for (const f of this.lepas) f();
+    this.o.net.kirim({ t: "mesin", id: null });
+    this.el.remove();
+    this.o.onTutup();
+  }
+
+  private simpan() { simpanPilihan(this.o.def.id, { opsi: this.opsi, bawaan: this.bawaan }); }
+  private kirimSiap(v: boolean) { this.o.net.kirim({ t: "siap", v, bawaan: this.bawaan }); }
+  private sebar(tipe: string, isi: unknown, dari: SlotId | null) { this.pendengar.get(tipe)?.forEach((f) => f(isi, dari)); }
+
+  private async mainSendiri() {
+    const g = ++this.giliran;
+    this.solo = true;
+    suara.masukKoin();
+    this.o.net.kirim({ t: "solo", v: true });
+    this.o.onMain(true);
+    await this.mulai("sendiri", 0, Math.floor(Math.random() * 2 ** 31), g);
+  }
+
+  private async mulai(mode: "berdua" | "sendiri", mulaiAt: number, seed: number, g: number) {
+    const { o } = this;
+    this.bongkar();
+    this.layar = "main";
+    const wadah = h("div", { class: "wadahGame" });
+    const tutup = tombolIkon("tutup", "Keluar dari permainan", () => (mode === "sendiri" ? this.kembali() : this.tutup()));
+    const layar = h("div", { class: "layarGame" }, wadah, tutup);
+    this.wadah = layar;
+    this.el.append(layar);
+    let modul: Awaited<ReturnType<MachineDefinition["load"]>>;
+    try { modul = await this.muatan; } catch {
+      this.muatan = o.def.load();
+      this.muatan.catch(() => {});
+      return this.kembali();
+    }
+    if (g !== this.giliran) return;
+    const kamu = o.kamu();
+    const p = o.profil();
+    const d = o.dia();
+    const pemain = (slot: SlotId, name: string, look: Player["look"]): Player => ({ slot, name, look });
+    this.game = modul.mount({
+      container: wadah, mode, seed, opsi: this.opsi,
+      bawaan: mode === "berdua" ? this.sesi.bawaan : [this.bawaan, this.bawaan],
+      startAt: mode === "berdua" ? mulaiAt : o.net.serverNow() + 4_600,
+      serverNow: o.net.serverNow,
+      me: pemain(kamu, p.name, p.look),
+      partner: mode === "berdua" && d ? pemain(kamu === 0 ? 1 : 0, d.nama, d.look) : null,
+      send: (tipe, isi) => { if (mode === "berdua") o.net.kirim({ t: "game", tipe, isi }); },
+      on: (tipe, fn) => {
+        const set = this.pendengar.get(tipe) ?? new Set();
+        this.pendengar.set(tipe, set);
+        set.add(fn);
+        return () => set.delete(fn);
+      },
+      finish: () => this.hasil(mode),
+      settings: { reducedMotion: o.tenang, muted: o.muted(), quality: matchMedia("(pointer: coarse)").matches ? "low" : "high" },
+    });
+  }
+
+  private hasil(mode: "berdua" | "sendiri") {
+    if (this.layar !== "main") return;
+    this.layar = "hasil";
+    this.wadah?.append(h("div", { class: "tombolHasil" },
+      h("button", { class: "tombol utama", onclick: () => { if (mode === "sendiri") void this.mainSendiri(); else { if (this.sesi.status === "result") this.o.net.kirim({ t: "lagi" }); this.kembali(); } } }, "Main lagi"),
+      h("button", { class: "tombol", onclick: () => this.tutup() }, "Balik ke lobby")));
+  }
+  /** Balik ke waiting room mesin yang sama. */
+  private kembali() {
+    this.giliran++;
+    this.bongkar();
+    this.o.onMain(false);
+    if (this.solo) { this.solo = false; this.o.net.kirim({ t: "solo", v: false }); }
+    this.gambar();
+  }
+  private bongkar() {
+    this.game?.destroy();
+    this.game = null;
+    this.wadah?.remove();
+    this.wadah = null;
+    this.pendengar.clear();
+    this.layar = "tunggu";
+  }
+}

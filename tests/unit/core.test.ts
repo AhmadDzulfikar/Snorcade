@@ -183,3 +183,71 @@ describe("berdua di lobby", () => {
     expect(a.dapat("duduk").at(-1)).toMatchObject({ slot: 1, kursi: 1 });
   });
 });
+
+describe("alur mesin", () => {
+  const akhir = (p: Palsu) => p.dapat("sesi").at(-1)?.sesi;
+  const detak = (ms: number, ...p: Palsu[]) => { for (let i = 0; i < ms; i += 5000) { now += Math.min(5000, ms - i); p.forEach((x) => x.kirim({ t: "ping", c: 1 })); core.detak(); } };
+  const mulai = () => {
+    const a = new Palsu().hello(ID[0], "Ayam");
+    const b = new Palsu().hello(ID[1], "Bebek");
+    for (const p of [a, b]) p.kirim({ t: "mesin", id: "balap" });
+    return [a, b] as const;
+  };
+  const LAP = [25_000, 25_000, 25_000];
+
+  it("satu koin tidak menyalakan mesin, dua koin menyalakan, dan koin bisa ditarik", () => {
+    const [a, b] = mulai();
+    a.kirim({ t: "siap", v: true, bawaan: 2 });
+    expect(akhir(b)).toMatchObject({ status: "waiting", siap: [true, false] });
+    a.kirim({ t: "siap", v: false, bawaan: 2 });
+    b.kirim({ t: "siap", v: true, bawaan: 1 });
+    expect(akhir(a)?.status).toBe("waiting");
+    a.kirim({ t: "siap", v: true, bawaan: 2 });
+    expect(akhir(a)).toMatchObject({ status: "countdown", bawaan: [2, 1] });
+    expect(akhir(a)?.mulaiAt).toBe(akhir(b)?.mulaiAt);
+    detak(7000, a, b);
+    expect(akhir(a)?.status).toBe("playing");
+  });
+  it("mesin yang belum jadi tidak bisa dibuka", () => {
+    const a = new Palsu().hello(ID[0]).kirim({ t: "mesin", id: "foto" });
+    expect(a.dapat("sesi")).toHaveLength(0);
+  });
+  it("finish lebih dulu mendapat 1 poin, lap tercepat tercatat, lalu bisa main lagi", () => {
+    const [a, b] = mulai();
+    for (const p of [a, b]) p.kirim({ t: "siap", v: true, bawaan: 0 });
+    detak(7000 + 75_100, a, b);
+    b.kirim({ t: "game", tipe: "finish", isi: { lap: LAP } });
+    detak(2000, a, b);
+    a.kirim({ t: "game", tipe: "finish", isi: { lap: [24_000, 26_000, 27_000] } });
+    expect(akhir(a)).toMatchObject({ status: "result", hasil: { urutan: [{ slot: 1, total: 75_000 }, { slot: 0, total: 77_000 }] } });
+    expect(a.dapat("skor").at(-1)?.skor).toEqual({ menang: [0, 1], main: 1, lapCepat: { nama: "Ayam", ms: 24_000 } });
+    a.kirim({ t: "lagi" });
+    expect(akhir(b)).toMatchObject({ status: "waiting", siap: [false, false] });
+  });
+  it("menolak waktu yang tidak masuk akal dan pesan game yang rusak", () => {
+    const [a, b] = mulai();
+    for (const p of [a, b]) p.kirim({ t: "siap", v: true, bawaan: 0 });
+    detak(7000 + 40_000, a, b);
+    for (const lap of [[1000, 1000, 1000], LAP, [25_000]]) a.kirim({ t: "game", tipe: "finish", isi: { lap } });
+    a.kirim({ t: "game", tipe: "pos", isi: { x: "jauh" } });
+    expect(a.dapat("error")).toHaveLength(4);
+    expect(akhir(a)?.status).toBe("playing");
+    expect(b.dapat("game")).toHaveLength(0);
+  });
+  it("yang belum finish punya 30 detik, dan yang pergi tidak menggantung balapan", () => {
+    const [a, b] = mulai();
+    for (const p of [a, b]) p.kirim({ t: "siap", v: true, bawaan: 0 });
+    detak(7000 + 75_100, a, b);
+    a.kirim({ t: "game", tipe: "finish", isi: { lap: LAP } });
+    detak(30_000, a, b);
+    expect(akhir(a)).toMatchObject({ status: "result", hasil: { urutan: [{ slot: 0 }, { slot: 1, total: null }] } });
+  });
+  it("main sendiri tidak menunggu koin dan tidak mengubah skor", () => {
+    const [a, b] = mulai();
+    a.kirim({ t: "solo", v: true });
+    b.kirim({ t: "siap", v: true, bawaan: 0 });
+    a.kirim({ t: "siap", v: true, bawaan: 0 });
+    expect(akhir(b)).toMatchObject({ status: "waiting", siap: [false, true] });
+    expect(a.dapat("skor")).toHaveLength(0);
+  });
+});

@@ -278,6 +278,20 @@ export class Lobby extends Phaser.Scene {
     }
   }
 
+  /** Berhenti menggambar selama game lain tampil. */
+  tidur(v: boolean) {
+    if (this.mati) return;
+    if (v) this.game.loop.sleep(); else this.game.loop.wake();
+  }
+  /** Posisi papan nama mesin di layar, dalam piksel CSS. */
+  posisiMesin(id: string): { x: number; y: number } | null {
+    const m = this.mesin.get(id);
+    if (!m || this.tunggu) return null;
+    const cam = this.cameras.main;
+    const k = cam.zoom * this.scale.zoom;
+    return { x: (m.o.x - cam.worldView.x) * k, y: (m.o.y - 120 - cam.worldView.y) * k };
+  }
+
   private aturKamera() {
     const cam = this.cameras.main;
     const dpr = 1 / this.scale.zoom;

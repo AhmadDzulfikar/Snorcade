@@ -23,5 +23,11 @@ export const skemaClient: z.ZodType<ClientMsg> = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("gandeng"), aksi: z.enum(["ajak", "mau", "nanti", "lepas"]) }),
   z.strictObject({ t: z.literal("duduk"), kursi: z.union([z.literal(0), z.literal(1), z.null()]) }),
   z.strictObject({ t: z.literal("minum") }),
+  z.strictObject({ t: z.literal("mesin"), id: z.string().max(16).nullable() }),
+  z.strictObject({ t: z.literal("solo"), v: z.boolean() }),
+  z.strictObject({ t: z.literal("siap"), v: z.boolean(), bawaan: pilih(64) }),
+  z.strictObject({ t: z.literal("opsi"), n: pilih(8) }),
+  z.strictObject({ t: z.literal("lagi") }),
+  z.strictObject({ t: z.literal("game"), tipe: z.string().max(16), isi: z.unknown() }),
   z.strictObject({ t: z.literal("keluar") }),
 ]);

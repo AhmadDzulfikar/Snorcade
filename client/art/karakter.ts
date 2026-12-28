@@ -326,3 +326,8 @@ export function potret(look: Look, frame: NamaFrame = "bawah-diam"): Gambar {
   const [v, p] = FRAME[frame]!;
   return { w: SEL.w, h: SEL.h, isi: `<ellipse cx="66" cy="166" rx="32" ry="8" fill="${C.tinta}" opacity=".28"/><g transform="translate(6 16)">${lapisKarakter(look, v, p)}</g>` };
 }
+/** Koin bergambar muka karakter. */
+export function koin(look: Look): Gambar {
+  return { w: 100, h: 100, isi: `<circle cx="50" cy="50" r="46" fill="${C.kunyit}" ${garis}/><clipPath id="koin"><circle cx="50" cy="50" r="36"/></clipPath><circle cx="50" cy="50" r="37" fill="${C.krem}" stroke="#C98A1E" stroke-width="3"/>` +
+    `<g clip-path="url(#koin)"><g transform="translate(7 5) scale(.72)">${lapisKarakter(look)}</g></g>` };
+}

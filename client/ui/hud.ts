@@ -28,6 +28,7 @@ export class Hud {
   private gandeng: HTMLButtonElement;
   private tanya = h("div", { class: "kartu", hidden: true });
   private kabar = h("div", { class: "kabar", role: "status", hidden: true });
+  private penunjuk = h("div", { class: "penunjuk", hidden: true }, h("i", {}), h("span", {}));
   private kabarTimer = 0;
   private status: StatusNet = "menyambung";
   private pasangan: { nama: string; online: boolean } | null = null;
@@ -61,6 +62,7 @@ export class Hud {
       h("div", { class: "atas" }, h("div", { class: "kiriAtas" }, this.chip, this.ajakan), h("div", { class: "kanan" }, tombolIkon("baju", "Ganti baju", o.onBaju),
         saklar("musik", "musikMati", "Musik", o.musik, o.onMusik), saklar("suara", "bisu", "Suara", !o.muted, (v) => o.onMuted(!v)), tombolIkon("keluar", "Keluar room", o.onKeluar))),
       h("div", { class: "tengah" }, this.kabar, this.tanya),
+      this.penunjuk,
       h("div", { class: "pojok" }, this.laci, this.gandeng, tombolEmote, this.aksi));
     // Setelah diklik mouse, fokus dilepas supaya Enter tidak menekan tombol yang sama lagi.
     this.el.addEventListener("click", (e) => e.detail > 0 && (document.activeElement as HTMLElement | null)?.blur());
@@ -96,6 +98,19 @@ export class Hud {
     clearTimeout(this.kabarTimer);
     this.kabarTimer = window.setTimeout(() => (this.kabar.hidden = true), 2600);
   }
+  /** Penunjuk arah ke mesin tempat pasangan menunggu. Posisi dalam piksel layar. */
+  tunjuk(teks: string | null, x = 0, y = 0) {
+    this.penunjuk.hidden = teks === null;
+    if (teks === null) return;
+    const { innerWidth: w, innerHeight: t } = window;
+    const el = this.penunjuk;
+    el.lastElementChild!.textContent = teks;
+    const lebar = el.offsetWidth / 2 + 10;
+    const px = Math.min(w - lebar, Math.max(lebar, x));
+    const py = Math.min(t - 230, Math.max(92, y));
+    el.style.transform = `translate(${px - lebar + 10}px, ${py}px)`;
+    (el.firstElementChild as HTMLElement).style.transform = `rotate(${Math.atan2(y - py, x - px) || Math.PI / 2}rad)`;
+  }
   private bukaLaci(v: boolean) { this.laci.hidden = !v; }
 
   private tampil() {
@@ -111,7 +126,7 @@ export class Hud {
   }
 }
 
-async function salinTeks(t: string): Promise<boolean> {
+export async function salinTeks(t: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(t); return true; } catch { /* coba cara lama */ }
   const el = h("textarea", { class: "sembunyi", readonly: true });
   el.value = t;
