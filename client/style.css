@@ -45,3 +45,33 @@ button, input { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+.kolom { display: grid; gap: 14px; width: min(100%, 320px); }
+.isian { width: 100%; min-height: 54px; padding: 8px 18px; border: 4px solid var(--tinta); border-radius: 18px; background: var(--susu); font-size: 20px; font-weight: 800; text-align: center; }
+.isian::placeholder { color: var(--abu); opacity: 1; }
+.goyang { animation: goyang 0.35s; }
+@keyframes goyang { 25% { transform: translateX(-9px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); } }
+
+.ruang { position: fixed; inset: 0; height: 100dvh; overflow: hidden; background: var(--karpet); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.kanvas { position: absolute; inset: 0; overflow: hidden; }
+.kanvas canvas { display: block; }
+.sentuh { position: absolute; inset: 0 35% 0 0; touch-action: none; }
+.joystick { position: fixed; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%; border: 4px solid var(--krem); background: rgb(22 48 61 / 0.35); display: grid; place-items: center; pointer-events: none; }
+.tuas { width: 56px; height: 56px; border-radius: 50%; background: var(--krem); border: 4px solid var(--tinta); }
+[hidden] { display: none !important; }
+
+.hud { position: absolute; inset: 0; pointer-events: none; padding: calc(10px + var(--aman-t)) calc(10px + var(--aman-r)) calc(14px + var(--aman-b)) calc(10px + var(--aman-l)); display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+.hud button { pointer-events: auto; }
+.atas { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.kanan { display: flex; gap: 8px; }
+.status { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 4px 16px 4px 12px; border-radius: 20px; background: var(--susu); border: 3px solid var(--tinta); font-weight: 800; font-size: 16px; min-width: 0; }
+.status span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.titik { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--tinta); }
+.titik[data-warna="mint"] { background: var(--mint); } .titik[data-warna="kunyit"] { background: var(--kunyit); } .titik[data-warna="tomat"] { background: var(--tomat); }
+.ikon { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; border-radius: 16px; border: 3px solid var(--tinta); background: var(--susu); cursor: pointer; touch-action: manipulation; }
+.ikon img { width: 28px; height: 28px; }
+.ikon:active { transform: scale(0.92); }
+.ajakan { display: grid; gap: 10px; justify-items: center; padding: 14px 18px; border-radius: 22px; background: var(--susu); border: 4px solid var(--tinta); }
+.sembunyi { position: fixed; top: 0; left: -999px; }
+.debug { position: absolute; left: 10px; top: calc(70px + var(--aman-t)); padding: 8px; border-radius: 10px; background: var(--tinta); color: var(--krem); font-size: 13px; }
+.debug pre { margin: 0 0 6px; font: inherit; } .debug button { display: block; margin-top: 4px; color: var(--tinta); }

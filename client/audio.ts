@@ -46,6 +46,7 @@ function nada({ f, ke = f, t = 0, lama, vol = 0.2, tipe = "triangle" }: Nada) {
 }
 
 export const suara = {
+  langkah: () => nada({ f: 150 + Math.random() * 50, ke: 80, lama: 0.05, vol: 0.06 }),
   pop: () => nada({ f: 380, ke: 760, lama: 0.09, vol: 0.18 }),
   boing: () => { nada({ f: 180, ke: 520, lama: 0.16, vol: 0.25 }); nada({ f: 520, ke: 240, t: 0.15, lama: 0.2, vol: 0.18 }); },
   katak: () => { nada({ f: 150, ke: 120, lama: 0.12, tipe: "sawtooth", vol: 0.12 }); nada({ f: 210, ke: 330, t: 0.14, lama: 0.2, tipe: "sawtooth", vol: 0.12 }); },

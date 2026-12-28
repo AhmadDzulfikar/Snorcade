@@ -16,6 +16,8 @@ npm run dev                              # http://localhost:5173
 | `npm run dev:hp` | sama, tapi bisa dibuka dari HP di WiFi yang sama |
 | `npm test` | unit test |
 | `npm run test:e2e` | tes dua pemain di browser |
+| `npm run bot` | pemain palsu, bikin room sendiri |
+| `npm run bot -- KODE` | pemain palsu, masuk ke room kamu (bisa juga tempel linknya) |
 | `npm run check` | typecheck dan semua tes |
 | `npm run deploy` | build lalu deploy ke Cloudflare |
 
@@ -24,3 +26,23 @@ npm run dev                              # http://localhost:5173
 1. Bikin akun gratis di Cloudflare dan verifikasi email.
 2. `npx wrangler login`
 3. `npm run deploy`, lalu pilih subdomain `workers.dev` kalau diminta.
+
+## Alat bantu saat development
+
+Tambahkan ke alamat, hanya jalan di `npm run dev`:
+
+- `&debug=1`: ping, fps, pesan per detik, tombol delay 150 ms, dan tombol putus 5 detik
+- `&lag=150`: langsung mulai dengan delay 150 ms
+
+## Perkiraan pemakaian free plan
+
+Hitungan terburuk: 3 jam sehari, dua orang, tidak pernah berhenti bergerak. Angka batas dicek di docs Cloudflare, Desember 2026.
+
+| | Hitungan | Pakai per hari | Batas gratis per hari |
+|---|---|---|---|
+| Request, di lobby (12 pesan/dtk + ping) | 12,25 x 2 x 10.800 dtk / 20 | sekitar 13.200 | 100.000 |
+| Request, kalau 3 jam balapan (15 pesan/dtk + ping) | 15,25 x 2 x 10.800 dtk / 20 | sekitar 16.500 | 100.000 |
+| Durasi Durable Object | 10.800 dtk x 0,128 GB | sekitar 1.400 GB-s | 13.000 GB-s |
+| Storage | tidak ada yang disimpan | 0 | 5 GB |
+
+Pesan WebSocket yang masuk dihitung 20 banding 1, dan pesan keluar gratis. Jadi masih jauh di bawah batas.

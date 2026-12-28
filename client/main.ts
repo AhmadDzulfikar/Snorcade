@@ -1,31 +1,53 @@
 import { APP_NAME } from "../shared/config";
-import { HEWAN, hewanUtuh, type Mood } from "./art/hewan";
-import { dataUrl } from "./art/svg";
-import { siapkanAudio, suara } from "./audio";
+import type { Profile } from "../shared/look";
+import type { AlasanTolak } from "../shared/protocol";
+import { kodeBaru, POLA_KODE } from "../shared/room";
+import { siapkanAudio } from "./audio";
+import { bacaMuted, bacaProfil, profilBaru, roomTerakhir, simpanProfil, simpanRoom } from "./simpanan";
+import { layarDepan } from "./ui/depan";
 import { h } from "./ui/dom";
 import "./style.css";
 
 document.title = APP_NAME;
-siapkanAudio(false);
+siapkanAudio(bacaMuted());
+// Cegah pinch zoom di Safari, yang mengabaikan user-scalable.
+for (const e of ["gesturestart", "gesturechange"]) document.addEventListener(e, (ev) => ev.preventDefault(), { passive: false });
 
-const img = h("img", { alt: "Katak gendut", draggable: "false" });
-const teks = h("p", {}, "Ssst, lagi tidur. Coba colek.");
-let timer = 0;
-function pasang(mood: Mood) {
-  img.src = dataUrl(hewanUtuh(HEWAN.katak, mood));
-  tombol.dataset.mood = mood;
+const app = document.getElementById("app")!;
+const roomDiUrl = () => { const r = (new URLSearchParams(location.search).get("room") ?? "").toUpperCase(); return POLA_KODE.test(r) ? r : null; };
+function aturUrl(room: string | null) {
+  const u = new URL(location.href);
+  if (room) u.searchParams.set("room", room); else u.searchParams.delete("room");
+  history.replaceState(null, "", u);
 }
-const tombol = h("button", { class: "colek", "aria-label": "Colek katak", onclick: () => {
-  tombol.classList.remove("kaget");
-  void tombol.offsetWidth;
-  tombol.classList.add("kaget");
-  const senang = tombol.dataset.mood !== "tidur";
-  pasang(senang ? "senang" : "bangun");
-  teks.textContent = senang ? "Hihi, geli!" : "Eh, siapa itu?";
-  suara.boing();
-  if (senang) suara.katak();
-  clearTimeout(timer);
-  timer = window.setTimeout(() => { pasang("tidur"); tombol.classList.remove("kaget"); teks.textContent = "Tidur lagi deh."; suara.dengkur(); }, 3500);
-} }, img);
-pasang("tidur");
-document.getElementById("app")!.append(h("main", { class: "depan" }, h("h1", {}, APP_NAME), tombol, teks));
+
+function masuk(profil: Profile, room: string) {
+  simpanProfil(profil);
+  simpanRoom(room);
+  aturUrl(room);
+  app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, "Bangunin hewannya...")));
+  void import("./ruang").then((m) => m.bukaRuang({ app, room, profil, onSelesai: (alasan) => (alasan ? berhenti(alasan, room) : (aturUrl(null), depan())) }))
+    .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
+}
+
+function depan() {
+  const diajak = roomDiUrl();
+  app.replaceChildren(layarDepan({
+    profil: bacaProfil() ?? profilBaru(), diajak: diajak !== null, terakhir: roomTerakhir(),
+    masuk: (p, room) => masuk(p, room ?? diajak ?? kodeBaru()),
+  }));
+}
+
+function pesan(judul: string, isi: string, tombol: string, aksi: () => void) {
+  app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, judul), h("p", {}, isi), h("button", { class: "tombol utama", onclick: aksi }, tombol)));
+}
+function berhenti(alasan: AlasanTolak, room: string) {
+  if (alasan === "penuh") pesan("Room-nya sudah penuh", "Room ini cuma muat berdua.", "Ke halaman depan", () => { aturUrl(null); depan(); });
+  else if (alasan === "tab-lain") pesan("Pindah ke tab lain", "Kamu membuka room ini di tab lain.", "Main di sini saja", () => masuk(bacaProfil() ?? profilBaru(), room));
+  else pesan("Ada versi baru", "Muat ulang sebentar, ya.", "Muat ulang", () => location.reload());
+}
+
+// Refresh saat sudah punya profil langsung kembali ke room yang sama.
+const room = roomDiUrl();
+const profil = bacaProfil();
+if (room && profil) masuk(profil, room); else depan();

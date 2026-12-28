@@ -1,17 +1,24 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PREVIEW = "http://localhost:4173";
+const URL_TES = "http://localhost:4173";
+// Headless baru bisa memakai GPU, jauh lebih ringan daripada render lewat CPU.
+const chromium = { channel: "chromium", launchOptions: { args: ["--enable-gpu", "--ignore-gpu-blocklist"] } };
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
-  workers: 3,
-  timeout: 45_000,
+  workers: 2,
+  timeout: 30_000,
   reporter: "line",
-  use: { baseURL: PREVIEW, trace: "retain-on-failure" },
+  use: { baseURL: URL_TES, screenshot: "only-on-failure" },
   projects: [
-    { name: "android", use: { ...devices["Pixel 7"] } },
+    { name: "android", testIgnore: /berdua/, use: { ...devices["Pixel 7"], ...chromium } },
     { name: "iphone", use: { ...devices["iPhone 14"] } },
-    { name: "laptop", use: { ...devices["Desktop Chrome"] } },
+    { name: "laptop", use: { ...devices["Desktop Chrome"], ...chromium } },
   ],
-  webServer: { command: "npx vite build && npx vite preview --port 4173 --strictPort", url: PREVIEW, reuseExistingServer: false, timeout: 120_000 },
+  // Mode "uji" sama dengan production, ditambah simulasi delay dan koneksi putus.
+  webServer: {
+    command: "npx vite build --mode uji && npx vite preview --port 4173 --strictPort",
+    url: URL_TES, reuseExistingServer: process.env.PAKAI_SERVER === "1", timeout: 120_000,
+  },
 });

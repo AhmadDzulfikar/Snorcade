@@ -1,19 +1,30 @@
 # Progress
 
+Terakhir diperbarui: 28 Desember 2026.
+Spec yang berlaku: `SPEC-ARCADE (1).md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
+
 ## Selesai
 
-- **Fase 0: Fondasi.** Vite, Worker, Durable Object, Vitest, Playwright, CSP, font lokal, dan halaman depan dengan katak yang bisa dicolek.
+- **Fase 0: Fondasi.**
+- **Fase 1: Jalan bareng.** Room, link ajakan, reconnect, lobby sederhana, joystick, keyboard, dan bot. Gerakan pasangan dites halus dengan delay 150 ms (4 kali berturut-turut di Chromium, sekali di WebKit).
 
-## Menunggu kamu
+## Menunggu Syafiq
 
-- `npx wrangler login`, lalu `npm run deploy`. Belum pernah di-deploy.
+- `npx wrangler login`, lalu `npm run deploy`
+- Disarankan: pindahkan project keluar dari OneDrive
 
 ## Belum dites di HP asli
 
-- Semuanya. Baru dites di Chromium (profil Pixel 7) dan WebKit (profil iPhone 14) di Windows.
+- Semuanya. Baru dicoba di Chromium dan WebKit di Windows.
 
 ## Keputusan yang diambil sendiri
 
-- **Wrangler 4.171.0 dan plugin Vite 1.72.1 dikunci.** Versi setelahnya minta Node 22.19, laptop ini 22.16.
-- **State lokal Wrangler tidak ditulis ke disk**, karena memang tidak ada yang disimpan dan foldernya ada di OneDrive.
+- **Wrangler 4.171.0 dan plugin Vite 1.72.1 dikunci.** Wrangler mulai 4.173.0 minta Node 22.19, laptop ini 22.16.
+- **State lokal Wrangler tidak ditulis ke disk**, karena tidak ada yang disimpan.
 - **Log Worker dimatikan**, karena kode room ada di URL WebSocket.
+- **WebSocket biasa, bukan Hibernation.** Client mengirim ping tiap 4 detik dan koneksi diam ditutup setelah 15 detik, jadi tidak ada yang perlu ditidurkan. Skor cukup di memori.
+- **Tombol "Keluar room" langsung mengosongkan tempat**, supaya bisa pindah dari HP ke laptop tanpa menunggu 2 menit.
+- **"Main bareng hari ini" dihitung per sesi**, karena tidak ada database.
+- **`npm test` lewat `scripts/tes.mjs`**, karena Vitest gagal kalau terminal memakai `c:` kecil.
+- **Gandeng tangan (Fase 2):** rencananya posisi yang diajak dihitung di tiap HP dari posisi penuntun, supaya tidak bergetar.
+- **Tes browser memakai build mode `uji`**: sama dengan production, ditambah simulasi delay. Build production tidak berisi alat debug.
