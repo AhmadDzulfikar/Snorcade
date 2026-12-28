@@ -1,5 +1,7 @@
 # SPEC: Koin Dua
 
+> Diperbarui 28 Desember 2026 mengikuti `PROMPT-BALAPAN.md`. Kalau ada yang masih bertentangan, `PROMPT-BALAPAN.md` yang menang.
+
 Arcade online kecil untuk **dua orang**: saya dan pacar saya. Kami punya karakter masing-masing, jalan-jalan di lobby yang dilihat dari atas, mendekati mesin, lalu main bareng dari HP atau laptop masing-masing.
 
 "Koin Dua" adalah nama sementara. Simpan nama di satu konstanta supaya gampang diganti. Jangan pakai nama, logo, atau dekorasi arcade yang sudah ada di dunia nyata.
@@ -109,12 +111,20 @@ Bentuk chibi: kepala besar, badan kecil, tangan dan kaki pendek.
 
 Editor karakter saat pertama masuk, bisa diubah lagi lewat cermin di lobby:
 
-- Warna kulit (6)
-- Rambut (8 gaya, 8 warna) **atau hijab** (4 gaya, 8 warna)
-- Mata (5) dan mulut (4)
-- Baju (8), celana atau rok (6), sepatu (4)
-- Aksesori: kacamata, topi, tas kecil, bando telinga
+Langkah pertama memilih **Cowok** atau **Cewek**, lalu detailnya:
+
+| | Cowok | Cewek |
+|---|---|---|
+| Kepala | 8 gaya rambut | 8 gaya rambut, atau kerudung (4 gaya) |
+| Muka | alis lebih tebal, kumis tipis atau kacamata | bulu mata, blush atau kacamata |
+| Baju | kaos, kemeja, hoodie, jaket, batik | kaos, blouse, hoodie, cardigan, dress, batik |
+| Bawahan | celana panjang, celana pendek | celana panjang, rok panjang, rok pendek |
+| Aksesori | topi, peci, headphone, tas | bando telinga, pita, topi, tas |
+
+- Kerudung hanya ada di Cewek, dan tidak pernah jadi pilihan awal otomatis
+- Untuk semua: warna kulit (6), warna rambut atau kerudung (8), warna baju (8), warna bawahan (6), mata (5), mulut (4), sepatu (4)
 - Nama maksimal 12 karakter
+- Wardrobe bisa dibuka kapan saja lewat tombol baju (`C`) atau cermin, di lobby dan waiting room. Ada "Simpan" dan "Batal"
 
 Buat sebagai lapisan terpisah (paper doll), supaya kombinasi baru tidak perlu digambar ulang.
 
@@ -128,7 +138,7 @@ Emote cepat: lambaikan tangan, hati, ketawa, ngambek, "sini dong!", dan "main in
 
 ## 5. Lobby
 
-Ukuran sekitar 28 x 18 tile dengan tile 64px. Kamera mengikuti karakter sendiri.
+Ukuran sekitar 28 x 18 tile dengan tile 64px. Kamera mengikuti karakter sendiri. Di laptop terlihat sekitar 1.600 x 760 px dunia. UI tidak menutupi papan nama, papan skor, atau karakter.
 
 Isi:
 
@@ -148,7 +158,7 @@ Kontrol:
 | Aksi | tombol besar kanan bawah | E atau Enter |
 | Emote | tombol kecil di atas tombol aksi | angka 1 sampai 6 |
 
-Saat mendekati mesin: hewannya bangun, papan namanya menyala, dan tombol **"Main"** muncul. Jarak untuk memunculkan tombol dibuat lebih dekat daripada jarak untuk menghilangkannya, supaya tidak berkedip.
+Saat mendekati mesin: hewannya bangun, papan namanya menyala, dan tombol **"Main"** muncul. Mesin yang belum jadi bertuliskan **"Segera buka"**. Jarak untuk memunculkan tombol dibuat lebih dekat daripada jarak untuk menghilangkannya, supaya tidak berkedip.
 
 Kalau pasangan sedang menunggu di sebuah mesin, tampilkan penunjuk arah di tepi layar: "[nama] nunggu di Balapan". Ambil nama dari profil.
 
@@ -173,7 +183,7 @@ Aturan session, dengan **server sebagai penentu status**:
 
 `idle -> waiting -> countdown -> playing -> result -> idle`
 
-- Kalau salah satu terputus saat main: game dijeda maksimal 20 detik dan muncul "Nungguin balik...". Kalau dia kembali, lanjut. Kalau tidak, game selesai tanpa ada yang dianggap kalah
+- Kalau salah satu terputus saat main (kecuali Balapan, lihat 8.3): game dijeda maksimal 20 detik dan muncul "Nungguin balik...". Kalau dia kembali, lanjut. Kalau tidak, game selesai tanpa ada yang dianggap kalah
 - Refresh halaman mengembalikan pemain ke room yang sama. Kalau game sedang berjalan, dia masuk lagi ke game itu
 - Satu pemain hanya boleh ada di satu mesin
 - Kalau pemain yang sama membuka dua tab, tab lama berhenti dan memberi tahu
@@ -227,6 +237,8 @@ export interface GameInstance {
 
 ### 8.1 Adu Tepuk (katak)
 
+**Ditunda.**
+
 Game pertama dan paling sederhana, untuk membuktikan alur di bagian 6.
 
 - Tap perut katak secepat mungkin selama 10 detik
@@ -235,6 +247,8 @@ Game pertama dan paling sederhana, untuk membuktikan alur di bagian 6.
 - Tap dikirim berkelompok tiap 100 ms. Server menghitung dan membatasi maksimal 20 tap per detik
 
 ### 8.2 Photobooth (kuda nil)
+
+**Jangan disentuh dulu.** Akan ada prompt terpisah.
 
 Kami biasanya di tempat berbeda, jadi **foto dari dua HP digabung menjadi satu strip**.
 
@@ -262,31 +276,13 @@ Aturan:
 
 ### 8.3 Balapan (kura-kura)
 
-Balapan 3D dengan Three.js, terinspirasi rasa game balapan temen saya, tapi dunianya mengikuti gaya lucu arcade ini.
+Go-kart 3D di "Arena Tempurung" dengan Three.js. Game pertama yang dibuat. Detail lengkapnya ada di `PROMPT-BALAPAN.md` bagian 4, ringkasnya:
 
-- 2 pilihan kendaraan: **mobil** (stabil) dan **motor** (lincah, lebih gampang oleng). Pengendaranya adalah karakter kami
-- 1 lintasan dulu: "Pasar Malam", 2 lap, sekitar 90 detik. Low-poly, lampion, warung, dan bianglala di kejauhan
-- Drift mengisi boost. Lewat dekat rintangan menambah boost
-- Mobil pasangan **bisa ditembus** dan jadi agak transparan saat berdekatan. Jangan membuat tabrakan antar pemain
-- Bantuan ringan untuk yang tertinggal: boost terisi sedikit lebih cepat
-- Kontrol HP: gas otomatis, geser kiri kanan di sisi kiri, tombol drift dan boost di kanan. Laptop: WASD atau panah, Space untuk drift, Shift untuk boost
-- **Latihan sendiri:** melawan bayangan putaran terbaik sendiri, disimpan di `localStorage`
-- Hasil: waktu, putaran terbaik, dan satu foto finish
-
-Teknis:
-
-- Physics memakai fixed timestep, terpisah dari frame rate
-- Setiap HP menghitung kendaraannya sendiri, mengirim posisi 15 kali per detik, dan menghaluskan posisi pasangan dengan interpolation buffer sekitar 120 ms
-- Target 60 fps di laptop dan minimal 30 fps di HP. Turunkan kualitas otomatis kalau berat. Batasi pixel ratio maksimal 2
-
-**Code temen saya:** kalau folder `reference/twelve-word-rally/` ada, berarti dia sudah mengizinkan.
-
-- Isinya Three.js dengan JavaScript biasa. Dari video, file-nya: `audio.js`, `car.js`, `city.js`, `citymodels.js`, `fx.js`, `main.js`, `post.js`, `shared.js`, `track.js`, `world.js`
-- Baca dulu, lalu rangkum bagian mana yang layak dipakai: rasa mengemudi, kamera, efek, atau suara
-- Sesuaikan ke kontrak di bagian 7. Jangan menempelkan `main.js` apa adanya
-- Cantumkan nama dia di `CREDITS.md`
-
-Kalau folder itu tidak ada, buat sendiri dari nol. Jangan mengambil code dari website-nya.
+- 3 lap, 80 sampai 100 detik. Berdua: 2 pemain + 4 bot. Sendiri: 1 pemain + 5 bot, tidak dihitung di papan skor. Ada juga Kejar waktu
+- Tingkat bot: Santai, Seru, Ngebut. Bot memakai aturan fisika yang sama dengan pemain
+- Model mengemudi buatan sendiri, fixed timestep 60 Hz, semua angka di `tuning.ts`
+- Kart pasangan bisa ditembus. Kalau pasangan terputus, balapan tidak dijeda dan autopilot mengemudi sampai 20 detik
+- Tidak ada item senjata
 
 ---
 
@@ -295,6 +291,8 @@ Kalau folder itu tidak ada, buat sendiri dari nol. Jangan mengambil code dari we
 - Penghitung sederhana: menang saya, menang dia, dan jumlah main bareng
 - Disimpan di memori server selama room aktif, bukan di database
 - Tidak ada tiket, toko, streak, atau hadiah
+- Balapan: 1 poin untuk pemain manusia yang finish lebih dulu, walaupun ada bot di depannya
+- Lap tercepat sesi ini beserta namanya, di memori server, terlihat di papan skor
 - Di layar hasil, tonjolkan momen lucunya, bukan siapa yang kalah
 
 ---
@@ -372,23 +370,24 @@ Karakter dan editornya, karpet, tiga hewan mesin (tidur, bangun, senang), emote,
 
 **TUNGGU SAYA:** tunjukkan screenshot lobby di ukuran HP dan laptop, plus semua hewan. Saya mau cek kelucuannya sebelum lanjut.
 
-### Fase 3: Dua koin
+### Fase 3: Balapan go-kart
 
-Alur mesin lengkap, waiting room, reconnect, dan game Adu Tepuk.
-
-**TUNGGU SAYA:** saya tes dengan pacar saya di HP asli.
+| Tahap | Isi | Berhenti? |
+|---|---|---|
+| A | Wardrobe, cowok dan cewek, zoom, chip status | Tidak |
+| B | Alur mesin dan waiting room | Tidak |
+| C | Lintasan dan rasa mengemudi, satu kart, belum ada bot | Tidak |
+| D | 5 bot, posisi, lap, HUD, hasil, main sendiri | **TUNGGU SAYA** |
+| E | Balapan berdua, host bot, autopilot, reconnect | Tidak |
+| F | Kejar waktu, podium, suara, penonton, performa | Selesai |
 
 ### Fase 4: Photobooth
 
-Termasuk dinding foto di lobby.
+Menunggu prompt terpisah. Termasuk dinding foto di lobby.
 
-**Selesai kalau:** satu strip berhasil dibuat dari dua perangkat berbeda, dan kamera pasti mati setelah keluar.
+### Fase 5: Adu Tepuk
 
-### Fase 5: Balapan
-
-Mulai dari rasa mengemudi sendirian, lalu multiplayer, lalu lintasan dan efek, terakhir latihan sendiri.
-
-**Selesai kalau:** dua pemain menyelesaikan 2 lap dengan delay 150 ms tanpa kendaraan pasangan melompat-lompat.
+Ditunda sampai Balapan selesai.
 
 ### Fase 6: Pengecekan akhir
 

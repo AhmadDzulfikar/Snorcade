@@ -1,6 +1,6 @@
 # Koin Dua
 
-Arcade kecil untuk berdua. Lihat `SPEC-ARCADE (1).md` untuk spec lengkapnya.
+Arcade kecil untuk berdua. Lihat `SPEC-ARCADE.md` untuk spec lengkapnya.
 
 ## Menjalankan
 

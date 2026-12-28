@@ -1,7 +1,7 @@
 # Progress
 
 Terakhir diperbarui: 28 Desember 2026.
-Spec yang berlaku: `SPEC-ARCADE (1).md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
+Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 ## Selesai
 
