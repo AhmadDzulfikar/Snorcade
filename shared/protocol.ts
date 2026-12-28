@@ -1,7 +1,7 @@
 import type { Profile } from "./look";
 
 /** Naikkan setiap kali bentuk pesan berubah. Client lama akan diminta refresh. */
-export const PROTOCOL_VERSION = 2;
+export const PROTOCOL_VERSION = 3;
 export const MAX_PESAN = 16 * 1024;
 
 export type SlotId = 0 | 1;

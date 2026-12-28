@@ -1,4 +1,4 @@
-import { AKSESORI, JUMLAH, type Look, lookAcak, type Profile, rapikanNama } from "../shared/look";
+import { dariLama, type Look, lookSah, type Profile, rapikanNama } from "../shared/look";
 import { idRahasiaBaru, POLA_KODE } from "../shared/room";
 
 const K = { id: "kd.id", profil: "kd.profil", muted: "kd.muted", musik: "kd.musik", room: "kd.room" };
@@ -21,12 +21,6 @@ export function idRahasia(): string {
   return baru;
 }
 
-function lookSah(v: unknown): v is Look {
-  if (typeof v !== "object" || v === null) return false;
-  const o = v as Record<string, unknown>;
-  return (o.penutup === "rambut" || o.penutup === "hijab") && AKSESORI.every((a) => typeof o[a] === "boolean") &&
-    Object.entries(JUMLAH).every(([k, n]) => Number.isInteger(o[k]) && (o[k] as number) >= 0 && (o[k] as number) < n);
-}
 export function bacaProfil(): Profile | null {
   try {
     const p = JSON.parse(baca(K.profil) ?? "null") as Profile | null;
@@ -34,8 +28,14 @@ export function bacaProfil(): Profile | null {
     return p && name && lookSah(p.look) ? { name, look: p.look } : null;
   } catch { return null; }
 }
+/** Bahan untuk pertama kali memilih. Karakter versi lama menyumbang nama, kulit, dan warna baju. */
+export function bahanProfil(): { name: string; bawaan: Partial<Look> } {
+  try {
+    const p = JSON.parse(baca(K.profil) ?? "null") as { name?: unknown; look?: unknown } | null;
+    return { name: rapikanNama(String(p?.name ?? "")).trim(), bawaan: dariLama(p?.look) ?? {} };
+  } catch { return { name: "", bawaan: {} }; }
+}
 export const simpanProfil = (p: Profile) => tulis(K.profil, JSON.stringify(p));
-export const profilBaru = (): Profile => ({ name: "", look: lookAcak() });
 export const bacaMuted = () => baca(K.muted) === "1";
 export const simpanMuted = (v: boolean) => tulis(K.muted, v ? "1" : "0");
 export const bacaMusik = () => baca(K.musik) !== "0";

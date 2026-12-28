@@ -41,7 +41,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     onMuted: (v) => { simpanMuted(v); setMuted(v); },
     onMusik: (v) => { simpanMusik(v); aturMusik(v); },
     onKeluar: () => net.berhenti(),
-    onAksi: aksi, onEmote: emote,
+    onBaju: wardrobe, onAksi: aksi, onEmote: emote,
     onGandeng: (a) => net.kirim({ t: "gandeng", aksi: a }),
     ajakan: () => `Main bareng yuk! ${location.origin}/?room=${o.room}`,
   });
@@ -60,7 +60,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
 
   function perbaruiAksi() {
     const duduk = objek?.jenis === "sofa" && lobby.kursi[kamu] !== null;
-    hud.setAksi(objek && (duduk ? "Berdiri" : LABEL[objek.jenis]));
+    hud.setAksi(objek && (duduk ? "Berdiri" : MESIN[objek.id]?.siap === false ? "Segera buka" : LABEL[objek.jenis]));
   }
   function perbaruiGandeng() {
     const { ajakan, penuntun } = gandengan;
@@ -72,13 +72,20 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     kendali.lepas();
     tutupPanel = bukaPanel(ruang, judul, isi, () => { kendali.aktif = true; tutupPanel = null; });
   }
+  function wardrobe() {
+    if (tutupPanel) return;
+    panel("Ganti baju", [editorKarakter({
+      awal: profil, tombol: "Simpan", onBatal: () => tutupPanel?.(),
+      onSelesai: (p) => { profil = p; simpanProfil(p); net.kirim({ t: "profil", profile: p }); lobby.profilSendiri(p); tutupPanel?.(); lobby.aku?.jingkrak(); },
+    })]);
+  }
   function aksi() {
     if (!objek || tutupPanel) return;
     switch (objek.jenis) {
       case "mesin":
         lobby.mesin.get(objek.id)?.jingkrak();
-        suara.fanfare();
-        return hud.beritahu(`${MESIN[objek.id]!.name} belum buka`);
+        suara[MESIN[objek.id]!.animal as "katak"]();
+        return;
       case "kain":
         lobby.mesin.get(objek.id)?.jingkrak();
         suara.boing();
@@ -98,15 +105,13 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       case "foto":
         return panel("Dinding foto", [h("p", { class: "rata" }, "Belum ada foto. Bingkainya sudah siap!")]);
       case "cermin":
-        return panel("Ngaca dulu", [editorKarakter({
-          awal: profil, tombol: "Selesai", onBatal: () => tutupPanel?.(),
-          onSelesai: (p) => { profil = p; simpanProfil(p); net.kirim({ t: "profil", profile: p }); lobby.profilSendiri(p); lobby.aku?.jingkrak(); tutupPanel?.(); },
-        })]);
+        return wardrobe();
     }
   }
   addEventListener("keydown", (e) => {
     if (e.repeat || tutupPanel || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
     if (e.code === "KeyE" || (e.key === "Enter" && !(e.target instanceof HTMLButtonElement))) { e.preventDefault(); aksi(); }
+    if (e.code === "KeyC") { e.preventDefault(); wardrobe(); }
     const n = "123456".indexOf(e.key);
     if (e.key.length === 1 && n >= 0) emote(n);
   }, { signal: putus.signal });

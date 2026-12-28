@@ -4,7 +4,7 @@ import { lookAcak } from "../../shared/look";
 import { MAX_PESAN, PROTOCOL_VERSION, type ServerMsg, TUTUP } from "../../shared/protocol";
 
 const ID = ["a", "b", "c"].map((x) => x.repeat(32)) as [string, string, string];
-const look = lookAcak(() => 0.5);
+const look = lookAcak("cewek", () => 0.5);
 
 let now = 0;
 let core: RoomCore;
@@ -108,6 +108,9 @@ describe("keamanan pesan", () => {
     ["posisi di luar dunia", { ...gerak, x: 99999 }],
     ["nama kepanjangan", { t: "profil", profile: { name: "a".repeat(13), look } }],
     ["nama kosong", { t: "profil", profile: { name: "  ", look } }],
+    ["cowok berkerudung", { t: "profil", profile: { name: "A", look: { ...lookAcak("cowok"), kepala: "kerudung" } } }],
+    ["peci di cewek", { t: "profil", profile: { name: "A", look: { ...look, peci: true } } }],
+    ["look versi lama", { t: "profil", profile: { name: "A", look: { penutup: "hijab", kulit: 1 } } }],
     ["look di luar batas", { t: "profil", profile: { name: "A", look: { ...look, baju: 99 } } }],
   ])("menolak %s", (_n, m) => {
     const a = new Palsu().hello(ID[0]).kirim(m);

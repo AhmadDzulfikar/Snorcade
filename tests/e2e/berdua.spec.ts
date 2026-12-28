@@ -8,6 +8,7 @@ async function buka(browser: Browser, room: string, nama: string, ekstra = ""): 
   const page = await (await browser.newContext(KECIL)).newPage();
   await page.goto(`/?room=${room}${ekstra}`);
   await page.getByRole("button", { name: "Masuk room" }).click();
+  await page.getByRole("button", { name: "Cowok" }).click();
   await page.getByLabel("Nama kamu").fill(nama);
   await page.getByRole("button", { name: "Masuk lobby" }).click();
   await expect(page.locator(".status")).not.toContainText("Menyambung", { timeout: 20_000 });
@@ -54,6 +55,7 @@ test("orang ketiga ditolak, refresh kembali ke room, tab lama berhenti", async (
   const c = await (await browser.newContext(KECIL)).newPage();
   await c.goto(`/?room=${room}`);
   await c.getByRole("button", { name: "Masuk room" }).click();
+  await c.getByRole("button", { name: "Cowok" }).click();
   await c.getByLabel("Nama kamu").fill("Cicak");
   await c.getByRole("button", { name: "Masuk lobby" }).click();
   await expect(c.getByText("Room-nya sudah penuh")).toBeVisible();
@@ -117,4 +119,38 @@ test("gandeng: diajak, setuju, jalan bareng tanpa terpisah, lalu lepas", async (
     const [x, y] = await Promise.all([a.evaluate(() => window.__kd.lobby.dia!.x), b.evaluate(() => window.__kd.lobby.aku.x)]);
     return Math.abs(x - y);
   }).toBeLessThan(3);
+});
+
+test("wardrobe: dari berkerudung ke cowok, pasangan langsung melihat, dan tetap cowok setelah refresh", async ({ browser }) => {
+  test.slow();
+  const room = kode();
+  const a = await (await browser.newContext(KECIL)).newPage();
+  // Karakter versi lama tidak boleh bikin error, dan pilihan jenis muncul sekali.
+  await a.addInitScript(() => { if (!localStorage.getItem("kd.id")) localStorage.setItem("kd.profil", JSON.stringify({ name: "Lama", look: { penutup: "hijab", kulit: 3, baju: 5 } })); });
+  await a.goto(`/?room=${room}`);
+  await a.getByRole("button", { name: "Masuk room" }).click();
+  await a.getByRole("button", { name: "Cewek" }).click();
+  await expect(a.getByLabel("Nama kamu")).toHaveValue("Lama");
+  await a.getByRole("button", { name: "Kerudung", exact: true }).click();
+  await a.getByRole("button", { name: "Masuk lobby" }).click();
+  const b = await buka(browser, room, "Bebek");
+  await expect(a.locator(".status")).toHaveText("Bareng Bebek");
+  const terlihat = b.evaluate(() => new Promise<string>((ok) => window.__kd.net.on("pemain", (m) => m.p && ok(m.p.profile.look.jenis))));
+
+  const posisi = await a.evaluate(() => [window.__kd.lobby.aku.x, window.__kd.lobby.aku.y]);
+  await a.keyboard.press("c");
+  await expect(a.locator(".panel").getByRole("button", { name: "Cewek" })).toHaveAttribute("aria-pressed", "true");
+  await a.locator(".panel").getByRole("button", { name: "Cowok" }).click();
+  await a.getByRole("button", { name: "Batal" }).click();
+  await a.getByRole("button", { name: "Ganti baju" }).click();
+  await expect(a.locator(".panel").getByRole("button", { name: "Cewek" })).toHaveAttribute("aria-pressed", "true");
+  await a.locator(".panel").getByRole("button", { name: "Cowok" }).click();
+  await a.getByRole("button", { name: "Simpan" }).click();
+  expect(await terlihat).toBe("cowok");
+  expect(await a.evaluate(() => [window.__kd.lobby.aku.x, window.__kd.lobby.aku.y])).toEqual(posisi);
+
+  await a.reload();
+  await expect(a.locator(".status")).toHaveText("Bareng Bebek");
+  await a.keyboard.press("c");
+  await expect(a.locator(".panel").getByRole("button", { name: "Cowok" })).toHaveAttribute("aria-pressed", "true");
 });

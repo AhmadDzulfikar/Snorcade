@@ -3,7 +3,7 @@ import { HEWAN, hewanUtuh, kain } from "../../client/art/hewan";
 import { lembarKarakter } from "../../client/art/karakter";
 import * as P from "../../client/art/perabot";
 import { svg } from "../../client/art/svg";
-import { JUMLAH, lookAcak } from "../../shared/look";
+import { JUMLAH, lookAcak, PILIHAN } from "../../shared/look";
 
 /** SVG yang jadi texture diparse sebagai XML, jadi atribut ganda atau NaN membuatnya gagal total. */
 function periksa(s: string) {
@@ -17,8 +17,12 @@ function periksa(s: string) {
 }
 describe("SVG", () => {
   it("semua pilihan karakter menghasilkan XML yang sah", () => {
-    for (const [k, n] of Object.entries(JUMLAH)) for (let i = 0; i < n; i++) for (const penutup of ["rambut", "hijab"] as const)
-      periksa(svg(lembarKarakter({ ...lookAcak(() => 0), penutup, [k]: i, topi: i % 2 === 0, bando: i % 2 === 1, tas: true, kacamata: true })));
+    for (const jenis of ["cowok", "cewek"] as const) for (const kepala of ["rambut", "kerudung"] as const) for (let i = 0; i < 8; i++) {
+      const p = PILIHAN[jenis];
+      const semua = Object.fromEntries(Object.entries(JUMLAH).map(([k, n]) => [k, i % n]));
+      periksa(svg(lembarKarakter({ ...lookAcak(jenis, () => 0), ...semua, kepala, rambut: i, baju: i % p.baju.length, bawahan: i % p.bawahan.length, aksen: i % 2 === 0, kacamata: true,
+        topi: true, tas: true, peci: true, headphone: true, bando: true, pita: true })));
+    }
   });
   it("semua hewan menghasilkan XML yang sah", () => {
     for (const x of Object.values(HEWAN)) for (const m of ["tidur", "bangun", "senang"] as const) periksa(svg(hewanUtuh(x, m)));

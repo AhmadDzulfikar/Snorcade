@@ -6,6 +6,7 @@ test.skip(({ browserName, hasTouch }) => browserName !== "chromium" || !hasTouch
 test("joystick muncul di jempol dan bot jalan-jalan", async ({ page, baseURL }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Bikin room" }).click();
+  await page.getByRole("button", { name: "Cowok" }).click();
   await page.getByLabel("Nama kamu").fill("Jempol");
   await page.getByRole("button", { name: "Masuk lobby" }).click();
   await page.waitForFunction(() => window.__kd?.lobby.aku);

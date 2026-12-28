@@ -10,6 +10,7 @@ export interface OpsiHud {
   onMuted: (v: boolean) => void;
   onMusik: (v: boolean) => void;
   onKeluar: () => void;
+  onBaju: () => void;
   onAksi: () => void;
   onEmote: (n: number) => void;
   onGandeng: (aksi: "ajak" | "mau" | "nanti" | "lepas") => void;
@@ -21,6 +22,7 @@ export class Hud {
   private titik = h("span", { class: "titik" });
   private teks = h("span", {});
   private ajakan: HTMLElement;
+  private chip: HTMLButtonElement;
   private aksi: HTMLButtonElement;
   private laci: HTMLElement;
   private gandeng: HTMLButtonElement;
@@ -46,7 +48,9 @@ export class Hud {
       salin.textContent = ok ? "Tersalin!" : "Gagal menyalin";
       setTimeout(() => (salin.textContent = "Salin ajakan"), 1800);
     }) }, "Salin ajakan");
-    this.ajakan = h("div", { class: "kartu", hidden: true }, h("p", {}, "Pasanganmu belum di sini"), salin);
+    this.ajakan = h("div", { class: "ajakan", hidden: true }, h("p", {}, "Pasanganmu belum di sini"), salin);
+    // Chip kecil ini sekaligus status. Selama sendirian, menyentuhnya membuka tombol ajakan.
+    this.chip = h("button", { class: "status", "aria-live": "polite", onclick: () => { this.ajakan.hidden = !this.ajakan.hidden; this.chip.setAttribute("aria-expanded", String(!this.ajakan.hidden)); } }, this.titik, this.teks, h("i", { class: "panah" }));
     this.aksi = h("button", { class: "aksi", hidden: true, onclick: o.onAksi });
     this.gandeng = h("button", { class: "tombol gandeng", hidden: true });
     this.laci = h("div", { class: "laci", hidden: true }, ...EMOTE.map((nama, n) =>
@@ -54,9 +58,9 @@ export class Hud {
         n < 4 ? h("img", { src: dataUrl(ikonEmote(n)), alt: "" }) : nama)));
     const tombolEmote = tombolIkon("emote", "Emote", () => this.bukaLaci(this.laci.hidden === true));
     this.el = h("div", { class: "hud" },
-      h("div", { class: "atas" }, h("div", { class: "status", role: "status" }, this.titik, this.teks), h("div", { class: "kanan" },
+      h("div", { class: "atas" }, h("div", { class: "kiriAtas" }, this.chip, this.ajakan), h("div", { class: "kanan" }, tombolIkon("baju", "Ganti baju", o.onBaju),
         saklar("musik", "musikMati", "Musik", o.musik, o.onMusik), saklar("suara", "bisu", "Suara", !o.muted, (v) => o.onMuted(!v)), tombolIkon("keluar", "Keluar room", o.onKeluar))),
-      h("div", { class: "tengah" }, this.kabar, this.tanya, this.ajakan),
+      h("div", { class: "tengah" }, this.kabar, this.tanya),
       h("div", { class: "pojok" }, this.laci, this.gandeng, tombolEmote, this.aksi));
     // Setelah diklik mouse, fokus dilepas supaya Enter tidak menekan tombol yang sama lagi.
     this.el.addEventListener("click", (e) => e.detail > 0 && (document.activeElement as HTMLElement | null)?.blur());
@@ -70,6 +74,7 @@ export class Hud {
     if (label !== null && this.aksi.textContent !== label) {
       this.aksi.textContent = label;
       this.aksi.classList.toggle("panjang", label.length > 6);
+      this.aksi.classList.toggle("segera", label === "Segera buka");
     }
   }
   setGandeng(mode: "ajak" | "menunggu" | "lepas" | null) {
@@ -97,9 +102,12 @@ export class Hud {
     const p = this.pasangan;
     const ok = this.status === "tersambung";
     this.titik.dataset.warna = !ok ? "tomat" : p?.online ? "mint" : "kunyit";
+    this.teks.classList.toggle("bareng", ok && p?.online === true);
     this.teks.textContent = !ok ? (this.status === "menyambung" ? "Menyambung..." : "Putus, nyambung lagi...")
-      : !p ? "Sendirian dulu" : p.online ? `Bareng ${p.nama}` : `${p.nama} lagi hilang`;
-    this.ajakan.hidden = !ok || p !== null;
+      : !p ? "Sendirian dulu" : p.online ? p.nama : `${p.nama} lagi hilang`;
+    if (this.teks.classList.contains("bareng")) this.teks.prepend(h("span", { class: "kata" }, "Bareng "));
+    this.chip.disabled = !ok || p !== null;
+    if (this.chip.disabled) this.ajakan.hidden = true;
   }
 }
 

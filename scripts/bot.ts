@@ -15,7 +15,7 @@ if (!POLA_KODE.test(room)) { console.error("Kode room tidak sah. Contoh: npm run
 
 const LAJU = 200;
 const id = idRahasiaBaru();
-const profile = { name: "Bot Tahu", look: lookAcak() };
+const profile = { name: "Bot Tahu", look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") };
 const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let ws: WebSocket;
 let siap = false;

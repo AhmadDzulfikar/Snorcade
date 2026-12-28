@@ -1,15 +1,10 @@
 import { z } from "zod";
-import { JUMLAH, NAMA_MAKS } from "../shared/look";
+import { type Look, lookSah, NAMA_MAKS } from "../shared/look";
 import { type ClientMsg, JUMLAH_EMOTE } from "../shared/protocol";
 import { DUNIA } from "../shared/world";
 
 const pilih = (n: number) => z.int().min(0).max(n - 1);
-const look = z.strictObject({
-  kulit: pilih(JUMLAH.kulit), penutup: z.enum(["rambut", "hijab"]), rambut: pilih(JUMLAH.rambut), hijab: pilih(JUMLAH.hijab),
-  warnaRambut: pilih(JUMLAH.warnaRambut), warnaHijab: pilih(JUMLAH.warnaHijab), mata: pilih(JUMLAH.mata), mulut: pilih(JUMLAH.mulut),
-  baju: pilih(JUMLAH.baju), bawahan: pilih(JUMLAH.bawahan), sepatu: pilih(JUMLAH.sepatu),
-  kacamata: z.boolean(), topi: z.boolean(), tas: z.boolean(), bando: z.boolean(),
-});
+const look = z.custom<Look>(lookSah);
 const nama = z.string().trim().min(1).max(NAMA_MAKS * 8)
   .refine((s) => [...s].length <= NAMA_MAKS && !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(s));
 const profile = z.strictObject({ name: nama, look });

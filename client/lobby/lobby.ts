@@ -282,7 +282,10 @@ export class Lobby extends Phaser.Scene {
     const cam = this.cameras.main;
     const dpr = 1 / this.scale.zoom;
     const { width, height } = this.scale;
-    const z = Phaser.Math.Clamp(Math.max(width / dpr / 1450, height / dpr / 900), 0.82, 1.6);
+    const lebar = width / dpr;
+    const tinggi = height / dpr;
+    // Laptop melihat kira-kira 1.600 px dunia. Di HP karakternya dijaga tetap jelas.
+    const z = Math.max(lebar / 1600, tinggi / 1100, tinggi < 500 ? 0.7 : 0.82);
     cam.setZoom(z * dpr).setBounds(0, 0, DUNIA.w, DUNIA.h);
   }
 

@@ -3,9 +3,9 @@ import type { Profile } from "../shared/look";
 import type { AlasanTolak } from "../shared/protocol";
 import { kodeBaru, POLA_KODE } from "../shared/room";
 import { siapkanAudio } from "./audio";
-import { bacaMuted, bacaProfil, profilBaru, roomTerakhir, simpanProfil, simpanRoom } from "./simpanan";
+import { bacaMuted, bacaProfil, bahanProfil, roomTerakhir, simpanProfil, simpanRoom } from "./simpanan";
 import { layarDepan } from "./ui/depan";
-import { editorKarakter } from "./ui/editor";
+import { editorKarakter, pilihJenis } from "./ui/editor";
 import { h } from "./ui/dom";
 import "./style.css";
 
@@ -38,10 +38,17 @@ function depan() {
     masuk: (pilih) => {
       const tujuan = pilih ?? diajak ?? kodeBaru();
       const p = bacaProfil();
-      if (p) return masuk(p, tujuan);
-      app.replaceChildren(h("main", { class: "halamanEditor" }, editorKarakter({ awal: profilBaru(), tombol: "Masuk lobby", onSelesai: (baru) => masuk(baru, tujuan) })));
+      if (p) masuk(p, tujuan); else kenalan(tujuan);
     },
   }));
+}
+
+/** Pertama kali, atau karakternya masih versi lama: pilih cowok atau cewek dulu, baru detailnya. */
+function kenalan(tujuan: string) {
+  const { name, bawaan } = bahanProfil();
+  const halaman = h("main", { class: "halamanEditor" }, pilihJenis(bawaan, (look) =>
+    halaman.replaceChildren(editorKarakter({ awal: { name, look }, tombol: "Masuk lobby", onSelesai: (baru) => masuk(baru, tujuan) }))));
+  app.replaceChildren(halaman);
 }
 
 function pesan(judul: string, isi: string, tombol: string, aksi: () => void) {
