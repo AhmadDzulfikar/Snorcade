@@ -5,44 +5,72 @@ import { WARNA } from "../../art/karakter";
 import { C } from "../../art/svg";
 import { Rakit } from "./rakit";
 
-const KEPALA = [-0.32, 1.72, 0] as const;
+const KEPALA = [-0.34, 1.82, 0] as const;
 const HITAM = "#1C2A33";
 
-/** Badan kart. Hidung di +X. */
+const gelapkan = (w: string, k: number) => `#${new THREE.Color(w).multiplyScalar(k).getHexString()}`;
+const cerahkan = (w: string, k: number) => `#${new THREE.Color(w).lerp(new THREE.Color("#FFFDF6"), k).getHexString()}`;
+
+/** Buggy pantai: hidung gemuk, roll bar, lampu bulat, papan selancar. Hidung di +X. */
 function badan(warna: string) {
-  const gelap = `#${new THREE.Color(warna).multiplyScalar(0.72).getHexString()}`;
-  return new Rakit()
-    .kotak(2.1, 0.22, 1.05, HITAM, { di: [0, 0.3, 0] }, 0.1)
-    .kotak(1.15, 0.42, 0.86, warna, { di: [0.72, 0.52, 0], putar: [0, 0, -0.12] }, 0.2)
-    .kotak(0.34, 0.2, 1.35, C.krem, { di: [1.28, 0.34, 0] }, 0.09)
-    .kotak(1.15, 0.3, 0.28, warna, { di: [-0.1, 0.5, 0.62] }, 0.13)
-    .kotak(1.15, 0.3, 0.28, warna, { di: [-0.1, 0.5, -0.62] }, 0.13)
-    .kotak(0.2, 0.85, 0.84, gelap, { di: [-0.72, 0.85, 0], putar: [0, 0, 0.16] }, 0.1)
-    .kotak(0.6, 0.16, 0.76, gelap, { di: [-0.42, 0.52, 0] }, 0.07)
-    .kotak(0.42, 0.34, 0.66, "#5B6B73", { di: [-1.02, 0.52, 0] }, 0.08)
-    .tabung(0.09, 0.11, 0.34, "#9FB0B7", { di: [-1.28, 0.5, 0.2], putar: [0, 0, Math.PI / 2] }, 9)
-    .tabung(0.09, 0.11, 0.34, "#9FB0B7", { di: [-1.28, 0.5, -0.2], putar: [0, 0, Math.PI / 2] }, 9)
-    .cincin(0.2, 0.045, HITAM, { di: [0.3, 0.98, 0], putar: [0, Math.PI / 2 - 0.0, 0.0] })
-    .tabung(0.035, 0.035, 0.5, HITAM, { di: [0.48, 0.82, 0], putar: [0, 0, 0.9] }, 6)
-    .tabung(0.03, 0.03, 1.5, C.krem, { di: [-1.0, 1.28, 0.64] }, 5)
-    .geometri();
+  const tua = gelapkan(warna, 0.66);
+  const muda = cerahkan(warna, 0.72);
+  const pipa = "#F4E6CF";
+  const r = new Rakit()
+    // Rangka dan lantai
+    .kotak(2.15, 0.2, 1.0, HITAM, { di: [-0.02, 0.4, 0] }, 0.09)
+    // Hidung dua tingkat dengan garis balap
+    .kotak(1.05, 0.46, 1.02, warna, { di: [0.78, 0.68, 0], putar: [0, 0, -0.16] }, 0.21)
+    .kotak(0.62, 0.34, 0.86, warna, { di: [1.2, 0.56, 0], putar: [0, 0, -0.3] }, 0.16)
+    .kotak(1.0, 0.05, 0.26, muda, { di: [0.77, 0.905, 0], putar: [0, 0, -0.16] }, 0.02)
+    .kotak(0.5, 0.05, 0.26, muda, { di: [1.25, 0.735, 0], putar: [0, 0, -0.32] }, 0.02)
+    // Dasbor dan kaca kecil
+    .kotak(0.22, 0.2, 0.9, tua, { di: [0.32, 0.93, 0] }, 0.08)
+    .kotak(0.05, 0.3, 0.8, "#BFE9EC", { di: [0.42, 1.1, 0], putar: [0, 0, 0.42] }, 0.02)
+    // Sepatbor gemuk di atas tiap roda
+    .kubah(0.52, Math.PI / 2, warna, { di: [0.86, 0.56, 0.74], skala: [1.08, 0.78, 0.5] }).kubah(0.52, Math.PI / 2, warna, { di: [0.86, 0.56, -0.74], skala: [1.08, 0.78, 0.5] })
+    .kubah(0.6, Math.PI / 2, warna, { di: [-0.8, 0.6, 0.8], skala: [1.08, 0.78, 0.5] }).kubah(0.6, Math.PI / 2, warna, { di: [-0.8, 0.6, -0.8], skala: [1.08, 0.78, 0.5] })
+    // Samping, jok, dan mesin
+    .kotak(0.95, 0.3, 0.24, tua, { di: [0.0, 0.58, 0.56] }, 0.11).kotak(0.95, 0.3, 0.24, tua, { di: [0.0, 0.58, -0.56] }, 0.11)
+    .kotak(0.62, 0.16, 0.74, "#5A3C2A", { di: [-0.36, 0.6, 0] }, 0.07).kotak(0.2, 0.72, 0.74, "#6B4832", { di: [-0.72, 0.94, 0], putar: [0, 0, 0.2] }, 0.09)
+    .kotak(0.5, 0.36, 0.72, "#76858D", { di: [-1.06, 0.68, 0] }, 0.1)
+    // Lampu depan bulat seperti mata
+    .bola(0.19, HITAM, { di: [1.36, 0.8, 0.31] }, 1).bola(0.19, HITAM, { di: [1.36, 0.8, -0.31] }, 1).bola(0.155, "#FFF6D0", { di: [1.44, 0.81, 0.31] }, 1).bola(0.155, "#FFF6D0", { di: [1.44, 0.81, -0.31] }, 1)
+    // Bemper pipa depan dan belakang
+    .tabung(0.075, 0.075, 1.36, pipa, { di: [1.56, 0.46, 0], putar: [Math.PI / 2, 0, 0] }, 7).bola(0.1, pipa, { di: [1.56, 0.46, 0.68] }, 1).bola(0.1, pipa, { di: [1.56, 0.46, -0.68] }, 1)
+    .tabung(0.07, 0.07, 1.3, pipa, { di: [-1.42, 0.5, 0], putar: [Math.PI / 2, 0, 0] }, 7);
+  // Roll bar
+  for (const z of [-0.52, 0.52]) r.tabung(0.065, 0.065, 1.25, pipa, { di: [-0.86, 1.2, z], putar: [0, 0, -0.1] }, 7).tabung(0.055, 0.055, 0.86, pipa, { di: [-1.18, 1.12, z], putar: [0, 0, -0.75] }, 7);
+  r.tabung(0.065, 0.065, 1.1, pipa, { di: [-0.8, 1.83, 0], putar: [Math.PI / 2, 0, 0] }, 7).bola(0.085, pipa, { di: [-0.8, 1.83, 0.54] }, 1).bola(0.085, pipa, { di: [-0.8, 1.83, -0.54] }, 1);
+  // Papan selancar miring di samping roll bar
+  r.bola(1, "#FFFDF6", { di: [-0.98, 1.3, -0.74], putar: [0.12, 0, 0.42], skala: [0.11, 1.08, 0.3] }, 2).bola(1, warna, { di: [-1.0, 1.3, -0.755], putar: [0.12, 0, 0.42], skala: [0.11, 0.98, 0.08] }, 1);
+  // Knalpot
+  for (const z of [0.24, -0.24]) r.tabung(0.1, 0.13, 0.42, "#B9C4C9", { di: [-1.36, 0.78, z], putar: [0, 0, 1.25] }, 10).tabung(0.075, 0.075, 0.04, HITAM, { di: [-1.56, 0.845, z], putar: [0, 0, 1.25] }, 10);
+  // Setir
+  return r.cincin(0.21, 0.045, HITAM, { di: [0.2, 1.1, 0], putar: [0, Math.PI / 2, 0.0] }).tabung(0.035, 0.035, 0.4, HITAM, { di: [0.32, 1.0, 0], putar: [0, 0, 1.0] }, 6)
+    .tabung(0.03, 0.03, 1.35, C.krem, { di: [-1.18, 1.55, 0.62] }, 5).redup(0.25, 0.8, 0.3).geometri();
 }
 
 /** Badan dan kepala dasar, sama untuk semua pengemudi. */
 function pengemudi(kulit: string, baju: string, celana: string) {
   const r = new Rakit()
-    .bola(0.36, baju, { di: [-0.36, 0.98, 0], skala: [0.85, 1.15, 1] })
-    .bola(0.52, kulit, { di: KEPALA, skala: [0.98, 0.94, 1.02] });
+    .bola(0.37, baju, { di: [-0.38, 1.1, 0], skala: [0.85, 1.12, 1.02] })
+    .bola(0.53, kulit, { di: KEPALA, skala: [0.98, 0.94, 1.03] });
   for (const z of [-1, 1]) {
-    r.tabung(0.11, 0.12, 0.62, baju, { di: [-0.05, 1.02, z * 0.3], putar: [z * 0.22, 0, 1.25] }, 8).bola(0.13, kulit, { di: [0.24, 0.98, z * 0.19] }, 1);
-    r.tabung(0.13, 0.13, 0.7, celana, { di: [0.1, 0.7, z * 0.2], putar: [0, 0, 1.45] }, 8);
+    r.tabung(0.11, 0.12, 0.62, baju, { di: [-0.09, 1.13, z * 0.31], putar: [z * 0.24, 0, 1.28] }, 9).bola(0.135, kulit, { di: [0.19, 1.12, z * 0.2] }, 1);
+    r.tabung(0.13, 0.13, 0.7, celana, { di: [0.06, 0.78, z * 0.2], putar: [0, 0, 1.45] }, 8);
   }
   return r;
 }
 /** Titik di permukaan kepala. `a` sudut dari depan, `b` ke atas. */
 const kulitKepala = (a: number, b: number, r = 0.52) => [KEPALA[0] + Math.cos(a) * Math.cos(b) * r, KEPALA[1] + Math.sin(b) * r * 0.94, KEPALA[2] + Math.sin(a) * Math.cos(b) * r] as const;
-function mata(r: Rakit, jarak = 0.36) {
-  for (const s of [-1, 1]) r.bola(0.075, C.tinta, { di: kulitKepala(s * jarak, -0.02, 0.51), skala: [0.6, 1.2, 1] }, 1);
+/** Muka yang sama dengan versi 2D: mata besar berkilau, pipi merah, dan senyum. */
+function mata(r: Rakit, jarak = 0.4, pipi = true) {
+  for (const s of [-1, 1]) {
+    r.bola(0.098, C.tinta, { di: kulitKepala(s * jarak, 0.0, 0.505), skala: [0.55, 1.25, 1] }, 1).bola(0.034, C.susu, { di: kulitKepala(s * jarak - 0.045, 0.09, 0.555) }, 1);
+    if (pipi) r.bola(0.1, "#F58FA0", { di: kulitKepala(s * (jarak + 0.34), -0.26, 0.485), skala: [0.45, 0.66, 1.1] }, 1);
+  }
+  if (pipi) r.cincin(0.1, 0.024, "#7A2B2B", { di: kulitKepala(0, -0.24, 0.525), putar: [Math.PI, Math.PI / 2, 0] }, Math.PI);
 }
 
 /** Pengemudi dari data wardrobe. Rambut dan kerudung dibuat jelas dari belakang. */
@@ -100,8 +128,9 @@ export function pemain3D(l: Look): THREE.BufferGeometry {
   if (l.bando) { r.cincin(0.58, 0.05, C.permen, { di: [x, y + 0.02, 0], putar: [0, Math.PI / 2, 0] }, Math.PI); for (const s of [-1, 1]) r.kerucut(0.19, 0.36, C.permen, { di: [x, y + 0.64, s * 0.32], putar: [s * 0.35, 0, 0], skala: [0.6, 1, 1] }, 6); }
   if (l.pita) for (const s of [-1, 1]) r.kerucut(0.17, 0.3, C.tomat, { di: [x - 0.34, y + 0.5, s * 0.17], putar: [s * -Math.PI / 2, 0, 0], skala: [0.6, 1, 1] }, 6);
   if (l.kacamata) for (const s of [-1, 1]) r.cincin(0.13, 0.025, HITAM, { di: kulitKepala(s * 0.36, -0.02, 0.56), putar: [0, Math.PI / 2 - s * 0.36, 0] });
-  if (l.tas) r.kotak(0.24, 0.42, 0.44, "#D98F2B", { di: [-0.72, 0.98, 0] }, 0.1);
-  return r.geometri();
+  if (l.jenis === "cowok") { for (const s of [-1, 1]) r.kotak(0.05, 0.05, 0.2, w, { di: kulitKepala(s * 0.4, 0.3, 0.535), putar: [s * -0.12, -s * 0.4, 0] }, 0.02); if (l.aksen) r.kotak(0.05, 0.045, 0.22, "#3A2A26", { di: kulitKepala(0, -0.15, 0.545) }, 0.02); }
+  if (l.tas) r.kotak(0.24, 0.42, 0.44, "#D98F2B", { di: [-0.66, 1.1, 0.0] }, 0.1);
+  return r.redup(0.75, 1.25, 0.28).geometri();
 }
 
 /** Lima lawan hewan. */
@@ -142,12 +171,17 @@ export function hewan3D(s: Sifat): THREE.BufferGeometry {
       for (let k = 0; k < 6; k++) r.bola(0.15 - k * 0.018, k % 2 ? "#86B56C" : "#A9D18E", { di: [-0.95 - k * 0.13, 0.62 + Math.sin(k * 0.9) * 0.12, Math.sin(k * 0.8) * 0.2] }, 1);
       return r.geometri();
   }
-  mata(r);
-  return r.geometri();
+  mata(r, 0.42, false);
+  return r.redup(0.75, 1.25, 0.28).geometri();
 }
 
-function bikinRoda() {
-  return new Rakit().tabung(0.31, 0.31, 0.26, HITAM, { putar: [Math.PI / 2, 0, 0] }, 14).tabung(0.15, 0.15, 0.28, C.krem, { putar: [Math.PI / 2, 0, 0] }, 8).kotak(0.34, 0.07, 0.29, "#C9B98F", {}, 0.02).geometri();
+/** Ban besar bertapak, velg krem dengan jari-jari supaya putarannya kelihatan. */
+function bikinRoda(besar: number, lebar: number) {
+  const r = new Rakit().tambah(new THREE.TorusGeometry(besar * 0.7, besar * 0.32, 6, 16), HITAM, { skala: [1, 1, lebar / (besar * 0.64)] }).tabung(besar * 0.62, besar * 0.62, lebar * 0.72, "#33414A", { putar: [Math.PI / 2, 0, 0] }, 16)
+    .tabung(besar * 0.5, besar * 0.5, lebar * 0.9, C.krem, { putar: [Math.PI / 2, 0, 0] }, 12).tabung(besar * 0.17, besar * 0.17, lebar * 1.04, C.tomat, { putar: [Math.PI / 2, 0, 0] }, 8);
+  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; r.kotak(besar * 0.2, besar * 0.13, lebar * 0.96, "#B99A64", { di: [Math.cos(a) * besar * 0.32, Math.sin(a) * besar * 0.32, 0], putar: [0, 0, a] }, 0.02); }
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; r.kotak(besar * 0.12, besar * 0.2, lebar * 0.92, "#0F1A20", { di: [Math.cos(a) * besar * 0.95, Math.sin(a) * besar * 0.95, 0], putar: [0, 0, a] }, 0.02); }
+  return r.geometri();
 }
 
 /** Bendera kecil dengan nomor. */
@@ -173,14 +207,14 @@ function bikinBendera(nomor: number, warna: string) {
   t.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.48), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
   // Menghadap ke belakang, karena dari situlah lawan melihatnya.
-  m.position.set(-1.0, 1.8, 1.02);
+  m.position.set(-1.18, 2.02, 1.0);
   m.rotation.y = -Math.PI / 2;
   return m;
 }
 
 export interface Gerak3D {
   x: number; y: number; z: number; arah: number; v: number; setir: number; drift: number; boost: boolean; t: number;
-  udara: boolean; lereng: number; /** Tinggi tanah di bawahnya, untuk bayangan. */ tanah: number; pusing: number; gaya: boolean; /** Getaran permukaan jalan. */ kasar: number;
+  udara: boolean; lereng: number; /** Tinggi tanah di bawahnya, untuk bayangan. */ tanah: number; pusing: number; gaya: boolean; /** Getaran permukaan jalan. */ kasar: number; rem: boolean;
 }
 /** Kart lengkap: badan, roda, pengemudi, bendera, bayangan, dan api boost. */
 export class Kart3D {
@@ -200,14 +234,16 @@ export class Kart3D {
   private lajuPegas = 0;
   private buram = 1;
   private bayang: THREE.Mesh;
+  private lampuRem: THREE.MeshBasicMaterial;
+  private suspensi = [0, 0, 0, 0];
 
   constructor(warna: string, pengemudi: THREE.BufferGeometry, nomor: number) {
     this.supir = new THREE.Mesh(pengemudi, this.bahan);
     this.bodi.add(new THREE.Mesh(badan(warna), this.bahan), this.supir, bikinBendera(nomor, warna));
-    const roda = bikinRoda();
-    for (const [x, z] of [[0.82, 0.66], [0.82, -0.66], [-0.78, 0.7], [-0.78, -0.7]] as const) {
-      const o = new THREE.Mesh(roda, this.bahan);
-      o.position.set(x, 0.31, z);
+    const [depan, belakang] = [bikinRoda(0.37, 0.3), bikinRoda(0.45, 0.42)];
+    for (const [x, z] of [[0.86, 0.74], [0.86, -0.74], [-0.8, 0.8], [-0.8, -0.8]] as const) {
+      const o = new THREE.Mesh(x > 0 ? depan : belakang, this.bahan);
+      o.position.set(x, x > 0 ? 0.37 : 0.45, z);
       o.rotation.order = "YXZ";
       this.roda.push(o);
       this.akar.add(o);
@@ -218,15 +254,21 @@ export class Kart3D {
     const bahanApi = new THREE.MeshBasicMaterial({ color: C.kunyit });
     for (const z of [0.2, -0.2]) {
       const o = new THREE.Mesh(nyala, bahanApi);
-      o.position.set(-1.42, 0.5, z);
+      o.position.set(-1.58, 0.85, z * 1.2);
+      o.rotation.z = -0.32;
       o.visible = false;
       this.api.push(o);
       this.bodi.add(o);
     }
     const bayang = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: C.tinta, transparent: true, opacity: 0.28, depthWrite: false }));
     bayang.rotation.x = -Math.PI / 2;
-    bayang.scale.set(1.5, 0.95, 1);
+    bayang.scale.set(1.7, 1.08, 1);
     bayang.position.y = 0.08;
+    // Lampu rem menyala terang saat mengerem.
+    this.lampuRem = new THREE.MeshBasicMaterial({ color: "#8E2B1C" });
+    for (const z of [0.4, -0.4]) { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), this.lampuRem); o.position.set(-1.34, 0.62, z); o.scale.set(0.6, 1, 1.3); this.bodi.add(o); }
+    this.bodi.traverse((o) => { o.castShadow = true; });
+    for (const o of this.roda) o.castShadow = false;
     this.bayang = bayang;
     this.akar.add(this.bodi, bayang);
   }
@@ -252,8 +294,15 @@ export class Kart3D {
     this.pegas = Math.max(-0.2, Math.min(0.24, this.pegas + this.lajuPegas * dt));
     this.bayang.position.y = g.tanah - y + 0.09;
     this.bayang.visible = g.tanah > -50;
-    this.putar -= (v * dt) / 0.31;
-    this.roda.forEach((o, i) => o.rotation.set(0, i < 2 ? -setir * 0.42 : 0, this.putar));
+    this.putar -= (v * dt) / 0.42;
+    this.lampuRem.color.set(g.rem ? "#FF5A3D" : "#8E2B1C");
+    this.roda.forEach((o, i) => {
+      o.rotation.set(0, i < 2 ? -setir * 0.45 : 0, this.putar);
+      // Roda menggantung saat terbang, dan naik turun mengikuti jalan.
+      const mau = g.udara ? -0.13 : Math.sin(t * 23 + i * 2.1) * g.kasar * 0.8 * Math.min(1, v / 10);
+      this.suspensi[i]! += (mau - this.suspensi[i]!) * Math.min(1, dt * 18);
+      o.position.y = (i < 2 ? 0.37 : 0.45) + this.suspensi[i]!;
+    });
     // Badan miring keluar tikungan, dan pantatnya ikut terbuang saat drift.
     this.miring += (setir * Math.min(1, v / 14) * 0.09 - this.miring) * Math.min(1, dt * 9);
     this.bodi.rotation.set(this.miring + (drift ? drift * 0.05 : 0), 0, (boost ? 0.07 : 0) + Math.sin(t * 38) * 0.004 * Math.min(1, 0.3 + v / 20));

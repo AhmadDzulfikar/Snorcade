@@ -17,7 +17,8 @@
     "test:e2e": "playwright test --project=laptop --project=android && playwright test --project=iphone --workers=1",
     "check": "npm run typecheck && npm test && npm run test:e2e",
     "bot": "tsx scripts/bot.ts",
-    "lembar": "tsx scripts/lembar.ts"
+    "lembar": "tsx scripts/lembar.ts",
+    "visual": "tsx scripts/visual.ts"
   },
   "dependencies": {
     "phaser": "4.3.0",

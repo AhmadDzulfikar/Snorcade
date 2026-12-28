@@ -22,7 +22,8 @@ class Tempel {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(this.pos, 3));
     g.setAttribute("color", new THREE.Float32BufferAttribute(this.rona, 3));
-    g.computeVertexNormals();
+    // Normal lurus ke atas, jadi warnanya rata seperti stiker.
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(this.pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
     return new THREE.Mesh(g, bahan);
   }
 }

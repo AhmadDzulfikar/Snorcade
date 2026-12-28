@@ -35,14 +35,18 @@ function bekasBan(c: CanvasRenderingContext2D, warna: string, alpha: number, pus
 }
 const LUKIS: Partial<Record<Medan, Lukis>> = {
   pasir(c, r) {
-    isi(c, "#E3B878");
+    isi(c, "#E8C894");
     // Tengah jalan lebih padat dan gelap, pinggirnya pasir muda.
     const g = c.createLinearGradient(0, 0, N, 0);
-    g.addColorStop(0, "#F3D49A"); g.addColorStop(0.1, "#E6BD80"); g.addColorStop(0.5, "#D3A266"); g.addColorStop(0.9, "#E6BD80"); g.addColorStop(1, "#F3D49A");
+    g.addColorStop(0, "#F7E0B2"); g.addColorStop(0.1, "#EBCD98"); g.addColorStop(0.5, "#D6B07A"); g.addColorStop(0.9, "#EBCD98"); g.addColorStop(1, "#F7E0B2");
     c.fillStyle = g; c.fillRect(0, 0, N, N);
-    bercak(c, r, 90, ["#F0CE93", "#C99A60", "#DDB077"], 10, 34, 0.24, 0.55);
-    bekasBan(c, "#B07F4B", 0.42, [0.3, 0.69, 0.5], true);
-    bercak(c, r, 260, ["#FBE6B8", "#B98A55"], 1.2, 3, 0.6);
+    bercak(c, r, 90, ["#F5DDAE", "#CBA26C", "#E2C08A"], 10, 34, 0.26, 0.55);
+    // Riak pasir halus melintang.
+    c.strokeStyle = "#C59B66"; c.lineWidth = 3; c.globalAlpha = 0.2;
+    for (let y = 8; y < N; y += 32) { c.beginPath(); for (let x = 0; x <= N; x += 16) c.lineTo(x, y + Math.sin(x * 0.035 + y) * 7); c.stroke(); }
+    c.globalAlpha = 1;
+    bekasBan(c, "#A87A4B", 0.36, [0.3, 0.69, 0.5], true);
+    bercak(c, r, 260, ["#FFF1CF", "#B98A55"], 1.2, 3, 0.6);
   },
   kayu(c, r) {
     for (let i = 0; i < 16; i++) {

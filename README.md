@@ -19,6 +19,7 @@ npm run dev                              # http://localhost:5173
 | `npm run bot` | pasangan palsu, bikin room sendiri |
 | `npm run bot -- KODE` | pasangan palsu di room kamu (bisa juga tempel linknya). Ikut masuk mesin, memasukkan koin, dan balapan |
 | `npm run lembar -- FOLDER` | render semua gambar hewan dan perabot ke PNG |
+| `npm run visual -- FOLDER` | potret Pulau Tempurung dari 10 kamera tetap (butuh server mode uji) |
 | `npm run check` | typecheck dan semua tes |
 | `npm run deploy` | build lalu deploy ke Cloudflare |
 

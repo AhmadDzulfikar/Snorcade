@@ -6,12 +6,13 @@ import { C } from "../../art/svg";
 import { langit, Tanam } from "./alam";
 import type { Dunia } from "./dunia";
 import { bikinGerbang } from "./gerbang";
+import { riasPantai } from "./pantai";
 import { Rakit } from "./rakit";
 import { bikinRambu } from "./rambu";
 import { teksturJalan } from "./tekstur";
 
 export const SURYA = new THREE.Vector3(-0.55, 0.52, -0.62).normalize();
-export const KABUT = "#FFD7B0";
+export const KABUT = "#FBE0C6";
 const halus = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const campur = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -87,8 +88,8 @@ export class Tanah {
   jarakJalan(x: number, z: number) { return this.ambil(this.jalan, x, z); }
 }
 
-const PASIR = new THREE.Color("#F6D9A2");
-const PASIR_BASAH = new THREE.Color("#D9AE76");
+const PASIR = new THREE.Color("#FBE6BE");
+const PASIR_BASAH = new THREE.Color("#E0BC8A");
 const HIJAU = [new THREE.Color("#7CC27F"), new THREE.Color("#5FAF6E"), new THREE.Color("#8FCB79")];
 const CADAS = new THREE.Color("#A8957F");
 
@@ -162,7 +163,7 @@ function bikinLaut(t: Tanah, hemat: boolean) {
   peta.needsUpdate = true;
   const m = new THREE.ShaderMaterial({
     transparent: true, fog: true,
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { waktu: { value: 0 }, naik: { value: 0 }, dangkal: { value: new THREE.Color("#7FE0CF") }, tengah: { value: new THREE.Color("#2FB3AE") }, jauh: { value: new THREE.Color("#1C7E93") }, surya: { value: SURYA.clone() }, kotak: { value: new THREE.Vector4(t.x0, t.z0, (t.kol - 1) * t.sel, (t.bar - 1) * t.sel) } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { waktu: { value: 0 }, naik: { value: 0 }, dangkal: { value: new THREE.Color("#7DE8D6") }, tengah: { value: new THREE.Color("#22B8B4") }, jauh: { value: new THREE.Color("#1290A8") }, surya: { value: SURYA.clone() }, kotak: { value: new THREE.Vector4(t.x0, t.z0, (t.kol - 1) * t.sel, (t.bar - 1) * t.sel) } }]),
     vertexShader: `uniform float waktu; varying vec3 dunia;
       #include <fog_pars_vertex>
       void main(){ vec3 p = position; p.y += sin(p.x*0.09 + waktu*1.1)*0.10 + sin(p.z*0.13 - waktu*0.9)*0.09;
@@ -176,19 +177,22 @@ function bikinLaut(t: Tanah, hemat: boolean) {
       void main(){
         vec2 uv = (dunia.xz - kotak.xy) / kotak.zw;
         float d = 4.0;
-        if (uv.x>0.0 && uv.x<1.0 && uv.y>0.0 && uv.y<1.0) d = texture2D(peta, uv).r*7.0 - 3.0;
+        // Tepi dibuat bergelombang supaya bentuk grid tanahnya tidak kelihatan.
+        vec2 goyang = (vec2(bising(dunia.xz*0.22), bising(dunia.zx*0.22 + 7.0)) - 0.5) * 5.0 / kotak.zw;
+        vec2 u2 = uv + goyang; vec2 px = 3.0 / kotak.zw;
+        if (uv.x>0.0 && uv.x<1.0 && uv.y>0.0 && uv.y<1.0) d = (texture2D(peta, u2).r*2.0 + texture2D(peta, u2+vec2(px.x,0.0)).r + texture2D(peta, u2-vec2(px.x,0.0)).r + texture2D(peta, u2+vec2(0.0,px.y)).r + texture2D(peta, u2-vec2(0.0,px.y)).r) / 6.0 * 7.0 - 3.0;
         float riak = bising(dunia.xz*0.35 + vec2(waktu*0.35, -waktu*0.22)) + bising(dunia.xz*0.8 - vec2(waktu*0.3, waktu*0.4))*0.5;
         vec3 c = mix(dangkal, tengah, smoothstep(0.2, 1.9, d)); c = mix(c, jauh, smoothstep(2.2, 4.0, d));
         // Pantulan garis cahaya bergaya mainan.
         float garis = smoothstep(0.60, 0.64, bising(vec2(dunia.x*0.16 + waktu*0.15, dunia.z*0.5 - waktu*0.25))) * smoothstep(0.8, 2.2, d);
         c += vec3(0.16,0.17,0.13)*garis;
         vec3 lihat = normalize(cameraPosition - dunia); vec3 nn = normalize(vec3((riak-0.75)*0.5, 1.0, (bising(dunia.zx*0.5+waktu*0.3)-0.5)*0.5));
-        float kilau = pow(max(0.0, dot(reflect(-surya, nn), lihat)), 60.0); c += vec3(1.0,0.85,0.6)*kilau*0.7;
-        c = mix(c, vec3(1.0,0.84,0.68), pow(1.0-max(0.0,lihat.y), 5.0)*0.35);
+        float kilau = pow(max(0.0, dot(reflect(-surya, nn), lihat)), 90.0); c += vec3(1.0,0.92,0.75)*kilau*0.55;
+        c = mix(c, vec3(0.62,0.90,0.92), pow(1.0-max(0.0,lihat.y), 6.0)*0.30);
         // Buih: dua garis yang maju mundur di tepi pantai.
         float ayun = sin(waktu*0.8 + bising(dunia.xz*0.05)*6.0)*0.16;
         float tepi = d + riak*0.22 - 0.17;
-        float buih = smoothstep(0.34+ayun, 0.16+ayun, tepi) * smoothstep(0.42, 0.6, riak + 0.25);
+        float buih = smoothstep(0.20+ayun*0.6, 0.07+ayun*0.6, tepi) * smoothstep(-0.32, -0.1, tepi) * smoothstep(0.42, 0.6, riak + 0.25);
         buih = max(buih, smoothstep(0.07,0.0,abs(tepi - 0.62 - ayun*1.6)) * smoothstep(0.5,0.75,riak) * 0.75);
         c = mix(c, vec3(1.0,0.995,0.96), buih);
         float a = mix(smoothstep(-0.14, 0.7, d)*0.93, 1.0, buih);
@@ -206,9 +210,9 @@ function bikinLaut(t: Tanah, hemat: boolean) {
 
 interface GayaJalan { tepi: string; tepi2: string; bahu: string }
 const GAYA: Record<string, GayaJalan> = {
-  pantai: { tepi: C.krem, tepi2: "#F08A70", bahu: "#F3D49A" }, dermaga: { tepi: "#8A5A33", tepi2: "#8A5A33", bahu: "#B97C45" }, hutan: { tepi: "#6FA35B", tepi2: "#86B96C", bahu: "#8E7347" },
+  pantai: { tepi: C.susu, tepi2: "#EE6B55", bahu: "#FBE6BE" }, dermaga: { tepi: "#8A5A33", tepi2: "#8A5A33", bahu: "#B97C45" }, hutan: { tepi: "#6FA35B", tepi2: "#86B96C", bahu: "#8E7347" },
   goa: { tepi: "#7A86B8", tepi2: "#9AA6D4", bahu: "#6E7A83" }, tebing: { tepi: C.krem, tepi2: C.tomat, bahu: "#A8957F" }, kampung: { tepi: C.kunyit, tepi2: C.tomat, bahu: "#9C7A4E" },
-  sirip: { tepi: C.krem, tepi2: "#F6B73C", bahu: "#F3D49A" }, pasirBasah: { tepi: "#D9AE76", tepi2: "#D9AE76", bahu: "#D9AE76" }, akar: { tepi: "#8A5A33", tepi2: "#A9744A", bahu: "#8E7347" }, gang: { tepi: "#9C7A4E", tepi2: "#9C7A4E", bahu: "#7D5A3A" }, becek: { tepi: "#7D5A3A", tepi2: "#7D5A3A", bahu: "#6B4A2E" },
+  sirip: { tepi: C.susu, tepi2: "#F6B73C", bahu: "#FBE6BE" }, pasirBasah: { tepi: "#D9AE76", tepi2: "#D9AE76", bahu: "#D9AE76" }, akar: { tepi: "#8A5A33", tepi2: "#A9744A", bahu: "#8E7347" }, gang: { tepi: "#9C7A4E", tepi2: "#9C7A4E", bahu: "#7D5A3A" }, becek: { tepi: "#7D5A3A", tepi2: "#7D5A3A", bahu: "#6B4A2E" },
 };
 
 /** Badan jalan. Tiap potong punya tekstur sesuai medannya, dengan bahu dan garis tepi berwarna. */
@@ -423,15 +427,15 @@ function bikinKepala(bahan: THREE.Material) {
 export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia & { tanah: Tanah } {
   const akar = new THREE.Group();
   const bahan = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const batuan = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
   scene.fog = new THREE.Fog(KABUT, hemat ? 90 : 130, hemat ? 330 : 430);
-  scene.add(new THREE.HemisphereLight("#FFF1DC", "#9FC3A0", 1.75));
-  const surya = new THREE.DirectionalLight("#FFD3A0", 2.6);
+  scene.add(new THREE.HemisphereLight("#D3E8F5", "#E6C79A", 1.18));
+  const surya = new THREE.DirectionalLight("#FFDDAE", 3.5);
   surya.position.copy(SURYA).multiplyScalar(120);
   scene.add(surya, surya.target);
 
   const tanah = new Tanah(j, hemat ? 6 : 5);
-  akar.add(bikinTanah(tanah, bahan), bikinJalan(j), bikinPagar(j, bahan), bikinGoa(j, batuan), bikinRambu(j, bahan));
+  const pagar = bikinPagar(j, bahan);
+  akar.add(bikinTanah(tanah, bahan), bikinJalan(j), pagar, bikinGoa(j, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: "#3D4A78", emissiveIntensity: 0.75 })), bikinRambu(j, bahan));
   const laut = bikinLaut(tanah, hemat);
   akar.add(laut.mesh);
   const kepala = bikinKepala(bahan);
@@ -439,18 +443,21 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
   kepala.rotation.y = Math.PI;
   akar.add(kepala);
   const tanam = new Tanam(bahan, hemat);
+  const pantai = riasPantai(j, tanah, tanam, akar, bahan, hemat);
   polos(j, tanah, tanam, hemat);
   akar.add(tanam.bangun(new Set(["kelapaA", "kelapaB", "kelapaC", "rimbunA", "rimbunB", "payungA", "payungB", "payungC", "istanaPasir", "katak", "kudanil", "hantu"])));
   const gerbang = bikinGerbang(j);
   akar.add(gerbang.akar);
-  const kubah = langit("#5FB9D0", "#FFD9A8", "#FFC48F", SURYA, 500);
+  const kubah = langit("#45A9CC", "#B9DDD6", "#FFD3AC", SURYA, 500);
   scene.add(kubah, akar);
   return {
     akar, tanah, surya, lampu: gerbang.lampu,
     perbarui(t, kamera) {
       laut.waktu.value = t;
       gerbang.perbarui(t);
+      pantai.perbarui(t, kamera);
       tanam.perbarui(t, kamera);
+      for (const o of pagar.children as THREE.InstancedMesh[]) o.visible = o.boundingSphere!.center.distanceTo(kamera) - o.boundingSphere!.radius < (hemat ? 75 : 150);
       kubah.position.copy(kamera);
       const n = Math.sin(t * 0.7);
       kepala.position.y = 14 + n * 0.9;
@@ -462,13 +469,15 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
 /** Tanaman sederhana di semua bagian, sebelum tiap bagian dirias. */
 function polos(j: Jalur, t: Tanah, tanam: Tanam, hemat: boolean) {
   const rnd = acakDari(23);
-  const kali = hemat ? 0.5 : 1;
+  const kali = hemat ? 0.36 : 1;
   for (let i = 0, ada = 0; i < 6000 && ada < 520 * kali; i++) {
     const [x, z] = [-300 + rnd() * 480, -60 + rnd() * 290];
     const h = t.tinggi(x, z);
     const e = t.jarakJalan(x, z);
     if (h < 1.1 || e < 3.2 || dijalanLain(j, j, x, z, 3)) continue;
     if (e > 40 && rnd() < 0.55) continue;
+    // Pantai sudah punya riasannya sendiri.
+    if (z < 34 && x > -150 && x < 150) continue;
     ada++;
     const q = rnd();
     tanam.taruh(h < 3.4 ? (["kelapaA", "kelapaB", "kelapaC"] as const)[Math.floor(q * 3)]! : q < 0.45 ? "rimbunA" : q < 0.75 ? "rimbunB" : "kelapaC", x, h - 0.1, z, rnd() * 6, 0.85 + rnd() * 0.5);

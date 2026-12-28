@@ -26,7 +26,8 @@ export class Rakit {
     this.bagian.push(geo);
     return this;
   }
-  kotak(x: number, y: number, z: number, warna: string, t: Taruh = {}, r = 0.08) { return this.tambah(new RoundedBoxGeometry(x, y, z, 1, Math.min(r, x / 2.1, y / 2.1, z / 2.1)), warna, t); }
+  /** Sudut membulat hanya untuk balok yang cukup besar. Yang tipis dan kecil cukup balok biasa. */
+  kotak(x: number, y: number, z: number, warna: string, t: Taruh = {}, r = 0.08) { return this.tambah(r <= 0.05 ? new THREE.BoxGeometry(x, y, z) : new RoundedBoxGeometry(x, y, z, 1, Math.min(r, x / 2.1, y / 2.1, z / 2.1)), warna, t); }
   bola(r: number, warna: string, t: Taruh = {}, detail = 2) { return this.tambah(new THREE.IcosahedronGeometry(r, Math.max(0, detail - Rakit.kasar)), warna, t); }
   /** Turunkan detail bola untuk HP. */
   static kasar = 0;

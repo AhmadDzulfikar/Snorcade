@@ -15,25 +15,47 @@ Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Ve
 - **Fase 3 Tahap C: Lintasan dan rasa mengemudi.** Arena Tempurung, drift, boost, start cepat, dan halaman `/dev/kart`.
 - **Fase 3 Tahap D: Main sendiri lawan 5 bot.** Posisi, lap, minimap, hasil, dan tiga penghargaan.
 
+- **Balapan v1** ditandai tag `balapan-v1`.
+- **Pulau Tempurung Tahap 1:** ban baru, kart dekat kamera memudar, selisih finish lebih lebar, pinggir lintasan Mini lebih ramai, kamera layar hasil, dan pilihan peta.
+- **Pulau Tempurung Tahap 2:** lintasan 1.200 m dengan ketinggian, dua loncatan wajib, cabang hutan, dua jalan pintas, medan, dan burung camar.
+- **Pulau Tempurung Tahap 3:** kotak bekal, sembilan item, kelapa, ayam, geiser, ombak, jamur pantul, dan bot yang memakai semuanya.
+- **Pulau Tempurung Tahap 4:** bagian Pantai versi final dan satu kart final (buggy pantai). Penilaiannya di `docs/visual/PENILAIAN.md`.
+
 ## Lanjut dari sini
 
-Berhenti di **TUNGGU SAYA** setelah Tahap D. Syafiq main minimal 5 balapan, lalu menjawab tiga pertanyaan: beloknya licin atau kaku, drift-nya enak atau tidak, bot-nya gampang atau susah. Sesuaikan `shared/balap/tuning.ts` dan `TINGKAT_BOT` di `shared/balap/supir.ts`, lalu Tahap E.
+Berhenti di **TUNGGU SAYA** setelah Tahap 4 `PROMPT-PULAU-TEMPURUNG.md`. Syafiq main 3 lap di pulau, lalu ditanya: kecepatannya, loncatannya, item paling seru dan paling menyebalkan, dan gaya gambarnya. Ubah sesuai jawabannya dulu.
 
-Tahap E: balapan berdua dengan 4 bot (satu HP jadi host), autopilot saat terputus, kembali ke tengah balapan setelah refresh.
-Tahap F: Kejar waktu dan bayangan, rekor pribadi, podium 3D, suara mesin dan ban, penonton, dan pemeriksaan performa.
+Setelah itu:
+- Tahap 5: gambar final semua bagian, bemo mini, bak mandi, karakter, bot
+- Tahap 6: jurus, perubahan pulau tiap lap (air naik, ramp sirip), suara, musik
+- Tahap 7: performa, tes, penyetelan
+- Baru lanjut Tahap E dari `PROMPT-BALAPAN.md` (balapan berdua)
 
-Yang sudah jalan tapi masih versi awal: **Balapan berdua belum ada bot lawannya**, dan refresh di tengah balapan berdua dihitung keluar.
+Yang sengaja belum ada sekarang: jurus pembalap, perubahan pulau tiap lap (jalan pasir selalu terbuka, ramp raksasa belum ada), item saat berdua, layar loading, dan suara khas tiap item.
 
-## Angka dari simulasi (`tests/unit/balap.test.ts`, 20 balapan per tingkat)
+## Angka dari simulasi
 
-Rata-rata total waktu bot: Santai sekitar 86 detik, Seru sekitar 78, Ngebut sekitar 70. Pemain simulasi yang cuma menahan gas selesai sekitar 76 detik. Jadi balapannya sedikit lebih singkat dari target 80 sampai 100 detik. Kecepatan maksimal belum kuturunkan karena menunggu Syafiq mencoba.
+60 balapan per tingkat di pulau (`tests/unit/pulau-bot-*.test.ts`): rata-rata total Santai 173 detik, Seru 159, Ngebut 145. Selisih posisi 1 sampai 6 di Seru sekitar 9 detik. Pemimpin di awal lap 3 menang antara 45% dan 65%. Serangan bot ke pemain sekitar 6%, batasnya 40%.
+Jalan pintas menghemat 1 sampai 2 detik, cabang hutan selisih di bawah 1 detik.
+
+Catatan jujur: lap bersih 48 sampai 58 detik terpenuhi untuk kecepatan Santai dan Seru. Mengemudi sempurna dengan drift terus-menerus bisa sekitar 44 detik.
+
+## Performa saat ini (laptop ini, baterai, satu lap penuh)
+
+| | Laptop | Layar ukuran HP |
+|---|---|---|
+| fps | 45 sampai 60 | 48 sampai 60 |
+| Draw call tertinggi | sekitar 360, target 250 | sekitar 210, target 120 |
+| Segitiga tertinggi, termasuk bayangan | sekitar 625 ribu, target 350 ribu | sekitar 188 ribu, target 120 ribu |
+
+Batas draw call dan segitiga **belum tercapai**. Ini dikerjakan di Tahap 7, dan paling baik diukur di HP asli.
 
 ## Menunggu Syafiq
 
-- **Main minimal 5 balapan** lawan bot
+- **Main 3 lap di Pulau Tempurung**, lalu jawab empat pertanyaan
 - `npx wrangler login`, lalu `npm run deploy`. Belum pernah di-deploy
 - Repo GitHub `AhmadDzulfikar/Snorcade` public. Ubah ke private kalau tidak mau spec dan screenshot terlihat orang
-- Disarankan: pindahkan project keluar dari OneDrive
+- Sangat disarankan: pindahkan project keluar dari OneDrive. Proses sinkronisasinya terlihat memakan CPU besar selama pengerjaan, dan membuat laptop lambat
 
 ## Belum dites di HP asli
 
@@ -61,3 +83,10 @@ Rata-rata total waktu bot: Santai sekitar 86 detik, Seru sekitar 78, Ngebut seki
 - **Drift dibuat sedikit lebih longgar** dari angka pertamaku, karena simulasi menunjukkan drift lama tidak menguntungkan.
 - **Waktu finish yang diaku pemain dicocokkan dengan jam server**, dan lap di bawah 17 detik ditolak.
 - **Suara balapan baru seadanya** (klik lampu, boost, benturan). Suara mesin dan ban ada di Tahap F.
+- **Semua gambar pulau dibuat sendiri**, tidak ada asset unduhan, supaya gayanya satu dan tidak menambah ukuran download.
+- **Lama terbang di loncatan ditentukan data lintasan**, bukan kecepatan kart. Jadi hasilnya sama di semua fps dan pemula pasti sampai.
+- **Jalan utama menang di persimpangan**: kart baru pindah ke cabang setelah keluar dari badan jalan utama.
+- **Persentase kemenangan pemimpin dites dengan 60 balapan**, bukan 30, karena 30 sampel hasilnya naik turun terlalu jauh.
+- **Kemampuan bot berubah sedikit tiap lap di pulau**, supaya urutan bisa berganti.
+- **Mode berdua di pulau sementara tanpa item**, sampai itemnya bisa disinkronkan.
+- **Cilok bisa dihindari** dengan drift sekitar 1 detik sebelum kena.

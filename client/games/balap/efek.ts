@@ -10,7 +10,7 @@ export class Efek {
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   constructor(private hemat: boolean) {
-    this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.88 }), MAKS);
+    this.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8 }), MAKS);
     this.mesh.setColorAt(0, new THREE.Color("#fff"));
     this.mesh.frustumCulled = false;
     this.mesh.count = 0;

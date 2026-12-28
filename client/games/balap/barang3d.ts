@@ -35,6 +35,7 @@ export class Barang3D {
   private kelapa: { buah: THREE.Mesh; bayang: THREE.Mesh }[] = [];
   private ayam: THREE.InstancedMesh | null = null;
   private geiser: THREE.Mesh[] = [];
+  private ombak: THREE.Mesh | null = null;
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
   private e = new THREE.Euler();
@@ -71,12 +72,30 @@ export class Barang3D {
       this.geiser.push(semburan);
       this.akar.add(lubang, semburan);
     }
+    if (u.ombak) {
+      const n = 34;
+      const g = new THREE.BufferGeometry();
+      const rona: number[] = [];
+      const ind: number[] = [];
+      for (let i = 0; i < n; i++) {
+        rona.push(0.42, 0.84, 0.8, 0.3, 0.5, 0.88, 0.84, 0.55, 1, 1, 0.97, 0.95, 1, 1, 0.97, 0.9);
+        if (i < n - 1) for (let k = 0; k < 3; k++) { const a = i * 4 + k; ind.push(a, a + 1, a + 4, a + 1, a + 5, a + 4); }
+      }
+      g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 12), 3));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(rona, 4));
+      g.setIndex(ind);
+      this.ombak = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+      this.ombak.frustumCulled = false;
+      this.ombak.renderOrder = 3;
+      this.akar.add(this.ombak);
+    }
     if (u.ayam.length) { this.ayam = new THREE.InstancedMesh(ayam(), this.bahan, u.ayam.length * 7); this.ayam.frustumCulled = false; this.ayam.castShadow = true; this.akar.add(this.ayam); }
   }
 
   perbarui(dt: number, t: number, kart: ReadonlyMap<string, Kart3D>) {
     const { r } = this;
     const b = r.barang!;
+    if (this.ombak) this.gambarOmbak(t);
     b.kotak.forEach((k, i) => {
       const ada = Math.min(1, Math.max(0, (r.waktu - k.lagi) / 0.3));
       const s = k.lagi > r.waktu ? 0 : ada === 1 ? 1 : ada * 1.2;
@@ -171,6 +190,23 @@ export class Barang3D {
     if (this.ayam) this.gambarAyam(t);
   }
 
+  /** Air tipis berbuih yang naik ke jalan. Bentuknya persis sama dengan batas yang memperlambat kart. */
+  private gambarOmbak(t: number) {
+    const u = this.r.data.unsur.ombak!;
+    const j = this.r.jalur;
+    const p = this.ombak!.geometry.attributes.position as THREE.BufferAttribute;
+    let ada = false;
+    const n = p.count / 4;
+    for (let i = 0; i < n; i++) {
+      const s = u.dari + ((u.sampai - u.dari) * i) / (n - 1);
+      const batas = this.r.barang!.ombak(s) ?? -11;
+      if (batas > -8.9) ada = true;
+      const tepi = batas + Math.sin(s * 0.9 + t * 2) * 0.25;
+      [-14, tepi - 1.1, tepi - 0.35, tepi].forEach((d, k) => { const q = j.titik(s, Math.max(-14, d)); p.setXYZ(i * 4 + k, q.x, q.y + (k === 0 ? 0.1 : 0.14), q.z); });
+    }
+    p.needsUpdate = true;
+    this.ombak!.visible = ada;
+  }
   private gambarAyam(t: number) {
     const { r } = this;
     const b = r.barang!;
