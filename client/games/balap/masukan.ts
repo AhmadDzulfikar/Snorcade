@@ -9,6 +9,9 @@ export class Masukan {
   readonly el: HTMLElement;
   lihatBelakang = false;
   onReset: (() => void) | null = null;
+  /** Tombol item ditekan sejak langkah terakhir. */
+  private item = false;
+  readonly tombolItem: HTMLButtonElement;
   private tekan = new Set<string>();
   private belokJari = 0;
   private jari: number | null = null;
@@ -28,7 +31,9 @@ export class Masukan {
       b.addEventListener("contextmenu", (e) => e.preventDefault(), o);
       return b;
     };
-    this.el = h("div", { class: "kontrolBalap", hidden: !this.hp }, kiri,
+    this.tombolItem = h("button", { class: "tombolItem", type: "button", "aria-label": "Pakai item", hidden: true });
+    this.tombolItem.addEventListener("pointerdown", (e) => { e.preventDefault(); this.item = true; }, o);
+    this.el = h("div", { class: "kontrolBalap", hidden: !this.hp }, kiri, this.tombolItem,
       tahan("Rem", "tombolRem", (v) => (this.rem = v)), tahan("Drift", "tombolDrift", (v) => (this.drift = v)));
     kiri.addEventListener("pointerdown", (e) => {
       if (this.jari !== null) return;
@@ -57,7 +62,8 @@ export class Masukan {
     this.el.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false, ...o });
     addEventListener("keydown", (e) => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
-      if (/^(Key[WASDQR]|Arrow|Space)/.test(e.code)) e.preventDefault();
+      if (/^(Key[WASDQRE]|Arrow|Space)/.test(e.code)) e.preventDefault();
+      if (e.code === "KeyE" && !e.repeat) this.item = true;
       if (e.code === "KeyR" && !e.repeat) this.onReset?.();
       this.tekan.add(e.code);
     }, o);
@@ -65,13 +71,17 @@ export class Masukan {
     addEventListener("blur", () => this.lepas(), o);
     document.addEventListener("visibilitychange", () => this.lepas(), o);
   }
+  /** Klik di arena juga memakai item, khusus laptop. */
+  klik() { if (!this.hp) this.item = true; }
   baca(sudahMulai: boolean): Setir {
+    const item = this.item;
+    this.item = false;
     const t = (...k: string[]) => k.some((x) => this.tekan.has(x));
     this.lihatBelakang = t("KeyQ");
     const belok = (t("KeyD", "ArrowRight") ? 1 : 0) - (t("KeyA", "ArrowLeft") ? 1 : 0) || this.belokJari;
     const drift = this.drift || t("Space");
-    if (this.hp) return { gas: sudahMulai && !this.rem ? 1 : 0, rem: this.rem || t("KeyS", "ArrowDown"), belok, drift, otomatis: true };
-    return { gas: t("KeyW", "ArrowUp") ? 1 : 0, rem: t("KeyS", "ArrowDown"), belok, drift };
+    if (this.hp) return { gas: sudahMulai && !this.rem ? 1 : 0, rem: this.rem || t("KeyS", "ArrowDown"), belok, drift, otomatis: true, item };
+    return { gas: t("KeyW", "ArrowUp") ? 1 : 0, rem: t("KeyS", "ArrowDown"), belok, drift, item };
   }
   lepas() { this.tekan.clear(); this.drift = this.rem = false; }
   hancur() { this.putus.abort(); this.el.remove(); }

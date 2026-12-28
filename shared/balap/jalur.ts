@@ -138,11 +138,24 @@ export class Ruas {
   cari(x: number, z: number, dekat: number | null, lebar = 16): { i: number; s: number; d: number; sisa: number } {
     let i = 0;
     let min = Infinity;
-    const [mulai, jumlah] = dekat === null ? [0, this.n] : [dekat - lebar, lebar * 2 + 1];
-    for (let k = 0; k < jumlah; k++) {
-      const j = this.ke(mulai + k);
-      const q = (x - this.x[j]!) ** 2 + (z - this.z[j]!) ** 2;
-      if (q < min) { min = q; i = j; }
+    if (dekat !== null && lebar === 16) {
+      // Kart cuma bergeser sedikit tiap langkah, jadi cukup berjalan ke arah yang makin dekat.
+      i = this.ke(dekat);
+      min = (x - this.x[i]!) ** 2 + (z - this.z[i]!) ** 2;
+      for (const arah of [1, -1]) for (let k = 0; k < lebar; k++) {
+        const j = this.ke(i + arah);
+        const q = (x - this.x[j]!) ** 2 + (z - this.z[j]!) ** 2;
+        if (q >= min) break;
+        min = q;
+        i = j;
+      }
+    } else {
+      const [mulai, jumlah] = dekat === null ? [0, this.n] : [dekat - lebar, lebar * 2 + 1];
+      for (let k = 0; k < jumlah; k++) {
+        const j = this.ke(mulai + k);
+        const q = (x - this.x[j]!) ** 2 + (z - this.z[j]!) ** 2;
+        if (q < min) { min = q; i = j; }
+      }
     }
     const dx = x - this.x[i]!;
     const dz = z - this.z[i]!;
@@ -274,6 +287,7 @@ export class Jalur extends Ruas {
   /** Titik di depan sejauh `jauh` meter, mengikuti cabang yang dipilih. */
   susur(p: { r: number; s: number }, jauh: number, pilihan: ReadonlySet<number>): { ruas: Ruas; s: number } {
     let { r, s } = p;
+    if (r === 0 && pilihan.size === 0) return { ruas: this, s: (s + jauh) % this.panjang };
     let sisa = jauh;
     for (let k = 0; k < 4; k++) {
       if (r === 0) {

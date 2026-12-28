@@ -11,7 +11,7 @@ export const DAFTAR: Partial<Record<string, MachineDefinition>> = {
     howTo: [
       { image: CARA[0]!, text: "Belok: A dan D, atau geser jempol kiri" },
       { image: CARA[1]!, text: "Tahan Space atau Drift di tikungan, lepas buat ngebut" },
-      { image: CARA[2]!, text: "Tiga lap, yang duluan finish menang" },
+      { image: CARA[2]!, text: "Ambil kotak bekal, pakai isinya dengan E atau tombolnya" },
     ],
     label: { berdua: "Balapan berdua", sendiri: "Main sendiri" },
     opsi: [

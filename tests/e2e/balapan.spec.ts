@@ -17,11 +17,12 @@ test.describe("balapan", () => {
   test.use({ viewport: { width: 760, height: 400 }, deviceScaleFactor: 1 });
 
   test("main sendiri lawan 5 bot sampai hasil, main lagi, lalu balik ke lobby di tempat yang sama", async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90_000);
     const masalah: string[] = [];
     page.on("pageerror", (e) => masalah.push(e.message));
     await kePasangMesin(page, kode());
     await page.getByRole("button", { name: /^Main/ }).click();
+    await page.getByRole("button", { name: "Pulau Tempurung" }).click();
     await page.getByRole("button", { name: "Santai" }).click();
     await page.getByRole("button", { name: "Main sendiri" }).click();
     await page.waitForFunction(() => window.__balap);
@@ -32,7 +33,7 @@ test.describe("balapan", () => {
     await expect(page.locator(".panel")).toHaveCount(0);
     await page.waitForFunction(() => window.__balap!.r.waktu > 1);
     await page.evaluate(() => { window.__balap!.cepat = 8; });
-    await expect(page.locator(".hasilBalap tbody tr")).toHaveCount(6, { timeout: 30_000 });
+    await expect(page.locator(".hasilBalap tbody tr")).toHaveCount(6, { timeout: 45_000 });
     await expect(page.locator(".hasilBalap .kita")).toContainText("Ayam");
     await page.getByRole("button", { name: "Main lagi" }).click();
     await expect(page.locator(".posisiBalap")).toContainText("/ 6");
@@ -43,6 +44,20 @@ test.describe("balapan", () => {
     expect(masalah).toEqual([]);
   });
 
+  test("Tempurung Mini masih bisa dimainkan seperti sebelumnya, tanpa item", async ({ page }) => {
+    test.setTimeout(60_000);
+    await kePasangMesin(page, kode());
+    await page.getByRole("button", { name: /^Main/ }).click();
+    await page.getByRole("button", { name: "Tempurung Mini" }).click();
+    await page.getByRole("button", { name: "Main sendiri" }).click();
+    await page.waitForFunction(() => window.__balap);
+    await page.evaluate(() => { window.__balap!.otomatis = true; });
+    await expect(page.locator(".slotItem")).toBeHidden();
+    await page.waitForFunction(() => window.__balap!.r.waktu > 1);
+    await page.evaluate(() => { window.__balap!.cepat = 8; });
+    await expect(page.locator(".hasilBalap tbody tr")).toHaveCount(6, { timeout: 30_000 });
+  });
+
   test("berdua dengan npm run bot: dua koin, balapan sampai finish, dan skor bertambah", async ({ page, baseURL }) => {
     test.setTimeout(150_000);
     const room = kode();
@@ -50,6 +65,7 @@ test.describe("balapan", () => {
     const bot: ChildProcess = spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/bot.ts", `${baseURL}/?room=${room}`]);
     try {
       await page.getByRole("button", { name: /^Main/ }).click();
+      await page.getByRole("button", { name: "Tempurung Mini" }).click();
       await page.getByRole("button", { name: "Balapan berdua" }).click({ timeout: 20_000 });
       await expect(page.locator(".lubang img")).toHaveCount(2, { timeout: 25_000 });
       await page.waitForFunction(() => window.__balap, null, { timeout: 15_000 });
@@ -67,7 +83,7 @@ test.describe("balapan", () => {
   });
 
   test("buka dan tutup balapan 20 kali tanpa memori atau WebGL context yang menumpuk", async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     const peringatan: string[] = [];
     page.on("console", (m) => /too many active webgl/i.test(m.text()) && peringatan.push(m.text()));
     await kePasangMesin(page, kode());

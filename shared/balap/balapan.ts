@@ -1,5 +1,7 @@
 import { Jalur, selisihSudut } from "./jalur";
 import { beriBoost, DT, type Kart, kartBaru, type Kejadian, laju, langkahKart, type Setir } from "./kart";
+import { Barang } from "./barang";
+import type { Item } from "./itemTable";
 import type { DataLintasan } from "./lintasan";
 import { type Sifat, Supir, type Tetangga, type Tingkat } from "./supir";
 
@@ -27,6 +29,14 @@ export interface Peserta {
   gasSejak: number | null;
   sudahStart: boolean;
   kejadian: Kejadian[];
+  /** Item yang dibawa, paling banyak dua. */
+  slot: Item[];
+  undian: number;
+  undianItem: Item | null;
+  sejakItem: number;
+  tudung: number;
+  sambal: number;
+  kena: number;
 }
 export interface BahanPeserta { id: string; nama: string; manusia: boolean; lokal: boolean; sifat?: Sifat; tingkat?: Tingkat; rnd?: () => number; bentuk?: number }
 export const DIAM: Setir = { gas: 0, rem: false, belok: 0, drift: false };
@@ -38,9 +48,15 @@ export class Balapan {
   /** Detik sejak lampu start. Negatif berarti masih hitung mundur. */
   waktu: number;
   private readonly ruas: number;
+  /** Item dan rintangan. null di lintasan tanpa kotak bekal. */
+  readonly barang: Barang | null;
+  private static jalurJadi = new WeakMap<DataLintasan, Jalur>();
+  private hitungan = 0;
 
-  constructor(readonly data: DataLintasan, bahan: readonly BahanPeserta[], hitungMundur = 3) {
-    this.jalur = new Jalur(data);
+  constructor(readonly data: DataLintasan, bahan: readonly BahanPeserta[], hitungMundur = 3, seed = 1) {
+    // Bentuk lintasan mahal dihitung, jadi dipakai ulang antar balapan.
+    this.jalur = Balapan.jalurJadi.get(data) ?? new Jalur(data);
+    Balapan.jalurJadi.set(data, this.jalur);
     this.ruas = this.jalur.panjang / data.cekpoin;
     this.waktu = -hitungMundur;
     this.peserta = bahan.map((b, i) => {
@@ -48,9 +64,10 @@ export class Balapan {
       const kart = kartBaru(this.jalur, this.jalur.panjang - 5 - i * 3.4, (i % 2 ? 1 : -1) * data.setengah * 0.45);
       return {
         id: b.id, nama: b.nama, manusia: b.manusia, lokal: b.lokal, sifat: b.sifat ?? null, kart, supir: new Supir(b.sifat, b.tingkat, b.rnd, b.bentuk),
-        cek: 0, lapMulai: 0, lap: [], total: null, perkiraan: false, posisi: i + 1, driftKini: 0, driftTerlama: 0, menyalip: 0, terbalik: 0, gasSejak: null, sudahStart: false, kejadian: [],
+        cek: 0, lapMulai: 0, lap: [], total: null, perkiraan: false, posisi: i + 1, driftKini: 0, driftTerlama: 0, menyalip: 0, terbalik: 0, gasSejak: null, sudahStart: false, kejadian: [], slot: [], undian: 0, undianItem: null, sejakItem: 0, tudung: 0, sambal: 0, kena: 0,
       };
     });
+    this.barang = data.kotak.length ? new Barang(this, seed) : null;
   }
 
   /** Jarak tempuh dari garis start, dipakai untuk urutan. */
@@ -77,16 +94,17 @@ export class Balapan {
       const k = p.kart;
       let i = p.total === null ? setir.get(p.id) : undefined;
       if (!i) {
-        const kejar = acuan === null || p.manusia ? 0 : (acuan - this.tempuh(p)) / 25;
+        const kejar = acuan === null || p.manusia || this.barang ? 0 : (acuan - this.tempuh(p)) / 25;
         p.supir.pilihRute(jalur, this.lapKe(p), this.terbuka);
-        i = p.supir.putuskan(k, jalur, DT, this.tetangga(p), kejar, this.lapKe(p) === this.data.lap);
+        i = p.supir.putuskan(k, jalur, DT, this.tetangga(p), kejar, this.lapKe(p) === this.data.lap, this.barang ? this.incar(p) : null);
         if (this.waktu < (p.sifat?.reaksi ?? 0.25) && !p.manusia) i = DIAM;
         else if (p.total !== null) i = { ...i, gas: Math.min(i.gas, 0.6) };
       }
       if (this.waktu < 0) { this.siapStart(p, i); continue; }
       if (!p.sudahStart) this.start(p, i);
       k.tempel = this.menempel(p) ? k.tempel + DT : 0;
-      langkahKart(k, i, jalur, p.kejadian);
+      langkahKart(k, i, jalur, p.kejadian, this.barang?.medan(p) ?? null);
+      if (i.item) this.barang?.pakai(p, i.rem);
       p.driftKini = k.drift !== 0 ? p.driftKini + DT : 0;
       p.driftTerlama = Math.max(p.driftTerlama, p.driftKini);
       const v = Math.hypot(k.vx, k.vz);
@@ -95,6 +113,10 @@ export class Balapan {
       p.terbalik = mundur ? p.terbalik + DT : 0;
     }
     this.senggol();
+    if (this.barang) {
+      this.barang.langkah();
+      if (++this.hitungan % 14 === 0) for (const p of this.peserta) if (!p.manusia && p.lokal) this.barang.putuskanBot(p, p.supir.tingkat);
+    }
     for (const p of this.peserta) this.cekpoin(p);
     this.urutkan();
   }
@@ -126,12 +148,37 @@ export class Balapan {
       if (q === p) continue;
       let jarak = (((q.kart.di.maju - p.kart.di.maju) % panjang) + panjang) % panjang;
       if (jarak > panjang / 2) jarak -= panjang;
-      if (Math.abs(jarak) < 18 && q.kart.di.r === p.kart.di.r) hasil.push({ kart: q.kart, jarak });
+      if (Math.abs(jarak) < 18 && q.kart.di.r === p.kart.di.r) hasil.push({ d: q.kart.di.d, v: laju(q.kart), jarak });
+    }
+    if (this.barang && p.supir.tingkat > 0) for (const o of this.barang.benda) {
+      if ((o.jenis !== "boba" && o.jenis !== "kerupuk") || o.r !== p.kart.di.r) continue;
+      const jarak = o.s - p.kart.di.s;
+      if (jarak > 2 && jarak < 26) hasil.push({ d: o.d, v: 0, jarak, benda: true });
     }
     return hasil;
   }
+  /** Kotak bekal terdekat di depan, kalau masih ada slot kosong. */
+  private incar(p: Peserta): number | null {
+    if (p.slot.length + (p.undianItem ? 1 : 0) >= 2) return null;
+    let d: number | null = null;
+    let min = Infinity;
+    for (const o of this.barang!.kotak) {
+      const jarak = o.s - p.kart.di.s;
+      if (o.r !== p.kart.di.r || jarak < 1 || jarak > 34 || o.lagi > this.waktu + jarak / 26) continue;
+      const nilai = Math.abs(o.d - p.kart.di.d);
+      if (nilai < min) { min = nilai; d = o.d; }
+    }
+    return d;
+  }
   private menempel(p: Peserta) {
-    return laju(p.kart) > 10 && this.tetangga(p).some((t) => t.jarak > 1.6 && t.kart.di.r === p.kart.di.r && t.jarak < this.jalur.T.tempelJarak && Math.abs(t.kart.di.d - p.kart.di.d) < 1.5 && Math.abs(selisihSudut(t.kart.arah, p.kart.arah)) < 0.6);
+    const k = p.kart;
+    if (laju(k) <= 10) return false;
+    return this.peserta.some((q) => {
+      if (q === p || q.kart.di.r !== k.di.r || Math.abs(q.kart.di.d - k.di.d) >= 1.5) return false;
+      const { panjang } = this.jalur;
+      const jarak = (((q.kart.di.s - k.di.s) % panjang) + panjang) % panjang;
+      return jarak > 1.6 && jarak < this.jalur.T.tempelJarak && Math.abs(selisihSudut(q.kart.arah, k.arah)) < 0.6;
+    });
   }
 
   /** Senggolan ringan. Dua kart manusia saling tembus, dan hanya kart lokal yang digeser. */

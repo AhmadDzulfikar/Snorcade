@@ -46,6 +46,13 @@ export interface DataLintasan {
   boost: readonly AreaBoost[];
   /** Baris kotak bekal, dalam meter dari start. Kosong berarti tanpa item. */
   kotak: readonly { ruas: string; di: number; geser: readonly number[] }[];
+  /** Rintangan yang mengikuti waktu balapan, semuanya di ruas utama. */
+  unsur: {
+    geiser: readonly { di: number; geser: number }[];
+    kelapa: readonly { di: number; geser: number }[];
+    ayam: readonly { di: number; tiap: number }[];
+    ombak: { dari: number; sampai: number; tiap: number; jauh: number } | null;
+  };
   /** Permukaan air. Di bawah ini kart diangkat burung camar. */
   air: number;
   /** Lap di bawah ini tidak mungkin, dipakai server untuk menolak waktu palsu. */
@@ -83,6 +90,7 @@ export const MINI: DataLintasan = {
   lompat: [],
   boost: [{ di: 26, geser: 0, panjang: 7 }, { di: 229, geser: 1.6, panjang: 7 }, { di: 317.5, geser: 0, panjang: 7 }],
   kotak: [],
+  unsur: { geiser: [], kelapa: [], ayam: [], ombak: null },
   air: -100,
   lapMin: 17_000,
 };
@@ -128,9 +136,9 @@ export const PULAU: DataLintasan = {
     // Pintas 1: menyeberang pasir yang terbuka waktu laut surut. Tanpa pagar.
     { id: "pasir", nama: "Jalan pasir", jenis: "pintas", bagian: "pasirBasah", titik: [[92, 1, 2.1, 3], [114, 14, 1.2, 3], [127, 38, 0.7, 3], [133, 66, 0.7, 3], [138, 94, 0.8, 3], [145, 122, 1.8, 3], [150, 147, 3, 3]], boost: [{ di: 48, geser: 0, panjang: 6 }, { di: 104, geser: 0, panjang: 6 }] },
     // Cabang hutan kiri: lebih lega, dilontarkan jamur ke atas akar raksasa.
-    { id: "akar", nama: "Jalur akar", jenis: "setara", bagian: "akar", titik: [[112, 163, 5.6, 5], [94, 172, 7.5, 5], [77, 190, 9, 5], [55, 201, 11.5, 5], [32, 194, 13.5, 5], [12, 178, 15, 5]], lompat: [{ di: 34, celah: 6, vy: 7.8, naik: 0.3, jamur: true }] },
+    { id: "akar", nama: "Jalur akar", jenis: "setara", bagian: "akar", titik: [[112, 163, 5.6, 5], [94, 172, 7.5, 5], [77, 194, 9, 5], [55, 207, 11.5, 5], [31, 198, 13.5, 5], [12, 178, 15, 5]], lompat: [{ di: 34, celah: 6, vy: 7.8, naik: 0.3, jamur: true }] },
     // Pintas 2: gang sempit dan becek di antara rumah.
-    { id: "gang", nama: "Gang jemuran", jenis: "pintas", bagian: "gang", titik: [[-212, 173, 5.6, 3], [-227, 165, 5.2, 3, "gang"], [-235, 150, 5, 3, "becek"], [-233, 134, 4.8, 3, "gang"], [-223, 118, 4.6, 3], [-208, 98, 4.4, 3]], boost: [{ di: 40, geser: 0, panjang: 6 }, { di: 74, geser: 0, panjang: 5 }] },
+    { id: "gang", nama: "Gang jemuran", jenis: "pintas", bagian: "gang", titik: [[-212, 173, 5.6, 3], [-227, 165, 5.2, 3, "gang"], [-235, 150, 5, 2.8, "becek"], [-233, 134, 4.8, 2.8], [-223, 118, 4.6, 2.8, "gang"], [-208, 98, 4.4, 3]] },
   ],
   lompat: [
     // Dari dermaga ke dermaga
@@ -149,12 +157,20 @@ export const PULAU: DataLintasan = {
     { ruas: "", di: 731, geser: [-3.6, -1.2, 1.2, 3.6] },
     { ruas: "", di: 1044, geser: [-3.6, -1.2, 1.2, 3.6] },
   ],
+  unsur: {
+    geiser: [{ di: 560, geser: -2.5 }, { di: 750, geser: 2.5 }, { di: 1050, geser: -2 }],
+    kelapa: [{ di: 47, geser: -3 }, { di: 82, geser: 2.5 }, { di: 1008, geser: 3 }, { di: 1082, geser: -3 }],
+    ayam: [{ di: 838, tiap: 21 }],
+    ombak: { dari: 86, sampai: 146, tiap: 9, jauh: 7.5 },
+  },
   air: 0,
   lapMin: 36_000,
 };
 /** Urutan peta di waiting room. Nomor pilihannya: peta + 2 x tingkat bot. */
 export const PETA = [{ nama: "Pulau Tempurung", ket: "Loncat, cabang, item" }, { nama: "Tempurung Mini", ket: "Main cepat" }] as const;
 export const DATA_PETA = [PULAU, MINI] as const;
+/** Versi tanpa item dan rintangan. Dipakai mode berdua sampai itemnya bisa disinkronkan. */
+export const PETA_BERDUA: readonly DataLintasan[] = DATA_PETA.map((d) => ({ ...d, kotak: [], unsur: { geiser: [], kelapa: [], ayam: [], ombak: null } }));
 export const bacaOpsi = (n: number) => ({ peta: (n % 2) as 0 | 1, tingkat: (Math.floor(n / 2) % 3) as 0 | 1 | 2 });
 export const NAMA_TINGKAT = ["Santai", "Seru", "Ngebut"] as const;
 /** Delapan warna kart. Nomor dan benderanya ikut warna ini. */

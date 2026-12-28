@@ -74,7 +74,8 @@ export const TUNING_PULAU: Tuning = {
   driftMin: 12,
   driftPutar: 0.62,
   driftAtur: 0.5,
-  tempelJarak: 12,
+  tempelJarak: 15,
+  tempelTambah: 0.07,
   boostArea: 1.22,
   boostAreaLama: 0.8,
 };

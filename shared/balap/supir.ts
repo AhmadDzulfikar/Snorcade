@@ -46,12 +46,14 @@ const NETRAL: Sifat = { id: "netral", nama: "Autopilot", hewan: "", warna: "", t
  * sisanya tertinggal wajar, jadi barisan finish tidak menumpuk.
  */
 const SEBARAN = [[1, 0.985, 0.955, 0.915, 0.88], [1, 0.992, 0.975, 0.925, 0.895], [1, 0.997, 0.988, 0.965, 0.945]] as const;
-export function bentukBot(seed: number, tingkat: Tingkat): number[] {
+/** Di pulau, item sudah mengacak urutan, jadi selisih bakatnya dibuat lebih kecil. */
+const SEBARAN_ITEM = [[1, 0.996, 0.99, 0.98, 0.968], [1, 0.997, 0.992, 0.979, 0.963], [1, 0.998, 0.993, 0.982, 0.968]] as const;
+export function bentukBot(seed: number, tingkat: Tingkat, item = false): number[] {
   const rnd = acakDari(seed ^ 0x5bd1e995);
-  return [...SEBARAN[tingkat]].map((v) => [rnd(), v] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  return [...(item ? SEBARAN_ITEM : SEBARAN)[tingkat]].map((v) => [rnd(), v] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
 }
 
-export interface Tetangga { kart: Kart; /** Jarak di depan (positif) atau di belakang (negatif). */ jarak: number }
+export interface Tetangga { d: number; v: number; /** Jarak di depan (positif) atau di belakang (negatif). */ jarak: number; /** Benda jebakan, dihindari lebih awal. */ benda?: boolean }
 
 export class Supir {
   private geser = 0;
@@ -63,13 +65,14 @@ export class Supir {
   /** Cabang yang dipilih untuk lap ini. */
   rute: ReadonlySet<number> = new Set();
   private lapRute = -1;
+  private semangat = 1;
 
-  constructor(readonly sifat: Sifat = NETRAL, private tingkat: Tingkat = 1, private rnd: () => number = Math.random, private bentuk = 1) {
+  constructor(readonly sifat: Sifat = NETRAL, readonly tingkat: Tingkat = 1, private rnd: () => number = Math.random, private bentuk = 1) {
     this.fase = rnd() * 100;
   }
 
   /** `kejar` dari -1 (di depan pemain) sampai 1 (jauh di belakang pemain). */
-  putuskan(k: Kart, j: Jalur, dt: number, tetangga: readonly Tetangga[], kejar: number, lapAkhir: boolean): Setir {
+  putuskan(k: Kart, j: Jalur, dt: number, tetangga: readonly Tetangga[], kejar: number, lapAkhir: boolean, /** Geser kotak bekal yang diincar. */ incar: number | null = null): Setir {
     const s = this.sifat;
     const T = j.T;
     const t = TINGKAT_BOT[this.tingkat];
@@ -84,17 +87,18 @@ export class Supir {
     // Pilih sisi: hindari yang di depan, dan kadang tutup jalan yang di belakang.
     let sasaran = 0;
     for (const n of tetangga) {
-      const beda = n.kart.di.d - k.di.d;
-      const dekat = v - laju(n.kart);
-      if (n.jarak > 0 && n.jarak < 4 + v * 0.45 && Math.abs(beda) < 2.3 && dekat > -1.5) {
+      const beda = n.d - k.di.d;
+      const dekat = v - n.v;
+      if (n.jarak > 0 && n.jarak < (n.benda ? 26 : 4 + v * 0.45) && Math.abs(beda) < (n.benda ? 3 : 2.3) && dekat > -1.5) {
         // Ke sisi yang lebih kosong.
-        const kanan = lebar - 1 - n.kart.di.d;
-        const kiri = n.kart.di.d + lebar - 1;
-        sasaran = n.kart.di.d + (kanan > kiri ? 2.5 : -2.5) - garisKini;
+        const kanan = lebar - 1 - n.d;
+        const kiri = n.d + lebar - 1;
+        sasaran = n.d + (kanan > kiri ? 2.5 : -2.5) - garisKini;
       } else if (s.tutup && n.jarak < -1.5 && n.jarak > -8 && Math.abs(beda) < 4) {
-        sasaran = (n.kart.di.d - garisKini) * 0.55 * s.tutup;
+        sasaran = (n.d - garisKini) * 0.55 * s.tutup;
       }
     }
+    if (sasaran === 0 && incar !== null) sasaran = incar - garisKini;
     this.geser += Math.min(3.2 * dt, Math.max(-3.2 * dt, sasaran - this.geser));
 
     const lihat = 4.5 + v * 0.4;
@@ -115,7 +119,7 @@ export class Supir {
     // Kecepatan aman di titik terdekat ke depan.
     let aman = Infinity;
     for (let m = 1; m < 12; m += 2) { const q = j.susur(pos, m, this.rute); aman = Math.min(aman, q.ruas.aman[q.ruas.indeks(q.s)]!); }
-    aman *= s.tikung * t.tikung * (0.5 + this.bentuk / 2) * (k.drift !== 0 ? 1.18 : 1) * (this.lengah > 0 ? 1.12 : 1);
+    aman *= s.tikung * t.tikung * (0.5 + (this.bentuk * this.semangat) / 2) * (k.drift !== 0 ? 1.18 : 1) * (this.lengah > 0 ? 1.12 : 1);
 
     // Drift di tikungan yang cukup panjang. Diputuskan sekali per tikungan.
     let tajam = 0;
@@ -129,7 +133,7 @@ export class Supir {
     else if (k.drift !== 0 && (sudut * k.drift < -0.22 || (Math.abs(tajam) < 1 / (45 * skala) && tingkatDrift(k, j) > 0) || Math.abs(k.di.d) > lebar + 0.6)) { this.drift = false; this.mauDrift = false; }
     else if (k.drift === 0 && v < T.driftMin) this.drift = false;
 
-    const gasLurus = Math.min(1, s.lurus * t.gas * this.bentuk * (1 + t.kejar * Math.max(-1, Math.min(1, kejar))) + (lapAkhir ? s.akhir : 0));
+    const gasLurus = Math.min(1, s.lurus * t.gas * this.bentuk * this.semangat * (1 + t.kejar * Math.max(-1, Math.min(1, kejar))) + (lapAkhir ? s.akhir : 0));
     const lebih = v - aman;
     return {
       gas: lebih > 0.4 ? 0 : gasLurus,
@@ -142,6 +146,8 @@ export class Supir {
   pilihRute(j: Jalur, lap: number, buka: (id: string) => boolean) {
     if (lap === this.lapRute) return;
     this.lapRute = lap;
+    // Semangat naik turun tiap lap, jadi yang memimpin belum tentu menang.
+    if (j.data.kotak.length) this.semangat = 1 + (this.rnd() - 0.5) * [0.15, 0.17, 0.165][this.tingkat]!;
     const berani = [0.12, 0.3, 0.6][this.tingkat]! + (this.sifat.tikung - 1) * 1.5;
     this.rute = new Set(j.cabang.filter((c) => { const r = this.rnd(); return buka(c.id) && r < (c.jenis === "setara" ? 0.5 : berani); }).map((c) => c.ruas.nomor));
   }

@@ -6,7 +6,7 @@ const jalan = `<rect width="150" height="100" rx="16" fill="${C.mint}"/>`;
 export const CARA = [
   dataUrl({ w: 150, h: 100, isi: `${jalan}<path d="M75 104V-4" stroke="${C.karpet}" stroke-width="62"/>${kart(75, 58, 0)}${lin("M34 50H14M22 41L13 50L22 59M116 50H136M128 41L137 50L128 59", 5)}` }),
   dataUrl({ w: 150, h: 100, isi: `${jalan}<path d="M34 110Q34 34 120 30H160" fill="none" stroke="${C.karpet}" stroke-width="46"/>${kart(66, 50, 62)}${[[40, 74, 6], [32, 86, 8], [48, 66, 4]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.krem}" ${garis}/>`).join("")}${bentuk("M42 56l-12 4l5 -9l-9 -5l11 -2z", C.kunyit)}` }),
-  dataUrl({ w: 150, h: 100, isi: `${jalan}${lin("M52 92V12", 7)}${bentuk("M52 14Q74 4 92 14T130 14V60Q110 68 92 60T52 60z", C.susu)}${[0, 1, 2, 3].flatMap((i) => [0, 1].map((j) => `<rect x="${56 + i * 18}" y="${18 + j * 20 + (i % 2) * 10}" width="16" height="10" fill="${C.tinta}"/>`)).join("")}` }),
+  dataUrl({ w: 150, h: 100, isi: `${jalan}<path d="M-4 60H154" stroke="${C.karpet}" stroke-width="58"/>${kart(38, 62, 90)}<g transform="translate(104 56) rotate(-6)">${kotak(-24, -4, 48, 24, 7, C.tomat)}${kotak(-23, -18, 46, 18, 6, C.krem)}${kotak(-24, -31, 48, 16, 6, C.kunyit)}${lin("M-10 -31q10 -14 20 0", 4)}${oval(-8, -9, 3, 3, C.tinta, false)}${oval(8, -9, 3, 3, C.tinta, false)}</g>` }),
 ];
 
 const langit = `<rect width="220" height="120" fill="#FBD9A6"/>`;

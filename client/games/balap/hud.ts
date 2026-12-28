@@ -1,6 +1,8 @@
 import type { Balapan, Peserta } from "../../../shared/balap/balapan";
 import type { Jalur, Ruas } from "../../../shared/balap/jalur";
+import { INFO_ITEM, type Item } from "../../../shared/balap/itemTable";
 import { h } from "../../ui/dom";
+import { ikonAwas, ikonItem } from "./ikonItem";
 
 export function waktuTeks(ms: number): string {
   const m = Math.floor(ms / 60_000);
@@ -24,6 +26,9 @@ export class HudBalap {
   private balik = h("div", { class: "salahArah", hidden: true }, "Salah arah!");
   private nama = h("div", { class: "namaDia", hidden: true }, h("i", {}), h("span", {}));
   private titik = new Map<string, SVGElement>();
+  private slot = h("div", { class: "slotItem", hidden: true }, h("div", {}), h("div", {}));
+  private awas = h("div", { class: "awasItem", hidden: true }, h("img", { alt: "Awas, ada yang mengejar" }));
+  private isiSlot = "";
   private laju = h("div", { class: "lajuBalap", hidden: true }, h("b", {}, "0"), " km/jam");
   private kabarTimer = 0;
   private lampuTadi = -1;
@@ -51,7 +56,7 @@ export class HudBalap {
     this.el = h("div", { class: "hudBalap" },
       h("div", { class: "posisiBalap" }, this.posisi, this.jumlah),
       h("div", { class: "lapBalap" }, h("div", {}, "Lap ", this.lap), this.waktu, this.terbaik),
-      peta as unknown as HTMLElement, this.barisLampu, this.kabar, this.balik, this.nama, this.laju);
+      peta as unknown as HTMLElement, this.barisLampu, this.kabar, this.balik, this.nama, this.laju, this.slot, this.awas);
   }
 
   perbarui(r: Balapan, aku: Peserta, laju: number | null) {
@@ -64,6 +69,25 @@ export class HudBalap {
     if (laju !== null) tulis(this.laju.firstElementChild as HTMLElement, String(laju));
     this.balik.hidden = aku.terbalik < 1;
     for (const p of r.peserta) this.titik.get(p.id)?.setAttribute("transform", `translate(${p.kart.x.toFixed(1)} ${p.kart.z.toFixed(1)})`);
+  }
+  /** Dua slot item. `undian` menampilkan gambar yang berganti cepat. */
+  aturSlot(isi: readonly Item[], undian: Item | null, hp: HTMLButtonElement | null) {
+    this.slot.hidden = false;
+    const kunci = `${isi.join()}|${undian ?? ""}`;
+    if (kunci === this.isiSlot) return;
+    this.isiSlot = kunci;
+    [0, 1].forEach((i) => {
+      const el = this.slot.children[i]!;
+      const acak = isi[i] === undefined && i === isi.length && undian;
+      const gambar = isi[i] ?? (acak ? undian : null);
+      el.className = acak ? "undi" : gambar ? "isi" : "";
+      el.replaceChildren(...(gambar ? [h("img", { src: ikonItem(gambar), alt: INFO_ITEM[gambar].nama })] : []));
+    });
+    if (hp) { hp.hidden = isi.length === 0; if (isi[0]) hp.replaceChildren(h("img", { src: ikonItem(isi[0]), alt: "" })); }
+  }
+  aturAwas(oleh: "klepon" | "cilok" | null) {
+    this.awas.hidden = oleh === null;
+    if (oleh) { const g = this.awas.firstElementChild as HTMLImageElement; const s = ikonAwas(oleh); if (g.src !== s) g.src = s; }
   }
   /** 0 sampai 3 lampu merah, 4 berarti hijau. Mengembalikan true kalau berubah. */
   aturLampu(n: number): boolean {
