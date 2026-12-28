@@ -15,7 +15,7 @@ export const DAFTAR: Partial<Record<string, MachineDefinition>> = {
     ],
     label: { berdua: "Balapan berdua", sendiri: "Main sendiri" },
     opsi: [
-      { judul: "Peta", awal: 1, pilihan: PETA.map((p, i) => ({ nama: p.nama, gambar: GAMBAR_PETA[i]!, ket: p.ket, mati: i === 0 })) },
+      { judul: "Peta", awal: 0, pilihan: PETA.map((p, i) => ({ nama: p.nama, gambar: GAMBAR_PETA[i]!, ket: p.ket })) },
       { judul: "Bot lawan", awal: 1, pilihan: NAMA_TINGKAT.map((nama) => ({ nama })) },
     ],
     bawaan: { judul: "Warna kart", warna: WARNA_KART },

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Balapan, type BahanPeserta } from "../../shared/balap/balapan";
 import { Jalur } from "../../shared/balap/jalur";
 import { DT, kartBaru, laju, langkahKart, type Setir } from "../../shared/balap/kart";
-import { ARENA } from "../../shared/balap/lintasan";
+import { MINI } from "../../shared/balap/lintasan";
 import { acakDari, LAWAN, type Tingkat } from "../../shared/balap/supir";
 import { TUNING } from "../../shared/balap/tuning";
 
@@ -10,12 +10,12 @@ const GAS: Setir = { gas: 1, rem: false, belok: 0, drift: false };
 const bots = (tingkat: Tingkat, seed: number): BahanPeserta[] => LAWAN.map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat, rnd: acakDari(seed * 97 + i) }));
 
 describe("lintasan", () => {
-  const j = new Jalur(ARENA);
+  const j = new Jalur(MINI);
   it("ukurannya sesuai rencana dan ruas yang berbeda tidak bertabrakan", () => {
     expect(j.panjang).toBeGreaterThan(400);
     expect(j.panjang).toBeLessThan(450);
     for (let a = 0; a < j.n; a += 2) for (let b = a + 36; b < j.n && b - a < j.n - 36; b += 2)
-      expect(Math.hypot(j.x[a]! - j.x[b]!, j.z[a]! - j.z[b]!)).toBeGreaterThan(ARENA.tembok * 2 + 1.5);
+      expect(Math.hypot(j.x[a]! - j.x[b]!, j.z[a]! - j.z[b]!)).toBeGreaterThan(MINI.tembok * 2 + 1.5);
   });
   it("proyeksi dan titik saling cocok", () => {
     for (let s = 0; s < j.panjang; s += 7.3) for (const d of [-4, 0, 3]) {
@@ -28,7 +28,7 @@ describe("lintasan", () => {
 });
 
 describe("rasa mengemudi", () => {
-  const j = new Jalur(ARENA);
+  const j = new Jalur(MINI);
   it("mencapai 90% kecepatan maksimal dalam 2,2 detik", () => {
     const k = kartBaru(j, 2, 3.2);
     for (let t = 0; t < TUNING.waktu90; t += DT) langkahKart(k, GAS, j);
@@ -55,7 +55,7 @@ describe("rasa mengemudi", () => {
     let min = Infinity;
     for (let i = 0; i < 90; i++) { langkahKart(k, GAS, j); min = Math.min(min, Math.hypot(k.vx, k.vz)); }
     expect(min).toBeGreaterThan(4);
-    expect(Math.abs(k.di.d)).toBeLessThanOrEqual(ARENA.tembok - 0.85);
+    expect(Math.abs(k.di.d)).toBeLessThanOrEqual(MINI.tembok - 0.85);
     expect(Math.cos(k.arah) * j.tx[k.di.i]! + Math.sin(k.arah) * j.tz[k.di.i]!).toBeGreaterThan(0.7);
   });
   it("drift 0,7 dan 1,5 detik memberi boost kecil dan besar", () => {
@@ -72,7 +72,7 @@ describe("rasa mengemudi", () => {
 
 describe("start cepat", () => {
   const coba = (tekanDi: number, otomatis: boolean) => {
-    const r = new Balapan(ARENA, [{ id: "a", nama: "A", manusia: true, lokal: true }], 1);
+    const r = new Balapan(MINI, [{ id: "a", nama: "A", manusia: true, lokal: true }], 1);
     let boost = false;
     let selip = false;
     while (r.waktu < 1) {
@@ -92,7 +92,7 @@ describe("start cepat", () => {
 
 describe("aturan lap", () => {
   it("mundur melewati garis start atau memotong jalan tidak menambah lap", () => {
-    const r = new Balapan(ARENA, [{ id: "a", nama: "A", manusia: true, lokal: true }], 0);
+    const r = new Balapan(MINI, [{ id: "a", nama: "A", manusia: true, lokal: true }], 0);
     const p = r.peserta[0]!;
     const taruh = (s: number) => { const t = r.jalur.titik(s, 0); Object.assign(p.kart, { x: t.x, z: t.z, arah: t.arah, vx: 0, vz: 0 }); p.kart.di = r.jalur.proyeksi(t.x, t.z); r.langkah(new Map([["a", { ...GAS, gas: 0 }]])); };
     const L = r.jalur.panjang;
@@ -112,7 +112,7 @@ describe("bot", () => {
       const semua: number[] = [];
       const menang: Record<string, number> = {};
       for (let u = 0; u < 20; u++) {
-        const r = new Balapan(ARENA, bots(tingkat, u + 1), 0.5);
+        const r = new Balapan(MINI, bots(tingkat, u + 1), 0.5);
         const pelan = new Map<string, number>();
         while (r.peserta.some((p) => p.total === null) && r.waktu < 200) {
           r.langkah(new Map());

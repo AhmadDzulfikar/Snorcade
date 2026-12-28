@@ -5,7 +5,7 @@
  * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, dan balapan sampai finish.
  */
 import { Balapan } from "../shared/balap/balapan";
-import { ARENA } from "../shared/balap/lintasan";
+import { MINI } from "../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../shared/balap/supir";
 import { lookAcak } from "../shared/look";
 import { type Arah, type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../shared/protocol";
@@ -87,7 +87,7 @@ async function balap(s: Sesi) {
   console.log("Bot balapan!");
   const saya = { id: "aku", nama: profile.name, manusia: true, lokal: true };
   const dia = { id: "dia", nama: "", manusia: true, lokal: false };
-  const r = new Balapan(ARENA, aku === 0 ? [saya, dia] : [dia, saya], (s.mulaiAt - jam()) / 1000);
+  const r = new Balapan(MINI, aku === 0 ? [saya, dia] : [dia, saya], (s.mulaiAt - jam()) / 1000);
   const p = r.peserta.find((x) => x.id === "aku")!;
   const supir = new Supir(LAWAN[1]!, 1, acakDari(s.seed));
   let kirimTerakhir = 0;

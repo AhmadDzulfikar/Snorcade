@@ -49,5 +49,32 @@ export const TUNING = {
 
   tembokGesek: 0.9,
   macet: 2,
+
+  gravitasi: 16,
+  /** Belok di udara, dibanding di tanah. */
+  belokUdara: 0.22,
+  /** Tekan drift sedekat ini (detik) dari bibir ramp untuk bergaya. */
+  gayaJendela: 0.3,
+  gayaBoost: 1.18,
+  gayaBoostLama: 0.7,
+  /** Lama burung camar mengangkat kart. */
+  camar: 1.5,
 };
 export type Tuning = typeof TUNING;
+
+/** Pulau Tempurung lebih kencang, jadi setirnya disesuaikan supaya tetap enak. */
+export const TUNING_PULAU: Tuning = {
+  ...TUNING,
+  kecepatanMaks: 28,
+  waktu90: 2.4,
+  rem: 27,
+  belokPelan: 2.05,
+  belokKencang: 0.62,
+  rugiBelok: 0.17,
+  driftMin: 12,
+  driftPutar: 0.62,
+  driftAtur: 0.5,
+  tempelJarak: 12,
+  boostArea: 1.22,
+  boostAreaLama: 0.8,
+};

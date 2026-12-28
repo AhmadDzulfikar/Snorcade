@@ -178,6 +178,10 @@ function bikinBendera(nomor: number, warna: string) {
   return m;
 }
 
+export interface Gerak3D {
+  x: number; y: number; z: number; arah: number; v: number; setir: number; drift: number; boost: boolean; t: number;
+  udara: boolean; lereng: number; /** Tinggi tanah di bawahnya, untuk bayangan. */ tanah: number; pusing: number; gaya: boolean; /** Getaran permukaan jalan. */ kasar: number;
+}
 /** Kart lengkap: badan, roda, pengemudi, bendera, bayangan, dan api boost. */
 export class Kart3D {
   readonly akar = new THREE.Group();
@@ -190,6 +194,10 @@ export class Kart3D {
   private miring = 0;
   private lompat = 0;
   private lirik = 0;
+  private angguk = 0;
+  private guling = 0;
+  private pegas = 0;
+  private lajuPegas = 0;
   private buram = 1;
   private bayang: THREE.Mesh;
 
@@ -226,17 +234,32 @@ export class Kart3D {
   senang() { this.lompat = 0.6; }
   melirik(sisi: number) { this.lirik = 0.9 * sisi; }
 
-  perbarui(dt: number, x: number, z: number, arah: number, v: number, setir: number, drift: number, boost: boolean, t: number) {
-    this.akar.position.set(x, 0, z);
-    this.akar.rotation.y = -arah;
+  /** Hentakan suspensi, misalnya saat mendarat. */
+  hentak(kuat: number) { this.lajuPegas -= kuat * 5.5; }
+
+  perbarui(dt: number, g: Gerak3D) {
+    const { x, y, z, arah, v, setir, drift, boost, t } = g;
+    this.akar.position.set(x, y, z);
+    // Hidung mengikuti lereng di tanah, dan mengikuti arah terbang di udara.
+    this.angguk += (Math.atan(g.lereng) - this.angguk) * Math.min(1, dt * (g.udara ? 4 : 12));
+    // Berputar lucu saat kena serangan, dan berguling saat bergaya di udara.
+    const pusing = g.pusing > 0 ? (1 - g.pusing) * Math.PI * 4 : 0;
+    this.guling = g.gaya ? this.guling + dt * 8.5 : this.guling > 0 ? 0 : 0;
+    this.akar.rotation.set(0, -arah - pusing, 0);
+    this.akar.rotateZ(this.angguk);
+    if (g.gaya) this.akar.rotateX(Math.sin(Math.min(Math.PI, this.guling)) * 0.5);
+    this.lajuPegas += (-this.pegas * 210 - this.lajuPegas * 11) * dt;
+    this.pegas = Math.max(-0.2, Math.min(0.24, this.pegas + this.lajuPegas * dt));
+    this.bayang.position.y = g.tanah - y + 0.09;
+    this.bayang.visible = g.tanah > -50;
     this.putar -= (v * dt) / 0.31;
     this.roda.forEach((o, i) => o.rotation.set(0, i < 2 ? -setir * 0.42 : 0, this.putar));
     // Badan miring keluar tikungan, dan pantatnya ikut terbuang saat drift.
     this.miring += (setir * Math.min(1, v / 14) * 0.09 - this.miring) * Math.min(1, dt * 9);
     this.bodi.rotation.set(this.miring + (drift ? drift * 0.05 : 0), 0, (boost ? 0.07 : 0) + Math.sin(t * 38) * 0.004 * Math.min(1, 0.3 + v / 20));
-    this.bodi.position.y = Math.abs(Math.sin(t * 21)) * 0.018 * Math.min(1, v / 12);
+    this.bodi.position.y = this.pegas + (g.udara ? 0.06 : Math.abs(Math.sin(t * 21)) * g.kasar * Math.min(1, v / 12));
     this.lompat = Math.max(0, this.lompat - dt);
-    this.supir.position.y = Math.abs(Math.sin(this.lompat * 10.5)) * 0.32 * (this.lompat > 0 ? 1 : 0);
+    this.supir.position.y = Math.abs(Math.sin(this.lompat * 10.5)) * 0.32 * (this.lompat > 0 ? 1 : 0) + (g.udara ? 0.16 : 0);
     this.lirik *= Math.exp(-dt * 1.8);
     this.supir.rotation.y = -setir * 0.22 - this.lirik * 0.6;
     for (const a of this.api) { a.visible = boost; if (boost) a.scale.set(0.8 + Math.sin(t * 55) * 0.3, 1, 1); }

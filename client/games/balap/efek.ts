@@ -28,7 +28,7 @@ export class Efek {
     this.butir.forEach((b, i) => {
       b.vy -= b.jatuh * dt;
       b.x += b.vx * dt;
-      b.y = Math.max(0.06, b.y + b.vy * dt);
+      b.y += b.vy * dt;
       b.z += b.vz * dt;
       const f = b.umur / b.lama;
       const s = b.besar * (b.jatuh ? 1 - f : Math.sin(Math.min(1, f * 1.3 + 0.2) * Math.PI) + 0.12);

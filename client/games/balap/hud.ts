@@ -1,5 +1,5 @@
 import type { Balapan, Peserta } from "../../../shared/balap/balapan";
-import type { Jalur } from "../../../shared/balap/jalur";
+import type { Jalur, Ruas } from "../../../shared/balap/jalur";
 import { h } from "../../ui/dom";
 
 export function waktuTeks(ms: number): string {
@@ -24,6 +24,7 @@ export class HudBalap {
   private balik = h("div", { class: "salahArah", hidden: true }, "Salah arah!");
   private nama = h("div", { class: "namaDia", hidden: true }, h("i", {}), h("span", {}));
   private titik = new Map<string, SVGElement>();
+  private laju = h("div", { class: "lajuBalap", hidden: true }, h("b", {}, "0"), " km/jam");
   private kabarTimer = 0;
   private lampuTadi = -1;
 
@@ -34,27 +35,33 @@ export class HudBalap {
     const zs = [...j.z];
     const [x0, x1, z0, z1] = [Math.min(...xs) - 12, Math.max(...xs) + 12, Math.min(...zs) - 12, Math.max(...zs) + 12];
     const peta = elSvg("svg", { viewBox: `${x0} ${z0} ${x1 - x0} ${z1 - z0}`, class: "minimap", "aria-hidden": "true" });
-    const d = `M${xs.filter((_, i) => i % 4 === 0).map((x, i) => `${x.toFixed(1)} ${zs[i * 4]!.toFixed(1)}`).join("L")}Z`;
-    peta.append(elSvg("path", { d, fill: "none", stroke: "#16303D", "stroke-width": 15, "stroke-linejoin": "round" }), elSvg("path", { d, fill: "none", stroke: "#FFF4DC", "stroke-width": 8.5, "stroke-linejoin": "round" }));
+    const garis = (u: Ruas) => `M${[...u.x].map((x, i) => (i % 4 === 0 || i === u.n - 1 ? `${x.toFixed(1)} ${u.z[i]!.toFixed(1)}` : "")).filter(Boolean).join("L")}${u.tutup ? "Z" : ""}`;
+    const tebal = (x1 - x0) / 210;
+    for (const c of j.cabang) peta.append(elSvg("path", { d: garis(c.ruas), fill: "none", stroke: "#16303D", "stroke-width": 11 * tebal, "stroke-linejoin": "round" }));
+    const d = garis(j);
+    peta.append(elSvg("path", { d, fill: "none", stroke: "#16303D", "stroke-width": 15 * tebal, "stroke-linejoin": "round" }), elSvg("path", { d, fill: "none", stroke: "#FFF4DC", "stroke-width": 8.5 * tebal, "stroke-linejoin": "round" }));
+    for (const c of j.cabang) peta.append(elSvg("path", { d: garis(c.ruas), fill: "none", stroke: "#F2CF8C", "stroke-width": 5 * tebal, "stroke-linejoin": "round" }));
     const g = j.titik(0, 0);
-    peta.append(elSvg("circle", { cx: g.x, cy: g.z, r: 3, fill: "#C93A24" }));
+    peta.append(elSvg("circle", { cx: g.x, cy: g.z, r: 3 * tebal, fill: "#C93A24" }));
     for (const p of [...peserta].sort((a, b) => Number(a.utama) - Number(b.utama))) {
-      const c = elSvg("circle", { r: p.utama ? 8 : 5, fill: p.warna, stroke: "#16303D", "stroke-width": p.utama ? 3 : 2 });
+      const c = elSvg("circle", { r: (p.utama ? 8 : 5) * tebal, fill: p.warna, stroke: "#16303D", "stroke-width": (p.utama ? 3 : 2) * tebal });
       this.titik.set(p.id, c);
       peta.append(c);
     }
     this.el = h("div", { class: "hudBalap" },
       h("div", { class: "posisiBalap" }, this.posisi, this.jumlah),
       h("div", { class: "lapBalap" }, h("div", {}, "Lap ", this.lap), this.waktu, this.terbaik),
-      peta as unknown as HTMLElement, this.barisLampu, this.kabar, this.balik, this.nama);
+      peta as unknown as HTMLElement, this.barisLampu, this.kabar, this.balik, this.nama, this.laju);
   }
 
-  perbarui(r: Balapan, aku: Peserta) {
+  perbarui(r: Balapan, aku: Peserta, laju: number | null) {
     const tulis = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; };
     tulis(this.posisi, String(aku.posisi));
     tulis(this.lap, `${r.lapKe(aku)} / ${r.data.lap}`);
     tulis(this.waktu, waktuTeks(aku.total ?? Math.max(0, r.waktu * 1000)));
     tulis(this.terbaik, aku.lap.length ? `Terbaik ${waktuTeks(Math.min(...aku.lap))}` : "");
+    this.laju.hidden = laju === null;
+    if (laju !== null) tulis(this.laju.firstElementChild as HTMLElement, String(laju));
     this.balik.hidden = aku.terbalik < 1;
     for (const p of r.peserta) this.titik.get(p.id)?.setAttribute("transform", `translate(${p.kart.x.toFixed(1)} ${p.kart.z.toFixed(1)})`);
   }

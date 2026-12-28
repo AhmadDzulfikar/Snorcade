@@ -108,7 +108,7 @@ export class RoomCore {
     this.aturGandengan(null, null);
     let b = this.sesi.get(id);
     if (!b) {
-      b = { sesi: { mesin: id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: 1, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null }, game: null };
+      b = { sesi: { mesin: id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: 2, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null }, game: null };
       this.sesi.set(id, b);
     }
     b.sesi.hadir[s] = true;
@@ -143,7 +143,7 @@ export class RoomCore {
       const mulaiAt = this.now() + JEDA_MULAI;
       Object.assign(b.sesi, { status: "countdown", mulaiAt, seed: Math.floor(Math.random() * 2 ** 31) });
       b.game = GAME[b.sesi.mesin]!({
-        now: this.now, mulaiAt,
+        now: this.now, mulaiAt, opsi: b.sesi.opsi,
         nama: (x) => this.slots[x]?.profile.name ?? "",
         kirim: (ke, tipe, isi, dari) => { const c = this.slots[ke]?.conn; if (c) this.kirim(c, { t: "game", dari, tipe, isi }); },
         lap: (x, ms) => { if (!this.skor.lapCepat || ms < this.skor.lapCepat.ms) this.skor.lapCepat = { nama: this.slots[x]?.profile.name ?? "", ms }; },

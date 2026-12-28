@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { ARENA } from "../../shared/balap/lintasan";
+import { bacaOpsi, DATA_PETA, MINI } from "../../shared/balap/lintasan";
 import type { SlotId } from "../../shared/protocol";
 import type { BikinGame } from "./kontrak";
 
 const LAP_MAKS = 10 * 60_000;
 const angka = z.number().min(-1000).max(1000);
 const pos = z.strictObject({ at: z.number().min(0).max(1e15), x: angka, z: angka, a: angka, vx: angka, vz: angka, d: z.int().min(-1).max(1), b: z.boolean(), c: z.int().min(0).max(1000) });
-const finish = z.strictObject({ lap: z.array(z.int().min(ARENA.lapMin).max(LAP_MAKS)).length(ARENA.lap) });
+const finish = z.strictObject({ lap: z.array(z.int().min(1000).max(LAP_MAKS)).length(MINI.lap) });
 
 /** Setelah yang pertama finish, yang lain punya 30 detik. */
 export const SISA = 30_000;
@@ -19,6 +19,7 @@ export const balap: BikinGame = (k) => {
   const total: [number | null, number | null] = [null, null];
   const lap: [number[], number[]] = [[], []];
   const pergi: [boolean, boolean] = [false, false];
+  const { lapMin } = DATA_PETA[bacaOpsi(k.opsi).peta];
   let batas = k.mulaiAt + PALING_LAMA;
   let tutup = false;
 
@@ -40,7 +41,7 @@ export const balap: BikinGame = (k) => {
       }
       if (tipe === "finish") {
         const f = finish.safeParse(isi);
-        if (!f.success) return false;
+        if (!f.success || f.data.lap.some((x) => x < lapMin)) return false;
         if (total[dari] !== null) return true;
         const jumlah = f.data.lap.reduce((a, b) => a + b, 0);
         // Waktu yang diaku harus cocok dengan jam server, dengan kelonggaran untuk delay.

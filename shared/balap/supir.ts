@@ -1,6 +1,5 @@
 import { type Jalur, selisihSudut } from "./jalur";
 import { type Kart, laju, type Setir, tingkatDrift } from "./kart";
-import { TUNING as T } from "./tuning";
 
 export type Tingkat = 0 | 1 | 2;
 /** Generator acak kecil yang bisa diulang dari seed. */
@@ -61,6 +60,9 @@ export class Supir {
   private mauDrift = false;
   private drift = false;
   private lengah = 0;
+  /** Cabang yang dipilih untuk lap ini. */
+  rute: ReadonlySet<number> = new Set();
+  private lapRute = -1;
 
   constructor(readonly sifat: Sifat = NETRAL, private tingkat: Tingkat = 1, private rnd: () => number = Math.random, private bentuk = 1) {
     this.fase = rnd() * 100;
@@ -69,12 +71,16 @@ export class Supir {
   /** `kejar` dari -1 (di depan pemain) sampai 1 (jauh di belakang pemain). */
   putuskan(k: Kart, j: Jalur, dt: number, tetangga: readonly Tetangga[], kejar: number, lapAkhir: boolean): Setir {
     const s = this.sifat;
+    const T = j.T;
     const t = TINGKAT_BOT[this.tingkat];
     const v = Math.max(0, laju(k));
     this.fase += dt;
     if (this.lengah > 0) this.lengah -= dt;
     else if (this.rnd() < dt * 0.035 * t.salah) this.lengah = 0.35 + this.rnd() * 0.5;
 
+    const ruas = j.semua[k.di.r]!;
+    const lebar = ruas.setengah[k.di.i]!;
+    const garisKini = ruas.garis[k.di.i]!;
     // Pilih sisi: hindari yang di depan, dan kadang tutup jalan yang di belakang.
     let sasaran = 0;
     for (const n of tetangga) {
@@ -82,42 +88,45 @@ export class Supir {
       const dekat = v - laju(n.kart);
       if (n.jarak > 0 && n.jarak < 4 + v * 0.45 && Math.abs(beda) < 2.3 && dekat > -1.5) {
         // Ke sisi yang lebih kosong.
-        const kanan = j.data.setengah - 1 - n.kart.di.d;
-        const kiri = n.kart.di.d + j.data.setengah - 1;
-        sasaran = n.kart.di.d + (kanan > kiri ? 2.5 : -2.5) - this.garisDi(j, k.di.s);
+        const kanan = lebar - 1 - n.kart.di.d;
+        const kiri = n.kart.di.d + lebar - 1;
+        sasaran = n.kart.di.d + (kanan > kiri ? 2.5 : -2.5) - garisKini;
       } else if (s.tutup && n.jarak < -1.5 && n.jarak > -8 && Math.abs(beda) < 4) {
-        sasaran = (n.kart.di.d - this.garisDi(j, k.di.s)) * 0.55 * s.tutup;
+        sasaran = (n.kart.di.d - garisKini) * 0.55 * s.tutup;
       }
     }
     this.geser += Math.min(3.2 * dt, Math.max(-3.2 * dt, sasaran - this.geser));
 
     const lihat = 4.5 + v * 0.4;
-    const sLihat = k.di.s + lihat;
-    const i = j.indeks(sLihat);
-    const lk = j.lengkungGaris[i]!;
-    const batas = j.data.setengah - 0.9;
+    const pos = j.posisiRute(k.x, k.z, k.di, this.rute);
+    const depan = j.susur(pos, lihat, this.rute);
+    const u = depan.ruas;
+    const i = u.indeks(depan.s);
+    const lk = u.lengkungGaris[i]!;
+    const batas = Math.max(0.5, u.setengah[i]! - 0.9);
     const goyang = Math.sin(this.fase * 0.7) * s.goyang * t.salah + Math.sin(this.fase * 0.23 + 2) * 0.4;
     // Melebar: keluar ke sisi luar tikungan.
     const melebar = -Math.sign(lk) * Math.min(1, Math.abs(lk) * 22) * s.lebar * t.salah * 0.8;
-    const d = Math.min(batas, Math.max(-batas, this.garisDi(j, sLihat) + this.geser + goyang + melebar));
-    const p = j.titik(sLihat, d);
+    const d = Math.min(batas, Math.max(-batas, u.garis[i]! + this.geser + goyang + melebar));
+    const p = u.titik(depan.s, d);
     const hadap = v > 3 ? Math.atan2(k.vz, k.vx) : k.arah;
     const sudut = selisihSudut(Math.atan2(p.z - k.z, p.x - k.x), k.drift !== 0 ? hadap : k.arah);
 
     // Kecepatan aman di titik terdekat ke depan.
     let aman = Infinity;
-    for (let m = 1; m < 12; m += 2) aman = Math.min(aman, j.aman[j.ke(k.di.i + m)]!);
+    for (let m = 1; m < 12; m += 2) { const q = j.susur(pos, m, this.rute); aman = Math.min(aman, q.ruas.aman[q.ruas.indeks(q.s)]!); }
     aman *= s.tikung * t.tikung * (0.5 + this.bentuk / 2) * (k.drift !== 0 ? 1.18 : 1) * (this.lengah > 0 ? 1.12 : 1);
 
     // Drift di tikungan yang cukup panjang. Diputuskan sekali per tikungan.
     let tajam = 0;
-    for (let m = 4; m < 22; m += 3) tajam += j.lengkungGaris[j.ke(k.di.i + m)]!;
+    const skala = T.kecepatanMaks / 20;
+    for (let m = 4; m < 22; m += 3) { const q = j.susur(pos, m * skala, this.rute); tajam += q.ruas.lengkungGaris[q.ruas.indeks(q.s)]!; }
     tajam /= 6;
-    if (Math.abs(tajam) > 1 / 26) {
+    if (Math.abs(tajam) > 1 / (26 * skala)) {
       if (this.tikungan !== Math.sign(tajam)) { this.tikungan = Math.sign(tajam); this.mauDrift = this.rnd() < t.drift; }
-    } else if (Math.abs(tajam) < 1 / 60) this.tikungan = 0;
-    if (!this.drift) this.drift = this.mauDrift && Math.abs(tajam) > 1 / 26 && v > T.driftMin + 1.5 && Math.sign(sudut) === Math.sign(tajam) && Math.abs(sudut) > 0.1;
-    else if (k.drift !== 0 && (sudut * k.drift < -0.22 || (Math.abs(tajam) < 1 / 45 && tingkatDrift(k) > 0) || Math.abs(k.di.d) > j.data.setengah + 0.6)) { this.drift = false; this.mauDrift = false; }
+    } else if (Math.abs(tajam) < 1 / (60 * skala)) this.tikungan = 0;
+    if (!this.drift) this.drift = this.mauDrift && Math.abs(tajam) > 1 / (26 * skala) && v > T.driftMin + 1.5 && Math.sign(sudut) === Math.sign(tajam) && Math.abs(sudut) > 0.1;
+    else if (k.drift !== 0 && (sudut * k.drift < -0.22 || (Math.abs(tajam) < 1 / (45 * skala) && tingkatDrift(k, j) > 0) || Math.abs(k.di.d) > lebar + 0.6)) { this.drift = false; this.mauDrift = false; }
     else if (k.drift === 0 && v < T.driftMin) this.drift = false;
 
     const gasLurus = Math.min(1, s.lurus * t.gas * this.bentuk * (1 + t.kejar * Math.max(-1, Math.min(1, kejar))) + (lapAkhir ? s.akhir : 0));
@@ -129,5 +138,11 @@ export class Supir {
       drift: this.drift,
     };
   }
-  private garisDi(j: Jalur, s: number) { return j.garis[j.indeks(s)]!; }
+  /** Pilih cabang untuk lap ini, sesuai sifat dan tingkat. */
+  pilihRute(j: Jalur, lap: number, buka: (id: string) => boolean) {
+    if (lap === this.lapRute) return;
+    this.lapRute = lap;
+    const berani = [0.12, 0.3, 0.6][this.tingkat]! + (this.sifat.tikung - 1) * 1.5;
+    this.rute = new Set(j.cabang.filter((c) => { const r = this.rnd(); return buka(c.id) && r < (c.jenis === "setara" ? 0.5 : berani); }).map((c) => c.ruas.nomor));
+  }
 }

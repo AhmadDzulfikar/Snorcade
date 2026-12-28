@@ -3,6 +3,7 @@ import type { SlotId } from "../../shared/protocol";
 export interface KonteksServer {
   now: () => number;
   mulaiAt: number;
+  /** Pilihan bersama dari waiting room. */ opsi: number;
   nama: (s: SlotId) => string;
   kirim: (ke: SlotId, tipe: string, isi: unknown, dari: SlotId | null) => void;
   /** Permainan selesai. `pemenang` null berarti tidak ada yang mendapat poin. */

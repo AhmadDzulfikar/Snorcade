@@ -191,6 +191,7 @@ describe("alur mesin", () => {
     const a = new Palsu().hello(ID[0], "Ayam");
     const b = new Palsu().hello(ID[1], "Bebek");
     for (const p of [a, b]) p.kirim({ t: "mesin", id: "balap" });
+    a.kirim({ t: "opsi", n: 3 }); // Tempurung Mini, tingkat Seru
     return [a, b] as const;
   };
   const LAP = [25_000, 25_000, 25_000];
