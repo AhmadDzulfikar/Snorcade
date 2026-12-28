@@ -1,7 +1,8 @@
 import type { SlotId } from "../../shared/protocol";
 import { type Orang, sesuaikanAspek } from "./adegan";
 import { cariFrame, SKALA } from "./data/frame";
-import type { AdeganGL, OrangGL } from "./gambar/perender";
+import { efekCetak, type RekamEfek, siapkanAksesori } from "./efek";
+import type { OrangGL } from "./gambar/perender";
 import { type IsiTeks, tanggalKini } from "./gambar/susun";
 import type { Panggung, Potongan } from "./panggung";
 
@@ -9,9 +10,8 @@ import type { Panggung, Potongan } from "./panggung";
 export interface Jepretan {
   /** Urut slot. Satu laptop hanya mengisi yang pertama. */ orang: { potongan: Potongan; orang: Orang }[];
   /** Yang digambar paling depan. */ depan: SlotId;
-  /** Keadaan efek persis saat dijepret. */ efek: unknown;
+  /** Keadaan efek persis saat dijepret. */ efek: RekamEfek | null;
 }
-export type LukisEfek = (a: AdeganGL, j: Jepretan, w: number, h: number) => void;
 
 /** Isi sesi foto yang sedang berjalan. */
 export class Sesi {
@@ -23,7 +23,6 @@ export class Sesi {
   foto: (Jepretan | null)[] = [];
   /** Foto yang masih dipotong di belakang layar. */ antre = new Map<number, Promise<void>>();
   diunduh = false;
-  /** Diisi modul efek, supaya mesin ini tidak perlu tahu isinya. */ lukisEfek: LukisEfek | null = null;
 
   get data() { return cariFrame(this.frame); }
   get jumlah() { return this.data.foto.length; }
@@ -44,9 +43,9 @@ export async function lukisSel(p: Panggung, s: Sesi, i: number, skala = SKALA): 
   const sumber = await Promise.all(j.orang.map((o) => p.sumberDari(o.potongan)));
   try {
     const orang: OrangGL[] = j.orang.map((o, n) => ({ sumber: sumber[n]!, orang: sesuaikanAspek(o.orang, o.potongan.aspek, k.w / k.h) }));
-    if (orang.length > 1 && j.depan === 0) orang.reverse();
-    const a = p.adegan(orang);
-    s.lukisEfek?.(a, j, w, h);
+    const a = p.adegan(j.depan === 0 ? [...orang].reverse() : orang);
+    await siapkanAksesori(j.efek);
+    efekCetak(a, orang, j.efek, w, h);
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;

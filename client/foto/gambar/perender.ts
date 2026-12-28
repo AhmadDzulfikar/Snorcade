@@ -270,6 +270,7 @@ export class Perender {
     blur(s.samar, s.samar, 3);
   }
   private bantu: RT | null = null;
+  private diam: { rt: RT; latar: LatarGL; kunci: string } | null = null;
   buangSumber(s: Sumber) {
     for (const r of [s.jadi, s.samar, s.dekat, ...(s.mentah?.rt ?? [])]) this.hapusRt(r);
     this.hapusTekstur(s.mentah?.warna);
@@ -309,9 +310,16 @@ export class Perender {
     gl.clear(gl.COLOR_BUFFER_BIT);
     const L = a.latar;
     const latar = (t: WebGLTexture | null, buram: number) => { if (t && L) this.jalankan("latar", FS_LATAR, ke, { uA: t }, { uArea: A, uAspek: aspek, uAspekLatar: L.aspek, uBuram: buram }, true); };
-    // Latar sedikit lebih lembut daripada orangnya.
-    latar(L?.belakang ?? null, 0.9);
-    latar(L?.tengah ?? null, 0.45);
+    // Latar sedikit lebih lembut daripada orangnya. Di preview, dua lapis ini tidak berubah, jadi cukup dilukis sekali lalu disalin.
+    if (ke || !L) { latar(L?.belakang ?? null, 0.9); latar(L?.tengah ?? null, 0.45); } else {
+      const kunci = `${W}x${H}/${A.join()}`;
+      if (this.diam?.latar !== L || this.diam.kunci !== kunci) {
+        const rt = this.rt(W, H, this.diam?.rt);
+        for (const [t, buram] of [[L.belakang, 0.9], [L.tengah, 0.45]] as const) if (t) this.jalankan("latar", FS_LATAR, rt, { uA: t }, { uArea: A, uAspek: aspek, uAspekLatar: L.aspek, uBuram: buram }, t !== L.belakang);
+        this.diam = { rt, latar: L, kunci };
+      }
+      this.jalankan("lapis", FS_LAPIS, ke, { uA: this.diam.rt.tex }, {});
+    }
     this.efek(ke, a.efekBelakang, 0);
     const c = L?.cahaya ?? { arah: [0, -1] as [number, number], warna: [1, 1, 1] as [number, number, number], terang: 0.8 };
     for (const x of a.orang) {

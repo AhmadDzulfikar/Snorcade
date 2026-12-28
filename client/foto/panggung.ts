@@ -10,6 +10,7 @@ export interface Potongan { w: number; h: number; warna: Blob; alfa: Blob | null
 export interface PilihanAdegan { latar: string; warna: string; milik: HTMLCanvasElement | null; hapusLatar: boolean }
 
 const PROSES = [960, 768, 640, 480];
+const LEBAR_AI = 448;
 const kanvas = (w: number, h: number) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
 const keBlob = (k: HTMLCanvasElement, jenis: string, q?: number) => new Promise<Blob>((ok, gagal) => k.toBlob((b) => (b ? ok(b) : gagal(new Error("Gambar gagal disimpan"))), jenis, q));
 
@@ -38,6 +39,7 @@ export class Panggung {
   luar = 0.62;
   fps = 0;
   /** Dipanggil sebelum melukis, untuk menambah orang kedua dan efek. */ onLukis: ((a: AdeganGL, kini: number) => void) | null = null;
+  /** Ada yang bergerak selain kamera, misalnya efek. */ bergerak: (() => boolean) | null = null;
   onSesudah: (() => void) | null = null;
   onMuka: ((m: MukaTerukur[]) => void) | null = null;
   /** Frame yang sama dengan yang sedang tampil, untuk gestur dan kiriman video. */ onFrame: ((bm: ImageBitmap, mask: Uint8Array<ArrayBuffer> | null) => void) | null = null;
@@ -51,6 +53,7 @@ export class Panggung {
   private terakhir = performance.now();
   private jeda = false;
   private lukisMau = true;
+  private lukisAt = 0;
   mati = false;
 
   constructor() {
@@ -66,33 +69,45 @@ export class Panggung {
     if (this.mati) return;
     this.raf = requestAnimationFrame(this.jalan);
     if (this.jeda || document.hidden) return;
-    void this.frameBaru();
-    if (!this.lukisMau && !this.onLukis) return;
+    this.frameBaru();
+    this.pompa();
+    // Efek terus bergerak walau kameranya belum memberi frame baru, tapi cukup 30 kali per detik.
+    const t = performance.now();
+    if (!this.lukisMau && !(this.bergerak?.() && t - this.lukisAt > 34)) return;
+    if (t - this.lukisAt < 15) return;
     this.lukisMau = false;
+    this.lukisAt = t;
     this.lukis();
   };
-  private async frameBaru() {
+  /** Frame berikutnya sudah disiapkan selagi AI mengerjakan yang sekarang, jadi tidak ada waktu menganggur. */
+  private frameBaru() {
     const v = this.kamera.video;
-    const { otak } = this;
-    if (!this.kamera.hidup || !v.videoWidth || v.readyState < 2 || v.currentTime === this.waktuFrame) return;
-    if (this.pilihan.hapusLatar && otak.siap ? otak.sibuk : this.sedangAmbil) return;
+    if (this.siapan || this.mengambil || !this.kamera.hidup || !v.videoWidth || v.readyState < 2 || v.currentTime === this.waktuFrame) return;
     this.waktuFrame = v.currentTime;
-    this.sedangAmbil = true;
-    try {
-      const w = Math.min(this.lebarProses, v.videoWidth);
-      const h = Math.round((w * v.videoHeight) / v.videoWidth);
-      const bm = await ambil(v, w, h);
-      if (this.mati) { bm.close(); return; }
-      if (!otak.siap) { this.perender.aturMentah(this.aku, bm, w, h, null); this.selesaiFrame(bm, null); return; }
-      const r = await otak.bingkai(bm, this.hitung++ % 3 === 0);
-      if (this.mati) { r.bm.close(); return; }
-      if (r.muka) this.aturMuka(r.muka);
-      this.perender.aturMentah(this.aku, r.bm, w, h, r.mask);
-      this.selesaiFrame(r.bm, r.mask);
-      this.jagaBeban();
-    } catch { /* frame ini dilewati */ } finally { this.sedangAmbil = false; }
+    this.mengambil = true;
+    const w = Math.min(this.lebarProses, v.videoWidth);
+    const t = Math.round((w * v.videoHeight) / v.videoWidth);
+    // Model AI hanya melihat 256 piksel, jadi cukup dikirimi gambar kecil. Yang tampil tetap yang besar.
+    void ambil(v, w, t).then(async (bm) => ({ bm, kecil: this.otak.siap ? await createImageBitmap(bm, { resizeWidth: LEBAR_AI, resizeHeight: Math.round((LEBAR_AI * t) / w), resizeQuality: "medium" }) : null, w, t }))
+      .then((x) => { if (this.mati) { x.bm.close(); x.kecil?.close(); return; } this.siapan = x; }, () => { /* frame ini dilewati */ }).finally(() => { this.mengambil = false; this.pompa(); });
   }
-  private sedangAmbil = false;
+  private pompa() {
+    const x = this.siapan;
+    if (!x || this.mati || (x.kecil && this.otak.sibuk)) return;
+    this.siapan = null;
+    if (!x.kecil) { this.perender.aturMentah(this.aku, x.bm, x.w, x.t, null); this.selesaiFrame(x.bm, null); return; }
+    void this.otak.bingkai(x.kecil, this.hitung++ % 3 === 0).then((r) => {
+      if (this.mati) { x.bm.close(); return; }
+      this.pompa();
+      if (r.muka) this.aturMuka(r.muka);
+      this.perender.aturMentah(this.aku, x.bm, x.w, x.t, r.mask);
+      this.selesaiFrame(x.bm, r.mask);
+      this.jagaBeban();
+    }, () => x.bm.close());
+    this.frameBaru();
+  }
+  private siapan: { bm: ImageBitmap; kecil: ImageBitmap | null; w: number; t: number } | null = null;
+  private mengambil = false;
   private selesaiFrame(bm: ImageBitmap, mask: Uint8Array<ArrayBuffer> | null) {
     this.onFrame?.(bm, mask);
     bm.close();
@@ -191,7 +206,7 @@ export class Panggung {
     if (this.mati) return;
     this.mati = true;
     cancelAnimationFrame(this.raf);
-    this.onLukis = this.onSesudah = this.onMuka = this.onFrame = null;
+    this.onLukis = this.onSesudah = this.onMuka = this.onFrame = this.bergerak = null;
     this.kamera.tutup();
     this.otak.tutup();
     this.perender.buangSumber(this.aku);

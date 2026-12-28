@@ -35,7 +35,7 @@ export function gambarTeks(c: Ctx, t: Omit<TeksFrame, "isi">, isi: string): { le
   // Dibulatkan, karena lebar huruf bisa beda sepersekian piksel di laptop lain.
   const ukur = (px: number) => { pasang(px); return bagian.map((s) => Math.round(c.measureText(s).width * 2) / 2); };
   let px = t.ukuran;
-  const hatiW = (p: number) => p * 1.02;
+  const hatiW = (p: number) => p * (t.huruf === "tulisan" ? 1.24 : 1.02);
   const total = (p: number) => ukur(p).reduce((a, b) => a + b, 0) + hatiW(p) * (bagian.length - 1) + (t.garis ? t.garis.tebal : 0);
   // Turun terus sampai muat, jadi 14 huruf + 14 huruf pun tidak pernah terpotong.
   for (let i = 0; i < 40 && (total(px) > t.w || px * tinggi > t.h); i++) px *= Math.min(0.97, Math.max(0.5, (t.w / total(px)) * 0.995));
@@ -58,7 +58,7 @@ export function gambarTeks(c: Ctx, t: Omit<TeksFrame, "isi">, isi: string): { le
     bagian.forEach((s, i) => {
       if (i) {
         c.save();
-        c.translate(p + hatiW(px) / 2, y - px * tinggi * 0.44);
+        c.translate(p + hatiW(px) / 2 + (t.huruf === "tulisan" ? px * 0.05 : 0), y - px * tinggi * 0.44);
         const k = (px * 0.62) / 40;
         c.scale(k, k);
         if (garis) { c.strokeStyle = t.garis!.warna; c.lineWidth = t.garis!.tebal / k; c.stroke(jalur); } else { c.fillStyle = t.warnaHati ?? t.warna; c.fill(jalur); }

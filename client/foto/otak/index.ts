@@ -32,7 +32,7 @@ export async function unduh(nama: NamaBerkas[], lapor: (p: Progres) => void, bat
   }));
 }
 
-export interface HasilBingkai { bm: ImageBitmap; mask: Uint8Array<ArrayBuffer> | null; muka: MukaTerukur[] | null; lama: number }
+export interface HasilBingkai { mask: Uint8Array<ArrayBuffer> | null; muka: MukaTerukur[] | null; lama: number }
 export interface HasilFoto { w: number; h: number; warna: Uint8ClampedArray<ArrayBuffer>; alfa: Uint8Array<ArrayBuffer>; muka: MukaTerukur[] }
 export interface HasilEfek { tangan: TanganMentah[] | null; wajah: WajahMentah[] | null; lama: number }
 
@@ -95,11 +95,11 @@ export class Otak {
     try { await this.efek.mulai({ t: "efek-siap" }); this.efekSiap = true; } catch (e) { this.efek?.tutup(); this.efek = null; throw e; }
   }
   get efekSibuk() { return this.efek?.sibuk ?? true; }
-  async bacaEfek(bm: ImageBitmap, tangan: boolean, wajah: boolean): Promise<HasilEfek | null> {
+  async bacaEfek(bm: ImageBitmap, tangan: boolean, wajah: boolean, orang = 1): Promise<HasilEfek | null> {
     const p = this.efek;
     if (!p) { bm.close(); return null; }
     p.sibuk = true;
-    try { return await p.minta<"efek">((n) => ({ t: "efek", n, bm, tangan, wajah }), [bm]); } finally { p.sibuk = false; }
+    try { return await p.minta<"efek">((n) => ({ t: "efek", n, bm, tangan, wajah, orang }), [bm]); } finally { p.sibuk = false; }
   }
   tutup() { this.siap = false; this.efekSiap = false; this.potong.tutup(); this.efek?.tutup(); this.efek = null; }
 }

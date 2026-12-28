@@ -22,6 +22,7 @@ import { type Layar, pastikanKeluar } from "./layar/umum";
 import { AlurDua } from "./dua/alur";
 import { type Progres, unduh } from "./otak";
 import { PAKET } from "./otak/pesan";
+import { buangCetak, EfekFoto } from "./efek";
 import { Panggung } from "./panggung";
 import { lukisSel, Sesi } from "./sesi";
 import { nilSedih, ruangMulut } from "./seni/mulut";
@@ -64,12 +65,13 @@ export class Photobooth {
   private batal = new AbortController();
   private jam = 0;
   studio: Studio | null = null;
+  /** Efek dan aksesori. Pilihannya bertahan selama photobooth terbuka. */ efek: EfekFoto | null = null;
   mati = false;
 
   constructor(readonly o: KonteksFoto) {
     this.el.append(ruangMulut(), this.isi);
     o.induk.append(this.el);
-    if (cumaHp()) { this.ganti(layarHanyaLaptop(() => this.tutup(), dataUrl(nilSedih(), 1.5))); return; }
+    if (cumaHp()) { this.ganti(() => layarHanyaLaptop(() => this.tutup(), dataUrl(nilSedih(), 1.5))); return; }
     this.bukaMulut();
     siapkanSuara(this.batal.signal);
     this.s.nama = [rapikanNamaFoto(o.profil().name), ""];
@@ -87,28 +89,33 @@ export class Photobooth {
     this.el.classList.add(sudah || this.o.tenang ? "masukCepat" : "masukPenuh");
     if (!sudah) audio.emit("hewan.kudanil");
   }
-  ganti(l: Layar, tenang = false) {
+  /** Halaman lama ditutup dulu, baru yang baru dibuat. Kalau terbalik, pembersihannya merusak halaman baru. */
+  ganti<L extends Layar>(buat: () => L, tenang = false): L {
     this.layar?.tutup?.();
-    this.layar = l;
+    this.layar = null;
     this.studio = null;
     clearInterval(this.jam);
+    if (this.p) this.p.onFrame = this.p.onLukis = this.p.onMuka = this.p.onSesudah = this.p.bergerak = null;
+    const l = buat();
+    this.layar = l;
     // Studio memakai warna netral, supaya warna kulit di foto tidak terpengaruh.
     this.el.classList.toggle("tenang", tenang);
     this.isi.replaceChildren(l.el);
+    return l;
   }
 
   // ---- Alur satu laptop ----
   private halamanPilih() {
     this.lepasKamera();
     const d = this.o.dia();
-    this.ganti(layarPilih({ nunggu: d?.online && d.mesin === "foto" ? d.nama : null, kembali: () => this.tutup(), satu: () => { this.s.mode = "satu"; this.halamanNama(); }, dua: () => this.mulaiDua() }));
+    this.ganti(() => layarPilih({ nunggu: d?.online && d.mesin === "foto" ? d.nama : null, kembali: () => this.tutup(), satu: () => { this.s.mode = "satu"; this.halamanNama(); }, dua: () => this.mulaiDua() }));
   }
   private mulaiDua() { this.dua = new AlurDua(this); }
   /** Keluar dari mode dua laptop, balik ke halaman pilih perangkat. */
   selesaiDua() { this.dua?.tutup(); this.dua = null; this.s.foto = []; this.s.antre.clear(); this.s.mode = "satu"; this.halamanPilih(); }
   private halamanNama() {
     this.siapkanStudio();
-    this.ganti(layarNama({ nama: this.s.nama, kembali: () => this.halamanPilih(), lanjut: (n) => { this.s.nama = n; this.halamanKamera(); } }));
+    this.ganti(() => layarNama({ nama: this.s.nama, kembali: () => this.halamanPilih(), lanjut: (n) => { this.s.nama = n; this.halamanKamera(); } }));
   }
   panggung() { return (this.p ??= new Panggung()); }
   /** Unduh dan siapkan AI lebih awal, selagi nama diisi dan kamera dicek. */
@@ -122,7 +129,7 @@ export class Photobooth {
   private halamanKamera() {
     const p = this.panggung();
     this.siapkanStudio();
-    this.ganti(layarKamera({
+    this.ganti(() => layarKamera({
       p, nama: this.s.nama, satuKamera: true, progres: () => this.progres, pantau: (f) => { this.pantau.add(f); return () => this.pantau.delete(f); }, ulangUnduh: () => this.siapkanStudio(),
       kembali: () => { p.kamera.matikan(); this.halamanNama(); }, lanjut: () => this.halamanRak(), namaKedua: (n) => { this.s.nama[1] = rapikanNamaFoto(n).trim(); },
     }));
@@ -142,13 +149,23 @@ export class Photobooth {
     await p.pasangLatar();
   };
   private halamanRak() {
-    this.ganti(layarRak({ p: this.panggung(), s: this.s, milik: () => this.milik, unggah: this.bukaFoto, kembali: () => this.halamanKamera(), lanjut: () => this.halamanStudio() }));
+    this.ganti(() => layarRak({ p: this.panggung(), s: this.s, milik: () => this.milik, unggah: this.bukaFoto, kembali: () => this.halamanKamera(), lanjut: () => this.halamanStudio() }));
+  }
+  /** `jam` dipakai menggambar efek. Dua laptop memakai jam server supaya bentuknya sama. */
+  pasangEfek(slot: number, jam: () => number, nama: () => string[]) {
+    if (this.efek && this.efek.slot !== slot) { this.efek.tutup(); this.efek = null; }
+    this.efek ??= new EfekFoto(this.panggung(), slot, jam, nama);
+    this.efek.gambarAks();
+    return this.efek;
   }
   private halamanStudio(mulai = Math.max(0, this.s.kosong)) {
     const p = this.panggung();
-    const st = layarStudio({ p, s: this.s, mulai, dua: false, kembali: () => this.halamanRak(), selesai: () => this.halamanHasil(false), jepret: (i, d) => this.hitungMundur(i, d), batal: () => { clearInterval(this.jam); st.hitung(null, -1); }, keluar: () => pastikanKeluar(st.el, this.s.foto.some(Boolean) && !this.s.diunduh, () => this.tutup()) });
-    this.ganti(st, true);
+    const efek = this.pasangEfek(0, () => performance.now(), () => (this.s.nama[1].trim() ? [...this.s.nama] : [this.s.nama[0]]));
+    const st: Studio = this.ganti(() => layarStudio({ p, s: this.s, efek: efek.panel, mulai, dua: false, kembali: () => this.halamanRak(), selesai: () => this.halamanHasil(false), jepret: (i, d) => this.hitungMundur(i, d), batal: () => { clearInterval(this.jam); st.hitung(null, -1); }, keluar: () => pastikanKeluar(st.el, this.s.foto.some(Boolean) && !this.s.diunduh, () => this.tutup()) }), true);
     this.studio = st;
+    p.onFrame = (bm) => efek.frame(bm);
+    p.onLukis = (a) => efek.lukis(a, a.orang[0]!, null);
+    p.bergerak = () => efek.bergerak;
   }
   private hitungMundur(i: number, detik: number) {
     const st = this.studio!;
@@ -168,9 +185,11 @@ export class Photobooth {
     const p = this.panggung();
     const { s } = this;
     const orang = structuredClone(p.orang);
+    const paket = this.efek?.rekam() ?? null;
+    const efek = paket && { t: paket.t, paket: [paket] };
     const siap = p.potret();
     this.studio?.kilat();
-    const kerja = siap.then(({ jadi }) => jadi).then((potongan) => { if (s.antre.get(i) === kerja) { s.foto[i] = { orang: [{ potongan, orang }], depan: 0, efek: null }; s.diunduh = false; } });
+    const kerja = siap.then(({ jadi }) => jadi).then((potongan) => { if (s.antre.get(i) === kerja) { s.foto[i] = { orang: [{ potongan, orang }], depan: 0, efek }; s.diunduh = false; } });
     s.antre.set(i, kerja);
     void kerja.catch(() => { s.foto[i] = null; }).finally(() => { if (s.antre.get(i) === kerja) s.antre.delete(i); this.studio?.segar(); });
     this.studio?.tersimpan(i);
@@ -194,7 +213,7 @@ export class Photobooth {
     p.jedakan(true);
     const { s } = this;
     const lanjutkan = () => p.jedakan(false);
-    this.ganti(layarHasil({
+    this.ganti(() => layarHasil({
       s, langsung, tenang: this.o.tenang, siapkan: this.siapkanCetak,
       ulang: (daftar) => { lanjutkan(); for (const i of daftar) s.foto[i] = null; this.halamanStudio(daftar[0]!); },
       gantiFrame: () => { lanjutkan(); this.gantiRak(); },
@@ -211,11 +230,11 @@ export class Photobooth {
     const ket = h("p", { class: "ketFoto" });
     const lihat = (_x?: PilihanRak) => { const kurang = s.jumlah - tersedia; ket.textContent = kurang > 0 ? `Frame ini butuh ${kurang} foto lagi.` : ""; };
     lihat();
-    this.ganti(layarRak({ p, s, milik: () => this.milik, unggah: this.bukaFoto, tombol: "Pakai ini", ket, ubah: lihat, kembali: () => this.halamanHasil(true), lanjut: () => { s.foto = s.foto.filter(Boolean); s.diunduh = false; if (s.lengkap) this.halamanHasil(true); else this.halamanStudio(); } }));
+    this.ganti(() => layarRak({ p, s, milik: () => this.milik, unggah: this.bukaFoto, tombol: "Pakai ini", ket, ubah: lihat, kembali: () => this.halamanHasil(true), lanjut: () => { s.foto = s.foto.filter(Boolean); s.diunduh = false; if (s.lengkap) this.halamanHasil(true); else this.halamanStudio(); } }));
   }
   ajakan() { return `Foto bareng yuk! ${location.origin}/?room=${this.o.room}&ke=foto`; }
 
-  private lepasKamera() { this.p?.tutup(); this.p = null; this.progres = { sudah: 0, total: 1, siap: false, gagal: false }; }
+  private lepasKamera() { this.efek?.tutup(); this.efek = null; buangCetak(); this.p?.tutup(); this.p = null; this.progres = { sudah: 0, total: 1, siap: false, gagal: false }; }
   tutup() {
     if (this.mati) return;
     this.mati = true;

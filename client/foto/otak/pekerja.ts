@@ -143,11 +143,12 @@ function foto(n: number, bm: ImageBitmap) {
 // ---- Gestur dan ekspresi ----
 let gestur: GestureRecognizer | null = null;
 let wajah: FaceLandmarker | null = null;
+let orang = 1;
 async function pasangEfek() {
   for (const delegate of ["GPU", "CPU"] as const) {
     try {
-      gestur = await GestureRecognizer.createFromOptions(await berkas(), { baseOptions: { modelAssetPath: location.origin + BERKAS_AI.gestur.url, delegate }, runningMode: "VIDEO", numHands: 4, minHandDetectionConfidence: 0.55, minTrackingConfidence: 0.5 });
-      wajah = await FaceLandmarker.createFromOptions(await berkas(), { baseOptions: { modelAssetPath: location.origin + BERKAS_AI.wajah.url, delegate }, runningMode: "VIDEO", numFaces: 2, outputFaceBlendshapes: true });
+      gestur = await GestureRecognizer.createFromOptions(await berkas(), { baseOptions: { modelAssetPath: location.origin + BERKAS_AI.gestur.url, delegate }, runningMode: "VIDEO", numHands: 2, minHandDetectionConfidence: 0.55, minTrackingConfidence: 0.5 });
+      wajah = await FaceLandmarker.createFromOptions(await berkas(), { baseOptions: { modelAssetPath: location.origin + BERKAS_AI.wajah.url, delegate }, runningMode: "VIDEO", numFaces: 1, outputFaceBlendshapes: true });
       return;
     } catch (e) { gestur?.close(); gestur = null; if (delegate === "CPU") throw e; }
   }
@@ -164,13 +165,14 @@ pos.onmessage = async (e) => {
       pos.postMessage({ t: "siap", cara });
     } else if (m.t === "bingkai") {
       const t = performance.now();
-      if (!seg) { pos.postMessage({ t: "bingkai", n: m.n, bm: m.bm, mask: null, muka: null, lama: 0 }, [m.bm]); return; }
+      if (!seg) { m.bm.close(); pos.postMessage({ t: "bingkai", n: m.n, mask: null, muka: null, lama: 0 }); return; }
       if (cek++ === 0) await periksa(m.bm);
       const kini = hitungMask(seg, cara, m.bm);
       if (lalu) redamKedip(lalu, kini); else lalu = kini;
       if (m.muka) muka = cariMuka(m.bm);
       const mask = ke8(lalu);
-      pos.postMessage({ t: "bingkai", n: m.n, bm: m.bm, mask, muka: m.muka ? muka : null, lama: performance.now() - t }, [m.bm, mask.buffer]);
+      m.bm.close();
+      pos.postMessage({ t: "bingkai", n: m.n, mask, muka: m.muka ? muka : null, lama: performance.now() - t }, [mask.buffer]);
     } else if (m.t === "foto") {
       foto(m.n, m.bm);
     } else if (m.t === "efek-siap") {
@@ -180,6 +182,8 @@ pos.onmessage = async (e) => {
     } else {
       const t = performance.now();
       const jm = waktu();
+      // Mencari tangan yang tidak ada itu mahal, jadi batasnya mengikuti jumlah orang.
+      if (m.orang !== orang) { orang = m.orang; await gestur?.setOptions({ numHands: orang * 2 }); await wajah?.setOptions({ numFaces: orang }); }
       const g = m.tangan ? gestur?.recognizeForVideo(m.bm, jm) : null;
       const w = m.wajah ? wajah?.detectForVideo(m.bm, jm) : null;
       m.bm.close();
@@ -194,7 +198,7 @@ pos.onmessage = async (e) => {
       });
     }
   } catch (x) {
-    if (m.t === "bingkai") { try { pos.postMessage({ t: "bingkai", n: m.n, bm: m.bm, mask: null, muka: null, lama: 0 }, [m.bm]); return; } catch { /* bitmap sudah terpakai */ } }
+    if (m.t === "bingkai") { m.bm.close(); pos.postMessage({ t: "bingkai", n: m.n, mask: null, muka: null, lama: 0 }); return; }
     pos.postMessage({ t: "gagal", pesan: x instanceof Error ? x.message : String(x) });
   }
 };

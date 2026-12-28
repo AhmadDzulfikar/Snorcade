@@ -29,11 +29,11 @@ export type KePekerja =
   | { t: "bingkai"; n: number; bm: ImageBitmap; muka: boolean }
   | { t: "foto"; n: number; bm: ImageBitmap }
   | { t: "efek-siap" }
-  | { t: "efek"; n: number; bm: ImageBitmap; tangan: boolean; wajah: boolean };
+  | { t: "efek"; n: number; bm: ImageBitmap; tangan: boolean; wajah: boolean; /** Jumlah orang di kamera ini. */ orang: number };
 export type DariPekerja =
   | { t: "siap"; cara: Cara }
   | { t: "gagal"; pesan: string }
-  | { t: "bingkai"; n: number; bm: ImageBitmap; mask: Uint8Array<ArrayBuffer> | null; muka: MukaTerukur[] | null; lama: number }
+  | { t: "bingkai"; n: number; mask: Uint8Array<ArrayBuffer> | null; muka: MukaTerukur[] | null; lama: number }
   | { t: "foto"; n: number; w: number; h: number; warna: Uint8ClampedArray<ArrayBuffer>; alfa: Uint8Array<ArrayBuffer>; muka: MukaTerukur[] }
   | { t: "efek-siap" }
   | { t: "efek"; n: number; tangan: TanganMentah[] | null; wajah: WajahMentah[] | null; lama: number };

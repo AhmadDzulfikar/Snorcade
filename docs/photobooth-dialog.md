@@ -59,3 +59,21 @@ Penjelasan singkat tiap tahap, buat dibaca pagi-pagi.
 🧑🏻‍🚀 Syafiq: Kalau jaringannya memblokir video langsung?
 
 🧛🏻‍♂ Gw: Dicoba tiga kali, lalu pindah ke "Tanpa video": pasanganmu tampil sebagai gambar yang berganti tiap detik, countdown tetap bareng, dan fotonya dititipkan lewat server per potong. Server hanya meneruskan, tidak menyimpan.
+
+## Tahap 4: efek
+
+🧑🏻‍🚀 Syafiq: Laptop tahu dari mana aku lagi nunjuk, bukan lagi bikin pistol?
+
+🧛🏻‍♂ Gw: AI memberi 21 titik di tangan. Dari situ dihitung: jari mana yang lurus, mana yang dilipat, dan seberapa jauh ujung telunjuk dari ujung jari tengah. Satu jari lurus berarti petir. Dua jari rapat dengan jempol terbuka berarti pistol. Dua jari renggang berarti konfeti. Yang nanggung di tengah-tengah sengaja tidak dianggap apa-apa.
+
+🧑🏻‍🚀 Syafiq: Terus kenapa harus ditahan 0,3 detik?
+
+🧛🏻‍♂ Gw: Supaya tangan yang cuma lewat tidak memicu. Sebaliknya, kalau satu bacaan meleset sekejap, efeknya tidak langsung mati.
+
+🧑🏻‍🚀 Syafiq: Petirnya beda terus bentuknya, tapi di dua laptop kok sama?
+
+🧛🏻‍♂ Gw: Bentuknya diacak dari satu angka, namanya **seed**, ditambah jam server. Angka dan jamnya sama, jadi hasil acaknya juga sama. Yang dikirim cuma "petir, dari titik ini, ke arah ini", bukan gambarnya.
+
+🧑🏻‍🚀 Syafiq: Pas dijepret petirnya ikut?
+
+🧛🏻‍♂ Gw: Ikut. Daftar efek dan jamnya disimpan bareng foto, lalu dilukis ulang di ukuran cetak. Jadi garisnya tetap tajam, bukan hasil memperbesar layar.

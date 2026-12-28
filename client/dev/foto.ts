@@ -26,11 +26,11 @@ async function uji(url: string, latar: { css: string; cahaya: CahayaLatar }[], o
   let lama = 0;
   for (let i = 0; i < 3; i++) {
     const bm = await createImageBitmap(img, { resizeWidth: kw, resizeHeight: kh, resizeQuality: "high" });
-    const r = await otak.bingkai(bm, true);
+    const r = await otak.bingkai(await createImageBitmap(bm), true);
     s.muka = r.muka ?? [];
     lama = r.lama;
-    if (i === 2) p.aturMentah(s, r.bm, kw, kh, r.mask);
-    r.bm.close();
+    if (i === 2) p.aturMentah(s, bm, kw, kh, r.mask);
+    bm.close();
   }
   if (o.matang) {
     const t = performance.now();
