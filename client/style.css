@@ -1,0 +1,47 @@
+@font-face { font-family: "Lilita One"; src: url("./fonts/lilita-one.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Nunito"; src: url("./fonts/nunito.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; }
+
+:root {
+  --krem: #fff4dc; --susu: #fffdf6; --tinta: #16303d; --abu: #4f6470; --karpet: #274c5e;
+  --tomat: #c93a24; --kunyit: #f6b73c; --mint: #8fd3b6; --permen: #f7a6b8;
+  --judul: "Lilita One", "Nunito", sans-serif;
+  --aman-t: env(safe-area-inset-top, 0px); --aman-r: env(safe-area-inset-right, 0px);
+  --aman-b: env(safe-area-inset-bottom, 0px); --aman-l: env(safe-area-inset-left, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 600 17px/1.45 "Nunito", system-ui, sans-serif; color: var(--tinta); background: var(--krem);
+  overscroll-behavior: none; -webkit-text-size-adjust: 100%;
+}
+h1, h2, h3 { font-family: var(--judul); font-weight: 400; line-height: 1.1; margin: 0; }
+p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+#app { min-height: 100dvh; }
+
+.tombol {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px;
+  padding: 10px 24px; border: 4px solid var(--tinta); border-radius: 18px; background: var(--susu);
+  font-family: var(--judul); font-size: 20px; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 5px 0 var(--tinta); transition: transform 0.09s, box-shadow 0.09s;
+}
+.tombol:active { transform: translateY(5px) scale(1.03, 0.95); box-shadow: 0 0 0 var(--tinta); }
+.tombol.utama { background: var(--tomat); color: #fff; }
+.tombol[disabled] { opacity: 0.5; pointer-events: none; }
+:focus-visible { outline: 4px solid var(--karpet); outline-offset: 3px; }
+
+.depan {
+  min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 18px; text-align: center;
+  padding: calc(20px + var(--aman-t)) calc(20px + var(--aman-r)) calc(20px + var(--aman-b)) calc(20px + var(--aman-l));
+}
+.depan h1 { font-size: clamp(48px, 15vw, 84px); }
+.depan > p { max-width: 32ch; color: var(--abu); font-size: 18px; }
+.colek { border: 0; padding: 0; background: none; cursor: pointer; touch-action: manipulation; border-radius: 40px; }
+.colek img { display: block; width: min(68vw, 300px, 42dvh); height: auto; transform-origin: 50% 93%; animation: napas 3.2s ease-in-out infinite; user-select: none; -webkit-user-drag: none; }
+.colek.kaget img { animation: kaget 0.45s ease-out; }
+@keyframes napas { 50% { transform: scale(1.025, 0.965); } }
+@keyframes kaget { 25% { transform: scale(1.14, 0.8); } 55% { transform: scale(0.92, 1.12) translateY(-12px); } 80% { transform: scale(1.04, 0.96); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
