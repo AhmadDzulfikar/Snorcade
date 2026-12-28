@@ -27,15 +27,30 @@ export class Rakit {
     return this;
   }
   kotak(x: number, y: number, z: number, warna: string, t: Taruh = {}, r = 0.08) { return this.tambah(new RoundedBoxGeometry(x, y, z, 1, Math.min(r, x / 2.1, y / 2.1, z / 2.1)), warna, t); }
-  bola(r: number, warna: string, t: Taruh = {}, detail = 2) { return this.tambah(new THREE.IcosahedronGeometry(r, detail), warna, t); }
+  bola(r: number, warna: string, t: Taruh = {}, detail = 2) { return this.tambah(new THREE.IcosahedronGeometry(r, Math.max(0, detail - Rakit.kasar)), warna, t); }
+  /** Turunkan detail bola untuk HP. */
+  static kasar = 0;
   tabung(ra: number, rb: number, t: number, warna: string, taruh: Taruh = {}, sisi = 14) { return this.tambah(new THREE.CylinderGeometry(ra, rb, t, sisi), warna, taruh); }
   kerucut(r: number, t: number, warna: string, taruh: Taruh = {}, sisi = 10) { return this.tambah(new THREE.ConeGeometry(r, t, sisi), warna, taruh); }
   /** Potongan bola, misalnya rambut atau helm. `buka` adalah sudut dari puncak. */
   kubah(r: number, buka: number, warna: string, t: Taruh = {}) { return this.tambah(new THREE.SphereGeometry(r, 14, 7, 0, Math.PI * 2, 0, buka), warna, t); }
   cincin(r: number, tebal: number, warna: string, t: Taruh = {}, busur = Math.PI * 2) { return this.tambah(new THREE.TorusGeometry(r, tebal, 5, 14, busur), warna, t); }
 
+  /** Gelapkan bagian bawah dan dalam, sebagai bayangan permanen yang murah. */
+  redup(bawah: number, atas: number, kuat = 0.4): this { this.ao = [bawah, atas, kuat]; return this; }
+  private ao: [number, number, number] | null = null;
+
   geometri(): THREE.BufferGeometry {
     const g = mergeGeometries(this.bagian);
+    if (this.ao) {
+      const [b, a, k] = this.ao;
+      const p = g.attributes.position!;
+      const c = g.attributes.color!;
+      for (let i = 0; i < p.count; i++) {
+        const f = 1 - k * (1 - Math.min(1, Math.max(0, (p.getY(i) - b) / (a - b))));
+        c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f);
+      }
+    }
     for (const b of this.bagian) b.dispose();
     this.bagian = [];
     return g;

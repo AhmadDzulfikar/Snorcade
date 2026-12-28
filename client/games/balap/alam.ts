@@ -1,0 +1,186 @@
+import * as THREE from "three";
+import { C } from "../../art/svg";
+import { Rakit } from "./rakit";
+
+const HITAM = "#2A343B";
+/** Ban rebah: bentuk donat gemuk dengan tapak datar. Pita tengahnya putih, jadi bisa diwarnai per instance. */
+function satuBan(r: Rakit, y: number, besar: number, putar: number, sisi: number) {
+  const t = (a: number[][], w: string) => r.tambah(new THREE.LatheGeometry(a.map(([x, h]) => new THREE.Vector2(x! * besar, h!)), sisi), w, { di: [0, y, 0], putar: [0, putar, 0] });
+  t([[0.4, 0.1], [0.42, 0.02], [0.66, 0], [0.82, 0.07], [0.86, 0.16]], HITAM);
+  t([[0.86, 0.16], [0.88, 0.28], [0.86, 0.4]], "#FFFFFF");
+  t([[0.86, 0.4], [0.82, 0.49], [0.66, 0.56], [0.42, 0.54], [0.38, 0.44], [0.4, 0.1]], "#36434B");
+}
+export const ban = (hemat: boolean) => { const r = new Rakit(); satuBan(r, 0, 1, 0, hemat ? 7 : 9); satuBan(r, 0.56, 0.95, 0.3, hemat ? 7 : 9); return r.geometri(); };
+
+const DAUN = ["#3E9A63", "#57AE72", "#2F8557"] as const;
+/** Pohon kelapa, batangnya melengkung dan daunnya menjuntai. */
+function kelapa(tinggi: number, condong: number) {
+  const r = new Rakit();
+  const ruas = 6;
+  const p = (f: number) => [condong * f * f, tinggi * f] as const;
+  for (let i = 0; i < ruas; i++) {
+    const [x, y] = p((i + 0.5) / ruas);
+    const f = i / ruas;
+    r.tabung(0.2 + (1 - f) * 0.09, 0.26 + (1 - f) * 0.12, tinggi / ruas + 0.05, i % 2 ? "#B07B4C" : "#9A683D", { di: [x, y, 0], putar: [0, 0, -Math.atan((2 * condong * (i + 0.5)) / ruas / tinggi)] }, 7);
+  }
+  const [ax, ay] = p(1);
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2 + 0.2;
+    for (let m = 0; m < 3; m++) {
+      const j = 0.75 + m * 0.95;
+      const turun = m * m * 0.36 - m * 0.18;
+      r.tambah(new THREE.IcosahedronGeometry(0.62, 0), DAUN[(k + m) % 3]!, { di: [ax + Math.cos(a) * j, ay + 0.2 - turun, Math.sin(a) * j], putar: [0, -a, -0.28 - m * 0.36], skala: [1.15, 0.13, 0.52 - m * 0.1] });
+    }
+  }
+  for (let k = 0; k < 3; k++) r.bola(0.23, "#8A5A33", { di: [ax + Math.cos(k * 2.1) * 0.3, ay - 0.18, Math.sin(k * 2.1) * 0.3] }, 1);
+  return r.redup(0, 1.4, 0.35).geometri();
+}
+/** Pohon rimbun tiga gumpal. */
+const rimbun = (a: string, b: string, c: string) => new Rakit().tabung(0.3, 0.46, 2.6, "#9A683D", { di: [0, 1.3, 0] }, 7)
+  .bola(1.75, a, { di: [0, 3.5, 0], skala: [1.08, 0.88, 1] }, 1).bola(1.25, b, { di: [1, 4.3, 0.5] }, 1).bola(1.15, c, { di: [-0.95, 4.1, -0.4] }, 1).bola(0.8, b, { di: [0.1, 5.1, 0] }, 1).redup(1.6, 4.6, 0.42).geometri();
+const batu = (w: string) => new Rakit().tambah(new THREE.DodecahedronGeometry(0.9, 0), w, { di: [0, 0.45, 0], skala: [1.2, 0.75, 1] }).tambah(new THREE.DodecahedronGeometry(0.55, 0), w, { di: [0.95, 0.25, 0.4] }).redup(-0.2, 1, 0.45).geometri();
+function rumput(w: string[], tinggi = 0.62) {
+  const r = new Rakit();
+  for (let k = 0; k < 6; k++) { const a = k * 1.05; r.kerucut(0.085, tinggi * (0.75 + (k % 3) * 0.18), w[k % w.length]!, { di: [Math.cos(a) * 0.17, tinggi * 0.36, Math.sin(a) * 0.17], putar: [Math.sin(a) * 0.42, 0, -Math.cos(a) * 0.42] }, 4); }
+  return r.redup(0, tinggi * 0.7, 0.35).geometri();
+}
+function bunga(w: string) {
+  const r = new Rakit();
+  for (const [x, z, t] of [[0, 0, 0.55], [0.26, 0.16, 0.4], [-0.2, 0.2, 0.45]] as const) {
+    r.kerucut(0.05, t, DAUN[0], { di: [x, t / 2, z] }, 3).kerucut(0.21, 0.12, w, { di: [x, t, z], putar: [Math.PI, 0, 0] }, 5).kerucut(0.07, 0.09, C.kunyit, { di: [x, t + 0.09, z] }, 4);
+  }
+  return r.geometri();
+}
+const semak = (a: string, b: string) => new Rakit().bola(0.8, a, { di: [0, 0.5, 0], skala: [1.1, 0.85, 1] }, 1).bola(0.58, b, { di: [0.75, 0.42, 0.2] }, 1).bola(0.52, b, { di: [-0.65, 0.38, 0.32] }, 1).redup(-0.1, 1, 0.42).geometri();
+const awan = () => new Rakit().bola(3.4, "#FFF6E6", { skala: [1.25, 0.62, 0.9] }, 2).bola(2.5, "#FFFDF6", { di: [3.4, 0.35, 0.4], skala: [1.1, 0.66, 0.9] }, 2).bola(2.2, "#FFEBD0", { di: [-3.5, -0.1, 0], skala: [1.15, 0.6, 0.9] }, 2).bola(2.1, "#FFFDF6", { di: [0.8, 1.5, 0], skala: [1.15, 0.7, 0.9] }, 2).geometri();
+
+function payung(a: string, b: string) {
+  const r = new Rakit().tabung(0.06, 0.06, 2.7, C.krem, { di: [0, 1.35, 0], putar: [0.12, 0, 0] }, 6);
+  for (let k = 0; k < 10; k++) r.tambah(new THREE.ConeGeometry(1.7, 0.72, 3, 1, true, (k / 10) * Math.PI * 2, Math.PI / 5), k % 2 ? a : b, { di: [0, 2.72, 0.17], putar: [0.12, 0, 0] });
+  // Handuk dan bantal kecil di bawahnya.
+  return r.bola(0.1, C.tomat, { di: [0, 3.12, 0.2] }, 1).kotak(0.95, 0.06, 1.9, b, { di: [1.15, 0.05, 0.2] }, 0.03).kotak(0.95, 0.07, 0.3, C.susu, { di: [1.15, 0.055, 0.6] }, 0.03).kotak(0.7, 0.16, 0.36, a, { di: [1.15, 0.14, -0.55] }, 0.07).geometri();
+}
+function istanaPasir() {
+  const w = "#F2CF8C";
+  const r = new Rakit().kotak(2.6, 0.5, 2.1, w, { di: [0, 0.25, 0] }, 0.16).tabung(0.55, 0.62, 1.1, "#F6DBA2", { di: [0, 0.95, 0] }, 12).kerucut(0.68, 0.75, C.tomat, { di: [0, 1.85, 0] }, 12);
+  for (const [x, z] of [[-1.05, -0.8], [1.05, -0.8], [-1.05, 0.8], [1.05, 0.8]] as const) {
+    r.tabung(0.36, 0.42, 1, w, { di: [x, 0.5, z] }, 10);
+    for (let k = 0; k < 5; k++) r.kotak(0.16, 0.18, 0.16, w, { di: [x + Math.cos(k * 1.257) * 0.28, 1.06, z + Math.sin(k * 1.257) * 0.28] }, 0.03);
+  }
+  return r.tabung(0.03, 0.03, 0.8, C.krem, { di: [0, 2.5, 0] }, 5).kotak(0.5, 0.28, 0.04, C.kunyit, { di: [0.26, 2.74, 0] }, 0.02).redup(-0.2, 0.9, 0.3).geometri();
+}
+/** Perahu cadik kecil. */
+function perahu() {
+  const r = new Rakit().kotak(4.4, 0.55, 1.05, "#5FB597", { di: [0, 0.45, 0] }, 0.26).kotak(4.2, 0.18, 1.12, C.krem, { di: [0, 0.72, 0] }, 0.08).kotak(3.3, 0.2, 0.7, "#8A5A33", { di: [0, 0.76, 0] }, 0.06);
+  for (const s of [-1, 1]) r.kerucut(0.4, 1.1, "#5FB597", { di: [s * 2.45, 0.68, 0], putar: [0, 0, -s * 1.15], skala: [1, 1, 0.8] }, 8).tabung(0.13, 0.13, 3.6, C.kunyit, { di: [0, 0.22, s * 1.75], putar: [0, 0, Math.PI / 2] }, 7);
+  for (const x of [-1, 1]) r.tabung(0.06, 0.06, 3.6, "#C98A4B", { di: [x, 0.7, 0], putar: [Math.PI / 2, 0, 0] }, 6);
+  return r.bola(0.16, C.susu, { di: [2.15, 0.72, 0.42] }, 1).bola(0.16, C.susu, { di: [2.15, 0.72, -0.42] }, 1).bola(0.08, C.tinta, { di: [2.28, 0.74, 0.46] }, 1).bola(0.08, C.tinta, { di: [2.28, 0.74, -0.46] }, 1).redup(0, 0.6, 0.3).geometri();
+}
+const bintangLaut = () => { const r = new Rakit(); for (let k = 0; k < 5; k++) { const a = k * 1.257; r.bola(0.2, "#F08A3C", { di: [Math.cos(a) * 0.23, 0.06, Math.sin(a) * 0.23], putar: [0, -a, 0], skala: [1.35, 0.4, 0.62] }, 0); } return r.bola(0.17, "#F6A65E", { di: [0, 0.09, 0], skala: [1, 0.5, 1] }, 0).geometri(); };
+const kerang = (w: string) => new Rakit().kubah(0.24, Math.PI / 2, w, { skala: [1, 0.55, 1.15] }).kubah(0.15, Math.PI / 2, C.susu, { di: [0.02, 0.06, 0], skala: [1, 0.55, 1.15] }).geometri();
+const bolaPantai = () => { const r = new Rakit(); [C.tomat, C.susu, C.kunyit, C.susu, "#35607A", C.susu].forEach((w, k) => r.tambah(new THREE.SphereGeometry(0.55, 4, 9, (k / 6) * Math.PI * 2, Math.PI / 3), w, { di: [0, 0.55, 0], putar: [0.4, 0, 0.3] })); return r.geometri(); };
+const papanSelancar = (a: string, b: string) => new Rakit().bola(1, a, { di: [0, 1.25, 0], skala: [0.42, 1.45, 0.09] }, 2).bola(1, b, { di: [0, 1.25, 0.03], skala: [0.1, 1.3, 0.09] }, 2).geometri();
+
+/** Penonton hewan. Badannya sederhana, tapi langsung dikenali dari lobby. */
+const penonton = {
+  katak: () => new Rakit().bola(0.62, C.mint, { di: [0, 0.6, 0], skala: [1.08, 0.95, 1] }).bola(0.42, C.krem, { di: [0, 0.5, 0.3], skala: [1, 0.9, 0.75] }, 1).bola(0.23, C.mint, { di: [-0.27, 1.17, 0.15] }, 1).bola(0.23, C.mint, { di: [0.27, 1.17, 0.15] }, 1)
+    .bola(0.15, C.susu, { di: [-0.27, 1.2, 0.29] }, 1).bola(0.15, C.susu, { di: [0.27, 1.2, 0.29] }, 1).bola(0.075, C.tinta, { di: [-0.27, 1.2, 0.41] }, 1).bola(0.075, C.tinta, { di: [0.27, 1.2, 0.41] }, 1).bola(0.12, C.permen, { di: [-0.42, 0.88, 0.42] }, 1).bola(0.12, C.permen, { di: [0.42, 0.88, 0.42] }, 1)
+    .bola(0.2, "#68B795", { di: [-0.62, 0.95, 0.12], skala: [0.7, 1.5, 0.7] }, 1).bola(0.2, "#68B795", { di: [0.62, 0.95, 0.12], skala: [0.7, 1.5, 0.7] }, 1).geometri(),
+  kudanil: () => new Rakit().bola(0.72, C.permen, { di: [0, 0.66, 0], skala: [1.08, 0.95, 1] }).bola(0.5, C.permen, { di: [0, 1.42, 0.05] }).bola(0.4, "#F9BAC8", { di: [0, 1.28, 0.42], skala: [1.35, 0.8, 0.8] }).bola(0.13, "#E98BA0", { di: [-0.32, 1.86, 0] }, 1).bola(0.13, "#E98BA0", { di: [0.32, 1.86, 0] }, 1)
+    .bola(0.07, C.tinta, { di: [-0.2, 1.62, 0.47] }, 1).bola(0.07, C.tinta, { di: [0.2, 1.62, 0.47] }, 1).bola(0.05, "#B8546B", { di: [-0.15, 1.36, 0.75] }, 1).bola(0.05, "#B8546B", { di: [0.15, 1.36, 0.75] }, 1).bola(0.2, C.permen, { di: [-0.75, 1.1, 0.1], skala: [0.7, 1.6, 0.7] }, 1).bola(0.2, C.permen, { di: [0.75, 1.1, 0.1], skala: [0.7, 1.6, 0.7] }, 1).geometri(),
+  hantu: () => new Rakit().bola(0.55, "#A9744A", { di: [0, 0.68, 0], skala: [1, 1.2, 0.95] }).bola(0.36, "#E9C79B", { di: [0, 0.5, 0.28], skala: [1, 1.1, 0.7] }, 1).bola(0.23, C.krem, { di: [-0.2, 1, 0.35], skala: [1, 1, 0.5] }, 1).bola(0.23, C.krem, { di: [0.2, 1, 0.35], skala: [1, 1, 0.5] }, 1).bola(0.1, C.tinta, { di: [-0.19, 1, 0.47] }, 1).bola(0.1, C.tinta, { di: [0.19, 1, 0.47] }, 1)
+    .kerucut(0.09, 0.2, C.kunyit, { di: [0, 0.88, 0.54], putar: [Math.PI, 0, 0] }, 5).kerucut(0.13, 0.32, "#A9744A", { di: [-0.3, 1.36, 0], putar: [0, 0, 0.35] }, 5).kerucut(0.13, 0.32, "#A9744A", { di: [0.3, 1.36, 0], putar: [0, 0, -0.35] }, 5).bola(0.2, "#8A5A33", { di: [-0.55, 0.85, 0], skala: [0.5, 1.5, 0.9] }, 1).bola(0.2, "#8A5A33", { di: [0.55, 0.85, 0], skala: [0.5, 1.5, 0.9] }, 1).geometri(),
+};
+
+export const BENDA = {
+  ban, kelapaA: () => kelapa(6.4, 1.5), kelapaB: () => kelapa(5, -0.9), kelapaC: () => kelapa(7.6, 2.6),
+  rimbunA: () => rimbun("#4FA574", "#63B884", "#3E9A63"), rimbunB: () => rimbun("#7DBB6B", "#93CB79", "#69A95B"),
+  batuA: () => batu("#B9A58C"), batuB: () => batu("#8FA0A3"), rumputA: () => rumput(["#5FB57F", "#79C796", "#4FA26E"]), rumputPasir: () => rumput(["#B7C46C", "#9DB35C", "#CDD68A"], 0.75),
+  bungaA: () => bunga(C.permen), bungaB: () => bunga(C.susu), semakA: () => semak("#4FA574", "#66BB88"), semakB: () => semak("#74B565", "#8FCB79"), awan,
+  payungA: () => payung(C.tomat, C.krem), payungB: () => payung("#35607A", C.kunyit), payungC: () => payung("#5FB597", C.permen), istanaPasir, perahu, bintangLaut, kerangA: () => kerang(C.permen), kerangB: () => kerang(C.kunyit), bolaPantai,
+  papanA: () => papanSelancar(C.tomat, C.susu), papanB: () => papanSelancar("#5FB597", C.kunyit), katak: penonton.katak, kudanil: penonton.kudanil, hantu: penonton.hantu,
+} satisfies Record<string, (hemat: boolean) => THREE.BufferGeometry>;
+export type NamaBenda = keyof typeof BENDA;
+
+/** Jarak pandang benda kecil, dalam meter. */
+const JAUH: Partial<Record<NamaBenda, number>> = { rumputA: 70, rumputPasir: 70, bungaA: 60, bungaB: 60, bintangLaut: 45, kerangA: 45, kerangB: 45, semakA: 130, semakB: 130, ban: 150, katak: 110, kudanil: 110, hantu: 110, bolaPantai: 90 };
+interface Isi { x: number; y: number; z: number; putar: number; skala: number; warna?: string }
+/** Menanam banyak benda. Dibagi per petak supaya yang di luar pandangan tidak ikut digambar. */
+export class Tanam {
+  readonly akar = new THREE.Group();
+  private isi = new Map<string, Isi[]>();
+  private gerak: { mesh: THREE.InstancedMesh; isi: Isi[] }[] = [];
+  constructor(private bahan: THREE.Material, private hemat: boolean, private petak = hemat ? 95 : 70) {}
+
+  taruh(jenis: NamaBenda, x: number, y: number, z: number, putar = 0, skala = 1, warna?: string) {
+    const k = `${jenis}|${Math.floor(x / this.petak)}|${Math.floor(z / this.petak)}`;
+    const a = this.isi.get(k) ?? [];
+    this.isi.set(k, a);
+    a.push({ x, y, z, putar, skala, warna });
+  }
+  bangun(bayangan: ReadonlySet<NamaBenda> = new Set()) {
+    const geo = new Map<string, THREE.BufferGeometry>();
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const atas = new THREE.Vector3(0, 1, 0);
+    for (const [k, isi] of this.isi) {
+      const jenis = k.split("|")[0] as NamaBenda;
+      let g = geo.get(jenis);
+      if (!g) { Rakit.kasar = this.hemat ? 1 : 0; g = BENDA[jenis](this.hemat); Rakit.kasar = 0; geo.set(jenis, g); }
+      const o = new THREE.InstancedMesh(g, this.bahan, isi.length);
+      isi.forEach((b, i) => {
+        o.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, b.y, b.z), q.setFromAxisAngle(atas, b.putar), new THREE.Vector3(b.skala, b.skala, b.skala)));
+        if (b.warna) o.setColorAt(i, new THREE.Color(b.warna));
+      });
+      o.castShadow = bayangan.has(jenis);
+      o.computeBoundingSphere();
+      o.userData.jauh = JAUH[jenis] === undefined ? (this.hemat ? 130 : 260) : JAUH[jenis]! * (this.hemat ? 0.55 : 1);
+      this.akar.add(o);
+      if (jenis === "katak" || jenis === "kudanil" || jenis === "hantu") { o.boundingSphere!.radius += 2; this.gerak.push({ mesh: o, isi }); }
+    }
+    this.isi.clear();
+    return this.akar;
+  }
+  /** Benda kecil yang jauh tidak digambar. Penonton melompat-lompat dengan irama masing-masing. */
+  perbarui(t: number, dekat: THREE.Vector3) {
+    for (const o of this.akar.children as THREE.InstancedMesh[]) {
+      const b = o.boundingSphere!;
+      o.visible = b.center.distanceTo(dekat) - b.radius < (o.userData.jauh as number);
+    }
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    for (const { mesh, isi } of this.gerak) {
+      if (mesh.boundingSphere!.center.distanceTo(dekat) > 130) continue;
+      isi.forEach((b, i) => {
+        const f = t * (5 + (i % 3)) + i * 1.7;
+        const l = Math.max(0, Math.sin(f));
+        const s = 1 - Math.max(0, -Math.sin(f)) * 0.12;
+        mesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, b.y + l * 0.45, b.z), q.setFromEuler(e.set(0, b.putar + Math.sin(f * 0.5) * 0.2, Math.sin(f) * 0.08)), new THREE.Vector3(b.skala * (2 - s), b.skala * s, b.skala * (2 - s))));
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
+}
+
+/** Langit bergradasi dengan matahari sore. Mengikuti kamera, jadi selalu jauh. */
+export function langit(atas: string, tengah: string, bawah: string, matahari: THREE.Vector3, jari = 240) {
+  const g = new THREE.SphereGeometry(jari, 32, 20);
+  const m = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { atas: { value: new THREE.Color(atas) }, tengah: { value: new THREE.Color(tengah) }, bawah: { value: new THREE.Color(bawah) }, surya: { value: matahari.clone().normalize() } },
+    vertexShader: "varying vec3 v; void main(){ v = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform vec3 atas, tengah, bawah, surya; varying vec3 v;
+      void main(){ vec3 d = normalize(v); float h = d.y;
+        vec3 c = mix(bawah, tengah, smoothstep(-0.02, 0.16, h)); c = mix(c, atas, smoothstep(0.14, 0.62, h));
+        float s = max(0.0, dot(d, surya)); c += vec3(1.0, 0.72, 0.38) * pow(s, 9.0) * 0.28; c = mix(c, vec3(1.0, 0.96, 0.82), smoothstep(0.9968, 0.9976, s));
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  });
+  const o = new THREE.Mesh(g, m);
+  o.frustumCulled = false;
+  o.renderOrder = -10;
+  return o;
+}

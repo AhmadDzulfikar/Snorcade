@@ -29,7 +29,7 @@ export interface Peserta {
   sudahStart: boolean;
   kejadian: Kejadian[];
 }
-export interface BahanPeserta { id: string; nama: string; manusia: boolean; lokal: boolean; sifat?: Sifat; tingkat?: Tingkat; rnd?: () => number }
+export interface BahanPeserta { id: string; nama: string; manusia: boolean; lokal: boolean; sifat?: Sifat; tingkat?: Tingkat; rnd?: () => number; bentuk?: number }
 export const DIAM: Setir = { gas: 0, rem: false, belok: 0, drift: false };
 
 /** Satu balapan penuh, tanpa gambar. Dipakai game, bot pasangan, dan tes. */
@@ -48,7 +48,7 @@ export class Balapan {
       // Grid dua kolom di belakang garis start, urutan pertama paling depan.
       const kart = kartBaru(this.jalur, this.jalur.panjang - 5 - i * 3.4, i % 2 ? 2 : -2);
       return {
-        id: b.id, nama: b.nama, manusia: b.manusia, lokal: b.lokal, sifat: b.sifat ?? null, kart, supir: new Supir(b.sifat, b.tingkat, b.rnd),
+        id: b.id, nama: b.nama, manusia: b.manusia, lokal: b.lokal, sifat: b.sifat ?? null, kart, supir: new Supir(b.sifat, b.tingkat, b.rnd, b.bentuk),
         cek: 0, lapMulai: 0, lap: [], total: null, perkiraan: false, posisi: i + 1, driftKini: 0, driftTerlama: 0, menyalip: 0, terbalik: 0, gasSejak: null, sudahStart: false, kejadian: [],
       };
     });

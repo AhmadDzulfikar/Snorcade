@@ -36,11 +36,21 @@ export const LAWAN: readonly Sifat[] = [
 ];
 /** Beda tingkat hanya di keputusan: gas, keberanian, drift, dan kesalahan. Fisikanya sama persis. */
 export const TINGKAT_BOT = [
-  { gas: 0.83, tikung: 0.85, drift: 0, salah: 1.8, kejar: 0.05 },
-  { gas: 0.89, tikung: 0.94, drift: 0.45, salah: 1, kejar: 0.05 },
+  { gas: 0.83, tikung: 0.85, drift: 0, salah: 1.8, kejar: 0.02 },
+  { gas: 0.89, tikung: 0.94, drift: 0.45, salah: 1, kejar: 0.02 },
   { gas: 1, tikung: 1.03, drift: 0.92, salah: 0.45, kejar: 0 },
 ] as const;
 const NETRAL: Sifat = { id: "netral", nama: "Autopilot", hewan: "", warna: "", tikung: 0.96, lurus: 0.96, goyang: 0.2, lebar: 0, tutup: 0, reaksi: 0.25, akhir: 0 };
+
+/**
+ * "Hari baik" dan "hari buruk" tiap bot, diacak per balapan. Dua atau tiga bot jadi rival dekat,
+ * sisanya tertinggal wajar, jadi barisan finish tidak menumpuk.
+ */
+const SEBARAN = [[1, 0.985, 0.955, 0.915, 0.88], [1, 0.992, 0.975, 0.925, 0.895], [1, 0.997, 0.988, 0.965, 0.945]] as const;
+export function bentukBot(seed: number, tingkat: Tingkat): number[] {
+  const rnd = acakDari(seed ^ 0x5bd1e995);
+  return [...SEBARAN[tingkat]].map((v) => [rnd(), v] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
 
 export interface Tetangga { kart: Kart; /** Jarak di depan (positif) atau di belakang (negatif). */ jarak: number }
 
@@ -52,7 +62,7 @@ export class Supir {
   private drift = false;
   private lengah = 0;
 
-  constructor(readonly sifat: Sifat = NETRAL, private tingkat: Tingkat = 1, private rnd: () => number = Math.random) {
+  constructor(readonly sifat: Sifat = NETRAL, private tingkat: Tingkat = 1, private rnd: () => number = Math.random, private bentuk = 1) {
     this.fase = rnd() * 100;
   }
 
@@ -97,7 +107,7 @@ export class Supir {
     // Kecepatan aman di titik terdekat ke depan.
     let aman = Infinity;
     for (let m = 1; m < 12; m += 2) aman = Math.min(aman, j.aman[j.ke(k.di.i + m)]!);
-    aman *= s.tikung * t.tikung * (k.drift !== 0 ? 1.18 : 1) * (this.lengah > 0 ? 1.12 : 1);
+    aman *= s.tikung * t.tikung * (0.5 + this.bentuk / 2) * (k.drift !== 0 ? 1.18 : 1) * (this.lengah > 0 ? 1.12 : 1);
 
     // Drift di tikungan yang cukup panjang. Diputuskan sekali per tikungan.
     let tajam = 0;
@@ -110,7 +120,7 @@ export class Supir {
     else if (k.drift !== 0 && (sudut * k.drift < -0.22 || (Math.abs(tajam) < 1 / 45 && tingkatDrift(k) > 0) || Math.abs(k.di.d) > j.data.setengah + 0.6)) { this.drift = false; this.mauDrift = false; }
     else if (k.drift === 0 && v < T.driftMin) this.drift = false;
 
-    const gasLurus = Math.min(1, s.lurus * t.gas * (1 + t.kejar * Math.max(-1, Math.min(1, kejar))) + (lapAkhir ? s.akhir : 0));
+    const gasLurus = Math.min(1, s.lurus * t.gas * this.bentuk * (1 + t.kejar * Math.max(-1, Math.min(1, kejar))) + (lapAkhir ? s.akhir : 0));
     const lebih = v - aman;
     return {
       gas: lebih > 0.4 ? 0 : gasLurus,

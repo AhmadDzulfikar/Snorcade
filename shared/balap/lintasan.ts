@@ -18,7 +18,7 @@ export interface DataLintasan {
 
 export const ARENA: DataLintasan = {
   id: "arena",
-  nama: "Arena Tempurung",
+  nama: "Tempurung Mini",
   setengah: 4.5,
   tembok: 8,
   lap: 3,
@@ -43,6 +43,9 @@ export const ARENA: DataLintasan = {
   boost: [{ di: 0.06, geser: 0, panjang: 7 }, { di: 0.535, geser: 1.6, panjang: 7 }, { di: 0.742, geser: 0, panjang: 7 }],
   lapMin: 17_000,
 };
+/** Urutan peta di waiting room. Nomor pilihannya: peta + 2 x tingkat bot. */
+export const PETA = [{ nama: "Pulau Tempurung", ket: "Segera" }, { nama: "Tempurung Mini", ket: "Main cepat" }] as const;
+export const bacaOpsi = (n: number) => ({ peta: n % 2, tingkat: (Math.floor(n / 2) % 3) as 0 | 1 | 2 });
 export const NAMA_TINGKAT = ["Santai", "Seru", "Ngebut"] as const;
 /** Delapan warna kart. Nomor dan benderanya ikut warna ini. */
 export const WARNA_KART = ["#C93A24", "#F6B73C", "#5FB597", "#F7A6B8", "#35607A", "#8C6BA8", "#F08A3C", "#FFFDF6"] as const;

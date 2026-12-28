@@ -190,6 +190,8 @@ export class Kart3D {
   private miring = 0;
   private lompat = 0;
   private lirik = 0;
+  private buram = 1;
+  private bayang: THREE.Mesh;
 
   constructor(warna: string, pengemudi: THREE.BufferGeometry, nomor: number) {
     this.supir = new THREE.Mesh(pengemudi, this.bahan);
@@ -217,6 +219,7 @@ export class Kart3D {
     bayang.rotation.x = -Math.PI / 2;
     bayang.scale.set(1.5, 0.95, 1);
     bayang.position.y = 0.08;
+    this.bayang = bayang;
     this.akar.add(this.bodi, bayang);
   }
 
@@ -238,9 +241,16 @@ export class Kart3D {
     this.supir.rotation.y = -setir * 0.22 - this.lirik * 0.6;
     for (const a of this.api) { a.visible = boost; if (boost) a.scale.set(0.8 + Math.sin(t * 55) * 0.3, 1, 1); }
   }
-  /** Kart pasangan jadi agak transparan saat berdekatan. */
+  /** Memudar saat terlalu dekat dengan kamera, atau saat kart pasangan berdekatan. */
   tembus(o: number) {
-    this.bahan.transparent = o < 1;
-    this.bahan.opacity = o;
+    if (Math.abs(o - this.buram) < 0.01) return;
+    this.buram = o;
+    this.akar.traverse((x) => {
+      const m = (x as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
+      if (!m || x === this.bayang) return;
+      if (m.transparent !== o < 1) { m.transparent = o < 1; m.needsUpdate = true; }
+      m.opacity = o;
+      m.depthWrite = o > 0.5;
+    });
   }
 }

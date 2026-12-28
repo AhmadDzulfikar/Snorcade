@@ -46,9 +46,9 @@ export const simpanRoom = (r: string) => tulis(K.room, r);
 /** Pilihan terakhir per mesin, misalnya tingkat bot dan warna kart. */
 export function bacaPilihan(mesin: string): { opsi?: number; bawaan?: number } {
   try {
-    const p = JSON.parse(baca(`kd.mesin.${mesin}`) ?? "{}") as Record<string, unknown>;
+    const p = JSON.parse(baca(`kd.mesin2.${mesin}`) ?? "{}") as Record<string, unknown>;
     const n = (v: unknown) => (Number.isInteger(v) && (v as number) >= 0 ? (v as number) : undefined);
     return { opsi: n(p.opsi), bawaan: n(p.bawaan) };
   } catch { return {}; }
 }
-export const simpanPilihan = (mesin: string, p: { opsi: number; bawaan: number }) => tulis(`kd.mesin.${mesin}`, JSON.stringify(p));
+export const simpanPilihan = (mesin: string, p: { opsi: number; bawaan: number }) => tulis(`kd.mesin2.${mesin}`, JSON.stringify(p));

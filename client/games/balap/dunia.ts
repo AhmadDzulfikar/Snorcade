@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { Jalur } from "../../../shared/balap/jalur";
 import { acakDari } from "../../../shared/balap/supir";
 import { C } from "../../art/svg";
+import { langit, Tanam } from "./alam";
 import { Rakit } from "./rakit";
 
 const RUMPUT = "#8FD3B6";
@@ -28,17 +29,16 @@ function pita(j: Jalur, a: number, b: number, y: number, warna: (i: number) => s
   return g;
 }
 
-export interface Dunia { akar: THREE.Group; perbarui: (t: number) => void; lampu: (nyala: number) => void }
+export interface Dunia { akar: THREE.Group; perbarui: (t: number, kamera: THREE.Vector3) => void; lampu: (nyala: number) => void }
 
-export function bikinDunia(j: Jalur, scene: THREE.Scene): Dunia {
+export function bikinDunia(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia {
   const akar = new THREE.Group();
   const { setengah, tembok } = j.data;
   const bahan = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const rapat = new THREE.MeshLambertMaterial({ vertexColors: true });
   const tambah = (g: THREE.BufferGeometry, m: THREE.Material = bahan) => { const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; akar.add(o); return o; };
 
-  scene.background = new THREE.Color("#FBD9A6");
-  scene.fog = new THREE.Fog("#FBD9A6", 90, 230);
+    scene.fog = new THREE.Fog("#FBD3A0", 80, 240);
   scene.add(new THREE.HemisphereLight("#FFF4DC", "#8FB59A", 2.1));
   const matahari = new THREE.DirectionalLight("#FFD9A0", 2.2);
   matahari.position.set(-60, 70, 40);
@@ -76,38 +76,50 @@ export function bikinDunia(j: Jalur, scene: THREE.Scene): Dunia {
   }
   tambah(gabung(potongan));
 
-  // Pembatas: tumpukan dua ban, warna berselang.
-  const ban = new Rakit().tambah(new THREE.TorusGeometry(0.55, 0.3, 4, 9), "#FFFFFF", { di: [0, 0.32, 0], putar: [Math.PI / 2, 0, 0] }).tambah(new THREE.TorusGeometry(0.53, 0.29, 4, 9), "#E6E6E6", { di: [0, 0.88, 0], putar: [Math.PI / 2, 0, 0.35] }).geometri();
-  const jumlah = Math.floor(j.panjang / 1.75);
-  const tumpuk = new THREE.InstancedMesh(ban, rapat, jumlah * 2);
-  const m = new THREE.Matrix4();
-  const warnaBan = [C.tomat, C.krem, C.kunyit, "#5FB597", C.permen].map((w) => new THREE.Color(w));
-  for (let i = 0; i < jumlah; i++) for (const sisi of [0, 1]) {
-    const p = j.titik((i * j.panjang) / jumlah, (sisi ? 1 : -1) * (tembok + 0.55));
-    tumpuk.setMatrixAt(i * 2 + sisi, m.makeTranslation(p.x, 0, p.z));
-    tumpuk.setColorAt(i * 2 + sisi, warnaBan[Math.floor(i / 3) % warnaBan.length]!);
+  // Pembatas: tumpukan dua ban, warna pitanya berselang.
+  const tanam = new Tanam(rapat, hemat);
+  const jumlah = Math.floor(j.panjang / 1.85);
+  const warnaBan = [C.tomat, C.krem, C.kunyit, "#5FB597", C.permen];
+  for (let i = 0; i < jumlah; i++) for (const sisi of [-1, 1]) {
+    const p = j.titik((i * j.panjang) / jumlah, sisi * (tembok + 0.75));
+    tanam.taruh("ban", p.x, 0, p.z, i * 1.7, 1, warnaBan[Math.floor(i / 3) % warnaBan.length]);
   }
-  akar.add(tumpuk);
 
-  // Hiasan di luar lintasan: pohon bulat, permen kayu, dan jamur mainan.
+  // Pinggir lintasan berlapis: rumput dan bunga di dekat jalan, semak di balik ban, pohon di belakang.
   const rnd = acakDari(11);
-  const jenis = [
-    new Rakit().tabung(0.28, 0.4, 2.2, "#A9744A", { di: [0, 1.1, 0] }, 8).bola(1.7, "#5FA98A", { di: [0, 3.3, 0], skala: [1, 0.92, 1] }, 1).bola(1.1, "#74BE9E", { di: [0.7, 4.3, 0.3] }, 1).geometri(),
-    new Rakit().tabung(0.16, 0.16, 3, C.krem, { di: [0, 1.5, 0] }, 7).tabung(1.2, 1.2, 0.45, C.permen, { di: [0, 3.6, 0], putar: [Math.PI / 2, 0, 0.4] }, 16).tabung(0.7, 0.7, 0.5, C.susu, { di: [0, 3.6, 0], putar: [Math.PI / 2, 0, 0.4] }, 14).geometri(),
-    new Rakit().tabung(0.45, 0.6, 1.1, C.krem, { di: [0, 0.55, 0] }, 9).kubah(1.35, Math.PI / 2, C.tomat, { di: [0, 1, 0], skala: [1, 0.85, 1] }).bola(0.26, C.susu, { di: [0.7, 1.8, 0.5] }, 1).bola(0.22, C.susu, { di: [-0.6, 1.9, 0.4] }, 1).bola(0.24, C.susu, { di: [0, 1.85, -0.8] }, 1).geometri(),
-  ];
-  const tempat: THREE.Vector3[][] = [[], [], []];
-  for (let coba = 0; coba < 900 && tempat.flat().length < 110; coba++) {
-    const x = tengah.x + (rnd() - 0.5) * 260;
-    const z = tengah.z + (rnd() - 0.5) * 190;
-    if (Math.abs(j.proyeksi(x, z).d) < tembok + 3.6 || jauhDari(j, x, z) < tembok + 3.6) continue;
-    tempat[rnd() < 0.62 ? 0 : rnd() < 0.55 ? 1 : 2]!.push(new THREE.Vector3(x, 0.8 + rnd() * 0.7, z));
+  const banyak = hemat ? 0.5 : 1;
+  for (let i = 0; i < 620 * banyak; i++) {
+    const sisi = rnd() < 0.5 ? -1 : 1;
+    const p = j.titik(rnd() * j.panjang, sisi * (setengah + 0.7 + rnd() * (tembok - setengah - 1.2)));
+    tanam.taruh(rnd() < 0.8 ? "rumputA" : rnd() < 0.5 ? "bungaA" : "bungaB", p.x, 0, p.z, rnd() * 6, 0.7 + rnd() * 0.5);
   }
-  jenis.forEach((g, k) => {
-    const isi = new THREE.InstancedMesh(g, rapat, tempat[k]!.length);
-    tempat[k]!.forEach((v, i) => isi.setMatrixAt(i, m.compose(new THREE.Vector3(v.x, 0, v.z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), v.x), new THREE.Vector3(v.y, v.y, v.y))));
-    akar.add(isi);
-  });
+  const bebas = (x: number, z: number, jarak: number) => jauhDari(j, x, z) > tembok + jarak;
+  for (let i = 0; i < 900; i++) {
+    const p = j.titik(rnd() * j.panjang, (rnd() < 0.5 ? -1 : 1) * (tembok + 2.2 + rnd() * 9));
+    if (!bebas(p.x, p.z, 1.9)) continue;
+    const q = rnd();
+    tanam.taruh(q < 0.45 ? "rumputA" : q < 0.62 ? "bungaA" : q < 0.72 ? "bungaB" : q < 0.86 ? "semakA" : q < 0.95 ? "semakB" : "batuA", p.x, 0, p.z, rnd() * 6, 0.7 + rnd() * 0.6);
+  }
+  for (let i = 0, ada = 0; i < 1500 && ada < 190 * banyak; i++) {
+    const x = tengah.x + (rnd() - 0.5) * 270;
+    const z = tengah.z + (rnd() - 0.5) * 200;
+    if (!bebas(x, z, 4.6)) continue;
+    ada++;
+    tanam.taruh(rnd() < 0.6 ? "rimbunA" : "rimbunB", x, 0, z, rnd() * 6, 0.75 + rnd() * 0.6);
+  }
+  // Penonton di sekitar garis start dan tikungan.
+  for (const [s0, s1] of [[0, 46], [118, 150], [250, 282]] as const) for (let s = s0; s < s1; s += 2.1) for (const sisi of [-1, 1]) {
+    if (rnd() < 0.3) continue;
+    const p = j.titik(s, sisi * (tembok + 2.6 + rnd() * 1.6));
+    if (!bebas(p.x, p.z, 2)) continue;
+    const q = rnd();
+    tanam.taruh(q < 0.4 ? "katak" : q < 0.7 ? "kudanil" : "hantu", p.x, 0, p.z, -p.arah + (sisi > 0 ? Math.PI : 0), 0.9 + rnd() * 0.25);
+  }
+  for (let i = 0; i < 9; i++) tanam.taruh("awan", tengah.x + Math.cos(i * 0.7) * (120 + (i % 3) * 25), 44 + (i % 4) * 7, tengah.z + Math.sin(i * 0.7) * (110 + (i % 2) * 30), i, 1.6 + (i % 3) * 0.5);
+  akar.add(tanam.bangun());
+  const surya = new THREE.Vector3(-60, 34, 40);
+  const kubah = langit("#7CC3D6", "#FFDFAE", "#FBC98F", surya);
+  scene.add(kubah);
 
   // Kita ada di dalam tempurung: dindingnya melingkar di kejauhan.
   const batok = new Rakit();
@@ -121,7 +133,7 @@ export function bikinDunia(j: Jalur, scene: THREE.Scene): Dunia {
   const gerbang = bikinGerbang(j);
   akar.add(gerbang.akar);
   scene.add(akar);
-  return { akar, perbarui: gerbang.perbarui, lampu: gerbang.lampu };
+  return { akar, lampu: gerbang.lampu, perbarui(t, kamera) { gerbang.perbarui(t); tanam.perbarui(t, kamera); kubah.position.copy(kamera); } };
 
   function tambahKe(g: THREE.BufferGeometry) { potongan.push(g); }
 }

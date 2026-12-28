@@ -1,5 +1,5 @@
 import type { Look } from "../../shared/look";
-import type { MachineDefinition } from "../../shared/machines";
+import { gabungOpsi, type MachineDefinition, pisahOpsi } from "../../shared/machines";
 import type { Sesi, SlotId } from "../../shared/protocol";
 import { HEWAN, hewanUtuh } from "../art/hewan";
 import { koin } from "../art/karakter";
@@ -85,8 +85,13 @@ export class RuangTunggu {
   private pilihan(s: KeadaanTunggu, kunci: boolean) {
     const isi: Node[] = [];
     const { opsi, bawaan } = this.def;
-    if (opsi) isi.push(h("div", {}, h("h3", {}, opsi.judul), h("div", { class: "saklar tiga" }, ...opsi.pilihan.map((n, i) =>
-      h("button", { "aria-pressed": String(s.opsi === i), disabled: kunci, onclick: () => { suara.pop(); this.aksi.onOpsi(i); } }, n)))));
+    const kini = pisahOpsi(opsi, s.opsi);
+    opsi.forEach((g, k) => {
+      const bergambar = g.pilihan.some((p) => p.gambar);
+      isi.push(h("div", {}, h("h3", {}, g.judul), h("div", { class: bergambar ? "kartuPeta" : "saklar tiga" }, ...g.pilihan.map((p, i) =>
+        h("button", { "aria-label": p.nama, "aria-pressed": String(kini[k] === i), disabled: kunci || p.mati, onclick: () => { suara.pop(); this.aksi.onOpsi(gabungOpsi(opsi, kini.map((x, m) => (m === k ? i : x)))); } },
+          p.gambar ? h("img", { src: p.gambar, alt: "" }) : null, p.gambar ? h("b", {}, p.nama) : p.nama, p.ket ? h("span", {}, p.ket) : null)))));
+    });
     if (bawaan) isi.push(h("div", {}, h("h3", {}, bawaan.judul), h("div", { class: "warna" }, ...bawaan.warna.map((w, i) => {
       const b = h("button", { "aria-label": `${bawaan.judul} ${i + 1}`, "aria-pressed": String(s.bawaan === i), disabled: kunci, onclick: () => { suara.pop(); this.aksi.onBawaan(i); } });
       b.style.backgroundColor = w;

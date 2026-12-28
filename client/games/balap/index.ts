@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { Balapan, type BahanPeserta, type Peserta } from "../../../shared/balap/balapan";
 import { selisihSudut } from "../../../shared/balap/jalur";
 import { DT, laju, pulihkan, type Setir, tingkatDrift } from "../../../shared/balap/kart";
-import { ARENA, WARNA_KART } from "../../../shared/balap/lintasan";
-import { acakDari, LAWAN, Supir, type Tingkat } from "../../../shared/balap/supir";
+import { ARENA, bacaOpsi, WARNA_KART } from "../../../shared/balap/lintasan";
+import { acakDari, bentukBot, LAWAN, Supir } from "../../../shared/balap/supir";
 import type { GameContext, GameInstance } from "../../../shared/machines";
 import { HEWAN, hewanUtuh } from "../../art/hewan";
 import { C, dataUrl } from "../../art/svg";
@@ -30,8 +30,11 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   const berdua = mode === "berdua" && partner !== null;
   const rnd = acakDari(ctx.seed);
 
+  const { tingkat } = bacaOpsi(ctx.opsi);
+  const bentuk = bentukBot(ctx.seed, tingkat);
+
   // Peserta: pemain start di belakang supaya ada serunya menyalip.
-  const bahan: BahanPeserta[] = latihan || berdua ? [] : [...LAWAN].sort(() => rnd() - 0.5).map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat: ctx.opsi as Tingkat, rnd: acakDari(ctx.seed + i + 1) }));
+  const bahan: BahanPeserta[] = latihan || berdua ? [] : [...LAWAN].sort(() => rnd() - 0.5).map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat, bentuk: bentuk[i], rnd: acakDari(ctx.seed + i + 1) }));
   const kita: BahanPeserta[] = [{ id: AKU, nama: me.name, manusia: true, lokal: true }];
   if (berdua) kita.push({ id: DIA, nama: partner.name, manusia: true, lokal: false });
   // Urutan grid harus sama di dua layar.
@@ -48,8 +51,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   renderer.setPixelRatio(rasio);
   container.append(renderer.domElement);
   const scene = new THREE.Scene();
-  const kamera = new THREE.PerspectiveCamera(62, 1, 0.1, 420);
-  const dunia = bikinDunia(j, scene);
+  const kamera = new THREE.PerspectiveCamera(62, 1, 0.15, 255);
+  const dunia = bikinDunia(j, scene, settings.quality === "low");
   const efek = new Efek(settings.quality === "low");
   scene.add(efek.mesh);
   const kart = new Map<string, Kart3D>(r.peserta.map((p, i) => {
@@ -88,6 +91,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   let geserWaktu = ctx.serverNow() - ctx.startAt - r.waktu * 1000;
   let arahKamera = aku.kart.arah;
   let guncang = 0;
+  let sudutAkhir = 0;
+  let geserHasil = 0;
   let fov = 62;
   let selesai: "belum" | "menunggu" | "tampil" = "belum";
   let kirimTerakhir = 0;
@@ -102,7 +107,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   let totalDia: number | null = null;
   const lepas: (() => void)[] = [];
   const tunda: number[] = [];
-  const uji = { otomatis: false, cepat: 1, r, renderer };
+  const uji = { otomatis: false, cepat: 1, r, renderer, /** Kamera tetap untuk menilai gambar. */ sudut: null as { dari: [number, number, number]; ke: [number, number, number] } | null };
   if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __balap: uji });
   const supirku = new Supir(undefined, 1, rnd);
 
@@ -238,13 +243,18 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       if (Math.abs(k.di.d) > j.data.setengah + 0.3 && v > 4 && Math.random() < dt * 16) efek.semprot(x, 0.15, z, "#6DB796", 1, { besar: 0.2, naik: 1.6, jatuh: 6 });
       if (p === aku) kameraIkut(dt, x, z, arah, k.boost > 0);
     }
+    if (uji.sudut) { kamera.position.set(...uji.sudut.dari); kamera.lookAt(...uji.sudut.ke); }
     efek.perbarui(dt);
-    dunia.perbarui(t);
-    if (dia) {
-      const jarak = Math.hypot(dia.kart.x - aku.kart.x, dia.kart.z - aku.kart.z);
-      kart.get(DIA)!.tembus(jarak < 3.2 ? 0.45 : 1);
-      tandaiDia();
+    dunia.perbarui(t, kamera.position);
+    for (const p of r.peserta) {
+      if (p === aku) continue;
+      const g = kart.get(p.id)!;
+      // Kart yang menempel ke kamera memudar, supaya jalan tetap kelihatan.
+      let o = Math.max(0.1, Math.min(1, (g.akar.position.distanceTo(kamera.position) - 3) / 3.2));
+      if (p === dia && Math.hypot(p.kart.x - aku.kart.x, p.kart.z - aku.kart.z) < 3.2) o = Math.min(o, 0.45);
+      g.tembus(o);
     }
+    if (dia) tandaiDia();
     renderer.render(scene, kamera);
   }
   const v3 = new THREE.Vector3();
@@ -265,13 +275,22 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     // Kamera condong ke arah laju, jadi saat drift badan kart kelihatan menyamping.
     const hadap = v > 5 ? arah + selisihSudut(Math.atan2(k.vz, k.vx), arah) * 0.65 : arah;
     const akhir = selesai === "tampil" || (aku.total !== null && !latihan);
-    if (akhir) arahKamera += dt * 0.5;
+    if (akhir) {
+      // Setelah finish kamera pindah ke depan samping, dan mobilnya digeser ke kiri tabel hasil.
+      sudutAkhir += dt * 0.12;
+      arahKamera += selisihSudut(arah + Math.PI - 0.62 + Math.sin(sudutAkhir) * 0.35, arahKamera) * (1 - Math.exp(-dt * 1.9));
+      const w = container.clientWidth;
+      const tinggi = container.clientHeight;
+      const mau = selesai === "tampil" && w > tinggi ? 1 : 0;
+      geserHasil += (mau - geserHasil) * (1 - Math.exp(-dt * 3));
+      kamera.setViewOffset(w, tinggi, w * 0.24 * geserHasil, 0, w, tinggi);
+    }
     else arahKamera += selisihSudut(hadap, arahKamera) * (1 - Math.exp(-dt * 6.5));
     const lihat = masukan.lihatBelakang && !akhir ? arahKamera + Math.PI : arahKamera;
     // Hitung mundur: kamera turun dari atas ke belakang kart.
     const turun = latihan || settings.reducedMotion ? 0 : Math.max(0, Math.min(1, (-r.waktu - 1.6) / 2)) ** 2;
-    const mundur = 6.1 + turun * 13 + (akhir ? 1.2 : 0);
-    const tinggi = 3.3 + turun * 11;
+    const mundur = 6.1 + turun * 13 - (akhir ? 0.5 : 0);
+    const tinggi = 3.3 + turun * 11 - (akhir ? 1.1 : 0);
     const gx = settings.reducedMotion ? 0 : (Math.random() - 0.5) * guncang * 0.5;
     guncang *= Math.exp(-dt * 9);
     kamera.position.set(x - Math.cos(lihat) * mundur + gx, tinggi + gx * 0.6, z - Math.sin(lihat) * mundur);

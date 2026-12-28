@@ -19,12 +19,16 @@ export interface MachineDefinition extends InfoMesin {
   howTo: { image: string; text: string }[];
   /** Teks tombol di waiting room. */
   label: { berdua: string; sendiri: string };
-  /** Pilihan bersama, misalnya tingkat bot. Yang dikirim ke server hanya nomornya. */
-  opsi: { judul: string; pilihan: readonly string[]; awal: number } | null;
+  /** Pilihan bersama, misalnya peta dan tingkat bot. Digabung jadi satu nomor saat dikirim ke server. */
+  opsi: KelompokOpsi[];
   /** Pilihan masing-masing, misalnya warna kart. */
   bawaan: { judul: string; warna: readonly string[] } | null;
   load: () => Promise<{ mount: (ctx: GameContext) => GameInstance }>;
 }
+export interface KelompokOpsi { judul: string; awal: number; pilihan: readonly { nama: string; gambar?: string; ket?: string; mati?: boolean }[] }
+/** Gabungkan pilihan tiap kelompok menjadi satu nomor, dan sebaliknya. */
+export const gabungOpsi = (k: readonly KelompokOpsi[], pilih: readonly number[]) => k.reduceRight((n, g, i) => n * g.pilihan.length + (pilih[i] ?? g.awal), 0);
+export const pisahOpsi = (k: readonly KelompokOpsi[], n: number) => k.map((g) => { const i = n % g.pilihan.length; n = Math.floor(n / g.pilihan.length); return i; });
 export interface GameContext {
   container: HTMLElement;
   mode: "berdua" | "sendiri";

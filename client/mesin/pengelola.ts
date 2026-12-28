@@ -1,4 +1,4 @@
-import type { GameInstance, MachineDefinition, Player } from "../../shared/machines";
+import { gabungOpsi, type GameInstance, type MachineDefinition, pisahOpsi, type Player } from "../../shared/machines";
 import type { Profile } from "../../shared/look";
 import type { Sesi, SlotId } from "../../shared/protocol";
 import { suara } from "../audio";
@@ -37,13 +37,15 @@ export class Pengelola {
   private muatan: ReturnType<MachineDefinition["load"]>;
   private giliran = 0;
   private opsi: number;
+  private opsiDikirim: number | null = null;
   private bawaan: number;
   private lepas: (() => void)[] = [];
 
   constructor(private o: OpsiPengelola) {
     const { def, net } = o;
     const p = bacaPilihan(def.id);
-    this.opsi = Math.min(p.opsi ?? def.opsi?.awal ?? 0, (def.opsi?.pilihan.length ?? 1) - 1);
+    const awal = gabungOpsi(def.opsi, []);
+    this.opsi = p.opsi !== undefined && p.opsi < def.opsi.reduce((n, g) => n * g.pilihan.length, 1) && pisahOpsi(def.opsi, p.opsi).every((i, k) => !def.opsi[k]!.pilihan[i]!.mati) ? p.opsi : awal;
     this.bawaan = Math.min(p.bawaan ?? Math.floor(Math.random() * (def.bawaan?.warna.length ?? 1)), (def.bawaan?.warna.length ?? 1) - 1);
     this.sesi = { mesin: def.id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: this.opsi, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null };
     // Unduh gamenya selagi pemain membaca cara main.
@@ -54,7 +56,7 @@ export class Pengelola {
       onBaju: () => { this.tarikKoin(); o.onBaju(); },
       onSiap: (v) => { if (v) this.kirimSiap(true); else this.tarikKoin(); },
       onSendiri: () => void this.mainSendiri(),
-      onOpsi: (n) => { this.opsi = n; this.simpan(); net.kirim({ t: "opsi", n }); this.gambar(); },
+      onOpsi: (n) => { this.opsi = n; this.simpan(); this.kirimOpsi(); this.gambar(); },
       onBawaan: (n) => { this.bawaan = n; this.simpan(); if (this.sesi.siap[o.kamu()]) this.kirimSiap(true); this.gambar(); },
       onAjak: o.ajak,
     });
@@ -73,7 +75,7 @@ export class Pengelola {
   masuk() {
     this.o.net.kirim({ t: "mesin", id: this.o.def.id });
     if (this.solo) this.o.net.kirim({ t: "solo", v: true });
-    else if (this.sesi.opsi !== this.opsi && !this.sesi.hadir.some(Boolean)) this.o.net.kirim({ t: "opsi", n: this.opsi });
+    else if (!this.sesi.hadir.some(Boolean)) this.kirimOpsi();
   }
   sedangMain() { return this.layar === "main" || this.sesi.status === "countdown"; }
   /** Profil atau keadaan pasangan berubah. */
@@ -89,7 +91,8 @@ export class Pengelola {
     const tadi = this.sesi.status;
     this.sesi = s;
     if (this.solo) return;
-    this.opsi = s.opsi;
+    // Kabar lama dari server tidak boleh menimpa pilihan yang baru saja kita kirim.
+    if (this.opsiDikirim === null || this.opsiDikirim === s.opsi) { this.opsiDikirim = null; this.opsi = s.opsi; }
     if (s.status === "countdown" && this.layar === "tunggu") {
       this.gambar();
       suara.fanfare();
@@ -114,6 +117,7 @@ export class Pengelola {
     this.o.onTutup();
   }
 
+  private kirimOpsi() { this.opsiDikirim = this.opsi; this.o.net.kirim({ t: "opsi", n: this.opsi }); }
   private simpan() { simpanPilihan(this.o.def.id, { opsi: this.opsi, bawaan: this.bawaan }); }
   private kirimSiap(v: boolean) { this.o.net.kirim({ t: "siap", v, bawaan: this.bawaan }); }
   private sebar(tipe: string, isi: unknown, dari: SlotId | null) { this.pendengar.get(tipe)?.forEach((f) => f(isi, dari)); }
