@@ -31,4 +31,16 @@ export function saklar(label: string, nilai: boolean, ubah: (v: boolean) => void
   const atur = (v: boolean) => b.setAttribute("aria-checked", String(v));
   return { el: h("div", { class: "barisSaklar" }, h("span", {}, label, ket ? h("small", {}, ket) : null), b), atur };
 }
+/** Peringatan sebelum keluar kalau fotonya belum diunduh. */
+export function pastikanKeluar(induk: HTMLElement, perlu: boolean, keluar: () => void, unduh?: () => void) {
+  if (!perlu) return keluar();
+  const tutup = () => { l.remove(); document.removeEventListener("keydown", esc); };
+  const esc = (e: KeyboardEvent) => { if (e.key === "Escape") tutup(); };
+  const utama = unduh ? tombol("Download dulu", () => { tutup(); unduh(); }, true) : tombol("Lanjut foto", tutup, true);
+  const l = h("div", { class: "lapis" }, h("div", { class: "panel", role: "dialog", "aria-modal": true, "aria-label": "Foto belum diunduh" }, h("h2", {}, "Fotonya belum di-download"), h("p", { class: "rata" }, "Kalau keluar sekarang, fotonya hilang. Kami tidak menyimpannya di mana pun."),
+    h("div", { class: "barisTombol" }, utama, tombol("Tetap keluar", () => { tutup(); keluar(); }), unduh ? tombol("Batal", tutup) : null)));
+  document.addEventListener("keydown", esc);
+  induk.append(l);
+  utama.focus();
+}
 export const satuDua = (n: number) => Math.round(n / 1e6);

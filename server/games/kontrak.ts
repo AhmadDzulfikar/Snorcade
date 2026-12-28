@@ -24,4 +24,7 @@ export interface GameServer {
   detak(): void;
   berikutnya(): number | null;
 }
-export type BikinGame = (k: KonteksServer) => GameServer;
+export interface BikinGame {
+  (k: KonteksServer): GameServer;
+  /** Hidup begitu mesinnya dibuka: tanpa koin, tanpa hitung mundur, dan tidak dihitung di papan skor. */ langsung?: boolean;
+}

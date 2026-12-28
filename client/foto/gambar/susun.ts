@@ -1,4 +1,5 @@
 import { raster } from "../../art/raster";
+import { dataUrl } from "../../art/svg";
 import { cariFrame, type DataFrame, lapisFrame, SKALA, type TeksFrame, UKURAN } from "../data/frame";
 import { JALUR_HATI } from "../seni/alat";
 
@@ -30,13 +31,15 @@ export function gambarTeks(c: Ctx, t: Omit<TeksFrame, "isi">, isi: string): { le
   if (!teks.trim()) return { lebar: 0, ukuran: 0 };
   const [berat, font, tinggi] = HURUF[t.huruf];
   const bagian = teks.split("♥").map((s) => s.trim());
-  const pasang = (px: number) => { c.font = `${berat} ${px}px ${font}, "Nunito", sans-serif`; try { c.letterSpacing = `${((t.jarak ?? 0) * px) / t.ukuran}px`; } catch { /* Safari lama */ } };
-  const ukur = (px: number) => { pasang(px); return bagian.map((s) => c.measureText(s).width); };
+  const pasang = (px: number) => { c.font = `${berat} ${px}px ${font}, "Nunito", sans-serif`; try { c.textRendering = "geometricPrecision"; c.fontKerning = "normal"; c.letterSpacing = `${((t.jarak ?? 0) * px) / t.ukuran}px`; } catch { /* Safari lama */ } };
+  // Dibulatkan, karena lebar huruf bisa beda sepersekian piksel di laptop lain.
+  const ukur = (px: number) => { pasang(px); return bagian.map((s) => Math.round(c.measureText(s).width * 2) / 2); };
   let px = t.ukuran;
   const hatiW = (p: number) => p * 1.02;
   const total = (p: number) => ukur(p).reduce((a, b) => a + b, 0) + hatiW(p) * (bagian.length - 1) + (t.garis ? t.garis.tebal : 0);
   // Turun terus sampai muat, jadi 14 huruf + 14 huruf pun tidak pernah terpotong.
   for (let i = 0; i < 40 && (total(px) > t.w || px * tinggi > t.h); i++) px *= Math.min(0.97, Math.max(0.5, (t.w / total(px)) * 0.995));
+  px = Math.floor(px * 2) / 2;
   const w = ukur(px);
   const semua = total(px);
   c.save();
@@ -44,10 +47,11 @@ export function gambarTeks(c: Ctx, t: Omit<TeksFrame, "isi">, isi: string): { le
   if (t.putar) c.rotate((t.putar * Math.PI) / 180);
   let x = t.rata === "kiri" ? -t.w / 2 : t.rata === "kanan" ? t.w / 2 - semua : -semua / 2;
   if (t.garis) x += t.garis.tebal / 2;
+  x = Math.round(x);
   c.textBaseline = "alphabetic";
   c.textAlign = "left";
   c.lineJoin = "round";
-  const y = (px * tinggi) / 2 * 0.94;
+  const y = Math.round((px * tinggi) / 2 * 0.94);
   const jalur = new Path2D(JALUR_HATI);
   for (const garis of t.garis ? [true, false] : [false]) {
     let p = x;
@@ -108,16 +112,19 @@ export function susun(c: Ctx, f: DataFrame, skala: number, bawah: CanvasImageSou
   c.restore();
 }
 
+/** Lapisan untuk cetakan, sebagai gambar SVG utuh. Tanpa lewat kanvas GPU, karena itu membuat tepi huruf di atasnya beda tipis di tiap laptop. */
+const lapisCetak = (f: DataFrame, l: "bawah" | "atas") => new Promise<HTMLImageElement>((ok, gagal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => gagal(new Error("Frame gagal dimuat")); i.src = dataUrl(lapisFrame(f, l), SKALA); });
 /** PNG akhir di ukuran penuh. */
 export async function cetakFrame(id: string, sel: Sel[], teks: IsiTeks): Promise<HTMLCanvasElement> {
   const f = cariFrame(id);
   const { w, h } = UKURAN[f.bentuk];
   await muatHuruf();
-  const [bawah, atas] = await Promise.all([lapisan(f, "bawah", SKALA), lapisan(f, "atas", SKALA)]);
+  const [bawah, atas] = await Promise.all([lapisCetak(f, "bawah"), lapisCetak(f, "atas")]);
   const k = document.createElement("canvas");
   k.width = w * SKALA;
   k.height = h * SKALA;
-  susun(k.getContext("2d")!, f, SKALA, bawah, atas, sel, teks);
+  // Dilukis di CPU, bukan GPU, supaya tepi hurufnya sama persis di dua laptop.
+  susun(k.getContext("2d", { willReadFrequently: true })!, f, SKALA, bawah, atas, sel, teks);
   return k;
 }
 

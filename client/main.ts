@@ -1,5 +1,5 @@
 import { APP_NAME } from "../shared/config";
-import type { Profile } from "../shared/look";
+import { lookAcak, NAMA_MAKS, type Profile, rapikanNama } from "../shared/look";
 import type { AlasanTolak } from "../shared/protocol";
 import { kodeBaru, POLA_KODE } from "../shared/room";
 import { audio } from "./audio";
@@ -23,6 +23,7 @@ const roomDiUrl = () => { const r = (new URLSearchParams(location.search).get("r
 function aturUrl(room: string | null) {
   const u = new URL(location.href);
   if (room) u.searchParams.set("room", room); else u.searchParams.delete("room");
+  u.searchParams.delete("ke");
   history.replaceState(null, "", u);
 }
 
@@ -47,6 +48,25 @@ function depan() {
   }));
 }
 
+/** Link ajakan photobooth: langsung ke mesinnya, tanpa mampir ke lobby. */
+const keFoto = () => new URLSearchParams(location.search).get("ke") === "foto";
+function foto(profil: Profile, room: string) {
+  simpanProfil(profil);
+  simpanRoom(room);
+  app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, "Kuda nilnya lagi mangap...")));
+  void import("./foto/langsung").then((m) => m.bukaLangsung({ app, room, profil, keLobby: () => masuk(bacaProfil() ?? profil, room), onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; }, onBerhenti: (a) => (a ? berhenti(a) : (aturUrl(null), depan())) }))
+    .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
+}
+/** Belum punya karakter: cukup isi nama. Karakternya dipilihkan, dan bisa diganti nanti di lobby. */
+function namaDulu(room: string) {
+  const isi = h("input", { class: "isian", "aria-label": "Nama kamu", placeholder: "Nama kamu", maxlength: NAMA_MAKS * 2, autocomplete: "off", spellcheck: "false" });
+  isi.addEventListener("input", () => { const r = rapikanNama(isi.value); if (r !== isi.value) isi.value = r; });
+  const form = h("form", { class: "kolom" }, isi, h("button", { class: "tombol utama", type: "submit" }, "Masuk photobooth"));
+  form.addEventListener("submit", (e) => { e.preventDefault(); const name = isi.value.trim(); if (!name) { isi.classList.remove("goyang"); void isi.offsetWidth; isi.classList.add("goyang"); isi.focus(); return; } foto({ name, look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") }, room); });
+  app.replaceChildren(h("main", { class: "depan" }, h("h1", {}, "Photobooth"), h("p", {}, "Kamu diajak foto bareng. Isi nama dulu, ya."), form));
+  isi.focus();
+}
+
 /** Pertama kali, atau karakternya masih versi lama: pilih cowok atau cewek dulu, baru detailnya. */
 function kenalan(tujuan: string) {
   const { name, bawaan } = bahanProfil();
@@ -67,4 +87,4 @@ function berhenti(alasan: AlasanTolak) {
 // Refresh saat sudah punya profil langsung kembali ke room yang sama.
 const room = roomDiUrl();
 const profil = bacaProfil();
-if (room && profil) masuk(profil, room); else depan();
+if (room && keFoto()) { if (profil) foto(profil, room); else namaDulu(room); } else if (room && profil) masuk(profil, room); else depan();

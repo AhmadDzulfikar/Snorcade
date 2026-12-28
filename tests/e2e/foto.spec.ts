@@ -182,7 +182,7 @@ test("muka tidak menjadi gelap atau berubah warna di semua latar, untuk kulit te
       sumber.forEach((s, n) => {
         const o = rapikan(orangBaru(), s.muka, w / h, 4 / 3);
         const ukur = (samakan: number) => {
-          const g = P.perender.cetak(320, 240, { latar: gl, orang: [{ sumber: s, orang: o }], samakan, hapusLatar: true });
+          const g = P.perender.cetak(320, 240, { latar: gl, orang: [{ sumber: s, orang: { ...o, samakan } }], hapusLatar: true });
           const { x, y, z } = o.letak;
           const X = Math.round(((4 / 3) / 2 + x + (0.5 - 0.5) * z) * 240), Y = Math.round((0.5 + y + (130 / 360 - 0.5) * z) * 240);
           const t = [0, 0, 0];

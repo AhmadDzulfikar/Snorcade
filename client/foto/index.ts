@@ -18,7 +18,8 @@ import { layarHasil } from "./layar/hasil";
 import { layarHanyaLaptop, layarNama, layarPilih, rapikanNamaFoto } from "./layar/pilih";
 import { layarRak, type PilihanRak } from "./layar/rak";
 import { layarStudio, type Studio } from "./layar/studio";
-import type { Layar } from "./layar/umum";
+import { type Layar, pastikanKeluar } from "./layar/umum";
+import { AlurDua } from "./dua/alur";
 import { type Progres, unduh } from "./otak";
 import { PAKET } from "./otak/pesan";
 import { Panggung } from "./panggung";
@@ -26,15 +27,18 @@ import { lukisSel, Sesi } from "./sesi";
 import { nilSedih, ruangMulut } from "./seni/mulut";
 import "./foto.css";
 
+export interface OrangFoto { nama: string; look: Look; online: boolean; mesin: string | null; solo: boolean }
 export interface KonteksFoto {
   induk: HTMLElement;
   net: Net;
   room: string;
   kamu: () => SlotId;
   profil: () => Profile;
-  dia: () => { nama: string; look: Look; online: boolean; mesin: string | null; solo: boolean } | null;
+  dia: () => OrangFoto | null;
   tenang: boolean;
+  /** Langsung ke mode dua laptop: dari link ajakan, atau balik setelah refresh. */ dua: boolean;
   onTutup: () => void;
+  /** Masuk ke room lain lewat kode. */ onPindah: (room: string) => void;
   /** Pajang foto di dinding lobby. */ onPajang?: (g: HTMLCanvasElement) => void;
 }
 audio.daftarkan("foto", RESEP_FOTO);
@@ -51,17 +55,18 @@ export class Photobooth {
   readonly el = h("div", { class: "foto" });
   private isi = h("div", { class: "isiFoto" });
   private layar: Layar | null = null;
-  private s = new Sesi();
-  private p: Panggung | null = null;
+  readonly s = new Sesi();
+  p: Panggung | null = null;
+  dua: AlurDua | null = null;
   private milik: HTMLCanvasElement | null = null;
-  private progres: Progres & { siap: boolean; gagal: boolean } = { sudah: 0, total: 1, siap: false, gagal: false };
-  private pantau = new Set<() => void>();
+  progres: Progres & { siap: boolean; gagal: boolean } = { sudah: 0, total: 1, siap: false, gagal: false };
+  readonly pantau = new Set<() => void>();
   private batal = new AbortController();
   private jam = 0;
-  private studio: Studio | null = null;
-  private mati = false;
+  studio: Studio | null = null;
+  mati = false;
 
-  constructor(private o: KonteksFoto) {
+  constructor(readonly o: KonteksFoto) {
     this.el.append(ruangMulut(), this.isi);
     o.induk.append(this.el);
     if (cumaHp()) { this.ganti(layarHanyaLaptop(() => this.tutup(), dataUrl(nilSedih(), 1.5))); return; }
@@ -69,7 +74,7 @@ export class Photobooth {
     siapkanSuara(this.batal.signal);
     this.s.nama = [rapikanNamaFoto(o.profil().name), ""];
     addEventListener("beforeunload", this.cegah);
-    this.halamanPilih();
+    if (o.dua) this.mulaiDua(); else this.halamanPilih();
     // Alat bantu tes. Build production membuang blok ini sepenuhnya.
     if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __foto: { booth: this, LATAR, FRAME, lukisSel, cetakFrame, orangBaru, rapikan, muatLatar } });
   }
@@ -82,7 +87,7 @@ export class Photobooth {
     this.el.classList.add(sudah || this.o.tenang ? "masukCepat" : "masukPenuh");
     if (!sudah) audio.emit("hewan.kudanil");
   }
-  private ganti(l: Layar, tenang = false) {
+  ganti(l: Layar, tenang = false) {
     this.layar?.tutup?.();
     this.layar = l;
     this.studio = null;
@@ -95,15 +100,19 @@ export class Photobooth {
   // ---- Alur satu laptop ----
   private halamanPilih() {
     this.lepasKamera();
-    this.ganti(layarPilih({ kembali: () => this.tutup(), satu: () => { this.s.mode = "satu"; this.o.net.kirim({ t: "solo", v: true }); this.halamanNama(); }, dua: () => {} }));
+    const d = this.o.dia();
+    this.ganti(layarPilih({ nunggu: d?.online && d.mesin === "foto" ? d.nama : null, kembali: () => this.tutup(), satu: () => { this.s.mode = "satu"; this.halamanNama(); }, dua: () => this.mulaiDua() }));
   }
+  private mulaiDua() { this.dua = new AlurDua(this); }
+  /** Keluar dari mode dua laptop, balik ke halaman pilih perangkat. */
+  selesaiDua() { this.dua?.tutup(); this.dua = null; this.s.foto = []; this.s.antre.clear(); this.s.mode = "satu"; this.halamanPilih(); }
   private halamanNama() {
     this.siapkanStudio();
-    this.ganti(layarNama({ nama: this.s.nama, kembali: () => { this.o.net.kirim({ t: "solo", v: false }); this.halamanPilih(); }, lanjut: (n) => { this.s.nama = n; this.halamanKamera(); } }));
+    this.ganti(layarNama({ nama: this.s.nama, kembali: () => this.halamanPilih(), lanjut: (n) => { this.s.nama = n; this.halamanKamera(); } }));
   }
-  private panggung() { return (this.p ??= new Panggung()); }
+  panggung() { return (this.p ??= new Panggung()); }
   /** Unduh dan siapkan AI lebih awal, selagi nama diisi dan kamera dicek. */
-  private siapkanStudio() {
+  siapkanStudio() {
     const p = this.panggung();
     if (this.progres.siap || (this.progres.sudah > 0 && !this.progres.gagal)) return;
     const kabar = (x: Partial<typeof this.progres>) => { Object.assign(this.progres, x); for (const f of this.pantau) f(); };
@@ -118,16 +127,17 @@ export class Photobooth {
       kembali: () => { p.kamera.matikan(); this.halamanNama(); }, lanjut: () => this.halamanRak(), namaKedua: (n) => { this.s.nama[1] = rapikanNamaFoto(n).trim(); },
     }));
   }
-  private bukaFoto = async (f: File) => {
+  get fotoMilik() { return this.milik; }
+  pakaiMilik(k: HTMLCanvasElement) { this.milik = k; this.panggung().pilihan.milik = k; }
+  bukaFoto = async (f: File) => {
     const bm = await createImageBitmap(f);
     const s = Math.min(1, 2560 / Math.max(bm.width, bm.height));
     const k = document.createElement("canvas");
     k.width = Math.round(bm.width * s); k.height = Math.round(bm.height * s);
     k.getContext("2d")!.drawImage(bm, 0, 0, k.width, k.height);
     bm.close();
-    this.milik = k;
+    this.pakaiMilik(k);
     const p = this.panggung();
-    p.pilihan.milik = k;
     p.pilihan.latar = "kita";
     await p.pasangLatar();
   };
@@ -136,7 +146,7 @@ export class Photobooth {
   }
   private halamanStudio(mulai = Math.max(0, this.s.kosong)) {
     const p = this.panggung();
-    const st = layarStudio({ p, s: this.s, mulai, dua: false, kembali: () => this.halamanRak(), selesai: () => this.halamanHasil(false), jepret: (i, d) => this.hitungMundur(i, d), batal: () => { clearInterval(this.jam); st.hitung(null, -1); } });
+    const st = layarStudio({ p, s: this.s, mulai, dua: false, kembali: () => this.halamanRak(), selesai: () => this.halamanHasil(false), jepret: (i, d) => this.hitungMundur(i, d), batal: () => { clearInterval(this.jam); st.hitung(null, -1); }, keluar: () => pastikanKeluar(st.el, this.s.foto.some(Boolean) && !this.s.diunduh, () => this.tutup()) });
     this.ganti(st, true);
     this.studio = st;
   }
@@ -165,7 +175,7 @@ export class Photobooth {
     void kerja.catch(() => { s.foto[i] = null; }).finally(() => { if (s.antre.get(i) === kerja) s.antre.delete(i); this.studio?.segar(); });
     this.studio?.tersimpan(i);
   }
-  private siapkanCetak = async (lapor: (v: number) => void) => {
+  siapkanCetak = async (lapor: (v: number) => void) => {
     const { s } = this;
     const p = this.panggung();
     const n = s.jumlah;
@@ -213,6 +223,7 @@ export class Photobooth {
     clearInterval(this.jam);
     this.batal.abort();
     this.layar?.tutup?.();
+    this.dua?.tutup();
     this.lepasKamera();
     this.pantau.clear();
     audio.lepasBank("foto");

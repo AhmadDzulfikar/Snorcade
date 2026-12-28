@@ -37,3 +37,25 @@ Penjelasan singkat tiap tahap, buat dibaca pagi-pagi.
 🧑🏻‍🚀 Syafiq: Kalau ganti frame setelah foto, kok tidak perlu foto ulang?
 
 🧛🏻‍♂ Gw: Yang disimpan bukan foto jadi, tapi potongan orangnya. Latar dan frame baru dipasang belakangan.
+
+## Tahap 3: dua laptop
+
+🧑🏻‍🚀 Syafiq: Videonya lewat server kita?
+
+🧛🏻‍♂ Gw: Tidak. Server cuma jadi mak comblang: laptop A titip "alamatku ini", laptop B balas "alamatku ini", lalu videonya jalan langsung antar laptop. Itu namanya **WebRTC**. Server tidak pernah melihat videonya.
+
+🧑🏻‍🚀 Syafiq: Kok bisa kami kelihatan di satu tempat?
+
+🧛🏻‍♂ Gw: Tiap laptop memotong orangnya sendiri, lalu mengirim video yang isinya dua lapis: gambar orang di atas, dan bentuk potongannya di bawah. Laptop satunya tinggal menumpuk dua potongan di latar yang sama. Kamar kalian ditutup abu-abu sebelum dikirim.
+
+🧑🏻‍🚀 Syafiq: Foto akhirnya pecah dong, kan videonya dikompres?
+
+🧛🏻‍♂ Gw: Foto tidak diambil dari video. Pas jepret, tiap laptop memotret dirinya sendiri dalam resolusi penuh, lalu potongannya dikirim terpisah dalam bagian-bagian kecil. Yang hilang di jalan diminta lagi. Dua laptop menyusun dari bahan yang sama, jadi PNG-nya sama sampai ke byte terakhir.
+
+🧑🏻‍🚀 Syafiq: Suitnya bisa diintip lewat DevTools?
+
+🧛🏻‍♂ Gw: Tidak bisa. Sebelum dua-duanya memilih, server cuma bilang "dia sudah memilih", tanpa isinya. Ada tes yang membandingkan pesan ke pasangan untuk batu, gunting, dan kertas: ketiganya identik.
+
+🧑🏻‍🚀 Syafiq: Kalau jaringannya memblokir video langsung?
+
+🧛🏻‍♂ Gw: Dicoba tiga kali, lalu pindah ke "Tanpa video": pasanganmu tampil sebagai gambar yang berganti tiap detik, countdown tetap bareng, dan fotonya dititipkan lewat server per potong. Server hanya meneruskan, tidak menyimpan.

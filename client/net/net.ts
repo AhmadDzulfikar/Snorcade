@@ -58,6 +58,9 @@ export class Net {
     this.selesai();
   }
 
+  /** Tutup koneksi tanpa keluar dari room, misalnya karena halaman lain akan menyambung lagi dengan tempat yang sama. */
+  lepaskan() { this.selesai(); }
+
   /** Simulasi koneksi putus. */
   putusSebentar(ms: number) {
     this.paksaPutus = Date.now() + ms;

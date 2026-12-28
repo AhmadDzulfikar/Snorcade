@@ -6,8 +6,8 @@ import { type HasilFoto, Otak } from "./otak";
 import type { MukaTerukur } from "./otak/potong";
 
 /** Potongan satu orang (atau dua orang di satu kamera) dari satu jepretan. */
-export interface Potongan { w: number; h: number; warna: Blob; alfa: Blob | null; muka: MukaTerukur[] }
-export interface PilihanAdegan { latar: string; warna: string; milik: HTMLCanvasElement | null; samakan: number; hapusLatar: boolean }
+export interface Potongan { w: number; h: number; warna: Blob; alfa: Blob | null; muka: MukaTerukur[]; /** Bentuk foto saat dijepret. */ aspek: number }
+export interface PilihanAdegan { latar: string; warna: string; milik: HTMLCanvasElement | null; hapusLatar: boolean }
 
 const PROSES = [960, 768, 640, 480];
 const kanvas = (w: number, h: number) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
@@ -30,7 +30,8 @@ export class Panggung {
   readonly perender: Perender;
   readonly aku: Sumber;
   /** Tempat orang kita di adegan. */ orang: Orang = orangBaru();
-  pilihan: PilihanAdegan = { latar: "mulut", warna: "#8FD3B6", milik: null, samakan: 0.35, hapusLatar: true };
+  /** Posisinya masih hasil "Rapikan otomatis", belum digeser sendiri. */ otomatis = true;
+  pilihan: PilihanAdegan = { latar: "mulut", warna: "#8FD3B6", milik: null, hapusLatar: true };
   aspek = 4 / 3;
   muka: MukaTerukur[] = [];
   /** Area cetak di dalam kanvas, dalam pecahan. */ area: Area = { x: 0, y: 0, w: 1, h: 1 };
@@ -124,7 +125,7 @@ export class Panggung {
     this.lukisMau = true;
   }
   get cahaya() { return this.latar?.cahaya ?? null; }
-  adegan(orang: OrangGL[] = [{ sumber: this.aku, orang: this.orang }]): AdeganGL { return { latar: this.latar, orang, samakan: this.pilihan.samakan, hapusLatar: this.pilihan.hapusLatar }; }
+  adegan(orang: OrangGL[] = [{ sumber: this.aku, orang: this.orang }]): AdeganGL { return { latar: this.latar, orang, hapusLatar: this.pilihan.hapusLatar }; }
   lukis() {
     const a = this.adegan();
     this.onLukis?.(a, performance.now());
@@ -145,7 +146,7 @@ export class Panggung {
   zoom(z: number, X = this.aspek / 2 + this.orang.letak.x, Y = 1) { this.atur(zoomDi(this.orang.letak, z, X, Y, this.aspek)); }
   tempel() { this.orang.letak.y = yTempel(this.orang); this.lukisMau = true; }
   get melayang() { return this.pilihan.hapusLatar ? melayang(this.orang) : 0; }
-  rapikan() { this.orang = rapikan(this.orang, this.muka, this.aspekSumber, this.aspek); this.lukisMau = true; }
+  rapikan() { this.otomatis = true; this.orang = rapikan(this.orang, this.muka, this.aspekSumber, this.aspek); this.lukisMau = true; }
 
   // ---- Mengambil foto ----
   /** Ambil frame resolusi penuh sekarang juga, lalu potong dengan teliti di belakang layar. */
@@ -157,12 +158,13 @@ export class Panggung {
   }
   private async kupas(bm: ImageBitmap): Promise<Potongan> {
     const { width: w, height: h } = bm;
+    const { aspek } = this;
     const k = kanvas(w, h);
     const c = k.getContext("2d")!;
     if (!this.pilihan.hapusLatar || !this.otak.siap) {
       c.drawImage(bm, 0, 0);
       bm.close();
-      return { w, h, warna: await keBlob(k, "image/jpeg", 0.95), alfa: null, muka: this.muka.map((m) => ({ ...m })) };
+      return { w, h, warna: await keBlob(k, "image/jpeg", 0.95), alfa: null, muka: this.muka.map((m) => ({ ...m })), aspek };
     }
     const f: HasilFoto = await this.otak.foto(bm);
     c.putImageData(new ImageData(f.warna, w, h), 0, 0);
@@ -171,7 +173,7 @@ export class Panggung {
     for (let i = 0; i < f.alfa.length; i++) { const p = i * 4; a.data[p] = a.data[p + 1] = a.data[p + 2] = f.alfa[i]!; a.data[p + 3] = 255; }
     ka.getContext("2d")!.putImageData(a, 0, 0);
     const [warna, alfa] = await Promise.all([keBlob(k, "image/jpeg", 0.95), keBlob(ka, "image/png")]);
-    return { w, h, warna, alfa, muka: f.muka.length ? f.muka : this.muka.map((m) => ({ ...m })) };
+    return { w, h, warna, alfa, muka: f.muka.length ? f.muka : this.muka.map((m) => ({ ...m })), aspek };
   }
   /** Potongan yang tersimpan dijadikan sumber gambar lagi. Pemanggil wajib membuangnya. */
   async sumberDari(p: Potongan): Promise<Sumber> {

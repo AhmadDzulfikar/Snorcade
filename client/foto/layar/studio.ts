@@ -1,6 +1,7 @@
 import { audio } from "../../audio";
 import { h } from "../../ui/dom";
-import { jepit, orangBaru, setelanBaru, yTempel, Z_MAKS, Z_MIN } from "../adegan";
+import { tombolIkon } from "../../ui/ikon";
+import { jepit, orangBaru, sesuaikanAspek, setelanBaru, yTempel, Z_MAKS, Z_MIN } from "../adegan";
 import { cariLatar } from "../data/latar";
 import { UKURAN } from "../data/frame";
 import { lapisan, muatHuruf, susun } from "../gambar/susun";
@@ -25,7 +26,10 @@ export interface OpsiStudio {
   status?: HTMLElement;
   mulai: number;
   dua: boolean;
-  /** Orang yang sedang disentuh. Dua laptop hanya boleh menggeser dirinya sendiri. */ berubah?: () => void;
+  /** Orang kita berubah. Dua laptop mengirimkannya ke pasangan. */ berubah?: () => void;
+  /** Ulang satu foto. Dua laptop meminta ke server. */ ulang?: (i: number) => void;
+  keluar: () => void;
+  rapikan?: () => void;
 }
 export interface Studio extends Layar {
   hitung: (detikLagi: number | null, dari: number, siapa?: string) => void;
@@ -43,6 +47,7 @@ export function layarStudio(o: OpsiStudio): Studio {
   let ke = o.mulai;
   let detik = 3;
   let menghitung = false;
+  let siapUbah = false;
   const kecil: (HTMLCanvasElement | null)[] = [];
 
   // ---- Preview ----
@@ -65,7 +70,14 @@ export function layarStudio(o: OpsiStudio): Studio {
     const r = area.getBoundingClientRect();
     if (!r.width) return;
     const d = Math.min(1.5, devicePixelRatio, 1366 / r.width);
-    p.aspek = s.aspek(ke);
+    const baru = s.aspek(ke);
+    if (Math.abs(baru - p.aspek) > 0.01) {
+      const tadi = p.aspek;
+      p.aspek = baru;
+      // Kotak foto berikutnya bentuknya lain: susun ulang, atau kalau sudah digeser sendiri, cukup dirapatkan.
+      if (p.otomatis && p.muka.length) { if (o.rapikan) o.rapikan(); else p.rapikan(); } else p.orang = sesuaikanAspek(p.orang, tadi, baru);
+      if (siapUbah) ubah();
+    }
     // Area cetak dibuat sebesar mungkin, dengan ruang di sekelilingnya untuk melihat yang keluar.
     const h0 = Math.min(r.height * 0.94, (r.width * 0.94) / p.aspek);
     const [w, t] = [(h0 * p.aspek) / r.width, h0 / r.height];
@@ -100,16 +112,17 @@ export function layarStudio(o: OpsiStudio): Studio {
     garisH.hidden = Math.abs(ny - bawah) > 0.028;
     if (!garisH.hidden) ny = bawah;
     garisH.classList.toggle("atas", p.orang.jungkir);
+    p.otomatis = false;
     p.atur({ ...p.orang.letak, x: nx, y: ny });
     ubah();
   });
   const lepas = () => { pegang = null; garisV.hidden = garisH.hidden = true; area.classList.remove("menarik"); };
   area.addEventListener("pointerup", lepas);
   area.addEventListener("pointercancel", lepas);
-  area.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = titik(e); p.zoom(p.orang.letak.z * Math.exp(-jepit(e.deltaY, -120, 120) * 0.0016), x, y); ubah(); }, { passive: false });
+  area.addEventListener("wheel", (e) => { e.preventDefault(); const [x, y] = titik(e); p.otomatis = false; p.zoom(p.orang.letak.z * Math.exp(-jepit(e.deltaY, -120, 120) * 0.0016), x, y); ubah(); }, { passive: false });
   area.addEventListener("keydown", (e) => {
     const g = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[e.key];
-    if (g) { e.preventDefault(); p.atur({ ...p.orang.letak, x: p.orang.letak.x + g[0]!, y: p.orang.letak.y + g[1]! }); ubah(); }
+    if (g) { e.preventDefault(); p.otomatis = false; p.atur({ ...p.orang.letak, x: p.orang.letak.x + g[0]!, y: p.orang.letak.y + g[1]! }); ubah(); }
     if (e.key === "+" || e.key === "=" || e.key === "-") { p.zoom(p.orang.letak.z * (e.key === "-" ? 0.95 : 1.05)); ubah(); }
   });
 
@@ -118,18 +131,18 @@ export function layarStudio(o: OpsiStudio): Studio {
   const set = (k: "terang" | "kontras" | "hangat" | "tepi", label: string) => slider({ label, min: -1, maks: 1, awal: 0, nilai: () => p.orang.setelan[k], ubah: (v) => { p.orang.setelan[k] = v; ubah(); } });
   const geseran = [
     set("terang", "Terang"), set("kontras", "Kontras"), set("hangat", "Hangat"),
-    slider({ label: "Zoom", min: Math.log(Z_MIN), maks: Math.log(Z_MAKS), awal: 0, nilai: () => Math.log(p.orang.letak.z), tulis: (v) => `${Math.exp(v).toFixed(1).replace(".", ",")}x`, ubah: (v) => { p.zoom(Math.exp(v)); ubah(); } }),
-    slider({ label: "Geser X", min: -1, maks: 1, awal: 0, nilai: () => jepit(p.orang.letak.x, -1, 1), ubah: (v) => { p.atur({ ...p.orang.letak, x: v }); ubah(); } }),
-    slider({ label: "Geser Y", min: -1, maks: 1, awal: 0, nilai: () => jepit(p.orang.letak.y, -1, 1), ubah: (v) => { p.atur({ ...p.orang.letak, y: v }); ubah(); } }),
+    slider({ label: "Zoom", min: Math.log(Z_MIN), maks: Math.log(Z_MAKS), awal: 0, nilai: () => Math.log(p.orang.letak.z), tulis: (v) => `${Math.exp(v).toFixed(1).replace(".", ",")}x`, ubah: (v) => { p.otomatis = false; p.zoom(Math.exp(v)); ubah(); } }),
+    slider({ label: "Geser X", min: -1, maks: 1, awal: 0, nilai: () => jepit(p.orang.letak.x, -1, 1), ubah: (v) => { p.otomatis = false; p.atur({ ...p.orang.letak, x: v }); ubah(); } }),
+    slider({ label: "Geser Y", min: -1, maks: 1, awal: 0, nilai: () => jepit(p.orang.letak.y, -1, 1), ubah: (v) => { p.otomatis = false; p.atur({ ...p.orang.letak, y: v }); ubah(); } }),
     set("tepi", "Ketebalan tepi"),
-    slider({ label: "Samakan cahaya", min: 0, maks: 1, awal: 0.35, tulis: per, nilai: () => p.pilihan.samakan, ubah: (v) => { p.pilihan.samakan = v; ubah(); } }),
+    slider({ label: "Samakan cahaya", min: 0, maks: 1, awal: 0.35, tulis: per, nilai: () => p.orang.samakan, ubah: (v) => { p.orang.samakan = v; ubah(); } }),
   ];
   const latar = saklar("Hapus latar", p.pilihan.hapusLatar, (v) => { p.pilihan.hapusLatar = v; ubah(); });
   const tantang = saklar("Tantangan pose", false, (v) => { pose.hidden = !v; if (v) acakPose(); }, "Boleh dilewati");
   const acakPose = () => { const t = TANTANGAN[Math.floor(Math.random() * TANTANGAN.length)]!; pose.replaceChildren(h("b", {}, t), h("button", { class: "tautan", onclick: () => { klik(); acakPose(); } }, "Ganti")); pose.classList.add("bisaKlik"); };
-  const resetSemua = h("button", { class: "tombol kecil", onclick: () => { klik(); const { mirror } = p.orang; p.orang = { ...orangBaru(), mirror, setelan: setelanBaru() }; p.pilihan.samakan = 0.35; ubah(); } }, "Reset semua");
-  const rapi = h("button", { class: "tombol kecil rapikan", onclick: () => { audio.emit("ui.simpan"); p.rapikan(); ubah(); } }, ikonFoto("rapikan"), "Rapikan otomatis");
-  const panelAtur = h("div", { class: "isiPanel", role: "tabpanel" }, rapi, ...geseran.map((g) => g.el), latar.el, tantang.el, resetSemua);
+  const resetSemua = h("button", { class: "tombol kecil", onclick: () => { klik(); const { mirror } = p.orang; p.orang = { ...orangBaru(), mirror, setelan: setelanBaru() }; ubah(); } }, "Reset semua");
+  const rapi = h("button", { class: "tombol kecil rapikan", onclick: () => { audio.emit("ui.simpan"); if (o.rapikan) o.rapikan(); else p.rapikan(); ubah(); } }, ikonFoto("rapikan"), "Rapikan otomatis");
+  const panelAtur = h("div", { class: "isiPanel", role: "tabpanel" }, rapi, ...geseran.map((g) => g.el), o.dua ? null : latar.el, tantang.el, resetSemua);
   const panelEfek = h("div", { class: "isiPanel", role: "tabpanel", hidden: true }, o.efek ?? h("p", { class: "ketFoto" }, "Efeknya lagi disiapkan."));
   const tab = (["Atur", "Efek"] as const).map((t, i) => h("button", { role: "tab", "aria-selected": String(i === 0), onclick: () => { klik(); tab.forEach((x, n) => x.setAttribute("aria-selected", String(n === i))); panelAtur.hidden = i !== 0; panelEfek.hidden = i !== 1; } }, t));
   const panel = h("aside", { class: "panelStudio" }, h("div", { class: "tabStudio", role: "tablist" }, ...tab), panelAtur, panelEfek);
@@ -224,13 +237,14 @@ export function layarStudio(o: OpsiStudio): Studio {
   const saranJam = setInterval(() => { const t = menghitung || !p.otak.siap || !p.pilihan.hapusLatar ? null : saranMuka(p.muka, s.nama, !o.dua); saran.hidden = t === null; if (t && saran.textContent !== t) saran.textContent = t; }, 700);
 
   const judul = h("p", { class: "judulStudio" }, h("b", {}, s.data.nama), " · ", p.pilihan.latar === "kita" ? "Foto kita" : p.pilihan.latar === "polos-bebas" ? "Warna bebas" : cariLatar(p.pilihan.latar).nama);
-  const el = h("section", { class: "studioFoto" }, h("div", { class: "atasStudio" }, h("div", { class: "kiriAtasStudio" }, tombolFoto("bingkai", "Ganti frame dan latar", () => { klik(); o.kembali(); }), judul), o.status ?? null), h("div", { class: "tengahStudio" }, area, panel), bawah);
+  const el = h("section", { class: "studioFoto" }, h("div", { class: "atasStudio" }, h("div", { class: "kiriAtasStudio" }, tombolIkon("kembali", "Ganti frame dan latar", () => { klik(); o.kembali(); }), judul), h("div", { class: "kananAtasStudio" }, o.status ?? null, tombol("Keluar", o.keluar, false, "kecil"))), h("div", { class: "tengahStudio" }, area, panel), bawah);
   // Setelah diklik mouse, fokus dilepas supaya Spasi selalu berarti Jepret.
   el.addEventListener("click", (e) => { if (e.detail > 0 && !(e.target as HTMLElement).closest("input, select")) (document.activeElement as HTMLElement | null)?.blur(); });
   p.luar = 0.62;
   void p.pasangLatar();
   pindah(ke);
   segarOrang();
+  siapUbah = true;
   return {
     el, segar, segarOrang, pindah, lapisPreview,
     get ke() { return ke; },
@@ -257,7 +271,7 @@ export function layarStudio(o: OpsiStudio): Studio {
     tersimpan: (i) => {
       salinSel(i);
       const lanjut = s.data.foto.findIndex((_, n) => !s.foto[n] && !s.antre.has(n));
-      const ulang = h("button", { class: "tombol kecil", onclick: () => { klik(); s.foto[i] = null; s.antre.delete(i); pindah(i); } }, ikonFoto("ulang"), `Ulang foto ${i + 1}`);
+      const ulang = h("button", { class: "tombol kecil", onclick: () => { klik(); if (o.ulang) return o.ulang(i); s.foto[i] = null; s.antre.delete(i); pindah(i); } }, ikonFoto("ulang"), `Ulang foto ${i + 1}`);
       pindah(lanjut < 0 ? s.jumlah : lanjut);
       tulisPita(lanjut < 0 ? `Foto ${i + 1} tersimpan. Semua foto jadi!` : `Foto ${i + 1} tersimpan. Tekan Jepret buat foto ${lanjut + 1}`, ulang);
       if (!pose.hidden) acakPose();

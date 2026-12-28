@@ -8,6 +8,7 @@ export const b = (d: string, fill: string, stroke: string = C.tinta, w = 4, ekst
   `<path d="${d}" fill="${fill}"${w ? ` stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"` : ""} ${ekstra}/>`;
 export const r = (x: number, y: number, w: number, h: number, rx: number, fill: string, stroke: string = C.tinta, sw = 4, ekstra = "") =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}"${sw ? ` stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"` : ""} ${ekstra}/>`;
+export const kotakBulat = (x: number, y: number, w: number, h: number, rx: number, fill: string, sw = 4) => r(x, y, w, h, rx, fill, C.tinta, sw);
 export const o = (x: number, y: number, rx: number, ry: number, fill: string, stroke: string = C.tinta, sw = 4, ekstra = "") =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}"${sw ? ` stroke="${stroke}" stroke-width="${sw}"` : ""} ${ekstra}/>`;
 export const g = (isi: string, x = 0, y = 0, putar = 0, skala = 1, ekstra = "") => `<g transform="translate(${x} ${y})${putar ? ` rotate(${putar})` : ""}${skala !== 1 ? ` scale(${skala})` : ""}" ${ekstra}>${isi}</g>`;

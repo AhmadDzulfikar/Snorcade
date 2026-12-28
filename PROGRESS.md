@@ -12,8 +12,8 @@ Tag `sebelum-photobooth` adalah keadaan sebelum mulai. Branch ini belum di-push 
 |---|---|---|
 | 1 | Satu laptop, cek kamera, potong latar, studio | Selesai |
 | 2 | 4 frame, 4 latar, jepret, animasi cetak, PNG | Selesai |
-| 3 | Dua laptop | Sedang dikerjakan |
-| 4 | Empat efek utama | Belum |
+| 3 | Dua laptop: kode room, video langsung, suit, foto bersama, putus dan refresh | Selesai |
+| 4 | Empat efek utama | Sedang dikerjakan |
 | 5 | Sisa frame dan latar | Belum |
 | 6 | Efek tambahan, aksesori, dinding foto, suara | Belum |
 | 7 | Semua tes, performa, laporan | Belum |

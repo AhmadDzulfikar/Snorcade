@@ -51,7 +51,7 @@ async function uji(url: string, latar: { css: string; cahaya: CahayaLatar }[], o
   lembar.height = H;
   latar.forEach((l, i) => {
     const g = p.latar({ belakang: warnaLatar(l.css) }, 16 / 9, l.cahaya);
-    const a: AdeganGL = { latar: g, orang: [{ sumber: s, orang }], samakan: o.samakan ?? 0.35, hapusLatar: true };
+    const a: AdeganGL = { latar: g, orang: [{ sumber: s, orang: { ...orang, samakan: o.samakan ?? 0.35 } }], hapusLatar: true };
     lembar.getContext("2d")!.putImageData(p.cetak(W, H, a), i * W, 0);
     p.buangLatar(g);
   });
@@ -82,7 +82,7 @@ async function susunan(url: string, frame: string, latar: string, o: { nama?: [s
     Object.assign(orang.letak, o.letak);
     const c = document.createElement("canvas");
     c.width = Math.round(k.w * skala * (o.hanyaSel ? 2 : 1)); c.height = Math.round(k.h * skala * (o.hanyaSel ? 2 : 1));
-    c.getContext("2d")!.putImageData(p.cetak(c.width, c.height, { latar: gl, orang: [{ sumber: s, orang }], samakan: o.samakan ?? 0.35, hapusLatar: true }), 0, 0);
+    c.getContext("2d")!.putImageData(p.cetak(c.width, c.height, { latar: gl, orang: [{ sumber: s, orang: { ...orang, samakan: o.samakan ?? 0.35 } }], hapusLatar: true }), 0, 0);
     return c;
   });
   p.buang();

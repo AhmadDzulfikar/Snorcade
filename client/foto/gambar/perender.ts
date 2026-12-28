@@ -108,7 +108,6 @@ export interface OrangGL { sumber: Sumber; orang: Orang; /** Kilau di garis luar
 export interface AdeganGL {
   latar: LatarGL | null;
   /** Dari belakang ke depan. */ orang: OrangGL[];
-  samakan: number;
   hapusLatar: boolean;
   efekBelakang?: HTMLCanvasElement | OffscreenCanvas | null;
   efekDepan?: HTMLCanvasElement | OffscreenCanvas | null;
@@ -339,7 +338,7 @@ export class Perender {
       const kotak = (i: number) => (m[i] ? [m[i]!.x + m[i]!.w / 2, m[i]!.y + m[i]!.h * 0.46, m[i]!.w * 0.62, m[i]!.h * 0.72] : [0.5, 0.4, 0.2, 0.3]);
       this.jalankan("orang", FS_ORANG, ke, { uA: utuh && s.mentah ? s.mentah.warna : s.jadi.tex }, {
         ...dasar, uMuka: [...kotak(0), ...kotak(1)], uJumlah: Math.min(2, m.length), uGain: o.gain, uSetel: [o.setelan.terang, o.setelan.kontras, o.setelan.hangat],
-        uWarna: c.warna, uCahaya: [c.arah[0] * (o.mirror ? -1 : 1), c.arah[1] * (o.jungkir ? -1 : 1), c.terang, a.latar && !utuh ? a.samakan : 0], uUtuh: utuh ? 1 : 0, uPiksel: [1 / s.w, 1 / s.h],
+        uWarna: c.warna, uCahaya: [c.arah[0] * (o.mirror ? -1 : 1), c.arah[1] * (o.jungkir ? -1 : 1), c.terang, a.latar && !utuh ? o.samakan : 0], uUtuh: utuh ? 1 : 0, uPiksel: [1 / s.w, 1 / s.h],
       }, true);
     }
     latar(L?.depan ?? null, 0.2);

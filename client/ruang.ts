@@ -97,7 +97,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     });
   }
   /** Photobooth punya alurnya sendiri, dan filenya baru diunduh di sini. */
-  function bukaFoto() {
+  function bukaFoto(dua = false) {
     if (mesin || fotoDibuka) return;
     fotoDibuka = true;
     kendali.aktif = false;
@@ -111,7 +111,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       ruang.classList.add("diMesin");
       lobby.tidur(true);
       audio.mintaMusik(null);
-      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => profil, dia: () => dia, tenang, onTutup: tutup });
+      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => profil, dia: () => dia, tenang, dua, onTutup: tutup, onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; } });
     }).catch(() => { muat.remove(); tutup(); hud.beritahu("Photobooth gagal dimuat. Coba lagi, ya."); });
   }
   function terimaDia(p: PemainPublik | null) {
@@ -185,7 +185,8 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     perbaruiGandeng();
     const tadi = m.pemain[kamu]!.mesin;
     // Refresh kembali ke tempat yang sama: waiting room, atau langsung ke tengah balapan.
-    if (!mesin && tadi !== null) bukaMesin(tadi, m.sesi);
+    if (tadi === "foto") bukaFoto(true);
+    else if (!mesin && tadi !== null) bukaMesin(tadi, m.sesi);
     else if (tadi === null) mesin?.masuk();
     if (tadi !== null && m.sesi) mesin?.terima(m.sesi);
     mesin?.koneksi("sambung");

@@ -165,6 +165,8 @@ describe("frame, nama, dan PNG", () => {
       expect([u.w * SKALA, u.h * SKALA], f.id).toEqual(PNG[f.bentuk]);
       for (const k of f.foto) { expect(k.x, f.id).toBeGreaterThanOrEqual(0); expect(k.x + k.w, f.id).toBeLessThanOrEqual(u.w); expect(k.y + k.h, f.id).toBeLessThanOrEqual(u.h); expect(k.w / k.h, f.id).toBeGreaterThan(0.7); expect(k.w / k.h, f.id).toBeLessThan(1.75); }
       expect(f.teks.some((t) => t.isi.includes("{nama}")), f.id).toBe(true);
+      // Huruf di atas 256 piksel digambar browser dengan cara lain, dan tepinya tidak lagi sama persis di dua laptop.
+      for (const t of f.teks) expect(t.ukuran * SKALA, f.id).toBeLessThanOrEqual(255);
       expect(f.teks.some((t) => /\{(tanggal|hari|nomor)\}/.test(t.isi)), f.id).toBe(true);
       for (const isi of [f.bawah(), f.atas()]) { expect(isi, f.id).not.toMatch(/undefined|NaN|<text/); expect((isi.match(/<g/g) ?? []).length, f.id).toBe((isi.match(/<\/g>/g) ?? []).length); }
     }

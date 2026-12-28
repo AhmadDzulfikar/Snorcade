@@ -135,7 +135,7 @@ export function previewFrame(p: Panggung, s: Sesi, induk: HTMLElement, sel?: () 
   return { pasang, gambar, tutup: () => { giliran++; amati.disconnect(); p.onSesudah = null; k.remove(); } };
 }
 
-export function layarRak(o: { p: Panggung; s: Sesi; milik: () => HTMLCanvasElement | null; unggah: (f: File) => Promise<void>; kembali: () => void; lanjut: () => void; tombol?: string; ket?: HTMLElement; ubah?: (p: PilihanRak) => void }): Layar {
+export function layarRak(o: { p: Panggung; s: Sesi; milik: () => HTMLCanvasElement | null; unggah: (f: File) => Promise<void>; kembali: (() => void) | null; lanjut: () => void; tombol?: string; ket?: HTMLElement; ubah?: (p: PilihanRak) => void }): Layar {
   const { p, s } = o;
   const kiri = h("div", { class: "kiriRak" });
   const pv = previewFrame(p, s, kiri);

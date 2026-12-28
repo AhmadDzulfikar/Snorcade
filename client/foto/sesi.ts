@@ -1,5 +1,5 @@
 import type { SlotId } from "../../shared/protocol";
-import type { Orang } from "./adegan";
+import { type Orang, sesuaikanAspek } from "./adegan";
 import { cariFrame, SKALA } from "./data/frame";
 import type { AdeganGL, OrangGL } from "./gambar/perender";
 import { type IsiTeks, tanggalKini } from "./gambar/susun";
@@ -43,14 +43,14 @@ export async function lukisSel(p: Panggung, s: Sesi, i: number, skala = SKALA): 
   const h = Math.round(k.h * skala);
   const sumber = await Promise.all(j.orang.map((o) => p.sumberDari(o.potongan)));
   try {
-    const orang: OrangGL[] = j.orang.map((o, n) => ({ sumber: sumber[n]!, orang: o.orang }));
+    const orang: OrangGL[] = j.orang.map((o, n) => ({ sumber: sumber[n]!, orang: sesuaikanAspek(o.orang, o.potongan.aspek, k.w / k.h) }));
     if (orang.length > 1 && j.depan === 0) orang.reverse();
     const a = p.adegan(orang);
     s.lukisEfek?.(a, j, w, h);
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;
-    c.getContext("2d")!.putImageData(p.perender.cetak(w, h, a), 0, 0);
+    c.getContext("2d", { willReadFrequently: true })!.putImageData(p.perender.cetak(w, h, a), 0, 0);
     return c;
   } finally { for (const x of sumber) p.perender.buangSumber(x); }
 }

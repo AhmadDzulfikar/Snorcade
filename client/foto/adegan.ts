@@ -13,11 +13,12 @@ export interface Orang {
   jungkir: boolean;
   setelan: Setelan;
   /** Gain terang per muka dari "Rapikan otomatis", urut dari kiri di gambar kamera. */ gain: [number, number];
+  /** Kekuatan "Samakan cahaya dengan latar", 0 sampai 1. */ samakan: number;
 }
 export const Z_MIN = 0.4;
 export const Z_MAKS = 2.5;
 export const setelanBaru = (): Setelan => ({ terang: 0, kontras: 0, hangat: 0, tepi: 0 });
-export const orangBaru = (): Orang => ({ letak: { x: 0, y: 0, z: 1 }, mirror: true, jungkir: false, setelan: setelanBaru(), gain: [1, 1] });
+export const orangBaru = (): Orang => ({ letak: { x: 0, y: 0, z: 1 }, mirror: true, jungkir: false, setelan: setelanBaru(), gain: [1, 1], samakan: 0.35 });
 export const jepit = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Cahaya sebuah latar. `arah` menunjuk ke sumber cahayanya, y ke bawah. */
@@ -51,6 +52,19 @@ export function batasiLetak(l: Letak, sumber: number, aspek: number): Letak {
   const mx = aspek / 2 + l.z * sumber * 0.3;
   const my = 0.5 + l.z * 0.35;
   return { z: jepit(l.z, Z_MIN, Z_MAKS), x: jepit(l.x, -mx, mx), y: jepit(l.y, -my, my) };
+}
+
+/**
+ * Pindahkan orang ke foto dengan bentuk lain, misalnya setelah ganti frame. Susunannya dirapatkan supaya tetap muat,
+ * dan jarak badan ke tepi bawah tidak berubah.
+ */
+export function sesuaikanAspek(o: Orang, dari: number, ke: number): Orang {
+  const k = ke / dari;
+  if (Math.abs(k - 1) < 0.02) return o;
+  const { x, y, z } = o.letak;
+  const zb = k < 1 ? jepit(z * Math.max(0.7, k), Z_MIN, Z_MAKS) : z;
+  const tepi = (o.jungkir ? -1 : 1) * 0.5;
+  return { ...o, letak: { x: x * jepit(k, 0.6, 1.25), y: y + tepi * z - tepi * zb, z: zb } };
 }
 
 // ---- Rapikan otomatis ----
@@ -102,6 +116,29 @@ export function rapikan(o: Orang, muka: readonly MukaTerukur[], sumber: number, 
   const ruang = (z * sumber - aspek) / 2;
   if (ruang > 0) x = jepit(x, -ruang, ruang);
   hasil.letak = { x, y: o.jungkir ? -y : y, z };
+  return hasil;
+}
+const mataDi = (m: Pick<MukaTerukur, "y" | "h">) => m.y + m.h * 0.38;
+/**
+ * Dua orang dari dua kamera seolah duduk bersebelahan: besar kepala sama, garis mata sejajar, bahu berdekatan.
+ * Dua laptop memakai hitungan dan data yang sama, jadi hasilnya sama walau masing-masing hanya mengatur dirinya sendiri.
+ */
+export function rapikanDua(slot: 0 | 1, muka: readonly (Pick<MukaTerukur, "x" | "y" | "w" | "h" | "terang" | "puncak" | "kulit"> | null)[], sumber: number, aspek: number, o: Orang): Orang {
+  const E = 0.44;
+  const m = muka[slot] ?? null;
+  const hasil: Orang = { ...o, letak: { ...o.letak }, setelan: { ...o.setelan, terang: 0, kontras: 0.06, hangat: 0 }, gain: [1, 1] };
+  const arah = slot === 0 ? -1 : 1;
+  if (!m) { hasil.letak = { x: arah * aspek * 0.2, y: 0, z: 1 }; return hasil; }
+  // Kalau ada yang duduk terlalu dekat kamera, dua-duanya ikut dibesarkan supaya badannya tetap sampai ke bawah.
+  const perlu = muka.map((x) => (x ? (x.h * (1 - E)) / Math.max(0.2, 1 - mataDi(x)) : 0));
+  const tinggi = Math.min(0.46, Math.max(Math.min(0.3, aspek * 0.235), ...perlu));
+  const z = jepit(tinggi / m.h, Z_MIN, Z_MAKS);
+  const y = Math.max(E - 0.5 - (mataDi(m) - 0.5) * z, (1 - z) / 2);
+  const u = m.x + m.w / 2;
+  hasil.letak = { x: arah * Math.min(aspek * 0.215, tinggi * 0.86) - ((o.mirror ? 1 - u : u) - 0.5) * z * sumber, y: o.jungkir ? -y : y, z };
+  // Cahaya disamakan di antara berdua: dua-duanya dibawa ke terang dan warna kulit wajar yang sama.
+  hasil.gain = [gainMuka(m), gainMuka(m)];
+  hasil.setelan.hangat = hangatMuka(m.kulit);
   return hasil;
 }
 export { kurva };

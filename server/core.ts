@@ -111,6 +111,8 @@ export class RoomCore {
     if (!b) {
       b = { sesi: { mesin: id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: 2, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null }, game: null, batasMuat: 0 };
       this.sesi.set(id, b);
+      // Mesin yang tidak butuh koin langsung hidup.
+      if (GAME[id]!.langsung) { b.sesi.status = "playing"; b.game = this.bikinGame(b); }
     }
     b.sesi.hadir[s] = true;
     b.game?.masuk(s);
@@ -145,25 +147,30 @@ export class RoomCore {
       const mulaiAt = this.now() + JEDA_MULAI;
       b.batasMuat = mulaiAt + BATAS.muat;
       Object.assign(b.sesi, { status: "countdown", mulaiAt, seed: Math.floor(Math.random() * 2 ** 31) });
-      b.game = GAME[b.sesi.mesin]!({
-        now: this.now, mulaiAt: () => b.sesi.mulaiAt, seed: b.sesi.seed, opsi: b.sesi.opsi,
-        nama: (x) => this.slots[x]?.profile.name ?? "",
-        kirim: (ke, tipe, isi, dari) => { const c = this.slots[ke]?.conn; if (c) this.kirim(c, { t: "game", dari, tipe, isi }); },
-        lap: (x, ms) => { if (!this.skor.lapCepat || ms < this.skor.lapCepat.ms) this.skor.lapCepat = { nama: this.slots[x]?.profile.name ?? "", ms }; },
-        selesai: (hasil, pemenang) => {
-          b.game = null;
-          b.sesi.status = "result";
-          b.sesi.siap = [false, false];
-          b.sesi.hasil = hasil;
-          this.skor.main++;
-          if (pemenang !== null) this.skor.menang[pemenang]++;
-          this.keSemua({ t: "skor", skor: this.skor });
-          this.kirimSesi(b);
-        },
-      });
+      b.game = this.bikinGame(b);
     }
     this.kirimSesi(b);
   }
+  private bikinGame(b: Berjalan): GameServer {
+    return GAME[b.sesi.mesin]!({
+      now: this.now, mulaiAt: () => b.sesi.mulaiAt, seed: b.sesi.seed, opsi: b.sesi.opsi,
+      nama: (x) => this.slots[x]?.profile.name ?? "",
+      kirim: (ke, tipe, isi, dari) => { const c = this.slots[ke]?.conn; if (c) this.kirim(c, { t: "game", dari, tipe, isi }); },
+      lap: (x, ms) => { if (!this.skor.lapCepat || ms < this.skor.lapCepat.ms) this.skor.lapCepat = { nama: this.slots[x]?.profile.name ?? "", ms }; },
+      selesai: (hasil, pemenang) => {
+        b.game = null;
+        b.sesi.status = "result";
+        b.sesi.siap = [false, false];
+        b.sesi.hasil = hasil;
+        this.skor.main++;
+        if (pemenang !== null) this.skor.menang[pemenang]++;
+        this.keSemua({ t: "skor", skor: this.skor });
+        this.kirimSesi(b);
+      },
+    });
+  }
+  /** ID rahasia ini memang milik salah satu pemain di room. */
+  kenal(id: string) { return this.slots.some((s) => s?.id === id && s.conn !== null); }
   private detakSesi(now: number) {
     for (const b of [...this.sesi.values()]) {
       // Lampu start baru menyala kalau dua-duanya sudah selesai memuat.

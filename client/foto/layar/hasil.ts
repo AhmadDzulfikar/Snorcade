@@ -6,7 +6,7 @@ import { kePng, namaBerkas } from "../gambar/susun";
 import type { Sesi } from "../sesi";
 import { ikonFoto } from "../seni/ikon";
 import { badanNil, kepalaNil, rahang, type RautNil, rongga, sendawa } from "../seni/nilBesar";
-import { kepala, klik, type Layar, saklar, tombol } from "./umum";
+import { kepala, klik, type Layar, pastikanKeluar, saklar, tombol } from "./umum";
 
 export interface OpsiHasil {
   s: Sesi;
@@ -105,14 +105,7 @@ export function layarHasil(o: OpsiHasil): Layar & { kabari: (t: string) => void 
     })), h("div", { class: "barisTombol" }, mulai));
   };
   const alat = (n: Parameters<typeof ikonFoto>[0], t: string, f: () => void) => h("button", { class: "tombol kecil lebarPenuh", onclick: () => { klik(); f(); } }, ikonFoto(n), t);
-  // Peringatan kalau foto belum diunduh.
-  const pastikan = (f: () => void) => {
-    if (s.diunduh) return f();
-    const l = h("div", { class: "lapis" }, h("div", { class: "panel", role: "dialog", "aria-modal": true, "aria-label": "Foto belum diunduh" }, h("h2", {}, "Fotonya belum di-download"), h("p", { class: "rata" }, "Kalau keluar sekarang, fotonya hilang. Kami tidak menyimpannya di mana pun."),
-      h("div", { class: "barisTombol" }, tombol("Download dulu", () => { l.remove(); void simpan(); }, true), tombol("Tetap keluar", () => { l.remove(); f(); }), tombol("Batal", () => l.remove()))));
-    el.append(l);
-    (l.querySelector(".utama") as HTMLElement).focus();
-  };
+  const pastikan = (f: () => void) => pastikanKeluar(el, !s.diunduh, f, () => void simpan());
   const panel = h("div", { class: "panelFoto panelHasil" }, h("h3", {}, "Ini dia fotonya!"), unduh, kabar,
     alat("ulang", "Foto ulang", bukaUlang), pilihUlang, alat("bingkai", "Ganti frame atau latar", o.gantiFrame),
     o.pajang ? alat("paku", "Pajang di dinding", () => { void Promise.resolve(o.pajang!()).then((t) => { kabar.textContent = t; }); }) : null,

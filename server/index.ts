@@ -5,7 +5,12 @@ import { type Conn, RoomCore } from "./core";
 export interface Env {
   ASSETS: Fetcher;
   ROOM: DurableObjectNamespace<Room>;
+  /** Relay WebRTC untuk photobooth. Mati selama dua rahasia ini kosong. */
+  TURN_KEY_ID?: string;
+  TURN_KEY_API_TOKEN?: string;
 }
+/** Kredensial TURN hanya berlaku satu jam. */
+const UMUR_TURN = 3600;
 
 /**
  * Satu room, satu Durable Object, semua state di memori.
@@ -17,7 +22,8 @@ export class Room extends DurableObject<Env> {
   private timer: ReturnType<typeof setTimeout> | null = null;
   private jatuhTempo = 0;
 
-  override async fetch(): Promise<Response> {
+  override async fetch(request: Request): Promise<Response> {
+    if (new URL(request.url).pathname === "/turn") return this.turn(request.headers.get("X-Kd-Id") ?? "");
     const { 0: client, 1: server } = new WebSocketPair();
     server.accept();
     const conn: Conn = server;
@@ -28,6 +34,19 @@ export class Room extends DurableObject<Env> {
     server.addEventListener("error", tutup);
     this.jadwalkan();
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  /** Kredensial relay berumur pendek, hanya untuk pemain yang sedang ada di room ini. */
+  private async turn(id: string): Promise<Response> {
+    const { TURN_KEY_ID, TURN_KEY_API_TOKEN } = this.env;
+    if (!TURN_KEY_ID || !TURN_KEY_API_TOKEN) return Response.json({ iceServers: [] }, { headers: { "Cache-Control": "no-store" } });
+    if (!this.core.kenal(id)) return polos(403, "Bukan pemain room ini");
+    try {
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${TURN_KEY_ID}/credentials/generate-ice-servers`, { method: "POST", headers: { Authorization: `Bearer ${TURN_KEY_API_TOKEN}`, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: UMUR_TURN }) });
+      if (!r.ok) return Response.json({ iceServers: [] }, { headers: { "Cache-Control": "no-store" } });
+      const { iceServers } = await r.json<{ iceServers: unknown }>();
+      return Response.json({ iceServers }, { headers: { "Cache-Control": "no-store" } });
+    } catch { return Response.json({ iceServers: [] }, { headers: { "Cache-Control": "no-store" } }); }
   }
 
   private jadwalkan() {
@@ -48,6 +67,12 @@ const polos = (status: number, teks: string) => new Response(teks, { status, hea
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/turn") {
+      const kode = url.searchParams.get("room") ?? "";
+      // Permintaan dari halaman sendiri: browser mengisi Sec-Fetch-Site, dan situs lain tidak bisa memalsukannya.
+      if (request.method !== "GET" || request.headers.get("Sec-Fetch-Site") !== "same-origin" || !POLA_KODE.test(kode)) return polos(403, "Tidak boleh");
+      return env.ROOM.getByName(kode, { locationHint: "apac-se" }).fetch(request);
+    }
     if (url.pathname !== "/ws") return env.ASSETS.fetch(request);
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return polos(426, "Harus WebSocket");
     if (request.headers.get("Origin") !== url.origin) return polos(403, "Origin tidak cocok");

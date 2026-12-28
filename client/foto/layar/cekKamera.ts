@@ -85,7 +85,7 @@ export function layarKamera(o: { p: Panggung; nama: [string, string]; satuKamera
   p.aspek = 16 / 9;
   p.luar = 0;
   const hapusTadi = p.pilihan.hapusLatar;
-  p.onLukis = (a) => { a.hapusLatar = false; a.latar = null; a.orang = [{ sumber: p.aku, orang: { ...p.orang, letak: { x: 0, y: 0, z: Math.max(1, (p.kanvas.width / p.kanvas.height) / p.aspekSumber) }, setelan: { terang: 0, kontras: 0, hangat: 0, tepi: 0 }, gain: [1, 1], jungkir: false } }]; };
+  p.onLukis = (a) => { a.hapusLatar = false; a.latar = null; a.orang = [{ sumber: p.aku, orang: { ...p.orang, samakan: 0, letak: { x: 0, y: 0, z: Math.max(1, (p.kanvas.width / p.kanvas.height) / p.aspekSumber) }, setelan: { terang: 0, kontras: 0, hangat: 0, tepi: 0 }, gain: [1, 1], jungkir: false } }]; };
 
   const segar = () => {
     const m = p.muka;
