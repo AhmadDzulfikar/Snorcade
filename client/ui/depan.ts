@@ -1,5 +1,4 @@
 import { APP_NAME } from "../../shared/config";
-import { type Profile, rapikanNama } from "../../shared/look";
 import { HEWAN, hewanUtuh, type Mood } from "../art/hewan";
 import { dataUrl } from "../art/svg";
 import { suara } from "../audio";
@@ -25,20 +24,11 @@ export function katakColek() {
   return tombol;
 }
 
-export function layarDepan(o: { profil: Profile; diajak: boolean; terakhir: string | null; masuk: (p: Profile, room: string | null) => void }) {
-  const nama = h("input", { class: "isian", type: "text", "aria-label": "Nama kamu", placeholder: "Nama kamu", autocomplete: "off", enterkeyhint: "go", maxlength: 24 });
-  nama.value = o.profil.name;
-  nama.addEventListener("input", () => { const r = rapikanNama(nama.value); if (r !== nama.value) nama.value = r; });
-  const lanjut = (room: string | null) => {
-    const name = rapikanNama(nama.value).trim();
-    if (!name) { nama.focus(); nama.classList.remove("goyang"); void nama.offsetWidth; nama.classList.add("goyang"); return; }
-    suara.pop();
-    o.masuk({ ...o.profil, name }, room);
-  };
-  const form = h("form", { class: "kolom" }, nama,
-    h("button", { class: "tombol utama", type: "submit" }, o.diajak ? "Masuk room" : "Bikin room"),
-    !o.diajak && o.terakhir !== null && h("button", { class: "tombol", type: "button", onclick: () => lanjut(o.terakhir) }, "Balik ke room terakhir"));
-  form.addEventListener("submit", (e) => { e.preventDefault(); lanjut(null); });
+export function layarDepan(o: { diajak: boolean; terakhir: string | null; masuk: (room: string | null) => void }) {
+  const lanjut = (room: string | null) => { suara.pop(); o.masuk(room); };
   return h("main", { class: "depan" }, h("h1", {}, APP_NAME), katakColek(),
-    h("p", {}, o.diajak ? "Kamu diajak main. Masuk, yuk!" : "Arcade kecil buat berdua."), form);
+    h("p", {}, o.diajak ? "Kamu diajak main. Masuk, yuk!" : "Arcade kecil buat berdua."),
+    h("div", { class: "kolom" },
+      h("button", { class: "tombol utama", onclick: () => lanjut(null) }, o.diajak ? "Masuk room" : "Bikin room"),
+      !o.diajak && o.terakhir !== null && h("button", { class: "tombol", onclick: () => lanjut(o.terakhir) }, "Balik ke room terakhir")));
 }

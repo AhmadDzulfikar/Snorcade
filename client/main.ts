@@ -5,6 +5,7 @@ import { kodeBaru, POLA_KODE } from "../shared/room";
 import { siapkanAudio } from "./audio";
 import { bacaMuted, bacaProfil, profilBaru, roomTerakhir, simpanProfil, simpanRoom } from "./simpanan";
 import { layarDepan } from "./ui/depan";
+import { editorKarakter } from "./ui/editor";
 import { h } from "./ui/dom";
 import "./style.css";
 
@@ -26,24 +27,29 @@ function masuk(profil: Profile, room: string) {
   simpanRoom(room);
   aturUrl(room);
   app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, "Bangunin hewannya...")));
-  void import("./ruang").then((m) => m.bukaRuang({ app, room, profil, onSelesai: (alasan) => (alasan ? berhenti(alasan, room) : (aturUrl(null), depan())) }))
+  void import("./ruang").then((m) => m.bukaRuang({ app, room, profil, onSelesai: (alasan) => (alasan ? berhenti(alasan) : (aturUrl(null), depan())) }))
     .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
 }
 
 function depan() {
   const diajak = roomDiUrl();
   app.replaceChildren(layarDepan({
-    profil: bacaProfil() ?? profilBaru(), diajak: diajak !== null, terakhir: roomTerakhir(),
-    masuk: (p, room) => masuk(p, room ?? diajak ?? kodeBaru()),
+    diajak: diajak !== null, terakhir: roomTerakhir(),
+    masuk: (pilih) => {
+      const tujuan = pilih ?? diajak ?? kodeBaru();
+      const p = bacaProfil();
+      if (p) return masuk(p, tujuan);
+      app.replaceChildren(h("main", { class: "halamanEditor" }, editorKarakter({ awal: profilBaru(), tombol: "Masuk lobby", onSelesai: (baru) => masuk(baru, tujuan) })));
+    },
   }));
 }
 
 function pesan(judul: string, isi: string, tombol: string, aksi: () => void) {
   app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, judul), h("p", {}, isi), h("button", { class: "tombol utama", onclick: aksi }, tombol)));
 }
-function berhenti(alasan: AlasanTolak, room: string) {
+function berhenti(alasan: AlasanTolak) {
   if (alasan === "penuh") pesan("Room-nya sudah penuh", "Room ini cuma muat berdua.", "Ke halaman depan", () => { aturUrl(null); depan(); });
-  else if (alasan === "tab-lain") pesan("Pindah ke tab lain", "Kamu membuka room ini di tab lain.", "Main di sini saja", () => masuk(bacaProfil() ?? profilBaru(), room));
+  else if (alasan === "tab-lain") pesan("Pindah ke tab lain", "Kamu membuka room ini di tab lain.", "Main di sini saja", () => location.reload());
   else pesan("Ada versi baru", "Muat ulang sebentar, ya.", "Muat ulang", () => location.reload());
 }
 

@@ -138,3 +138,45 @@ describe("batas waktu", () => {
     expect(core.berikutnya()).toBeNull();
   });
 });
+
+describe("berdua di lobby", () => {
+  const berdua = () => [new Palsu().hello(ID[0]), new Palsu().hello(ID[1])] as const;
+  const akhir = (p: Palsu) => p.dapat("gandengan").at(-1);
+  it("gandeng hanya jadi kalau diajak dan disetujui, dan siapa pun bisa melepas", () => {
+    const [a, b] = berdua();
+    b.kirim({ t: "gandeng", aksi: "mau" });
+    expect(akhir(a)).toBeUndefined();
+    a.kirim({ t: "gandeng", aksi: "ajak" }).kirim({ t: "gandeng", aksi: "mau" });
+    expect(akhir(b)).toMatchObject({ ajakan: 0, penuntun: null });
+    b.kirim({ t: "gandeng", aksi: "mau" });
+    expect(akhir(a)).toMatchObject({ ajakan: null, penuntun: 0 });
+    b.kirim({ t: "gandeng", aksi: "lepas" });
+    expect(akhir(a)).toMatchObject({ ajakan: null, penuntun: null });
+  });
+  it("tidak bisa mengajak dari jauh, dan ajakan habis sendiri", () => {
+    const [a, b] = berdua();
+    a.kirim({ ...gerak, x: 100, y: 1000 }).kirim({ t: "gandeng", aksi: "ajak" });
+    expect(akhir(b)).toBeUndefined();
+    a.kirim({ ...gerak, x: 900, y: 1040 }).kirim({ t: "gandeng", aksi: "ajak" });
+    expect(akhir(b)).toMatchObject({ ajakan: 0 });
+    now += BATAS.ajakan;
+    core.detak();
+    expect(akhir(b)).toMatchObject({ ajakan: null, penuntun: null });
+  });
+  it("gandengan lepas kalau salah satu putus", () => {
+    const [a, b] = berdua();
+    a.kirim({ t: "gandeng", aksi: "ajak" });
+    b.kirim({ t: "gandeng", aksi: "ajak" });
+    expect(akhir(a)?.penuntun).toBe(0);
+    core.tutup(a);
+    expect(akhir(b)?.penuntun).toBeNull();
+  });
+  it("satu kursi sofa cuma untuk satu orang", () => {
+    const [a, b] = berdua();
+    a.kirim({ t: "duduk", kursi: 0 });
+    b.kirim({ t: "duduk", kursi: 0 });
+    expect(b.dapat("duduk").at(-1)).toMatchObject({ slot: 1, kursi: null });
+    b.kirim({ t: "duduk", kursi: 1 });
+    expect(a.dapat("duduk").at(-1)).toMatchObject({ slot: 1, kursi: 1 });
+  });
+});

@@ -16,7 +16,8 @@
     "test": "node scripts/tes.mjs",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm test && npm run test:e2e",
-    "bot": "tsx scripts/bot.ts"
+    "bot": "tsx scripts/bot.ts",
+    "lembar": "tsx scripts/lembar.ts"
   },
   "dependencies": {
     "phaser": "4.3.0",

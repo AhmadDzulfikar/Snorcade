@@ -95,15 +95,16 @@ function kepalaHijab(look: Look, v: Pandang) {
     "M22 82Q14 122 60 124Q106 122 98 82z",
     "M36 86Q36 100 60 101Q84 100 84 86z",
   ][g]!;
-  let dada = bentuk(kain, w);
-  if (g === 0 && v !== "belakang") dada += lipat + lin("M44 98Q60 108 76 98", 3) + "</g>" + oval(60, 97, 3.500, 3.500, C.kunyit);
-  if (g === 1) dada += lipat + lin("M40 98Q62 108 84 96M52 114v16", 3) + "</g>";
+  const dada = bentuk(kain, w);
+  let detail = "";
+  if (g === 0 && v !== "belakang") detail = lipat + lin("M40 92Q60 108 80 92", 3) + "</g>" + oval(60, 101, 3, 3, C.kunyit);
+  if (g === 1 && v !== "belakang") detail = lipat + lin("M40 98Q62 108 84 96M52 114v16", 3) + "</g>";
   let kepala = bentuk(tudung, w);
   if (g === 1) kepala += lipat + lin("M26 40Q56 14 92 34", 3) + "</g>";
   if (g === 2) kepala += lipat + lin("M22 62Q26 22 60 21T98 62", 3) + "</g>";
   if (g === 3) kepala += bentuk("M44 14Q60 0 76 14Q72 26 60 26T44 14z", w) + lipat + lin("M24 44Q60 24 60 24T96 44", 3) + "</g>";
   // Hapus garis di antara tudung dan kain, supaya jadi satu lembar.
-  kepala += `<path d="${g === 3 ? "M39 86H81V97H39z" : "M31 84H89L88 99H32z"}" fill="${w}"/>`;
+  kepala += `<path d="${g === 3 ? "M39 86H81V97H39z" : "M31 84H89L88 99H32z"}" fill="${w}"/>${detail}`;
   return { dada, kepala };
 }
 

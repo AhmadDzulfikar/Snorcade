@@ -7,8 +7,9 @@ const KECIL = { baseURL: "http://localhost:4173", viewport: { width: 480, height
 async function buka(browser: Browser, room: string, nama: string, ekstra = ""): Promise<Page> {
   const page = await (await browser.newContext(KECIL)).newPage();
   await page.goto(`/?room=${room}${ekstra}`);
-  await page.getByLabel("Nama kamu").fill(nama);
   await page.getByRole("button", { name: "Masuk room" }).click();
+  await page.getByLabel("Nama kamu").fill(nama);
+  await page.getByRole("button", { name: "Masuk lobby" }).click();
   await expect(page.locator(".status")).not.toContainText("Menyambung", { timeout: 20_000 });
   return page;
 }
@@ -52,8 +53,9 @@ test("orang ketiga ditolak, refresh kembali ke room, tab lama berhenti", async (
   const b = await buka(browser, room, "Bebek");
   const c = await (await browser.newContext(KECIL)).newPage();
   await c.goto(`/?room=${room}`);
-  await c.getByLabel("Nama kamu").fill("Cicak");
   await c.getByRole("button", { name: "Masuk room" }).click();
+  await c.getByLabel("Nama kamu").fill("Cicak");
+  await c.getByRole("button", { name: "Masuk lobby" }).click();
   await expect(c.getByText("Room-nya sudah penuh")).toBeVisible();
 
   await a.reload();
@@ -82,4 +84,37 @@ test("Origin asing dan kode ngawur ditolak", async ({ request }) => {
   const ngawur = await request.get("/ws?room=abc", { headers: { ...h, Origin: "http://localhost:4173" } });
   expect(ngawur.status()).toBe(400);
   expect((await request.get(`/ws?room=${kode()}`)).status()).toBe(426);
+});
+
+test("gandeng: diajak, setuju, jalan bareng tanpa terpisah, lalu lepas", async ({ browser }) => {
+  const room = kode();
+  const a = await buka(browser, room, "Ayam", "&lag=150");
+  const b = await buka(browser, room, "Bebek", "&lag=150");
+  await a.getByRole("button", { name: "Gandeng" }).click();
+  await b.getByRole("button", { name: "Mau!" }).click();
+  await expect(a.getByRole("button", { name: "Lepas" })).toBeVisible();
+  await a.waitForTimeout(700);
+  // Jarak terjauh yang terlihat di layar masing-masing selama jalan.
+  const rekam = (p: Page) => p.evaluate(() => new Promise<number>((ok) => {
+    const { lobby } = window.__kd;
+    const mulai = performance.now();
+    let maks = 0;
+    const f = () => {
+      maks = Math.max(maks, Math.hypot(lobby.aku.x - lobby.dia!.x, lobby.aku.y - lobby.dia!.y));
+      if (performance.now() - mulai > 1500) { lobby.events.off("postupdate", f); ok(maks); }
+    };
+    lobby.events.on("postupdate", f);
+  }));
+  const dua = Promise.all([rekam(a), rekam(b)]);
+  await a.keyboard.down("KeyA");
+  await a.waitForTimeout(1100);
+  await a.keyboard.up("KeyA");
+  for (const maks of await dua) expect(maks).toBeLessThan(125);
+  await b.getByRole("button", { name: "Lepas" }).click();
+  await expect(a.getByRole("button", { name: "Lepas" })).toBeHidden();
+  // Setelah dilepas, dua layar harus sepakat soal posisi.
+  await expect.poll(async () => {
+    const [x, y] = await Promise.all([a.evaluate(() => window.__kd.lobby.dia!.x), b.evaluate(() => window.__kd.lobby.aku.x)]);
+    return Math.abs(x - y);
+  }).toBeLessThan(3);
 });

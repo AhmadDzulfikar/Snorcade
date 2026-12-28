@@ -8,6 +8,9 @@ import { Pegas } from "./pegas";
 
 const SKALA = 2;
 const LANGKAH = 30;
+const TEKS_EMOTE: Record<number, string> = { 4: "Sini dong!", 5: "Main ini yuk!" };
+type Pose = "lambai" | "senang" | "ngambek";
+const POSE_EMOTE: Pose[] = ["lambai", "senang", "senang", "ngambek", "lambai", "senang"];
 let nomor = 0;
 
 export class Avatar {
@@ -18,6 +21,9 @@ export class Avatar {
   jalan = false;
   onLangkah: (() => void) | null = null;
   readonly pegas = new Pegas();
+  /** Jam server saat minuman habis. */
+  minumSampai = 0;
+  duduk = false;
 
   private sprite: Phaser.GameObjects.Sprite | null = null;
   private nama: Phaser.GameObjects.Text;
@@ -28,6 +34,10 @@ export class Avatar {
   private kedip = 2;
   private umur = Math.random() * 9;
   private antrean = 0;
+  private pose: { jenis: Pose; sampai: number } | null = null;
+  private balon: Phaser.GameObjects.Container | null = null;
+  private balonUmur = 0;
+  private gelas: Phaser.GameObjects.Image | null = null;
 
   constructor(private scene: Phaser.Scene, private tenang: boolean) {
     const bayang = scene.add.ellipse(0, 0, 62, 17, 0x16303d, 0.3);
@@ -56,6 +66,21 @@ export class Avatar {
     this.pegas.tendang(-4);
   }
 
+  emote(n: number) {
+    const teks = TEKS_EMOTE[n];
+    const dasar = this.scene.add.image(0, 0, teks ? "balon-l" : "balon-s").setScale(0.5).setOrigin(0.5, 1);
+    const isi = teks
+      ? this.scene.add.text(0, -56, teks, { fontFamily: '"Lilita One"', fontSize: "23px", color: C.tinta, resolution: 2.5 }).setOrigin(0.5)
+      : this.scene.add.image(0, -56, `emote-${n}`).setScale(0.5);
+    this.balon?.destroy();
+    this.balon = this.scene.add.container(0, -166, [dasar, isi]);
+    this.c.add(this.balon);
+    this.balonUmur = 0;
+    this.pose = { jenis: POSE_EMOTE[n] ?? "lambai", sampai: this.umur + 2 };
+    this.pegas.tendang(-4);
+  }
+  jingkrak() { this.pose = { jenis: "senang", sampai: this.umur + 1.6 }; }
+
   online(v: boolean) { this.c.setAlpha(v ? 1 : 0.45); }
 
   pindah(x: number, y: number, arah: Arah, jalan: boolean) {
@@ -66,12 +91,12 @@ export class Avatar {
     this.jalan = jalan;
   }
 
-  perbarui(dt: number) {
+  perbarui(dt: number, jamServer = 0) {
     this.umur += dt;
     if (this.tadiJalan && !this.jalan) this.pegas.tendang(-4.5);
     if (!this.tadiJalan && this.jalan) this.pegas.tendang(2.5);
     this.tadiJalan = this.jalan;
-    this.c.setPosition(this.x, this.y).setDepth(this.y);
+    this.c.setPosition(this.x, this.y).setDepth(this.duduk ? this.y + 14 : this.y);
     if (!this.sprite) return;
 
     const samping = this.arah === "kiri" || this.arah === "kanan";
@@ -87,10 +112,35 @@ export class Avatar {
       if (this.kedip < 0) this.kedip = 1.8 + Math.random() * 3.5;
       if (this.kedip < 0.13 && dasar === "bawah") frame = "kedip";
     }
-    this.sprite.setFrame(frame).setFlipX(this.arah === "kiri");
+    let naik = 0;
+    let miring = 0;
+    if (this.jalan) this.pose = null;
+    if (this.duduk) frame = "duduk";
+    if (this.pose && this.umur < this.pose.sampai) {
+      const f = this.umur * 9;
+      if (this.pose.jenis === "lambai" && !this.duduk) frame = Math.floor(f / 1.6) % 2 ? "lambai-a" : "lambai-b";
+      if (this.pose.jenis === "senang" && !this.duduk) { frame = "lompat"; naik = this.tenang ? 0 : Math.abs(Math.sin(f * 0.75)) * 24; }
+      if (this.pose.jenis === "ngambek" && !this.duduk) { frame = "kedip"; miring = this.tenang ? 0 : Math.sin(f * 3) * 4; }
+    }
+    this.sprite.setFrame(frame).setFlipX(this.arah === "kiri" && frame.startsWith("samping")).setPosition(miring, -naik);
     const napas = this.tenang || this.jalan ? 0 : Math.sin(this.umur * 2.6) * 0.012;
     const s = (this.tenang ? 1 : this.pegas.perbarui(dt)) + napas;
     this.sprite.setScale((2 - s) / SKALA, s / SKALA);
+
+    if (jamServer < this.minumSampai) {
+      if (!this.gelas) { this.gelas = this.scene.add.image(0, 0, "gelas").setScale(0.5); this.c.addAt(this.gelas, 2); }
+      const kiri = this.arah === "kiri";
+      this.gelas.setVisible(this.arah !== "atas").setPosition(this.arah === "bawah" ? 33 : kiri ? -26 : 26, -44 - naik);
+    } else if (this.gelas) { this.gelas.destroy(); this.gelas = null; }
+
+    if (this.balon) {
+      this.balonUmur += dt;
+      const t = this.balonUmur;
+      // Muncul dengan pantulan kecil, lalu mengecil.
+      const b = t < 0.28 ? 1 + Math.sin((t / 0.28) * Math.PI) * 0.18 - (1 - t / 0.28) * 0.8 : t > 2.3 ? Math.max(0, 1 - (t - 2.3) / 0.18) : 1;
+      this.balon.setScale(this.tenang ? 1 : b);
+      if (t > 2.5) { this.balon.destroy(); this.balon = null; }
+    }
   }
 
   hancur() {

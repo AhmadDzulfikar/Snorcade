@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { HEWAN, hewanUtuh } from "../../client/art/hewan";
+import { HEWAN, hewanUtuh, kain } from "../../client/art/hewan";
 import { lembarKarakter } from "../../client/art/karakter";
+import * as P from "../../client/art/perabot";
 import { svg } from "../../client/art/svg";
 import { JUMLAH, lookAcak } from "../../shared/look";
 
@@ -21,5 +22,9 @@ describe("SVG", () => {
   });
   it("semua hewan menghasilkan XML yang sah", () => {
     for (const x of Object.values(HEWAN)) for (const m of ["tidur", "bangun", "senang"] as const) periksa(svg(hewanUtuh(x, m)));
+  });
+  it("semua perabot dan kain menghasilkan XML yang sah", () => {
+    for (const g of [P.sofa(), P.minuman(), P.cermin(), P.papanSkor(), P.dindingFoto(), P.keset(), P.pintu(), P.karpet(), P.dinding(), P.gelas(), P.papanNama(true), P.balon(96),
+      ...[0, 1, 2, 3].map(P.ikonEmote), kain("gurita"), kain("gajah"), kain("penguin")]) periksa(svg(g));
   });
 });

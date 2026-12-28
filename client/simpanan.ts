@@ -1,7 +1,7 @@
 import { AKSESORI, JUMLAH, type Look, lookAcak, type Profile, rapikanNama } from "../shared/look";
 import { idRahasiaBaru, POLA_KODE } from "../shared/room";
 
-const K = { id: "kd.id", profil: "kd.profil", muted: "kd.muted", room: "kd.room" };
+const K = { id: "kd.id", profil: "kd.profil", muted: "kd.muted", musik: "kd.musik", room: "kd.room" };
 
 // Safari mode privat bisa melempar error saat menulis. Game tetap harus jalan.
 const cadangan = new Map<string, string>();
@@ -38,5 +38,7 @@ export const simpanProfil = (p: Profile) => tulis(K.profil, JSON.stringify(p));
 export const profilBaru = (): Profile => ({ name: "", look: lookAcak() });
 export const bacaMuted = () => baca(K.muted) === "1";
 export const simpanMuted = (v: boolean) => tulis(K.muted, v ? "1" : "0");
+export const bacaMusik = () => baca(K.musik) !== "0";
+export const simpanMusik = (v: boolean) => tulis(K.musik, v ? "1" : "0");
 export const roomTerakhir = () => { const r = baca(K.room) ?? ""; return POLA_KODE.test(r) ? r : null; };
 export const simpanRoom = (r: string) => tulis(K.room, r);

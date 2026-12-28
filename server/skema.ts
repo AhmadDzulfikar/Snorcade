@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { JUMLAH, NAMA_MAKS } from "../shared/look";
-import type { ClientMsg } from "../shared/protocol";
+import { type ClientMsg, JUMLAH_EMOTE } from "../shared/protocol";
 import { DUNIA } from "../shared/world";
 
 const pilih = (n: number) => z.int().min(0).max(n - 1);
@@ -24,5 +24,9 @@ export const skemaClient: z.ZodType<ClientMsg> = z.discriminatedUnion("t", [
     arah: z.enum(["bawah", "atas", "kiri", "kanan"]), jalan: z.boolean(), at: waktu,
   }),
   z.strictObject({ t: z.literal("ping"), c: waktu }),
+  z.strictObject({ t: z.literal("emote"), n: pilih(JUMLAH_EMOTE) }),
+  z.strictObject({ t: z.literal("gandeng"), aksi: z.enum(["ajak", "mau", "nanti", "lepas"]) }),
+  z.strictObject({ t: z.literal("duduk"), kursi: z.union([z.literal(0), z.literal(1), z.null()]) }),
+  z.strictObject({ t: z.literal("minum") }),
   z.strictObject({ t: z.literal("keluar") }),
 ]);

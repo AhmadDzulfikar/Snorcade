@@ -18,6 +18,7 @@ npm run dev                              # http://localhost:5173
 | `npm run test:e2e` | tes dua pemain di browser |
 | `npm run bot` | pemain palsu, bikin room sendiri |
 | `npm run bot -- KODE` | pemain palsu, masuk ke room kamu (bisa juga tempel linknya) |
+| `npm run lembar -- FOLDER` | render semua gambar hewan dan perabot ke PNG |
 | `npm run check` | typecheck dan semua tes |
 | `npm run deploy` | build lalu deploy ke Cloudflare |
 
