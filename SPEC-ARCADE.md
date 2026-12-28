@@ -1,6 +1,6 @@
 # SPEC: Koin Dua
 
-> Diperbarui 28 Desember 2026 mengikuti `PROMPT-BALAPAN.md`. Kalau ada yang masih bertentangan, urutannya: `PROMPT-PULAU-TEMPURUNG.md`, lalu `PROMPT-BALAPAN.md`, lalu file ini.
+> Diperbarui 28 Desember 2026 mengikuti `PROMPT-BALAPAN.md`. Kalau ada yang masih bertentangan, urutannya: `PROMPT-SUARA.md` (untuk suara, notifikasi, dan emote), `PROMPT-PULAU-TEMPURUNG.md`, lalu `PROMPT-BALAPAN.md`, lalu file ini.
 
 Arcade online kecil untuk **dua orang**: saya dan pacar saya. Kami punya karakter masing-masing, jalan-jalan di lobby yang dilihat dari atas, mendekati mesin, lalu main bareng dari HP atau laptop masing-masing.
 

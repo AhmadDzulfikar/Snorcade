@@ -1,7 +1,7 @@
 import { APP_NAME } from "../../shared/config";
 import { HEWAN, hewanUtuh, type Mood } from "../art/hewan";
 import { dataUrl } from "../art/svg";
-import { suara } from "../audio";
+import { audio } from "../audio";
 import { h } from "./dom";
 
 /** Katak yang bisa dicolek sambil menunggu. */
@@ -15,17 +15,17 @@ export function katakColek() {
     tombol.classList.add("kaget");
     const senang = tombol.dataset.mood !== "tidur";
     pasang(senang ? "senang" : "bangun");
-    suara.boing();
-    if (senang) suara.katak();
+    audio.emit("lobby.boing");
+    if (senang) audio.emit("hewan.katak");
     clearTimeout(timer);
-    timer = window.setTimeout(() => { pasang("tidur"); tombol.classList.remove("kaget"); suara.dengkur(); }, 3500);
+    timer = window.setTimeout(() => { pasang("tidur"); tombol.classList.remove("kaget"); audio.emit("hewan.dengkur"); }, 3500);
   } }, img);
   pasang("tidur");
   return tombol;
 }
 
 export function layarDepan(o: { diajak: boolean; terakhir: string | null; masuk: (room: string | null) => void }) {
-  const lanjut = (room: string | null) => { suara.pop(); o.masuk(room); };
+  const lanjut = (room: string | null) => { audio.emit("ui.tekan"); o.masuk(room); };
   return h("main", { class: "depan" }, h("h1", {}, APP_NAME), katakColek(),
     h("p", {}, o.diajak ? "Kamu diajak main. Masuk, yuk!" : "Arcade kecil buat berdua."),
     h("div", { class: "kolom" },

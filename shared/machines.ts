@@ -47,7 +47,7 @@ export interface GameContext {
   on: (type: string, fn: (payload: unknown, from: SlotId | null) => void) => () => void;
   /** Dipanggil saat layar hasil sudah tampil. Tombol "Main lagi" dan "Balik ke lobby" muncul setelah ini. */
   finish: (result: unknown) => void;
-  settings: { reducedMotion: boolean; muted: boolean; quality: "low" | "high" };
+  settings: { reducedMotion: boolean; quality: "low" | "high" };
 }
 export interface GameInstance {
   pause(): void;

@@ -1,0 +1,105 @@
+import { bacaSuara, type PilihanSuara, simpanSuara } from "../simpanan";
+import { ATURAN, BATAS, type NamaSuara } from "./mix";
+import { RESEP_UMUM } from "./resep/umum";
+import { SistemAudio } from "./sistem";
+
+type NavigatorSuara = Navigator & { audioSession?: { type: string } };
+
+/** Sistem audio yang hidup: satu AudioContext, tombol suara, dan pulih sendiri setelah telepon atau pindah app. */
+class AudioGame extends SistemAudio {
+  readonly pilihan: PilihanSuara = bacaSuara();
+  private ubah = new Set<() => void>();
+  private dibuka = 0;
+  private henti = 0;
+  private naik: (() => void) | null = null;
+  private laguMau: NamaSuara | null = null;
+  private laguDibuat: NamaSuara | null = null;
+
+  siapkan() {
+    this.batas = matchMedia("(pointer: coarse)").matches ? BATAS.hp : BATAS.laptop;
+    this.daftarkan("umum", RESEP_UMUM);
+    this.terapkan();
+    // Browser baru mengizinkan suara setelah sentuhan pertama.
+    for (const e of ["pointerup", "touchend", "click", "keydown"]) window.addEventListener(e, () => this.nyalakan(), { passive: true, capture: true });
+    document.addEventListener("visibilitychange", () => this.aturHidup(document.hidden ? ATURAN.sembunyi : ATURAN.kembali));
+  }
+  private nyalakan() {
+    if (!this.ctx && !this.pilihan.bisu) {
+      if (!window.AudioContext) return;
+      const c = new AudioContext({ latencyHint: "interactive" });
+      this.pasang(c);
+      this.dibuka = performance.now();
+      this.master!.gain.value = 1;
+      c.addEventListener("statechange", () => { if (c.state === "running" && this.naik) this.naik(); this.kabari(); });
+      if (this.laguMau) this.mintaMusik(this.laguMau);
+    }
+    // iPhone memakai status "interrupted" setelah telepon atau layar terkunci.
+    const c = this.ctx as AudioContext | null;
+    if (c && c.state !== "running" && !this.pilihan.bisu && !document.hidden) void c.resume().catch(() => {});
+  }
+  protected override bisaBunyi() {
+    const c = this.ctx as AudioContext | null;
+    // Suara dari sentuhan pertama boleh menunggu sebentar sampai audionya hidup.
+    return c !== null && !this.pilihan.bisu && !document.hidden && (c.state === "running" || performance.now() - this.dibuka < 500);
+  }
+  /** Loop hanya perlu diatur selama audionya berjalan. */
+  get jalan() { return (this.ctx as AudioContext | null)?.state === "running" && !this.pilihan.bisu; }
+
+  /** Kecilkan lalu tidurkan, atau bangunkan lalu besarkan. Fade mencegah bunyi "klik". */
+  private aturHidup(lama: number) {
+    const c = this.ctx as AudioContext | null;
+    const hidup = !this.pilihan.bisu && !document.hidden;
+    clearTimeout(this.henti);
+    if (!c) { if (hidup) this.nyalakan(); return; }
+    const g = this.master!.gain;
+    const ramp = () => { const t = c.currentTime; const kini = g.value; g.cancelScheduledValues(t); g.setValueAtTime(kini, t); g.linearRampToValueAtTime(hidup ? 1 : 0, t + lama); };
+    this.naik = null;
+    // Di iPhone audio kadang baru bisa lanjut setelah layar disentuh, jadi suaranya naik saat itu.
+    if (hidup) { if (c.state === "running") ramp(); else { this.naik = () => { this.naik = null; ramp(); }; void c.resume().catch(() => {}); } }
+    else { ramp(); this.henti = window.setTimeout(() => void c.suspend().catch(() => {}), lama * 1000 + 60); }
+  }
+
+  // ---- Pilihan pemain ----
+  private terapkan() {
+    for (const [n, v] of Object.entries(this.pilihan.volume)) this.aturVolume(n as keyof PilihanSuara["volume"], v / 100);
+    const sesi = (navigator as NavigatorSuara).audioSession;
+    if (sesi) try { sesi.type = this.pilihan.silent ? "playback" : "ambient"; } catch { /* iOS lama */ }
+  }
+  /** iPhone baru bisa memilih tetap bunyi walau tombol silent menyala. */
+  get bisaSilent() { return "audioSession" in navigator; }
+  aturPilihan(p: Partial<PilihanSuara>) {
+    const bisuTadi = this.pilihan.bisu;
+    Object.assign(this.pilihan, p);
+    simpanSuara(this.pilihan);
+    this.terapkan();
+    if (bisuTadi !== this.pilihan.bisu) this.aturHidup(ATURAN.bisu);
+    this.kabari();
+  }
+  pantau(f: () => void) { this.ubah.add(f); return () => this.ubah.delete(f); }
+  private kabari() { for (const f of this.ubah) f(); }
+
+  // ---- Memanggang di worker ----
+  /** Siapkan suara di belakang layar. Yang disebut dulu selesai dulu. */
+  panggangkan(nama: NamaSuara[], selesai?: () => void): () => void {
+    const w = new Worker(new URL("./pemanggang.ts", import.meta.url), { type: "module" });
+    w.onmessage = (e: MessageEvent<{ nama: NamaSuara; v: number; d: Float32Array } | null>) => {
+      if (e.data) return void this.simpan(e.data.nama, e.data.v, e.data.d);
+      w.terminate();
+      selesai?.();
+    };
+    w.postMessage(nama);
+    return () => w.terminate();
+  }
+  /** Musik berganti dengan halus. Kalau belum jadi, dipanggang dulu lalu menyusul. */
+  mintaMusik(nama: NamaSuara | null, lenyap = 0.5) {
+    this.laguMau = nama;
+    if (!this.ctx || nama === null) return this.mainkanMusik(null, lenyap);
+    if (this.siap(nama)) return this.mainkanMusik(nama, lenyap);
+    this.mainkanMusik(null, lenyap);
+    if (this.laguDibuat === nama) return;
+    this.laguDibuat = nama;
+    this.panggangkan([nama], () => { this.laguDibuat = null; if (this.laguMau === nama) this.mainkanMusik(nama, lenyap); });
+  }
+  override hentikanSemua() { this.laguMau = null; super.hentikanSemua(); }
+}
+export const audio = new AudioGame();

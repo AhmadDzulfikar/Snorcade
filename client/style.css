@@ -191,3 +191,12 @@ button, input { font: inherit; color: inherit; }
 .kartuPeta { padding: 0 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .kartuPeta button { padding: 0 0 8px; border: 4px solid var(--tinta); border-radius: 20px; background: var(--susu); overflow: hidden; cursor: pointer; touch-action: manipulation; font-size: 16px; line-height: 1.2; }
 .kartuPeta img { display: block; width: 100%; height: clamp(64px, 11dvh, 104px); object-fit: cover; border-bottom: 4px solid var(--tinta); margin-bottom: 5px; } .kartuPeta b { display: block; font: 400 19px/1.1 var(--judul); } .kartuPeta button[aria-pressed="true"] { background: var(--kunyit); box-shadow: 0 0 0 3px var(--susu), 0 0 0 7px var(--tinta); } .kartuPeta button:disabled { opacity: 0.55; cursor: default; }
 @media (min-width: 800px) { .panggungKoin { grid-row: span 1; } .pilihanMesin { grid-column: 2; grid-row: 1 / span 2; } .duaKartu { grid-column: 1; } }
+/* Tombol suara: satu untuk semua layar, selalu di pojok kanan atas. */
+.suaraPojok { position: fixed; z-index: 20; top: calc(10px + var(--aman-t)); right: calc(10px + var(--aman-r)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.suaraPojok img { pointer-events: none; } .suaraPojok .mati { background: #d9d2c5; }
+body:has(.lapis) .suaraPojok, body:has(.halamanEditor) .suaraPojok { visibility: hidden; }
+.kanan { margin-right: 56px; } .ruangTunggu header { padding-right: 54px; margin-top: -2px; } @media (max-height: 480px) { .ruangTunggu header { margin-top: 4px; } }
+.panelSuara { position: absolute; top: 56px; right: 0; width: 290px; max-height: calc(100dvh - 76px); overflow-y: auto; display: grid; gap: 2px; padding: 10px 14px; border-radius: 20px; background: var(--susu); border: 4px solid var(--tinta); touch-action: pan-y; animation: muncul 0.2s ease-out; }
+.panelSuara label { display: grid; grid-template-columns: 82px 1fr 34px; align-items: center; gap: 8px; min-height: 40px; font-weight: 800; font-size: 16px; } .panelSuara input[type="range"] { width: 100%; min-width: 0; height: 32px; accent-color: var(--tomat); } .panelSuara output { text-align: right; font-variant-numeric: tabular-nums; }
+.panelSuara .silent { grid-template-columns: 26px 1fr; padding-top: 6px; border-top: 3px solid var(--krem); line-height: 1.2; } .silent input { width: 22px; height: 22px; accent-color: var(--tomat); } .silent small { display: block; font-size: 14px; font-weight: 600; color: var(--abu); }
+@media (max-width: 380px) { .kanan { margin-right: 52px; } }

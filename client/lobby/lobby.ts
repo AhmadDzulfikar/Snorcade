@@ -6,7 +6,9 @@ import { WARNA } from "../art/karakter";
 import * as P from "../art/perabot";
 import { raster } from "../art/raster";
 import { C, type Gambar } from "../art/svg";
-import { suara } from "../audio";
+import { audio } from "../audio";
+import { type NamaSuara, SUARA } from "../audio/mix";
+import { keDb } from "../audio/olah";
 import { PengirimGerak, Penghalus } from "../net/haluskan";
 import type { Net } from "../net/net";
 import { Avatar } from "./avatar";
@@ -87,7 +89,7 @@ export class Lobby extends Phaser.Scene {
       const p = pemain[slot]!;
       if (!this.aku) {
         this.aku = new Avatar(this, this.o.tenang);
-        this.aku.onLangkah = () => suara.langkah();
+        this.aku.onLangkah = () => audio.emit("lobby.langkah");
         this.aku.pindah(p.x, p.y, p.arah, false);
         this.cameras.main.startFollow(this.aku.c, false, 0.16, 0.16, 0, 70);
         this.cameras.main.centerOn(p.x, p.y - 70);
@@ -116,7 +118,7 @@ export class Lobby extends Phaser.Scene {
       if (!this.dia) {
         this.dia = new Avatar(this, this.o.tenang);
         this.dia.pindah(p.x, p.y, p.arah, false);
-        suara.pop();
+        audio.emit("ui.tekan");
       }
       if (baru || this.diaOnline !== p.online) this.halus.reset(p);
       this.diaOnline = p.online;
@@ -140,7 +142,7 @@ export class Lobby extends Phaser.Scene {
     if (!a || tadi === k) return;
     a.duduk = k !== null;
     a.pegas.tendang(-6);
-    suara.duduk();
+    audio.emit("lobby.duduk");
     if (k !== null) a.pindah(kursiX(k), SOFA.y - 6, "bawah", false);
     else {
       a.pindah(kursiX(tadi!), SOFA.y + SOFA.berdiri.y, "bawah", false);
@@ -166,9 +168,9 @@ export class Lobby extends Phaser.Scene {
         this.penuntunTadi = { x: a.x, y: a.y };
         this.aku.jingkrak();
         this.dia.jingkrak();
-        suara.gandeng();
+        audio.emit("lobby.gandeng");
       } else if (dulu !== null) {
-        suara.lepas();
+        audio.emit("lobby.lepas");
         // Yang tadi diajak baru sekarang mengabarkan posisinya.
         if (dulu === this.slot) { if (this.dia) this.halus.reset(this.dia); } else this.kirimPosisi();
       }
@@ -274,7 +276,7 @@ export class Lobby extends Phaser.Scene {
     this.dengkur -= dt;
     if (this.dengkur < 0) {
       this.dengkur = 3.6;
-      if (terdekat < 480) suara.dengkur(1 - terdekat / 520);
+      if (terdekat < 480) audio.emit("hewan.dengkur", { vol: keDb(1 - terdekat / 520) });
     }
   }
 
@@ -313,7 +315,7 @@ export class Lobby extends Phaser.Scene {
     const ALAS: Record<string, number> = { sofa: 156 / 170, minuman: 208 / 220, cermin: 178 / 190, "papan-skor": 238 / 250 };
     for (const o of OBJEK) {
       if (o.jenis === "mesin" || o.jenis === "kain") {
-        this.mesin.set(o.id, new Mesin(this, o, this.o.tenang, (j) => suara[j as "katak" | "kudanil" | "kura"]?.()));
+        this.mesin.set(o.id, new Mesin(this, o, this.o.tenang, (j) => { if (`hewan.${j}` in SUARA) audio.emit(`hewan.${j}` as NamaSuara); }));
       } else if (o.jenis === "foto") this.add.image(o.x, 104, o.id).setScale(S).setDepth(-15);
       else this.add.image(o.x, o.y, o.id).setScale(S).setOrigin(0.5, ALAS[o.id]!).setDepth(o.y);
       if (o.jenis === "skor") {

@@ -1,7 +1,7 @@
 import { gabungOpsi, type GameInstance, type MachineDefinition, pisahOpsi, type Player } from "../../shared/machines";
 import type { Profile } from "../../shared/look";
 import type { Sesi, SlotId } from "../../shared/protocol";
-import { suara } from "../audio";
+import { audio } from "../audio";
 import type { Net } from "../net/net";
 import { h } from "../ui/dom";
 import { tombolIkon } from "../ui/ikon";
@@ -19,7 +19,6 @@ export interface OpsiPengelola {
   onBaju: () => void;
   /** Game mulai atau berhenti tampil, supaya lobby bisa tidur. */ onMain: (v: boolean) => void;
   onTutup: () => void;
-  muted: () => boolean;
   tenang: boolean;
 }
 type Fn = (isi: unknown, dari: SlotId | null) => void;
@@ -95,7 +94,7 @@ export class Pengelola {
     if (this.opsiDikirim === null || this.opsiDikirim === s.opsi) { this.opsiDikirim = null; this.opsi = s.opsi; }
     if (s.status === "countdown" && this.layar === "tunggu") {
       this.gambar();
-      suara.fanfare();
+      audio.emit("tunggu.nyala");
       this.o.onMain(true);
       // Beri waktu untuk melihat koin jatuh dan hewannya senang.
       const g = ++this.giliran;
@@ -125,7 +124,7 @@ export class Pengelola {
   private async mainSendiri() {
     const g = ++this.giliran;
     this.solo = true;
-    suara.masukKoin();
+    audio.emit("tunggu.koin");
     this.o.net.kirim({ t: "solo", v: true });
     this.o.onMain(true);
     await this.mulai("sendiri", 0, Math.floor(Math.random() * 2 ** 31), g);
@@ -166,7 +165,7 @@ export class Pengelola {
         return () => set.delete(fn);
       },
       finish: () => this.hasil(mode),
-      settings: { reducedMotion: o.tenang, muted: o.muted(), quality: matchMedia("(pointer: coarse)").matches ? "low" : "high" },
+      settings: { reducedMotion: o.tenang, quality: matchMedia("(pointer: coarse)").matches ? "low" : "high" },
     });
   }
 

@@ -4,7 +4,7 @@ import type { Sesi, SlotId } from "../../shared/protocol";
 import { HEWAN, hewanUtuh } from "../art/hewan";
 import { koin } from "../art/karakter";
 import { dataUrl } from "../art/svg";
-import { suara } from "../audio";
+import { audio } from "../audio";
 import { h } from "../ui/dom";
 import { tombolIkon } from "../ui/ikon";
 
@@ -60,7 +60,7 @@ export class RuangTunggu {
     orang.forEach((o, i) => {
       const masuk = sesi.siap[slot[i]!];
       const lubang = this.lubang[i]!;
-      if (masuk && !this.koinTadi[i] && o) { lubang.replaceChildren(h("img", { src: dataUrl(koin(o.look), 2), alt: `Koin ${o.nama}` })); suara.masukKoin(); }
+      if (masuk && !this.koinTadi[i] && o) { lubang.replaceChildren(h("img", { src: dataUrl(koin(o.look), 2), alt: `Koin ${o.nama}` })); audio.emit("tunggu.koin"); }
       if (!masuk) lubang.replaceChildren();
       this.koinTadi[i] = masuk;
       const status = !o ? "Belum di sini" : !o.online ? "Lagi hilang" : o.solo ? "Main sendiri" : masuk ? "Koin masuk!" : sesi.hadir[slot[i]!] ? "Belum siap" : "Masih di lobby";
@@ -89,11 +89,11 @@ export class RuangTunggu {
     opsi.forEach((g, k) => {
       const bergambar = g.pilihan.some((p) => p.gambar);
       isi.push(h("div", {}, h("h3", {}, g.judul), h("div", { class: bergambar ? "kartuPeta" : "saklar tiga" }, ...g.pilihan.map((p, i) =>
-        h("button", { "aria-label": p.nama, "aria-pressed": String(kini[k] === i), disabled: kunci || p.mati, onclick: () => { suara.pop(); this.aksi.onOpsi(gabungOpsi(opsi, kini.map((x, m) => (m === k ? i : x)))); } },
+        h("button", { "aria-label": p.nama, "aria-pressed": String(kini[k] === i), disabled: kunci || p.mati, onclick: () => { audio.emit("ui.tekan"); this.aksi.onOpsi(gabungOpsi(opsi, kini.map((x, m) => (m === k ? i : x)))); } },
           p.gambar ? h("img", { src: p.gambar, alt: "" }) : null, p.gambar ? h("b", {}, p.nama) : p.nama, p.ket ? h("span", {}, p.ket) : null)))));
     });
     if (bawaan) isi.push(h("div", {}, h("h3", {}, bawaan.judul), h("div", { class: "warna" }, ...bawaan.warna.map((w, i) => {
-      const b = h("button", { "aria-label": `${bawaan.judul} ${i + 1}`, "aria-pressed": String(s.bawaan === i), disabled: kunci, onclick: () => { suara.pop(); this.aksi.onBawaan(i); } });
+      const b = h("button", { "aria-label": `${bawaan.judul} ${i + 1}`, "aria-pressed": String(s.bawaan === i), disabled: kunci, onclick: () => { audio.emit("ui.tekan"); this.aksi.onBawaan(i); } });
       b.style.backgroundColor = w;
       return b;
     }))));

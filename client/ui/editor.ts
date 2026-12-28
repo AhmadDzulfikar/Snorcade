@@ -1,7 +1,7 @@
 import { type Aksesori, DI_KEPALA, type Jenis, JUMLAH, KERUDUNG, type Look, lookAcak, PILIHAN, type Profile, rapikanNama } from "../../shared/look";
 import { lapisKarakter, potret, WARNA } from "../art/karakter";
 import { dataUrl } from "../art/svg";
-import { suara } from "../audio";
+import { audio } from "../audio";
 import { h } from "./dom";
 
 type Area = [number, number, number, number];
@@ -41,7 +41,7 @@ const contoh = (jenis: Jenis, bawaan: Partial<Look>): Look => ({
 export function pilihJenis(bawaan: Partial<Look>, onPilih: (l: Look) => void) {
   const kartu = (jenis: Jenis, nama: string) => {
     const l = contoh(jenis, bawaan);
-    return h("button", { class: "kartuJenis", type: "button", onclick: () => { suara.emote[0]!(); onPilih(l); } }, h("img", { src: dataUrl(potret(l), 2), alt: "", draggable: "false" }), nama);
+    return h("button", { class: "kartuJenis", type: "button", onclick: () => { audio.emit("emote.1"); onPilih(l); } }, h("img", { src: dataUrl(potret(l), 2), alt: "", draggable: "false" }), nama);
   };
   return h("div", { class: "pilihJenis" }, h("h2", {}, "Kamu yang mana?"), h("div", { class: "duaJenis" }, kartu("cowok", "Cowok"), kartu("cewek", "Cewek")));
 }
@@ -57,7 +57,7 @@ export function editorKarakter(o: { awal: Profile; tombol: string; onSelesai: (p
   const PUTAR = ["bawah-diam", "samping-diam", "atas-diam"] as const;
 
   const gambar = h("img", { alt: "Karaktermu", draggable: "false" });
-  const lihat = h("button", { class: "lihat", type: "button", "aria-label": "Putar karakter", onclick: () => { putar = (putar + 1) % 3; suara.pop(); segarkan(); } }, gambar);
+  const lihat = h("button", { class: "lihat", type: "button", "aria-label": "Putar karakter", onclick: () => { putar = (putar + 1) % 3; audio.emit("ui.tekan"); segarkan(); } }, gambar);
   const nama = h("input", { class: "isian", type: "text", "aria-label": "Nama kamu", placeholder: "Nama kamu", autocomplete: "off", enterkeyhint: "done" });
   nama.value = o.awal.name;
   nama.addEventListener("input", () => { const r = rapikanNama(nama.value); if (r !== nama.value) nama.value = r; });
@@ -83,7 +83,7 @@ export function editorKarakter(o: { awal: Profile; tombol: string; onSelesai: (p
   }
   function ubah(l: Partial<Look>) {
     look = { ...look, ...l };
-    suara.pop();
+    audio.emit("ui.tekan");
     putar = 0;
     pantul();
     // Sesekali dia melambai karena senang.
@@ -95,7 +95,7 @@ export function editorKarakter(o: { awal: Profile; tombol: string; onSelesai: (p
   function segarkan() { gambar.src = dataUrl(potret(look, PUTAR[putar]!), 2); }
 
   function gambarIsi() {
-    tabs.replaceChildren(...TAB.map((t, i) => h("button", { type: "button", role: "tab", "aria-selected": String(i === tab), onclick: () => { tab = i; isi.scrollTop = 0; suara.pop(); gambarIsi(); } }, t.nama)));
+    tabs.replaceChildren(...TAB.map((t, i) => h("button", { type: "button", role: "tab", "aria-selected": String(i === tab), onclick: () => { tab = i; isi.scrollTop = 0; audio.emit("ui.tekan"); gambarIsi(); } }, t.nama)));
     jenisEl.replaceChildren(...(["cowok", "cewek"] as const).map((j) => h("button", { type: "button", "aria-pressed": String(look.jenis === j), onclick: () => gantiJenis(j) }, j === "cowok" ? "Cowok" : "Cewek")));
     const blok: Node[] = [];
     const kotak = (label: string, dipilih: boolean, gambar: string, onclick: () => void, teks: string | null) =>
@@ -139,7 +139,7 @@ export function editorKarakter(o: { awal: Profile; tombol: string; onSelesai: (p
     e.preventDefault();
     const name = rapikanNama(nama.value).trim();
     if (!name) { nama.focus(); nama.classList.remove("goyang"); void nama.offsetWidth; nama.classList.add("goyang"); return; }
-    suara.koin();
+    audio.emit("ui.simpan");
     o.onSelesai({ name, look });
   });
   segarkan();

@@ -2,21 +2,23 @@
 import { TUNING, type Tuning } from "../../shared/balap/tuning";
 import { lookAcak } from "../../shared/look";
 import type { GameInstance } from "../../shared/machines";
-import { siapkanAudio } from "../audio";
+import { audio } from "../audio";
 import { mulaiBalap } from "../games/balap/index";
 import { h } from "../ui/dom";
+import { pasangTombolSuara } from "../ui/tombolSuara";
 import "../style.css";
 import "./kart.css";
 
 const AWAL: Tuning = { ...TUNING };
-siapkanAudio(false);
+audio.siapkan();
+pasangTombolSuara();
 const wadah = h("div", { class: "wadahGame" });
 let game: GameInstance | null = null;
 function mulai() {
   game?.destroy();
   game = mulaiBalap({
     container: wadah, mode: "sendiri", me: { slot: 0, name: "Tes", look: lookAcak("cowok") }, partner: null, opsi: 1, bawaan: [0, 0], seed: 1,
-    startAt: Date.now(), serverNow: Date.now, send: () => {}, on: () => () => {}, finish: () => {}, settings: { reducedMotion: false, muted: false, quality: "high" },
+    startAt: Date.now(), serverNow: Date.now, send: () => {}, on: () => () => {}, finish: () => {}, settings: { reducedMotion: false, quality: "high" },
   }, true);
 }
 const baris = (Object.keys(AWAL) as (keyof Tuning)[]).map((k) => {

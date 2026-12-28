@@ -1,7 +1,7 @@
 import { dariLama, type Look, lookSah, type Profile, rapikanNama } from "../shared/look";
 import { idRahasiaBaru, POLA_KODE } from "../shared/room";
 
-const K = { id: "kd.id", profil: "kd.profil", muted: "kd.muted", musik: "kd.musik", room: "kd.room" };
+const K = { id: "kd.id", profil: "kd.profil", muted: "kd.muted", musik: "kd.musik", suara: "kd.suara", room: "kd.room" };
 
 // Safari mode privat bisa melempar error saat menulis. Game tetap harus jalan.
 const cadangan = new Map<string, string>();
@@ -36,10 +36,15 @@ export function bahanProfil(): { name: string; bawaan: Partial<Look> } {
   } catch { return { name: "", bawaan: {} }; }
 }
 export const simpanProfil = (p: Profile) => tulis(K.profil, JSON.stringify(p));
-export const bacaMuted = () => baca(K.muted) === "1";
-export const simpanMuted = (v: boolean) => tulis(K.muted, v ? "1" : "0");
-export const bacaMusik = () => baca(K.musik) !== "0";
-export const simpanMusik = (v: boolean) => tulis(K.musik, v ? "1" : "0");
+export interface PilihanSuara { bisu: boolean; /** 0 sampai 100. */ volume: { musik: number; mesin: number; efek: number; karakter: number; suasana: number }; /** iPhone: tetap bunyi walau mode silent. */ silent: boolean }
+/** Satu simpanan untuk semua pilihan suara. Tombol musik dan suara yang lama ikut terbawa. */
+export function bacaSuara(): PilihanSuara {
+  let p: Partial<PilihanSuara> = {};
+  try { p = JSON.parse(baca(K.suara) ?? "{}") as Partial<PilihanSuara>; } catch { /* pakai bawaan */ }
+  const v = (n: keyof PilihanSuara["volume"], awal = 100) => { const x = Number(p.volume?.[n] ?? awal); return Number.isFinite(x) ? Math.min(100, Math.max(0, Math.round(x))) : 100; };
+  return { bisu: p.bisu ?? baca(K.muted) === "1", silent: p.silent === true, volume: { musik: v("musik", baca(K.musik) === "0" ? 0 : 100), mesin: v("mesin"), efek: v("efek"), karakter: v("karakter"), suasana: v("suasana") } };
+}
+export const simpanSuara = (p: PilihanSuara) => tulis(K.suara, JSON.stringify(p));
 export const roomTerakhir = () => { const r = baca(K.room) ?? ""; return POLA_KODE.test(r) ? r : null; };
 export const simpanRoom = (r: string) => tulis(K.room, r);
 

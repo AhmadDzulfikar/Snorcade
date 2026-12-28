@@ -1,0 +1,186 @@
+/**
+ * Semua angka suara ada di file ini. Volume dalam dB: 0 berarti apa adanya, -6 kira-kira setengah.
+ * Bisa disetel sambil didengar di /dev/suara, lalu salin hasilnya ke sini.
+ */
+export type Jalur = "musik" | "mesin" | "efek" | "karakter" | "suasana" | "info";
+export type Tingkat = 1 | 2 | 3 | 4 | 5;
+
+/** Volume dasar tiap jalur, sebelum slider pemain. */
+export const JALUR: Record<Jalur, number> = {
+  musik: -13,
+  mesin: -11,
+  efek: -6,
+  karakter: -6,
+  suasana: -11,
+  info: -6,
+};
+
+/** Suara bersamaan, termasuk loop mesin dan musik. */
+export const BATAS = { laptop: 24, hp: 14 };
+export const ATURAN = {
+  /** Suara yang sama tidak diulang dalam jeda ini, dalam detik. */
+  gabung: 0.08,
+  /** Perubahan nada acak tiap kali diputar. */
+  acak: 0.04,
+  /** Tingkat 4 menunggu sebanyak ini, lalu batal kalau masih ramai. */
+  tunda: 0.25,
+  /** Kalau suara tingkat 1 sampai 3 yang berbunyi sudah sebanyak ini, sisanya mengalah. */
+  menonjol: 3,
+  mengalah: -5,
+  /** Lama fade saat suara dipotong, dimatikan, dan disembunyikan. */
+  potong: 0.012, bisu: 0.1, sembunyi: 0.2, kembali: 0.5,
+};
+/** Jalur yang mengecil saat suara tingkat 1 atau 2 muncul. Turun, tahan selama suaranya, lalu balik. */
+export const DUCK = {
+  penting: { musik: -6, mesin: -4 } as Partial<Record<Jalur, number>>,
+  /** Celetukan NPC. */
+  bicara: { musik: -4 } as Partial<Record<Jalur, number>>,
+  /** Ledakan nitro di awal. */
+  nitro: { musik: -8 } as Partial<Record<Jalur, number>>,
+  turun: 0.04, balik: 0.3, tahanMaks: 0.7,
+};
+export const LIMITER = { ambang: -7, rasio: 20, lutut: 2, serang: 0.002, lepas: 0.16, /** Gain sesudah limiter. */ keluar: -1 };
+/** Suara berposisi: penuh di dalam `dekat`, lalu mengecil. Lebih jauh dari `jauh` tidak dimainkan. */
+export const JARAK = { dekat: 7, jauh: 70, geser: 0.85 };
+
+/** Mesin. `gigi` adalah kecepatan pindah gigi, 1 berarti kecepatan penuh. */
+export const MESIN = {
+  gigi: [0.2, 0.42, 0.68],
+  /** Putaran: langsam, sesudah pindah gigi, sebelum pindah gigi, dan di kecepatan penuh gigi terakhir. */
+  langsam: 0.24, bawah: 0.5, atas: 0.95, jelajah: 0.8, boost: 0.24,
+  pindah: 0.13, pindahVol: -5,
+  /** Nada dasar loop rendah dan tinggi pada putaran 1. */
+  rendah: 1, tinggi: 1,
+  volRendah: 0, volTinggi: -5, lepasGas: -4, udara: -5,
+  /** Potongan frekuensi tajam supaya tidak melelahkan. */
+  tajam: { f: 3200, q: 0.7, db: -9 },
+  tutup: [650, 3400] as [number, number],
+  letup: 0.45,
+  lawan: { jumlah: 2, jauh: 42, vol: -3, doppler: 95 },
+  angin: -9, anginUdara: -3, ban: -11, kayu: -7, decit: -8, api: -3, kibar: -9,
+  goa: -7,
+};
+/** Saat gambar item berganti selama undian, dalam bagian dari lama undian. Bunyi "tik" memakai angka yang sama. */
+export const GACHA_TIK = [0, 0.055, 0.115, 0.18, 0.255, 0.345, 0.45, 0.58, 0.74];
+/** Peringatan dikejar: jeda antar bunyi saat jauh dan saat dekat, dalam detik. */
+export const DIKEJAR = { jauh: 0.55, dekat: 0.13, jarak: 32 };
+
+export interface Aturan {
+  jalur: Jalur;
+  tingkat: Tingkat;
+  vol: number;
+  /** Jumlah variasi. Yang sama tidak diputar dua kali berturut-turut. */ variasi?: number;
+  acak?: number;
+  /** Hanya satu yang berbunyi, yang baru menggantikan yang lama. */ tunggal?: boolean;
+  duck?: "penting" | "bicara" | "nitro";
+  loop?: boolean;
+  /** Nanti diganti rekaman atau versi yang lebih bagus. */ sementara?: boolean;
+  kelompok: string;
+}
+const a = (kelompok: string, jalur: Jalur, tingkat: Tingkat, vol: number, lain: Partial<Aturan> = {}): Aturan => ({ kelompok, jalur, tingkat, vol, ...lain });
+const s = { sementara: true };
+
+export const SUARA = {
+  // Lobby, waiting room, dan UI. Sebagian besar masih versi lama, giliran Tahap 5.
+  "ui.tekan": a("Lobby dan UI", "info", 3, -6, { ...s, variasi: 3 }),
+  "ui.simpan": a("Lobby dan UI", "info", 3, -6, s),
+  "lobby.langkah": a("Lobby dan UI", "efek", 5, -20, { ...s, variasi: 5 }),
+  "lobby.boing": a("Lobby dan UI", "efek", 3, -4, { ...s, variasi: 3 }),
+  "lobby.duduk": a("Lobby dan UI", "efek", 3, -5, { ...s, variasi: 3 }),
+  "lobby.minum": a("Lobby dan UI", "efek", 3, -6, s),
+  "lobby.gandeng": a("Lobby dan UI", "info", 3, -7, s),
+  "lobby.lepas": a("Lobby dan UI", "info", 3, -9, s),
+  "tunggu.koin": a("Lobby dan UI", "efek", 3, -4, s),
+  "tunggu.nyala": a("Lobby dan UI", "info", 3, -4, s),
+  "hewan.katak": a("Lobby dan UI", "karakter", 3, -6, s),
+  "hewan.kudanil": a("Lobby dan UI", "karakter", 3, -6, s),
+  "hewan.kura": a("Lobby dan UI", "karakter", 3, -8, s),
+  "hewan.dengkur": a("Lobby dan UI", "suasana", 5, -8, s),
+  "musik.lobby": a("Musik", "musik", 5, -7, { ...s, loop: true }),
+  "emote.1": a("Emote", "karakter", 4, -7, s),
+  "emote.2": a("Emote", "karakter", 4, -7, s),
+  "emote.3": a("Emote", "karakter", 4, -7, s),
+  "emote.4": a("Emote", "karakter", 4, -8, s),
+  "emote.5": a("Emote", "karakter", 4, -7, s),
+  "emote.6": a("Emote", "karakter", 4, -7, s),
+
+  // 4.1 Mulai
+  "mulai.musik": a("Mulai", "musik", 3, 3),
+  "mulai.hitung": a("Mulai", "info", 1, 0),
+  "mulai.go": a("Mulai", "info", 1, 3),
+  "mulai.klakson": a("Mulai", "efek", 3, -1),
+  "mulai.sempurna": a("Mulai", "efek", 3, 2),
+  "mulai.terlaluCepat": a("Mulai", "efek", 3, 0),
+  "mulai.ombak": a("Mulai", "suasana", 5, -1, s),
+  "penonton.ramai": a("Mulai", "suasana", 5, -3, s),
+  "penonton.sorak": a("Mulai", "suasana", 5, 3, { ...s, variasi: 2 }),
+  "musik.balap": a("Musik", "musik", 5, 0, { loop: true }),
+
+  // 4.2 Mesin
+  "mesin.nyala": a("Mesin", "mesin", 4, 5, { variasi: 4, acak: 0.1 }),
+  "mesin.rendah": a("Mesin", "mesin", 3, 0, { loop: true }),
+  "mesin.tinggi": a("Mesin", "mesin", 3, 0, { loop: true }),
+  "mesin.lawan": a("Mesin", "mesin", 5, 0, { loop: true }),
+  "mesin.letup": a("Mesin", "mesin", 5, 2, { variasi: 5 }),
+  "jalan.angin": a("Mesin", "mesin", 5, 0, { loop: true }),
+  "jalan.ban": a("Mesin", "mesin", 5, 0, { loop: true }),
+  "jalan.kayu": a("Mesin", "mesin", 5, 0, { loop: true }),
+
+  // 4.3 Nitro
+  "nitro.kecil": a("Nitro", "efek", 3, 0, { variasi: 4, duck: "nitro" }),
+  "nitro.sedang": a("Nitro", "efek", 3, 2, { variasi: 3, duck: "nitro" }),
+  "nitro.besar": a("Nitro", "efek", 3, 4, { variasi: 3, duck: "nitro" }),
+  "nitro.api": a("Nitro", "efek", 3, 0, { loop: true }),
+  "nitro.akhir": a("Nitro", "efek", 5, -5, { variasi: 3 }),
+
+  // 4.4 Drift, loncat, mendarat
+  "drift.decit": a("Drift dan loncat", "mesin", 5, 0, { loop: true }),
+  "drift.ting": a("Drift dan loncat", "efek", 3, -4, { acak: 0 }),
+  "loncat.whoop": a("Drift dan loncat", "efek", 3, -2, { variasi: 4 }),
+  "loncat.jamur": a("Drift dan loncat", "efek", 3, 0, { variasi: 3 }),
+  "loncat.kibar": a("Drift dan loncat", "mesin", 5, 0, { loop: true }),
+  "loncat.gaya": a("Drift dan loncat", "efek", 3, -3, { variasi: 3 }),
+  "mendarat.pasir": a("Mendarat", "efek", 3, -2, { variasi: 4 }),
+  "mendarat.tanah": a("Mendarat", "efek", 3, -2, { variasi: 4 }),
+  "mendarat.kayu": a("Mendarat", "efek", 3, -2, { variasi: 4 }),
+  "mendarat.batu": a("Mendarat", "efek", 3, -2, { variasi: 4 }),
+  "mendarat.air": a("Mendarat", "efek", 3, -2, { variasi: 4 }),
+  "mendarat.mantap": a("Mendarat", "info", 3, 1, { acak: 0 }),
+  "mendarat.miring": a("Mendarat", "efek", 3, -2, { variasi: 3 }),
+  "cebur": a("Mendarat", "efek", 3, 2, s),
+  "bentur": a("Mendarat", "efek", 5, -3, { variasi: 5 }),
+
+  // 4.5 Gacha
+  "gacha.buka": a("Gacha", "info", 3, -4, { variasi: 4 }),
+  "gacha.kocok": a("Gacha", "info", 3, -9, { variasi: 3, tunggal: true, acak: 0 }),
+  "gacha.ngebut": a("Gacha", "info", 2, -2, { acak: 0 }),
+  "gacha.bertahan": a("Gacha", "info", 2, -2, { acak: 0 }),
+  "gacha.nakal": a("Gacha", "info", 2, -2, { acak: 0 }),
+  "gacha.kilau": a("Gacha", "info", 3, -7, { variasi: 2, acak: 0 }),
+  "gacha.kosong": a("Gacha", "info", 3, -15, { variasi: 3 }),
+
+  // 4.6 sampai 4.9 giliran Tahap 3. Ini penggantinya dulu.
+  "item.pakai": a("Pengganti Tahap 3", "efek", 3, -4, { ...s, variasi: 3 }),
+  "makhluk.ayam": a("Pengganti Tahap 3", "suasana", 5, 2, { ...s, variasi: 3 }),
+  "makhluk.geiser": a("Pengganti Tahap 3", "efek", 3, -2, { ...s, variasi: 2 }),
+  "lap.baru": a("Pengganti Tahap 3", "info", 3, -4, { ...s, acak: 0 }),
+  "contoh.bicara": a("Pengganti Tahap 3", "karakter", 4, 0, { ...s, variasi: 3, duck: "bicara" }),
+
+  // 4.10 Finish
+  "finish.jepret": a("Finish", "info", 1, -2),
+  "finish.juara": a("Finish", "musik", 1, 8),
+  "finish.podium": a("Finish", "musik", 1, 8),
+  "finish.santai": a("Finish", "musik", 1, 7),
+  "finish.kembangApi": a("Finish", "suasana", 3, 1, { variasi: 4, acak: 0.1 }),
+  "hasil.tik": a("Finish", "info", 3, -8, { acak: 0 }),
+  "hasil.ding": a("Finish", "info", 3, -4, { acak: 0 }),
+
+  // 5 Notifikasi
+  "notif.mengenai": a("Notifikasi", "info", 2, 1, { acak: 0 }),
+  "notif.kena": a("Notifikasi", "info", 2, 3, { variasi: 3 }),
+  "notif.tangkis": a("Notifikasi", "info", 2, 0, { variasi: 3 }),
+  "notif.dikejar": a("Notifikasi", "info", 1, -5, { acak: 0 }),
+} satisfies Record<string, Aturan>;
+export type NamaSuara = keyof typeof SUARA;
+export const aturanSuara = (n: NamaSuara): Aturan => SUARA[n];
+export const dariDb = (db: number) => 10 ** (db / 20);

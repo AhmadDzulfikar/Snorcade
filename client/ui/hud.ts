@@ -2,13 +2,9 @@ import { EMOTE, ikonEmote } from "../art/perabot";
 import { dataUrl } from "../art/svg";
 import type { StatusNet } from "../net/net";
 import { h } from "./dom";
-import { gambarIkon, tombolIkon } from "./ikon";
+import { tombolIkon } from "./ikon";
 
 export interface OpsiHud {
-  muted: boolean;
-  musik: boolean;
-  onMuted: (v: boolean) => void;
-  onMusik: (v: boolean) => void;
   onKeluar: () => void;
   onBaju: () => void;
   onAksi: () => void;
@@ -34,17 +30,6 @@ export class Hud {
   private pasangan: { nama: string; online: boolean } | null = null;
 
   constructor(private o: OpsiHud) {
-    const saklar = (nyala: Parameters<typeof tombolIkon>[0], mati: Parameters<typeof tombolIkon>[0], label: string, awal: boolean, fn: (v: boolean) => void) => {
-      let v = awal;
-      const b = tombolIkon(v ? nyala : mati, label, () => {
-        v = !v;
-        b.querySelector("img")!.src = gambarIkon(v ? nyala : mati);
-        b.setAttribute("aria-pressed", String(v));
-        fn(v);
-      });
-      b.setAttribute("aria-pressed", String(v));
-      return b;
-    };
     const salin = h("button", { class: "tombol utama", onclick: () => void salinTeks(o.ajakan()).then((ok) => {
       salin.textContent = ok ? "Tersalin!" : "Gagal menyalin";
       setTimeout(() => (salin.textContent = "Salin ajakan"), 1800);
@@ -59,8 +44,7 @@ export class Hud {
         n < 4 ? h("img", { src: dataUrl(ikonEmote(n)), alt: "" }) : nama)));
     const tombolEmote = tombolIkon("emote", "Emote", () => this.bukaLaci(this.laci.hidden === true));
     this.el = h("div", { class: "hud" },
-      h("div", { class: "atas" }, h("div", { class: "kiriAtas" }, this.chip, this.ajakan), h("div", { class: "kanan" }, tombolIkon("baju", "Ganti baju", o.onBaju),
-        saklar("musik", "musikMati", "Musik", o.musik, o.onMusik), saklar("suara", "bisu", "Suara", !o.muted, (v) => o.onMuted(!v)), tombolIkon("keluar", "Keluar room", o.onKeluar))),
+      h("div", { class: "atas" }, h("div", { class: "kiriAtas" }, this.chip, this.ajakan), h("div", { class: "kanan" }, tombolIkon("baju", "Ganti baju", o.onBaju), tombolIkon("keluar", "Keluar room", o.onKeluar))),
       h("div", { class: "tengah" }, this.kabar, this.tanya),
       this.penunjuk,
       h("div", { class: "pojok" }, this.laci, this.gandeng, tombolEmote, this.aksi));

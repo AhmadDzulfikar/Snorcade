@@ -2,15 +2,19 @@ import { APP_NAME } from "../shared/config";
 import type { Profile } from "../shared/look";
 import type { AlasanTolak } from "../shared/protocol";
 import { kodeBaru, POLA_KODE } from "../shared/room";
-import { siapkanAudio } from "./audio";
-import { bacaMuted, bacaProfil, bahanProfil, roomTerakhir, simpanProfil, simpanRoom } from "./simpanan";
+import { audio } from "./audio";
+import { bacaProfil, bahanProfil, roomTerakhir, simpanProfil, simpanRoom } from "./simpanan";
 import { layarDepan } from "./ui/depan";
 import { editorKarakter, pilihJenis } from "./ui/editor";
 import { h } from "./ui/dom";
+import { pasangTombolSuara } from "./ui/tombolSuara";
 import "./style.css";
 
 document.title = APP_NAME;
-siapkanAudio(bacaMuted());
+audio.siapkan();
+pasangTombolSuara();
+// Alat bantu tes. Build production membuang blok ini sepenuhnya.
+if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __audio: audio, __ramai: () => import("./audio/ramai") });
 // Cegah pinch zoom di Safari, yang mengabaikan user-scalable.
 for (const e of ["gesturestart", "gesturechange"]) document.addEventListener(e, (ev) => ev.preventDefault(), { passive: false });
 
