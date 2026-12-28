@@ -10,6 +10,7 @@ import { idRahasia, simpanProfil } from "./simpanan";
 import { DAFTAR } from "./games/daftar";
 import { Pengelola } from "./mesin/pengelola";
 import type { OrangTunggu } from "./mesin/ruangTunggu";
+import type { Photobooth } from "./foto";
 import { h } from "./ui/dom";
 import { editorKarakter } from "./ui/editor";
 import { Hud, salinTeks } from "./ui/hud";
@@ -31,6 +32,8 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   let skor: Skor = { menang: [0, 0], main: 0, lapCepat: null };
   let dia: (OrangTunggu & { mesin: string | null }) | null = null;
   let mesin: Pengelola | null = null;
+  let foto: Photobooth | null = null;
+  let fotoDibuka = false;
   let gandengan: Gandengan = { ajakan: null, penuntun: null };
   let dekatPasangan = false;
   let objek: Objek | null = null;
@@ -68,7 +71,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
 
   function perbaruiAksi() {
     const duduk = objek?.jenis === "sofa" && lobby.kursi[kamu] !== null;
-    hud.setAksi(objek && (duduk ? "Berdiri" : MESIN[objek.id]?.siap === false ? "Segera buka" : LABEL[objek.jenis]));
+    hud.setAksi(objek && (duduk ? "Berdiri" : MESIN[objek.id]?.siap === false ? "Segera buka" : objek.id === "foto" ? "Foto" : LABEL[objek.jenis]));
   }
   function perbaruiGandeng() {
     const { ajakan, penuntun } = gandengan;
@@ -78,7 +81,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   function panel(judul: string, isi: Node[]) {
     kendali.aktif = false;
     kendali.lepas();
-    tutupPanel = bukaPanel(ruang, judul, isi, () => { kendali.aktif = mesin === null; tutupPanel = null; });
+    tutupPanel = bukaPanel(ruang, judul, isi, () => { kendali.aktif = mesin === null && !fotoDibuka; tutupPanel = null; });
   }
   function bukaMesin(id: string, sesi: Sesi | null = null) {
     const def = DAFTAR[id];
@@ -93,6 +96,24 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       onTutup: () => { mesin = null; ruang.classList.remove("diMesin"); kendali.aktif = true; },
     });
   }
+  /** Photobooth punya alurnya sendiri, dan filenya baru diunduh di sini. */
+  function bukaFoto() {
+    if (mesin || fotoDibuka) return;
+    fotoDibuka = true;
+    kendali.aktif = false;
+    kendali.lepas();
+    const tutup = () => { foto = null; fotoDibuka = false; ruang.classList.remove("diMesin"); kendali.aktif = true; lobby.tidur(false); audio.mintaMusik("musik.lobby"); };
+    const muat = h("div", { class: "tungguLobby" }, h("h2", {}, "Kuda nilnya lagi mangap..."));
+    ruang.append(muat);
+    import("./foto").then((m) => {
+      muat.remove();
+      if (putus.signal.aborted) return;
+      ruang.classList.add("diMesin");
+      lobby.tidur(true);
+      audio.mintaMusik(null);
+      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => profil, dia: () => dia, tenang, onTutup: tutup });
+    }).catch(() => { muat.remove(); tutup(); hud.beritahu("Photobooth gagal dimuat. Coba lagi, ya."); });
+  }
   function terimaDia(p: PemainPublik | null) {
     dia = p && { nama: p.profile.name, look: p.profile.look, online: p.online, solo: p.solo, mesin: p.mesin };
     if (p) namaDia = p.profile.name;
@@ -100,12 +121,12 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   }
   // Kalau pasangan menunggu di sebuah mesin, tunjukkan arahnya.
   const penunjuk = setInterval(() => {
-    const id = dia?.online && !dia.solo && !mesin ? dia.mesin : null;
+    const id = dia?.online && !dia.solo && !mesin && !fotoDibuka ? dia.mesin : null;
     const p = id ? lobby.posisiMesin(id) : null;
     hud.tunjuk(p && id ? `${namaDia} nunggu di ${MESIN[id]!.name}` : null, p?.x, p?.y);
   }, 120);
   function wardrobe() {
-    if (tutupPanel || mesin?.sedangMain()) return;
+    if (tutupPanel || fotoDibuka || mesin?.sedangMain()) return;
     mesin?.tarikKoin();
     panel("Ganti baju", [editorKarakter({
       awal: profil, tombol: "Simpan", onBatal: () => tutupPanel?.(),
@@ -113,12 +134,12 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     })]);
   }
   function aksi() {
-    if (!objek || tutupPanel || mesin) return;
+    if (!objek || tutupPanel || mesin || fotoDibuka) return;
     switch (objek.jenis) {
       case "mesin":
         lobby.mesin.get(objek.id)?.jingkrak();
         audio.emit(`hewan.${MESIN[objek.id]!.animal}` as NamaSuara);
-        return bukaMesin(objek.id);
+        return objek.id === "foto" ? bukaFoto() : bukaMesin(objek.id);
       case "kain":
         lobby.mesin.get(objek.id)?.jingkrak();
         audio.emit("lobby.boing");
@@ -144,6 +165,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   }
   addEventListener("keydown", (e) => {
     if (e.repeat || tutupPanel || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
+    if (fotoDibuka) return;
     if (mesin) { if (e.code === "KeyC") wardrobe(); return; }
     if (e.code === "KeyE" || (e.key === "Enter" && !(e.target instanceof HTMLButtonElement))) { e.preventDefault(); aksi(); }
     if (e.code === "KeyC") { e.preventDefault(); wardrobe(); }
@@ -203,6 +225,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     putus.abort();
     clearInterval(penunjuk);
     mesin?.tutup();
+    foto?.tutup();
     tutupPanel?.();
     audio.mintaMusik(null);
     debug?.hancur();

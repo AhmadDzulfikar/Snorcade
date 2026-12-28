@@ -1,7 +1,9 @@
 # Credits
 
 - Font **Lilita One** dan **Nunito**: SIL Open Font License. Teks lisensi ada di `client/fonts/`.
+- Font **Caveat** (tulisan tangan di frame photobooth): SIL Open Font License, teksnya di `client/fonts/LICENSE-caveat.txt`.
 - **Phaser** dan **Three.js**: MIT.
+- **MediaPipe Tasks Vision** 1.5.0 dan modelnya (selfie multiclass, selfie segmenter, BlazeFace, gesture recognizer, face landmarker) dari Google: Apache License 2.0. Filenya disimpan di `public/foto/m1/`.
 - Semua gambar dibuat sendiri di project ini.
 - Suara mesin, nitro, gacha, notifikasi, musik, dan UI dibuat sendiri dari rumus di `client/audio/resep/`. Semua lagunya buatan sendiri.
 
@@ -20,3 +22,22 @@ Semua rekaman berasal dari Freesound dengan lisensi [CC0 1.0](https://creativeco
 | `makhluk.camar-0.wav` | [Gaivota.wav](https://freesound.org/s/392027/) | rafaelpicoli | CC0 1.0 |
 | `mulai.ombak-0.wav` | [QUERRE_Meline_2020_2021_OceanSide.mp3](https://freesound.org/s/542183/) | mlnqr | CC0 1.0 |
 <!-- /rekaman -->
+
+## Foto
+
+Semua foto di bawah ini berlisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Lisensinya dibaca dari halaman sumbernya pada 29 Desember 2026.
+
+### Latar photobooth (`public/foto/latar/`)
+
+| File | Foto asli | Lisensi |
+|---|---|---|
+| `pustaka.jpg` | [Abbotsford House Study Room](https://commons.wikimedia.org/wiki/File:Abbotsford_House_Study_Room.jpg), Wikimedia Commons | CC0 1.0 |
+
+### Contoh kamera untuk tes (`tests/bahan/`), tidak ikut ter-deploy
+
+| File | Foto asli | Lisensi |
+|---|---|---|
+| `kamera-satu.mjpeg` | [Woman Business](https://stocksnap.io/photo/woman-business-WL2CO0KNZD), StockSnap | CC0 1.0 |
+| `kamera-dua.mjpeg` | [Friends Hiking](https://stocksnap.io/photo/friends-hiking-WQE4AZ2BPU), StockSnap | CC0 1.0 |
+| `kamera-peluk.mjpeg` | [Cheerful smiling couple in love hugging](https://commons.wikimedia.org/wiki/File:Cheerful_smiling_couple_in_love_hugging_in_nature_on_a_beautiful_flower_background._Bali_island._(47757527242).jpg), Wikimedia Commons | CC0 1.0 |
+| `kamera-kerudung.mjpeg` | [Woman-1439745](https://commons.wikimedia.org/wiki/File:Woman-1439745_1920.jpg), Wikimedia Commons | CC0 1.0 |

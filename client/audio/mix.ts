@@ -178,6 +178,25 @@ export const SUARA = {
   "hasil.tik": a("Finish", "info", 3, -8, { acak: 0 }),
   "hasil.ding": a("Finish", "info", 3, -4, { acak: 0 }),
 
+  // Photobooth. Resepnya ada di resep/foto.ts dan hanya dimuat saat mesinnya dibuka.
+  "foto.hitung": a("Photobooth", "info", 2, -5, { acak: 0 }),
+  "foto.jepret": a("Photobooth", "info", 1, -1),
+  "foto.kunyah": a("Photobooth", "karakter", 3, -3, { variasi: 3 }),
+  "foto.motor": a("Photobooth", "efek", 3, -7, { variasi: 3 }),
+  "foto.sendawa": a("Photobooth", "karakter", 3, -1),
+  "foto.sobek": a("Photobooth", "efek", 3, -3),
+  "foto.petir": a("Photobooth", "efek", 3, -3, { variasi: 3 }),
+  "foto.pew": a("Photobooth", "efek", 3, -4, { variasi: 3 }),
+  "foto.pantul": a("Photobooth", "efek", 3, -7, { variasi: 3 }),
+  "foto.cium": a("Photobooth", "karakter", 3, -1, { variasi: 2 }),
+  "foto.love": a("Photobooth", "efek", 4, -9, { variasi: 4 }),
+  "foto.letus": a("Photobooth", "efek", 3, -4, { variasi: 2 }),
+  "foto.gelembung": a("Photobooth", "efek", 4, -9, { variasi: 4 }),
+  "foto.kilau": a("Photobooth", "efek", 4, -8, { variasi: 2 }),
+  "foto.hati": a("Photobooth", "info", 2, 0, { acak: 0 }),
+  "foto.suit": a("Photobooth", "info", 3, -3, { variasi: 3, acak: 0 }),
+  "foto.menang": a("Photobooth", "info", 2, 0, { acak: 0 }),
+
   // 5 Notifikasi
   "notif.mengenai": a("Notifikasi", "info", 2, 1, { acak: 0 }),
   "notif.kena": a("Notifikasi", "info", 2, 3, { variasi: 3 }),

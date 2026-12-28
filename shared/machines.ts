@@ -6,7 +6,7 @@ export interface InfoMesin { id: string; name: string; tagline: string; animal: 
 
 export const MESIN: Record<string, InfoMesin> = {
   tepuk: { id: "tepuk", name: "Adu tepuk", tagline: "Tepuk perutnya secepat mungkin", animal: "katak", siap: false },
-  foto: { id: "foto", name: "Photobooth", tagline: "Foto berdua walau jauh", animal: "kudanil", siap: false },
+  foto: { id: "foto", name: "Photobooth", tagline: "Foto berdua walau jauh", animal: "kudanil", siap: true },
   balap: { id: "balap", name: "Balapan", tagline: "Go-kart tiga lap di dalam tempurung", animal: "kura", siap: true },
 };
 

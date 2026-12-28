@@ -3,6 +3,23 @@
 Terakhir diperbarui: 29 Desember 2026.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
+
+## Photobooth (branch `photobooth`, spesifikasi di PROMPT-PHOTOBOOTH.md)
+
+Tag `sebelum-photobooth` adalah keadaan sebelum mulai. Branch ini belum di-push dan belum digabung ke `main`.
+
+| Tahap | Isi | Status |
+|---|---|---|
+| 1 | Satu laptop, cek kamera, potong latar, studio | Selesai |
+| 2 | 4 frame, 4 latar, jepret, animasi cetak, PNG | Selesai |
+| 3 | Dua laptop | Sedang dikerjakan |
+| 4 | Empat efek utama | Belum |
+| 5 | Sisa frame dan latar | Belum |
+| 6 | Efek tambahan, aksesori, dinding foto, suara | Belum |
+| 7 | Semua tes, performa, laporan | Belum |
+
+Kode ada di `client/foto/`: `index.ts` (alur), `panggung.ts` (kamera, AI, pelukis), `otak/` (worker AI), `gambar/` (WebGL dan penyusun frame), `data/` (frame dan latar), `layar/` (halaman).
+
 ## Selesai
 
 - **Fase 0: Fondasi.**

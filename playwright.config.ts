@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: "line",
   use: { baseURL: URL_TES, screenshot: "only-on-failure" },
   projects: [
-    { name: "android", testIgnore: /berdua/, use: { ...devices["Pixel 7"], ...chromium } },
+    { name: "android", testIgnore: /berdua|foto\.spec|foto-/, use: { ...devices["Pixel 7"], ...chromium } },
     { name: "iphone", use: { ...devices["iPhone 14"] } },
     { name: "laptop", use: { ...devices["Desktop Chrome"], ...chromium } },
   ],

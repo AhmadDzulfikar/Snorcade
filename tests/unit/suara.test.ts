@@ -4,19 +4,20 @@ import { BERKAS } from "../../client/audio/berkas";
 import { type Aturan, aturanSuara, GACHA_TIK, type NamaSuara, SUARA } from "../../client/audio/mix";
 import { jedaAwal, keras, panggang, puncak } from "../../client/audio/olah";
 import { RESEP_BALAP } from "../../client/audio/resep/balap";
+import { RESEP_FOTO } from "../../client/audio/resep/foto";
 import { RESEP_UMUM } from "../../client/audio/resep/umum";
 import { Selubung } from "../../client/audio/sistem";
 
-const semua = { ...RESEP_UMUM, ...RESEP_BALAP };
+const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_FOTO };
 const nama = Object.keys(SUARA) as NamaSuara[];
 /** Suara yang memang datang perlahan. */
 const PELAN: NamaSuara[] = ["mulai.ombak", "penonton.ramai", "penonton.sorak", "finish.kembangApi"];
 
 describe("bahan suara", () => {
   test("tiap suara punya tepat satu resep, dan suara balapan tidak ikut dimuat di lobby", () => {
-    for (const n of nama) expect([n in RESEP_UMUM, n in RESEP_BALAP].filter(Boolean), n).toHaveLength(1);
+    for (const n of nama) expect([n in RESEP_UMUM, n in RESEP_BALAP, n in RESEP_FOTO].filter(Boolean), n).toHaveLength(1);
     expect(Object.keys(semua).sort()).toEqual([...nama].sort());
-    expect(Object.keys(RESEP_UMUM).filter((n) => /^(mesin|nitro|gacha|mendarat|notif)\./.test(n))).toEqual([]);
+    expect(Object.keys(RESEP_UMUM).filter((n) => /^(mesin|nitro|gacha|mendarat|notif|foto)\./.test(n))).toEqual([]);
   });
   test("semua variasi sama kerasnya, tidak pecah, tidak kosong di awal, dan berakhir halus", { timeout: 60_000 }, () => {
     for (const n of nama) {

@@ -22,7 +22,7 @@ cek("Durable Object memakai SQLite", konfig.migrations.some((m) => m.new_sqlite_
 const berkas = semua(KLIEN).map((p) => p.replaceAll("\\", "/"));
 cek("Halaman /dev tidak ikut", !berkas.some((p) => p.includes("/dev/") || p.endsWith(".map")));
 const js = berkas.filter((p) => p.endsWith(".js")).map((p) => readFileSync(p, "utf8")).join("\n");
-cek("Tidak ada alat debug", !/__kd|__balap|__audio|__ramai/.test(js), "build harus mode production");
+cek("Tidak ada alat debug", !/__kd|__balap|__audio|__ramai|__foto/.test(js), "build harus mode production");
 const besar = berkas.map((p) => statSync(p).size);
 cek("Ukuran file di bawah batas 25 MB", Math.max(...besar) < 25e6, `${berkas.length} file, total ${(besar.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB`);
 
