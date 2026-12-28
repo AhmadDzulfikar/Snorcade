@@ -1,0 +1,4 @@
+.halamanKart { position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px; } .halamanKart .wadahGame { position: relative; inset: auto; }
+.halamanKart aside { overflow-y: auto; padding: 12px; background: var(--susu); font-size: 14px; } .halamanKart label { display: grid; grid-template-columns: 116px 1fr 42px; align-items: center; gap: 6px; } .halamanKart .berubah { background: var(--kunyit); }
+.barisDev { position: sticky; top: -12px; display: flex; gap: 6px; padding: 8px 0; background: var(--susu); }
+@media (max-width: 800px) { .halamanKart { grid-template: minmax(0, 1fr) 38% / 1fr; } }

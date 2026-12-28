@@ -1,9 +1,346 @@
+import * as THREE from "three";
+import { Balapan, type BahanPeserta, type Peserta } from "../../../shared/balap/balapan";
+import { selisihSudut } from "../../../shared/balap/jalur";
+import { DT, laju, pulihkan, type Setir, tingkatDrift } from "../../../shared/balap/kart";
+import { ARENA, WARNA_KART } from "../../../shared/balap/lintasan";
+import { acakDari, LAWAN, Supir, type Tingkat } from "../../../shared/balap/supir";
 import type { GameContext, GameInstance } from "../../../shared/machines";
+import { HEWAN, hewanUtuh } from "../../art/hewan";
+import { C, dataUrl } from "../../art/svg";
+import { suara } from "../../audio";
 import { h } from "../../ui/dom";
+import { bikinDunia } from "./dunia";
+import { Efek } from "./efek";
+import { HudBalap, layarHasil } from "./hud";
+import { hewan3D, Kart3D, pemain3D } from "./kart3d";
+import { Masukan } from "./masukan";
+import { buang } from "./rakit";
+import "./balap.css";
 
-/** Sementara, sampai arena go-kart jadi di Tahap C. */
-export function mount(ctx: GameContext): GameInstance {
-  ctx.container.append(h("h2", {}, "Arena lagi disiapkan"));
-  ctx.finish(null);
-  return { pause() {}, resume() {}, destroy() { ctx.container.replaceChildren(); } };
+const AKU = "aku";
+const DIA = "dia";
+interface Rupa { x: number; z: number; arah: number }
+interface Paket { at: number; x: number; z: number; a: number; vx: number; vz: number; d: number; b: boolean; c: number }
+
+export const mount = (ctx: GameContext): GameInstance => mulaiBalap(ctx, false);
+
+/** `latihan`: satu kart, lap tanpa henti, untuk /dev/kart. */
+export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
+  const { container, settings, mode, me, partner } = ctx;
+  const berdua = mode === "berdua" && partner !== null;
+  const rnd = acakDari(ctx.seed);
+
+  // Peserta: pemain start di belakang supaya ada serunya menyalip.
+  const bahan: BahanPeserta[] = latihan || berdua ? [] : [...LAWAN].sort(() => rnd() - 0.5).map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat: ctx.opsi as Tingkat, rnd: acakDari(ctx.seed + i + 1) }));
+  const kita: BahanPeserta[] = [{ id: AKU, nama: me.name, manusia: true, lokal: true }];
+  if (berdua) kita.push({ id: DIA, nama: partner.name, manusia: true, lokal: false });
+  // Urutan grid harus sama di dua layar.
+  if (berdua && me.slot === 1) kita.reverse();
+  const r = new Balapan(latihan ? { ...ARENA, lap: 999 } : ARENA, [...bahan, ...kita], latihan ? 0.1 : Math.max(3.2, (ctx.startAt - ctx.serverNow()) / 1000));
+  const j = r.jalur;
+  const aku = r.peserta.find((p) => p.id === AKU)!;
+  const dia = r.peserta.find((p) => p.id === DIA) ?? null;
+  const warna = (p: Peserta) => p.sifat?.warna ?? WARNA_KART[ctx.bawaan[p.id === AKU ? me.slot : (partner?.slot ?? 0)] ?? 0]!;
+
+  // Panggung
+  const renderer = new THREE.WebGLRenderer({ antialias: settings.quality === "high", powerPreference: "high-performance" });
+  let rasio = Math.min(settings.quality === "high" ? 2 : 1.6, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(rasio);
+  container.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  const kamera = new THREE.PerspectiveCamera(62, 1, 0.1, 420);
+  const dunia = bikinDunia(j, scene);
+  const efek = new Efek(settings.quality === "low");
+  scene.add(efek.mesh);
+  const kart = new Map<string, Kart3D>(r.peserta.map((p, i) => {
+    const bentuk = p.sifat ? hewan3D(p.sifat) : pemain3D(p.id === AKU ? me.look : partner!.look);
+    const k = new Kart3D(warna(p), bentuk, p.sifat ? i + 2 : p.id === AKU ? 1 : 7);
+    scene.add(k.akar);
+    return [p.id, k] as const;
+  }));
+  const masukan = new Masukan();
+  const hud = new HudBalap(j, r.peserta.map((p) => ({ id: p.id, warna: warna(p), utama: p.manusia })));
+  const putar = h("div", { class: "putarHp", hidden: true }, h("i", {}), h("p", {}, "Putar HP kamu dulu"));
+  // Kamera masuk lewat layar di tempurung kura-kura.
+  const pintu = latihan || settings.reducedMotion ? null : h("img", { class: "masukTempurung", src: dataUrl(hewanUtuh(HEWAN.kura, "bangun"), 4), alt: "" });
+  container.append(hud.el, masukan.el, putar);
+  if (pintu) { container.append(pintu); pintu.addEventListener("animationend", () => pintu.remove()); }
+
+  const ukur = () => {
+    const w = container.clientWidth;
+    const t = container.clientHeight;
+    if (!w || !t) return;
+    renderer.setSize(w, t);
+    kamera.aspect = w / t;
+    kamera.updateProjectionMatrix();
+    putar.hidden = !(masukan.hp && t > w);
+  };
+  const pantau = new ResizeObserver(ukur);
+  pantau.observe(container);
+  ukur();
+
+  // Keadaan
+  let hidup = true;
+  let jedaSendiri = false;
+  let bingkai = 0;
+  let lalu = performance.now();
+  /** Selisih waktu yang dibuang karena jeda. Hanya untuk main sendiri. */
+  let geserWaktu = ctx.serverNow() - ctx.startAt - r.waktu * 1000;
+  let arahKamera = aku.kart.arah;
+  let guncang = 0;
+  let fov = 62;
+  let selesai: "belum" | "menunggu" | "tampil" = "belum";
+  let kirimTerakhir = 0;
+  let arahPasti = 0;
+  let kabarSalip = 0;
+  let depan = new Set<string>();
+  let rekorLap = Infinity;
+  let pelan = 0;
+  let t = 0;
+  const tadi = new Map<string, Rupa>();
+  const paket: Paket[] = [];
+  let totalDia: number | null = null;
+  const lepas: (() => void)[] = [];
+  const tunda: number[] = [];
+  const uji = { otomatis: false, cepat: 1, r, renderer };
+  if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __balap: uji });
+  const supirku = new Supir(undefined, 1, rnd);
+
+  masukan.onReset = () => { if (r.waktu > 0 && aku.total === null) pulihkan(aku.kart, j); };
+  lepas.push(ctx.on("pos", (isi) => { paket.push(isi as Paket); if (paket.length > 30) paket.shift(); }));
+  lepas.push(ctx.on("finish", (isi) => { totalDia = (isi as { total: number }).total; if (dia) dia.total = totalDia; if (aku.total === null) hud.beritahu(`${partner!.name} finish duluan!`); }));
+  lepas.push(ctx.on("hasil", (isi) => tampilHasil((isi as { urutan: { slot: number; total: number | null; lap: number[] }[] }).urutan)));
+
+  function setirku(): Setir {
+    if (uji.otomatis) return r.waktu < 0 ? { gas: 0, rem: false, belok: 0, drift: false } : supirku.putuskan(aku.kart, j, DT, [], 0, false);
+    return masukan.baca(r.waktu >= 0);
+  }
+
+  /** Kart pasangan ditampilkan 120 ms di belakang, di antara dua paket. */
+  function gerakkanDia() {
+    if (!dia || paket.length === 0) return;
+    const saat = ctx.serverNow() - 120;
+    while (paket.length > 2 && paket[1]!.at <= saat) paket.shift();
+    const [a, b] = paket;
+    const k = dia.kart;
+    if (!a) return;
+    if (b && saat > a.at) {
+      const f = Math.min(1.25, (saat - a.at) / Math.max(1, b.at - a.at));
+      k.x = a.x + (b.x - a.x) * f;
+      k.z = a.z + (b.z - a.z) * f;
+      k.arah = a.a + selisihSudut(b.a, a.a) * f;
+      [k.vx, k.vz, k.drift, k.boost] = [b.vx, b.vz, b.d, b.b ? 1 : 0];
+    } else [k.x, k.z, k.arah, k.vx, k.vz, k.drift] = [a.x, a.z, a.a, a.vx, a.vz, a.d];
+    k.di = j.proyeksi(k.x, k.z, Math.abs(k.x) + Math.abs(k.z) > 0 && tadi.has(DIA) ? k.di.i : null);
+  }
+
+  function langkah() {
+    for (const p of r.peserta) tadi.set(p.id, { x: p.kart.x, z: p.kart.z, arah: p.kart.arah });
+    const setir = new Map<string, Setir>();
+    if (aku.total === null) setir.set(AKU, setirku());
+    gerakkanDia();
+    r.langkah(setir);
+    for (const p of r.peserta) for (const e of p.kejadian) {
+      const k = p.kart;
+      const punyaku = p === aku;
+      if (e.jenis === "bentur") {
+        efek.semprot(k.x, 0.5, k.z, C.krem, 5, { sebar: 3, besar: 0.14 });
+        if (punyaku) { guncang = Math.max(guncang, e.kuat); suara.bentur(e.kuat); }
+      } else if (e.jenis === "boost") {
+        efek.semprot(k.x - Math.cos(k.arah) * 1.3, 0.5, k.z - Math.sin(k.arah) * 1.3, e.tingkat === 1 ? C.kunyit : "#F08A3C", 10, { sebar: 2.4, besar: 0.22 });
+        if (punyaku) suara.boost();
+      }
+    }
+    if (aku.total !== null && selesai === "belum" && !latihan) finish();
+  }
+
+  function finish() {
+    selesai = "menunggu";
+    suara.fanfare();
+    if (berdua) {
+      ctx.send("finish", { lap: aku.lap });
+      hud.beritahu(totalDia === null ? `Finish! Nunggu ${partner.name}...` : "Finish!", 30_000);
+    } else {
+      hud.beritahu(aku.posisi === 1 ? "Juara satu!" : `Finish di posisi ${aku.posisi}!`, 2600);
+      if (aku.posisi <= 3) kart.get(AKU)!.senang();
+      tunda.push(window.setTimeout(() => { r.tutup(); tampilHasil(null); }, 2300));
+    }
+  }
+
+  function tampilHasil(server: { slot: number; total: number | null; lap: number[] }[] | null) {
+    if (selesai === "tampil" || !hidup) return;
+    selesai = "tampil";
+    const terbaik = (l: number[]) => (l.length ? Math.min(...l) : null);
+    const baris = server
+      ? server.map((x) => ({ nama: x.slot === me.slot ? me.name : (partner?.name ?? ""), total: x.total, lap: terbaik(x.lap), kita: true, perkiraan: false }))
+      : [...r.peserta].sort((a, b) => a.posisi - b.posisi).map((p) => ({ nama: p.nama, total: p.total, lap: terbaik(p.lap), kita: p.manusia, perkiraan: p.perkiraan }));
+    const juara = <T,>(isi: T[], nilai: (x: T) => number) => isi.reduce<T | null>((a, b) => (nilai(b) > (a === null ? 0 : nilai(a)) ? b : a), null);
+    const hadiah: [string, string][] = [];
+    const cepat = juara(baris.filter((b) => b.lap !== null), (b) => 1e6 / b.lap!);
+    if (cepat) hadiah.push(["Lap tercepat", cepat.nama]);
+    if (!server) {
+      const drift = juara(r.peserta, (p) => p.driftTerlama);
+      const salip = juara(r.peserta, (p) => p.menyalip);
+      if (drift) hadiah.push(["Drift terlama", drift.nama]);
+      if (salip) hadiah.push(["Paling sering nyalip", salip.nama]);
+    }
+    const posisiku = baris.findIndex((b) => b.nama === me.name && b.kita);
+    const judul = server ? (server[0]!.total === null ? "Balapan selesai" : `${baris[0]!.nama} duluan!`) : posisiku === 0 ? "Juara satu!" : posisiku < 3 ? "Naik podium!" : "Seru juga!";
+    hud.el.hidden = true;
+    masukan.el.hidden = true;
+    container.append(layarHasil(judul, baris, hadiah));
+    ctx.finish(baris);
+  }
+
+  function kabar() {
+    if (r.waktu < 3 || aku.total !== null) return;
+    const kini = new Set(r.peserta.filter((p) => p !== aku && p.posisi < aku.posisi).map((p) => p.id));
+    for (const p of r.peserta) {
+      if (p === aku) continue;
+      if (kini.has(p.id) && !depan.has(p.id)) {
+        kart.get(p.id)!.senang();
+        if (t - kabarSalip > 3) { kabarSalip = t; hud.beritahu(`${p.nama} nyalip kamu!`); }
+      } else if (!kini.has(p.id) && depan.has(p.id)) kart.get(p.id)!.melirik(Math.sign(aku.kart.di.d - p.kart.di.d) || 1);
+    }
+    depan = kini;
+    const n = aku.lap.length;
+    if (n > arahPasti) {
+      arahPasti = n;
+      const lap = aku.lap[n - 1]!;
+      const terbaikSemua = Math.min(...r.peserta.flatMap((p) => p.lap));
+      if (n === r.data.lap - 1) hud.beritahu("Lap terakhir!");
+      else if (lap <= terbaikSemua && lap < rekorLap && n > 0) hud.beritahu("Lap tercepat!");
+      rekorLap = Math.min(rekorLap, lap);
+      suara.koin();
+    }
+  }
+
+  function gambar(dt: number, f: number) {
+    for (const p of r.peserta) {
+      const k = p.kart;
+      const a = tadi.get(p.id) ?? k;
+      const x = a.x + (k.x - a.x) * f;
+      const z = a.z + (k.z - a.z) * f;
+      const arah = a.arah + selisihSudut(k.arah, a.arah) * f;
+      const v = laju(k);
+      const g = kart.get(p.id)!;
+      g.perbarui(dt, x, z, arah, v, p === dia ? k.drift * 0.6 : k.setir, k.drift, k.boost > 0, t);
+      // Asap ban dan percikan drift. Warnanya menunjukkan tingkat boost.
+      if (k.drift !== 0 && Math.random() < dt * 34) {
+        const tingkat = tingkatDrift(k);
+        for (const s of [-0.65, 0.65]) {
+          const bx = x - Math.cos(arah) * 0.85 - Math.sin(arah) * s;
+          const bz = z - Math.sin(arah) * 0.85 + Math.cos(arah) * s;
+          efek.semprot(bx, 0.2, bz, C.susu, 1, { besar: 0.2, sebar: 0.7, naik: 0.8, lama: 0.5 });
+          if (tingkat) efek.semprot(bx, 0.25, bz, tingkat === 1 ? C.kunyit : "#FF5A3D", 2, { besar: 0.13, sebar: 2, naik: 2.6, lama: 0.4, jatuh: 9 });
+        }
+      }
+      if (Math.abs(k.di.d) > j.data.setengah + 0.3 && v > 4 && Math.random() < dt * 16) efek.semprot(x, 0.15, z, "#6DB796", 1, { besar: 0.2, naik: 1.6, jatuh: 6 });
+      if (p === aku) kameraIkut(dt, x, z, arah, k.boost > 0);
+    }
+    efek.perbarui(dt);
+    dunia.perbarui(t);
+    if (dia) {
+      const jarak = Math.hypot(dia.kart.x - aku.kart.x, dia.kart.z - aku.kart.z);
+      kart.get(DIA)!.tembus(jarak < 3.2 ? 0.45 : 1);
+      tandaiDia();
+    }
+    renderer.render(scene, kamera);
+  }
+  const v3 = new THREE.Vector3();
+  function tandaiDia() {
+    if (!dia || selesai === "tampil") return hud.tandai(null);
+    v3.set(dia.kart.x, 2.9, dia.kart.z).project(kamera);
+    const w = container.clientWidth;
+    const tinggi = container.clientHeight;
+    const belakang = v3.z > 1;
+    const x = ((belakang ? -v3.x : v3.x) * 0.5 + 0.5) * w;
+    const y = (-v3.y * 0.5 + 0.5) * tinggi;
+    const luar = belakang || x < 60 || x > w - 60 || y < 40 || y > tinggi;
+    hud.tandai(partner!.name, luar ? (x < w / 2 ? 70 : w - 70) : x, luar ? tinggi * 0.45 : y, luar);
+  }
+  function kameraIkut(dt: number, x: number, z: number, arah: number, boost: boolean) {
+    const k = aku.kart;
+    const v = Math.hypot(k.vx, k.vz);
+    // Kamera condong ke arah laju, jadi saat drift badan kart kelihatan menyamping.
+    const hadap = v > 5 ? arah + selisihSudut(Math.atan2(k.vz, k.vx), arah) * 0.65 : arah;
+    const akhir = selesai === "tampil" || (aku.total !== null && !latihan);
+    if (akhir) arahKamera += dt * 0.5;
+    else arahKamera += selisihSudut(hadap, arahKamera) * (1 - Math.exp(-dt * 6.5));
+    const lihat = masukan.lihatBelakang && !akhir ? arahKamera + Math.PI : arahKamera;
+    // Hitung mundur: kamera turun dari atas ke belakang kart.
+    const turun = latihan || settings.reducedMotion ? 0 : Math.max(0, Math.min(1, (-r.waktu - 1.6) / 2)) ** 2;
+    const mundur = 6.1 + turun * 13 + (akhir ? 1.2 : 0);
+    const tinggi = 3.3 + turun * 11;
+    const gx = settings.reducedMotion ? 0 : (Math.random() - 0.5) * guncang * 0.5;
+    guncang *= Math.exp(-dt * 9);
+    kamera.position.set(x - Math.cos(lihat) * mundur + gx, tinggi + gx * 0.6, z - Math.sin(lihat) * mundur);
+    kamera.lookAt(x + Math.cos(lihat) * 4.2, 1.2, z + Math.sin(lihat) * 4.2);
+    const ingin = settings.reducedMotion ? 62 : 61 + Math.min(1, v / 20) * 4 + (boost ? 8 : 0);
+    fov += (ingin - fov) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(kamera.fov - fov) > 0.02) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
+  }
+
+  function kirimPosisi() {
+    if (!berdua || selesai === "tampil") return;
+    const saat = performance.now();
+    if (saat - kirimTerakhir < 1000 / 15) return;
+    kirimTerakhir = saat;
+    const k = aku.kart;
+    const b = (n: number) => Math.round(n * 1000) / 1000;
+    ctx.send("pos", { at: Math.round(ctx.serverNow()), x: b(k.x), z: b(k.z), a: b(selisihSudut(k.arah, 0)), vx: b(k.vx), vz: b(k.vz), d: k.drift, b: k.boost > 0, c: aku.cek } satisfies Paket);
+  }
+
+  function loop(saat: number) {
+    if (!hidup) return;
+    bingkai = requestAnimationFrame(loop);
+    const mentah = (saat - lalu) / 1000;
+    lalu = saat;
+    const dt = Math.min(0.1, Math.max(0, mentah));
+    t += dt;
+    const berhenti = !berdua && (jedaSendiri || !putar.hidden);
+    if (berhenti) geserWaktu += mentah * 1000;
+    if (uji.cepat > 1 && !berhenti) geserWaktu -= mentah * 1000 * (uji.cepat - 1);
+    let target = (ctx.serverNow() - ctx.startAt - geserWaktu) / 1000;
+    if (berdua) target = (ctx.serverNow() - ctx.startAt) / 1000;
+    let n = Math.floor((target - r.waktu) / DT + 1e-6);
+    // Sendirian: layar yang tersendat tidak membuat kart melompat. Berdua: jam server yang menang.
+    const batas = berdua ? 1200 : 12 * uji.cepat;
+    if (n > batas) { if (!berdua) geserWaktu += (n - batas) * DT * 1000; n = batas; }
+    for (let i = 0; i < n; i++) langkah();
+    const nyala = r.waktu < -3 ? 0 : r.waktu < 0 ? Math.min(3, Math.floor(r.waktu + 4)) : r.waktu < 1.2 ? 4 : -1;
+    if (!latihan && hud.aturLampu(nyala)) {
+      dunia.lampu(Math.max(0, nyala));
+      if (nyala === 4) { suara.mulai(); hud.beritahu("Gas!", 900); } else if (nyala > 0) suara.klik();
+    }
+    kabar();
+    hud.perbarui(r, aku);
+    kirimPosisi();
+    gambar(dt, Math.min(1, Math.max(0, (target - r.waktu) / DT)));
+
+    // Kualitas turun sendiri kalau berat terus selama 3 detik.
+    pelan = mentah > 1 / 34 && mentah < 0.5 ? pelan + mentah : Math.max(0, pelan - mentah * 2);
+    if (pelan > 3 && rasio > 0.8) { rasio = Math.max(0.75, rasio * 0.75); renderer.setPixelRatio(rasio); ukur(); pelan = 0; }
+  }
+  if (latihan) hud.aturLampu(-1);
+  bingkai = requestAnimationFrame(loop);
+
+  return {
+    pause() { jedaSendiri = true; masukan.lepas(); },
+    resume() { jedaSendiri = false; lalu = performance.now(); },
+    destroy() {
+      if (!hidup) return;
+      hidup = false;
+      cancelAnimationFrame(bingkai);
+      tunda.forEach(clearTimeout);
+      lepas.forEach((f) => f());
+      pantau.disconnect();
+      masukan.hancur();
+      hud.hancur();
+      buang(scene);
+      renderer.dispose();
+      renderer.forceContextLoss();
+      container.replaceChildren();
+    },
+  };
 }

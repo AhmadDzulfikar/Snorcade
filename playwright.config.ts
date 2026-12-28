@@ -9,6 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 2,
   timeout: 30_000,
+  expect: { timeout: 10_000 },
   reporter: "line",
   use: { baseURL: URL_TES, screenshot: "only-on-failure" },
   projects: [

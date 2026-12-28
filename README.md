@@ -16,8 +16,8 @@ npm run dev                              # http://localhost:5173
 | `npm run dev:hp` | sama, tapi bisa dibuka dari HP di WiFi yang sama |
 | `npm test` | unit test |
 | `npm run test:e2e` | tes dua pemain di browser |
-| `npm run bot` | pemain palsu, bikin room sendiri |
-| `npm run bot -- KODE` | pemain palsu, masuk ke room kamu (bisa juga tempel linknya) |
+| `npm run bot` | pasangan palsu, bikin room sendiri |
+| `npm run bot -- KODE` | pasangan palsu di room kamu (bisa juga tempel linknya). Ikut masuk mesin, memasukkan koin, dan balapan |
 | `npm run lembar -- FOLDER` | render semua gambar hewan dan perabot ke PNG |
 | `npm run check` | typecheck dan semua tes |
 | `npm run deploy` | build lalu deploy ke Cloudflare |
@@ -34,6 +34,7 @@ Tambahkan ke alamat, hanya jalan di `npm run dev`:
 
 - `&debug=1`: ping, fps, pesan per detik, tombol delay 150 ms, dan tombol putus 5 detik
 - `&lag=150`: langsung mulai dengan delay 150 ms
+- `/dev/kart`: satu kart tanpa lawan, dengan slider untuk semua angka di `shared/balap/tuning.ts` dan tombol "Salin nilai"
 
 ## Perkiraan pemakaian free plan
 
