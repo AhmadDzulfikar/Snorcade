@@ -7,12 +7,12 @@ export type Tingkat = 1 | 2 | 3 | 4 | 5;
 
 /** Volume dasar tiap jalur, sebelum slider pemain. */
 export const JALUR: Record<Jalur, number> = {
-  musik: -13,
-  mesin: -11,
-  efek: -6,
-  karakter: -6,
-  suasana: -11,
-  info: -6,
+  musik: -12,
+  mesin: -13,
+  efek: -3,
+  karakter: -4,
+  suasana: -9,
+  info: -4,
 };
 
 /** Suara bersamaan, termasuk loop mesin dan musik. */
@@ -37,6 +37,8 @@ export const DUCK = {
   bicara: { musik: -4 } as Partial<Record<Jalur, number>>,
   /** Ledakan nitro di awal. */
   nitro: { musik: -8 } as Partial<Record<Jalur, number>>,
+  /** Musik finish tidak mengecilkan dirinya sendiri. */
+  tanpa: {} as Partial<Record<Jalur, number>>,
   turun: 0.04, balik: 0.3, tahanMaks: 0.7,
 };
 export const LIMITER = { ambang: -7, rasio: 20, lutut: 2, serang: 0.002, lepas: 0.16, /** Gain sesudah limiter. */ keluar: -1 };
@@ -45,9 +47,9 @@ export const JARAK = { dekat: 7, jauh: 70, geser: 0.85 };
 
 /** Mesin. `gigi` adalah kecepatan pindah gigi, 1 berarti kecepatan penuh. */
 export const MESIN = {
-  gigi: [0.2, 0.42, 0.68],
+  gigi: [0.24, 0.48, 0.7, 0.87],
   /** Putaran: langsam, sesudah pindah gigi, sebelum pindah gigi, dan di kecepatan penuh gigi terakhir. */
-  langsam: 0.24, bawah: 0.5, atas: 0.95, jelajah: 0.8, boost: 0.24,
+  langsam: 0.24, bawah: 0.55, atas: 0.95, jelajah: 0.8, boost: 0.24,
   pindah: 0.13, pindahVol: -5,
   /** Nada dasar loop rendah dan tinggi pada putaran 1. */
   rendah: 1, tinggi: 1,
@@ -72,7 +74,7 @@ export interface Aturan {
   /** Jumlah variasi. Yang sama tidak diputar dua kali berturut-turut. */ variasi?: number;
   acak?: number;
   /** Hanya satu yang berbunyi, yang baru menggantikan yang lama. */ tunggal?: boolean;
-  duck?: "penting" | "bicara" | "nitro";
+  duck?: "penting" | "bicara" | "nitro" | "tanpa";
   loop?: boolean;
   /** Nanti diganti rekaman atau versi yang lebih bagus. */ sementara?: boolean;
   kelompok: string;
@@ -105,15 +107,15 @@ export const SUARA = {
   "emote.6": a("Emote", "karakter", 4, -7, s),
 
   // 4.1 Mulai
-  "mulai.musik": a("Mulai", "musik", 3, 3),
-  "mulai.hitung": a("Mulai", "info", 1, 0),
-  "mulai.go": a("Mulai", "info", 1, 3),
+  "mulai.musik": a("Mulai", "musik", 3, 3, { acak: 0 }),
+  "mulai.hitung": a("Mulai", "info", 1, 0, { acak: 0 }),
+  "mulai.go": a("Mulai", "info", 1, 3, { acak: 0 }),
   "mulai.klakson": a("Mulai", "efek", 3, -1),
   "mulai.sempurna": a("Mulai", "efek", 3, 2),
   "mulai.terlaluCepat": a("Mulai", "efek", 3, 0),
-  "mulai.ombak": a("Mulai", "suasana", 5, -1, s),
-  "penonton.ramai": a("Mulai", "suasana", 5, -3, s),
-  "penonton.sorak": a("Mulai", "suasana", 5, 3, { ...s, variasi: 2 }),
+  "mulai.ombak": a("Mulai", "suasana", 5, -1),
+  "penonton.ramai": a("Mulai", "suasana", 5, -3),
+  "penonton.sorak": a("Mulai", "suasana", 5, 3, { variasi: 3 }),
   "musik.balap": a("Musik", "musik", 5, 0, { loop: true }),
 
   // 4.2 Mesin
@@ -147,7 +149,8 @@ export const SUARA = {
   "mendarat.air": a("Mendarat", "efek", 3, -2, { variasi: 4 }),
   "mendarat.mantap": a("Mendarat", "info", 3, 1, { acak: 0 }),
   "mendarat.miring": a("Mendarat", "efek", 3, -2, { variasi: 3 }),
-  "cebur": a("Mendarat", "efek", 3, 2, s),
+  "cebur": a("Mendarat", "efek", 3, 2),
+  "makhluk.camar": a("Mendarat", "suasana", 5, 2),
   "bentur": a("Mendarat", "efek", 5, -3, { variasi: 5 }),
 
   // 4.5 Gacha
@@ -168,9 +171,9 @@ export const SUARA = {
 
   // 4.10 Finish
   "finish.jepret": a("Finish", "info", 1, -2),
-  "finish.juara": a("Finish", "musik", 1, 8),
-  "finish.podium": a("Finish", "musik", 1, 8),
-  "finish.santai": a("Finish", "musik", 1, 7),
+  "finish.juara": a("Finish", "musik", 1, 6, { acak: 0, duck: "tanpa" }),
+  "finish.podium": a("Finish", "musik", 1, 6, { acak: 0, duck: "tanpa" }),
+  "finish.santai": a("Finish", "musik", 1, 5, { acak: 0, duck: "tanpa" }),
   "finish.kembangApi": a("Finish", "suasana", 3, 1, { variasi: 4, acak: 0.1 }),
   "hasil.tik": a("Finish", "info", 3, -8, { acak: 0 }),
   "hasil.ding": a("Finish", "info", 3, -4, { acak: 0 }),

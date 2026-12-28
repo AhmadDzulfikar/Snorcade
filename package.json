@@ -19,7 +19,9 @@
     "bot": "tsx scripts/bot.ts",
     "lembar": "tsx scripts/lembar.ts",
     "visual": "tsx scripts/visual.ts",
-    "audio:ukur": "tsx scripts/ukur-suara.ts"
+    "audio:build": "tsx scripts/audio-build.ts",
+    "audio:ukur": "tsx scripts/ukur-suara.ts",
+    "audio:rekam": "tsx scripts/rekam-balapan.ts"
   },
   "dependencies": {
     "phaser": "4.3.0",

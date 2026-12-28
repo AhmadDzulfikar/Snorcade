@@ -25,7 +25,7 @@ test.describe("balapan", () => {
     await page.getByRole("button", { name: "Pulau Tempurung" }).click();
     await page.getByRole("button", { name: "Santai" }).click();
     await page.getByRole("button", { name: "Main sendiri" }).click();
-    await page.waitForFunction(() => window.__balap);
+    await page.waitForFunction(() => !!window.__balap);
     await page.evaluate(() => { window.__balap!.otomatis = true; });
     await expect(page.locator(".posisiBalap")).toContainText("/ 6");
     // Wardrobe tidak boleh terbuka di tengah balapan.
@@ -50,7 +50,7 @@ test.describe("balapan", () => {
     await page.getByRole("button", { name: /^Main/ }).click();
     await page.getByRole("button", { name: "Tempurung Mini" }).click();
     await page.getByRole("button", { name: "Main sendiri" }).click();
-    await page.waitForFunction(() => window.__balap);
+    await page.waitForFunction(() => !!window.__balap);
     await page.evaluate(() => { window.__balap!.otomatis = true; });
     await expect(page.locator(".slotItem")).toBeHidden();
     await page.waitForFunction(() => window.__balap!.r.waktu > 1);
@@ -94,7 +94,9 @@ test.describe("balapan", () => {
     for (let i = 0; i < 20; i++) {
       await page.evaluate(() => { delete window.__balap; });
       await page.getByRole("button", { name: "Main sendiri" }).click();
-      await page.waitForFunction(() => window.__balap);
+      await page.waitForFunction(() => !!window.__balap);
+      // Tiap putaran kelima ditunggu sampai mesinnya berbunyi, supaya loop suara ikut diuji.
+      if (i % 5 === 4) await page.waitForFunction(() => window.__balap!.r.waktu > -2 && window.__audio.hitung().loop > 1);
       const sisa = await page.evaluate(async () => {
         await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
         const { renderer } = window.__balap!;
@@ -103,10 +105,14 @@ test.describe("balapan", () => {
       });
       expect(sisa).toBe(0);
       await expect(page.locator(".layarGame")).toHaveCount(0);
+      // Semua suara balapan berhenti, dan bahannya dilepas. Yang tersisa hanya milik lobby.
+      const s = await page.evaluate(async () => { await new Promise((ok) => setTimeout(ok, 120)); return { ...window.__audio.hitung(), balap: window.__audio.sisaBank("balap") }; });
+      expect(s.balap).toBe(0);
+      expect(s.tetap).toBeLessThanOrEqual(1);
       if (i === 3) awal = await heap();
     }
     await page.evaluate(() => { delete window.__balap; });
-    expect((await heap()) - awal).toBeLessThan(12);
+    expect((await heap()) - awal).toBeLessThan(5);
     expect(peringatan).toEqual([]);
     await page.getByRole("button", { name: "Kembali" }).click();
     await expect(page.locator(".status")).toBeVisible();

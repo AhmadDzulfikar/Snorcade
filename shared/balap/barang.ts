@@ -25,7 +25,7 @@ export interface Benda {
 }
 export type Serangan = Item | "kelapa";
 export type KejadianItem = { x: number; y: number; z: number; siapa: string } & (
-  | { jenis: "ambil" } | { jenis: "dapat"; item: Item } | { jenis: "pakai"; item: Item } | { jenis: "kena"; oleh: Serangan; dari: string | null } | { jenis: "tangkis"; oleh: Serangan } | { jenis: "pecah"; oleh: "kerupuk" | "klepon" | "cilok" } | { jenis: "ayam" } | { jenis: "geiser" });
+  | { jenis: "ambil" } | { jenis: "dapat"; item: Item } | { jenis: "pakai"; item: Item } | { jenis: "kena"; oleh: Serangan; dari: string | null } | { jenis: "tangkis"; oleh: Serangan; dari: string | null } | { jenis: "pecah"; oleh: "kerupuk" | "klepon" | "cilok" } | { jenis: "ayam" } | { jenis: "geiser" });
 
 /** Item, jebakan, dan rintangan yang mengikuti waktu balapan. Semua keacakan berasal dari seed. */
 export class Barang {
@@ -74,7 +74,7 @@ export class Barang {
     this.pengaruh();
   }
 
-  private catat(p: Peserta, e: { jenis: "ambil" } | { jenis: "dapat"; item: Item } | { jenis: "pakai"; item: Item } | { jenis: "kena"; oleh: Serangan; dari: string | null } | { jenis: "tangkis"; oleh: Serangan } | { jenis: "ayam" } | { jenis: "geiser" }) {
+  private catat(p: Peserta, e: { jenis: "ambil" } | { jenis: "dapat"; item: Item } | { jenis: "pakai"; item: Item } | { jenis: "kena"; oleh: Serangan; dari: string | null } | { jenis: "tangkis"; oleh: Serangan; dari: string | null } | { jenis: "ayam" } | { jenis: "geiser" }) {
     this.kejadian.push({ ...e, siapa: p.id, x: p.kart.x, y: p.kart.y, z: p.kart.z });
   }
   private cari(id: string | null) { return this.b.peserta.find((p) => p.id === id) ?? null; }
@@ -130,12 +130,14 @@ export class Barang {
   yangBelakang(p: Peserta) { return this.b.peserta.find((q) => q.posisi === p.posisi + 1 && q.total === null) ?? null; }
   jarak(a: Peserta, b: Peserta) { return Math.abs(this.b.tempuh(a) - this.b.tempuh(b)); }
   /** Ada yang sedang mengejar peserta ini? Dipakai untuk peringatan di layar dan keputusan bot. */
-  ancaman(p: Peserta): "klepon" | "cilok" | null {
+  ancaman(p: Peserta): "klepon" | "cilok" | null { return this.pengancam(p)?.jenis as "klepon" | "cilok" | undefined ?? null; }
+  /** Benda yang mengejar, untuk arah dan jaraknya. */
+  pengancam(p: Peserta): Benda | null {
     const L = this.b.jalur.panjang;
     for (const o of this.benda) {
       if (o.pemilik === p.id && o.jenis !== "klepon") continue;
-      if (o.jenis === "cilok" && o.target === p.id) return "cilok";
-      if (o.jenis === "klepon" && o.r === p.kart.di.r && this.b.waktu - o.lahir > 0.25) { const di = (((p.kart.di.s - o.s) % L) + L) % L; if (o.vs > 0 && di < 38 && Math.abs(o.d - p.kart.di.d) < 3.5) return "klepon"; }
+      if (o.jenis === "cilok" && o.target === p.id) return o;
+      if (o.jenis === "klepon" && o.r === p.kart.di.r && this.b.waktu - o.lahir > 0.25) { const di = (((p.kart.di.s - o.s) % L) + L) % L; if (o.vs > 0 && di < 38 && Math.abs(o.d - p.kart.di.d) < 3.5) return o; }
     }
     return null;
   }
@@ -144,7 +146,7 @@ export class Barang {
   private boleh(p: Peserta, oleh: Serangan, dari: string | null): boolean {
     const k = p.kart;
     if (k.kebal > 0 || k.camar > 0 || p.total !== null) return false;
-    if (p.tudung > 0) { p.tudung = 0; k.kebal = 0.6; this.catat(p, { jenis: "tangkis", oleh }); return false; }
+    if (p.tudung > 0) { p.tudung = 0; k.kebal = 0.6; this.catat(p, { jenis: "tangkis", oleh, dari }); return false; }
     this.catat(p, { jenis: "kena", oleh, dari });
     p.kena++;
     // Kekebalan diberikan di satu tempat ini, jadi tidak ada serangan yang bisa beruntun.

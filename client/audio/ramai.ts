@@ -81,3 +81,4 @@ export function jadiWav(kiri: Float32Array, kanan: Float32Array, sr: number): Ui
   return new Uint8Array(v.buffer);
 }
 export const SEMUA_SUARA = Object.keys(SUARA) as NamaSuara[];
+export { keras };

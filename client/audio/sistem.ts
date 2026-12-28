@@ -47,11 +47,14 @@ export class Tetap {
   readonly sumber: AudioBufferSourceNode;
   readonly gain: GainNode;
   private geser: StereoPannerNode | null = null;
-  constructor(private s: SistemAudio, readonly nama: NamaSuara, readonly tingkat: Tingkat, buffer: AudioBuffer, tujuan: AudioNode, berposisi: boolean) {
+  /** Loop yang sudah lama diam dilepas dari mixer supaya tidak ikut dihitung prosesor. */
+  private tersambung = false;
+  private diamSejak = 0;
+  constructor(private s: SistemAudio, readonly nama: NamaSuara, readonly tingkat: Tingkat, buffer: AudioBuffer, private tujuan: AudioNode, berposisi: boolean) {
     const c = s.ctx!;
     this.sumber = new AudioBufferSourceNode(c, { buffer, loop: true });
     this.gain = new GainNode(c, { gain: 0 });
-    if (berposisi) { this.geser = new StereoPannerNode(c); this.sumber.connect(this.geser).connect(this.gain).connect(tujuan); } else this.sumber.connect(this.gain).connect(tujuan);
+    if (berposisi) { this.geser = new StereoPannerNode(c); this.sumber.connect(this.geser).connect(this.gain); } else this.sumber.connect(this.gain);
     this.sumber.start(c.currentTime, Math.random() * buffer.duration);
   }
   /** `db` di bawah -50 berarti diam dan tidak dihitung. */
@@ -60,13 +63,17 @@ export class Tetap {
     let v = db <= -50 || (this.s.redamSampai > t && this.tingkat >= 4) ? 0 : dariDb(db);
     // Loop yang baru mau berbunyi juga harus dapat tempat.
     if (v > 0 && this.vol === 0 && !this.s.tempat(this.tingkat, t)) v = 0;
-    if (Math.abs(v - this.vol) > 0.002 || (v === 0) !== (this.vol === 0)) { const baru = this.vol === 0; this.vol = v; if (baru) this.s.catatPuncak(); this.gain.gain.setTargetAtTime(v, t, tau); }
+    if (Math.abs(v - this.vol) > 0.002 || (v === 0) !== (this.vol === 0)) { const baru = this.vol === 0; this.vol = v; if (v === 0) this.diamSejak = t; if (baru) this.s.catatPuncak(); this.gain.gain.setTargetAtTime(v, t, tau); }
+    if (v > 0 && !this.tersambung) { this.gain.connect(this.tujuan); this.tersambung = true; }
+    if (v === 0) { if (this.tersambung && t - this.diamSejak > 0.6) { this.gain.disconnect(); this.tersambung = false; } return; }
     if (Math.abs(laju - this.laju) > 0.001) { this.laju = laju; this.sumber.playbackRate.setTargetAtTime(laju, t, Math.min(tau, 0.03)); }
     if (this.geser && Math.abs(pan - this.pan) > 0.01) { this.pan = pan; this.geser.pan.setTargetAtTime(pan, t, 0.05); }
   }
   get bunyi() { return this.vol > 0; }
   hentikan(lama = 0.06) {
     const t = this.s.ctx!.currentTime;
+    // Sumber yang tidak tersambung tidak pernah selesai, jadi sambungkan dulu dalam keadaan diam.
+    if (!this.tersambung) { this.gain.gain.cancelScheduledValues(t); this.gain.gain.setValueAtTime(0, t); this.gain.connect(this.tujuan); this.tersambung = true; }
     this.gain.gain.cancelScheduledValues(t);
     this.gain.gain.setTargetAtTime(0, t, lama / 3);
     this.sumber.stop(t + lama * 1.5);
@@ -131,6 +138,8 @@ export class SistemAudio {
 
   // ---- Bahan suara ----
   daftarkan(nama: string, resep: Partial<Record<NamaSuara, Resep>>) { this.bank.set(nama, resep); }
+  /** Berapa gelombang dari bank ini yang masih di memori. */
+  sisaBank(nama: string) { const b = this.bank.get(nama) ?? {}; return [...this.buffer.keys()].filter((k) => k.slice(0, k.indexOf("#")) in b).length; }
   /** Buang suara satu bank dari memori. Resepnya tetap ada. */
   lepasBank(nama: string) { for (const k of Object.keys(this.bank.get(nama) ?? {})) for (let v = 0; v < 8; v++) this.buffer.delete(`${k}#${v}`); }
   simpan(nama: NamaSuara, v: number, d: Float32Array) {
@@ -139,10 +148,13 @@ export class SistemAudio {
     this.buffer.set(`${nama}#${v}`, b);
     return b;
   }
+  /** Sedang disiapkan di belakang layar. Suara yang tidak wajib lebih baik dilewati daripada membuat gambar tersendat. */
+  protected menunggu = new Set<string>();
   siap(...nama: NamaSuara[]) { return nama.every((n) => this.buffer.has(`${n}#0`)); }
-  private ambil(nama: NamaSuara, v: number): AudioBuffer | null {
+  private ambil(nama: NamaSuara, v: number, wajib: boolean): AudioBuffer | null {
     const ada = this.buffer.get(`${nama}#${v}`);
     if (ada) return ada;
+    if (!wajib && this.menunggu.has(nama)) return this.buffer.get(`${nama}#0`) ?? null;
     for (const b of this.bank.values()) { const r = b[nama]; if (r) return this.simpan(nama, v, panggang(nama, r, v, aturanSuara(nama).loop === true)); }
     return null;
   }
@@ -202,7 +214,7 @@ export class SistemAudio {
     const n = a.variasi ?? 1;
     let v = Math.floor(Math.random() * n);
     if (n > 1 && v === this.variasiLalu.get(nama)) v = (v + 1) % n;
-    const buffer = this.ambil(nama, v);
+    const buffer = this.ambil(nama, v, tingkat <= 2);
     if (!buffer) return false;
     this.variasiLalu.set(nama, v);
     this.terakhir.set(kunci, mulai);
@@ -220,7 +232,7 @@ export class SistemAudio {
     this.catatPuncak();
     return true;
   }
-  private kecilkan(jenis: "penting" | "bicara" | "nitro", t: number, tahan: number) {
+  private kecilkan(jenis: NonNullable<Aturan["duck"]>, t: number, tahan: number) {
     for (const [n, db] of Object.entries(DUCK[jenis]) as [Jalur, number][]) this.jalur.get(n)!.duck.turun(t, dariDb(db), tahan);
   }
   private potong(s: Suara, t: number) {
@@ -261,7 +273,7 @@ export class SistemAudio {
   /** Mulai loop dalam keadaan diam. null kalau audionya belum hidup. */
   loop(nama: NamaSuara, o: { posisi?: boolean; ke?: AudioNode; tingkat?: Tingkat } = {}): Tetap | null {
     if (!this.ctx) return null;
-    const b = this.ambil(nama, 0);
+    const b = this.ambil(nama, 0, true);
     if (!b) return null;
     const a: Aturan = aturanSuara(nama);
     const s = new Tetap(this, nama, o.tingkat ?? a.tingkat, b, o.ke ?? this.tujuan(a.jalur), o.posisi === true);

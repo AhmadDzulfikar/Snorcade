@@ -1,4 +1,6 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { BERKAS } from "../../client/audio/berkas";
 import { type Aturan, aturanSuara, GACHA_TIK, type NamaSuara, SUARA } from "../../client/audio/mix";
 import { jedaAwal, keras, panggang, puncak } from "../../client/audio/olah";
 import { RESEP_BALAP } from "../../client/audio/resep/balap";
@@ -68,4 +70,17 @@ test("ducking: turun 40 ms, bertahan, balik 300 ms, dan yang bertumpuk tidak mel
   s.turun(1.45, 0.7, 0.01);
   expect(s.nilai(1.5)).toBe(0.5);
   expect(s.nilai(3)).toBe(1);
+});
+
+test("semua file rekaman tercatat di CREDITS.md dengan lisensinya, dan totalnya di bawah 4 MB", () => {
+  const kredit = readFileSync("CREDITS.md", "utf8");
+  const isi = readdirSync("public/audio");
+  let total = 0;
+  for (const f of isi) {
+    total += statSync(`public/audio/${f}`).size;
+    expect(kredit.split("\n").find((b) => b.includes(`\`${f}\``)), f).toMatch(/https:\/\/freesound\.org\/s\/\d+\/.*CC0/);
+  }
+  expect(isi).toHaveLength(Object.values(BERKAS).reduce((a, b) => a + b, 0));
+  for (const [n, v] of Object.entries(BERKAS)) expect((aturanSuara(n as NamaSuara) as Aturan).variasi ?? 1, n).toBe(v);
+  expect(total).toBeLessThan(4e6);
 });

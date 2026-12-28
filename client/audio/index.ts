@@ -1,4 +1,5 @@
 import { bacaSuara, type PilihanSuara, simpanSuara } from "../simpanan";
+import { BERKAS } from "./berkas";
 import { ATURAN, BATAS, type NamaSuara } from "./mix";
 import { RESEP_UMUM } from "./resep/umum";
 import { SistemAudio } from "./sistem";
@@ -84,11 +85,29 @@ class AudioGame extends SistemAudio {
     const w = new Worker(new URL("./pemanggang.ts", import.meta.url), { type: "module" });
     w.onmessage = (e: MessageEvent<{ nama: NamaSuara; v: number; d: Float32Array } | null>) => {
       if (e.data) return void this.simpan(e.data.nama, e.data.v, e.data.d);
-      w.terminate();
+      tutup();
       selesai?.();
     };
+    // Browser menahan worker yang dihentikan cukup lama, jadi hubungannya ke data balapan diputus.
+    const tutup = () => { w.onmessage = null; w.terminate(); };
     w.postMessage(nama);
-    return () => w.terminate();
+    return tutup;
+  }
+  /** Siapkan satu bank penuh: rekaman diunduh, sisanya dipanggang di worker. Mengembalikan pembatal yang juga membuang memorinya. */
+  siapkanBank(bank: string, urutan: NamaSuara[]): () => void {
+    const batal = new AbortController();
+    const rekaman = urutan.filter((n) => BERKAS[n]);
+    for (const n of urutan) this.menunggu.add(n);
+    const selesai = (n: NamaSuara) => { if (!batal.signal.aborted) this.menunggu.delete(n); };
+    for (const n of rekaman) void Promise.all(Array.from({ length: BERKAS[n]! }, async (_x, v) => {
+      const r = await fetch(`/audio/${n}-${v}.wav`, { signal: batal.signal });
+      if (!r.ok) throw new Error(String(r.status));
+      const b = new Int16Array(await r.arrayBuffer(), 44);
+      if (!batal.signal.aborted) this.simpan(n, v, Float32Array.from(b, (x) => x / 32767));
+    })).catch(() => {}).then(() => selesai(n));
+    // Rekaman yang gagal diunduh diam-diam diganti versi sintetisnya saat dibutuhkan.
+    const w = this.panggangkan(urutan.filter((n) => !BERKAS[n]), () => { for (const n of urutan) if (!BERKAS[n]) selesai(n); });
+    return () => { batal.abort(); w(); for (const n of urutan) this.menunggu.delete(n); this.lepasBank(bank); };
   }
   /** Musik berganti dengan halus. Kalau belum jadi, dipanggang dulu lalu menyusul. */
   mintaMusik(nama: NamaSuara | null, lenyap = 0.5) {

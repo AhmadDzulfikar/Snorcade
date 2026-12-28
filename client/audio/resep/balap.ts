@@ -99,11 +99,11 @@ export const RESEP_BALAP: Partial<Record<NamaSuara, Resep>> = {
   "mendarat.mantap": (_v, r) => { const k = new Kanvas(0.62, r); [659.3, 830.6, 987.8].forEach((f, i) => k.bilah(i * 0.075, f, 0.5, 0.42, 0.25).lonceng(i * 0.075, f, 0.22, 0.42)); return k; },
   "mendarat.miring": (v, r) => new Kanvas(0.6, r).nada({ f: 300 + v * 20, ke: 190, lama: 0.55, vol: 0.5, tipe: "triangle", getar: 0.16, getarLaju: 8.5, serang: 0.01, luruh: 3 }).desis({ f: 800, ke: 500, lama: 0.4, vol: 0.4, q: 3, lepas: 0.3 }),
   "cebur": (_v, r) => {
-    const k = new Kanvas(2.3, r).dentum(0, 48, 0.9, 0.4).desis({ f: 2600, ke: 420, lama: 0.9, vol: 0.9, q: 0.6, serang: 0.02, luruh: 5 });
+    const k = new Kanvas(1.5, r).dentum(0, 48, 0.9, 0.4).desis({ f: 2600, ke: 420, lama: 0.9, vol: 0.9, q: 0.6, serang: 0.02, luruh: 5 });
     for (let i = 0; i < 15; i++) { const f = 260 + r() * 520; k.nada({ f, ke: f * 1.8, t: 0.3 + r() ** 1.3 * 0.9, lama: 0.05 + r() * 0.06, vol: 0.2 * (1 - i / 22), serang: 0.01 }); }
-    for (const [t, f] of [[1.42, 1050], [1.72, 980], [1.98, 900]] as const) k.nada({ f: f * 1.35, ke: f * 0.8, t, lama: 0.22, vol: 0.16, tipe: "sawtooth", serang: 0.03, lepas: 0.1, getar: 0.03, getarLaju: 30 });
     return k.saring("lp", 5000);
   },
+  "makhluk.camar": (_v, r) => { const k = new Kanvas(0.8, r); for (const [t, f] of [[0, 1050], [0.3, 980], [0.56, 900]] as const) k.nada({ f: f * 1.35, ke: f * 0.8, t, lama: 0.22, vol: 0.4, tipe: "sawtooth", serang: 0.03, lepas: 0.1, getar: 0.03, getarLaju: 30 }); return k.saring("lp", 4000); },
   "bentur": (v, r) => new Kanvas(0.22, r).dentum(0, 92 + v * 9, 0.8, 0.15).nada({ f: 340 + v * 31, ke: 270 + v * 20, lama: 0.07, vol: 0.3, tipe: "triangle" }).desis({ f: 760 + v * 60, lama: 0.05, vol: 0.45, q: 0.8 }).jenuh(1.4),
 
   "gacha.buka": (v, r) => new Kanvas(0.2, r).nada({ f: 320 + v * 22, ke: 860 + v * 45, lama: 0.075, vol: 0.7, serang: 0.003, lepas: 0.03 }).nada({ f: 190, ke: 120, t: 0.06, lama: 0.1, vol: 0.4, tipe: "triangle" }).desis({ f: 1700, t: 0.05, lama: 0.05, vol: 0.3 }),
