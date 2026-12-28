@@ -1,3 +1,4 @@
+import { acakDari } from "../../shared/balap/supir";
 import { describe, expect, test } from "vitest";
 import { Gigi, putaranDari } from "../../client/audio/gigi";
 import { MESIN } from "../../client/audio/mix";
@@ -77,11 +78,11 @@ describe("antrean notifikasi", () => {
 describe("kalimat serangan dari kejadian asli di simulasi", () => {
   const NAMA: Record<string, string> = { aku: "Ayam", oyen: "Oyen", joni: "Kambing Joni" };
   function coba(siapkan: (r: Balapan) => void, langkah = 200) {
-    const r = new Balapan(PULAU, ["oyen", "joni", "aku"].map((id) => ({ id, nama: NAMA[id]!, manusia: true, lokal: true })), 0, 3);
+    const r = new Balapan(PULAU, ["oyen", "joni", "aku"].map((id, i) => ({ id, nama: NAMA[id]!, manusia: true, lokal: true, rnd: acakDari(i + 1) })), 0, 3);
     for (const p of r.peserta) p.sudahStart = true;
     while (r.waktu < 5.2) r.langkah(new Map());
     // Tiga kart berjejer lurus di pantai: oyen di depan, aku di tengah, joni di belakang.
-    [["oyen", 60], ["aku", 50], ["joni", 40]].forEach(([id, s]) => { const p = r.peserta.find((x) => x.id === id)!; const q = r.jalur.titik(s as number, 0); Object.assign(p.kart, { x: q.x, y: q.y, z: q.z, arah: q.arah, vx: 0, vz: 0, kebal: 0 }); p.kart.di = r.jalur.proyeksi(q.x, q.z); });
+    [["oyen", 60], ["aku", 50], ["joni", 40]].forEach(([id, s]) => { const p = r.peserta.find((x) => x.id === id)!; const q = r.jalur.titik(s as number, 0); Object.assign(p.kart, { x: q.x, y: q.y, z: q.z, arah: q.arah, vx: 0, vz: 0, kebal: 0, pusing: 0 }); p.kart.di = r.jalur.proyeksi(q.x, q.z); });
     r.langkah(new Map());
     siapkan(r);
     const kabar: string[] = [];

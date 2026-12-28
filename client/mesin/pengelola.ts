@@ -1,5 +1,5 @@
 import { gabungOpsi, type GameInstance, type MachineDefinition, pisahOpsi, type Player } from "../../shared/machines";
-import type { Profile } from "../../shared/look";
+import { lookAcak, type Profile } from "../../shared/look";
 import type { Sesi, SlotId } from "../../shared/protocol";
 import { audio } from "../audio";
 import type { Net } from "../net/net";
@@ -17,6 +17,7 @@ export interface OpsiPengelola {
   dia: () => (OrangTunggu & { online: boolean }) | null;
   ajak: () => Promise<boolean>;
   onBaju: () => void;
+  /** Keadaan mesin saat kita balik setelah refresh. */ sesi: Sesi | null;
   /** Game mulai atau berhenti tampil, supaya lobby bisa tidur. */ onMain: (v: boolean) => void;
   onTutup: () => void;
   tenang: boolean;
@@ -39,6 +40,8 @@ export class Pengelola {
   private opsiDikirim: number | null = null;
   private bawaan: number;
   private lepas: (() => void)[] = [];
+  /** Hasil dari server sudah sampai ke game, walau tabelnya mungkin belum tampil. */
+  private hasilMasuk = false;
 
   constructor(private o: OpsiPengelola) {
     const { def, net } = o;
@@ -47,13 +50,19 @@ export class Pengelola {
     this.opsi = p.opsi !== undefined && p.opsi < def.opsi.reduce((n, g) => n * g.pilihan.length, 1) && pisahOpsi(def.opsi, p.opsi).every((i, k) => !def.opsi[k]!.pilihan[i]!.mati) ? p.opsi : awal;
     this.bawaan = Math.min(p.bawaan ?? Math.floor(Math.random() * (def.bawaan?.warna.length ?? 1)), (def.bawaan?.warna.length ?? 1) - 1);
     this.sesi = { mesin: def.id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: this.opsi, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null };
+    if (o.sesi?.mesin === def.id) { this.sesi = o.sesi; this.opsi = o.sesi.opsi; }
     // Unduh gamenya selagi pemain membaca cara main.
     this.muatan = def.load();
     this.muatan.catch(() => {});
     this.tunggu = new RuangTunggu(def, {
       onKembali: () => this.tutup(),
       onBaju: () => { this.tarikKoin(); o.onBaju(); },
-      onSiap: (v) => { if (v) this.kirimSiap(true); else this.tarikKoin(); },
+      onSiap: (v) => {
+        if (!v) return this.tarikKoin();
+        // Habis refresh di layar hasil: mesinnya masih di hasil, jadi dibuka lagi dulu.
+        if (this.sesi.status === "result") o.net.kirim({ t: "lagi" });
+        this.kirimSiap(true);
+      },
       onSendiri: () => void this.mainSendiri(),
       onOpsi: (n) => { this.opsi = n; this.simpan(); this.kirimOpsi(); this.gambar(); },
       onBawaan: (n) => { this.bawaan = n; this.simpan(); if (this.sesi.siap[o.kamu()]) this.kirimSiap(true); this.gambar(); },
@@ -73,10 +82,15 @@ export class Pengelola {
   /** Beri tahu server kita ada di mesin ini. Dipanggil lagi setelah reconnect. */
   masuk() {
     this.o.net.kirim({ t: "mesin", id: this.o.def.id });
-    if (this.solo) this.o.net.kirim({ t: "solo", v: true });
-    else if (!this.sesi.hadir.some(Boolean)) this.kirimOpsi();
+    // Selalu dikirim, supaya refresh di tengah main sendiri tidak meninggalkan status lama di server.
+    this.o.net.kirim({ t: "solo", v: this.solo });
+    if (this.solo) return;
+    // Jawaban server yang menentukan: kalau pasangan sudah di sini, pilihan dia yang berlaku.
+    if (!this.sesi.hadir.some(Boolean)) this.o.net.kirim({ t: "opsi", n: this.opsi, awal: true });
   }
   sedangMain() { return this.layar === "main" || this.sesi.status === "countdown"; }
+  /** Koneksi putus, atau tersambung lagi di tengah permainan. */
+  koneksi(v: "putus" | "sambung") { this.sebar(v, null, null); }
   /** Profil atau keadaan pasangan berubah. */
   gambar() {
     if (this.layar !== "tunggu") return;
@@ -87,7 +101,7 @@ export class Pengelola {
   tarikKoin() { if (this.sesi.siap[this.o.kamu()] && this.sesi.status === "waiting") this.kirimSiap(false); }
 
   terima(s: Sesi) {
-    const tadi = this.sesi.status;
+    const { status: tadi, mulaiAt } = this.sesi;
     this.sesi = s;
     if (this.solo) return;
     // Kabar lama dari server tidak boleh menimpa pilihan yang baru saja kita kirim.
@@ -98,11 +112,20 @@ export class Pengelola {
       this.o.onMain(true);
       // Beri waktu untuk melihat koin jatuh dan hewannya senang.
       const g = ++this.giliran;
-      setTimeout(() => { if (g === this.giliran && this.sesi.status !== "waiting") void this.mulai("berdua", s.mulaiAt, s.seed, g); }, 1400);
+      setTimeout(() => { if (g === this.giliran && this.sesi.status !== "waiting") void this.mulai("berdua", s.seed, g); }, 1400);
       return;
     }
-    if (s.status === "waiting" && tadi === "countdown") { this.bongkar(); this.o.onMain(false); }
-    if (s.status === "result" && this.layar !== "tunggu") { this.sebar("hasil", s.hasil, null); }
+    // Balapan sedang jalan dan kita baru masuk, misalnya habis refresh: langsung balik ke kart yang sama.
+    if (s.status === "playing" && this.layar === "tunggu" && tadi !== "countdown") {
+      this.o.onMain(true);
+      void this.mulai("berdua", s.seed, ++this.giliran);
+      return;
+    }
+    // Start diundur karena ada yang masih memuat.
+    if (s.status === "countdown" && s.mulaiAt !== mulaiAt) this.sebar("diundur", s.mulaiAt, null);
+    // Hitung mundur batal, atau server kehilangan balapannya.
+    if (s.status === "waiting" && (tadi === "countdown" || (this.layar === "main" && !this.hasilMasuk))) { this.giliran++; this.bongkar(); this.o.onMain(false); }
+    if (s.status === "result" && this.layar !== "tunggu") { this.hasilMasuk = true; this.sebar("hasil", s.hasil, null); }
     this.gambar();
   }
 
@@ -127,12 +150,13 @@ export class Pengelola {
     audio.emit("tunggu.koin");
     this.o.net.kirim({ t: "solo", v: true });
     this.o.onMain(true);
-    await this.mulai("sendiri", 0, Math.floor(Math.random() * 2 ** 31), g);
+    await this.mulai("sendiri", Math.floor(Math.random() * 2 ** 31), g);
   }
 
-  private async mulai(mode: "berdua" | "sendiri", mulaiAt: number, seed: number, g: number) {
+  private async mulai(mode: "berdua" | "sendiri", seed: number, g: number) {
     const { o } = this;
     this.bongkar();
+    this.hasilMasuk = false;
     this.layar = "main";
     const wadah = h("div", { class: "wadahGame" });
     const tutup = tombolIkon("tutup", "Keluar dari permainan", () => (mode === "sendiri" ? this.kembali() : this.tutup()));
@@ -150,14 +174,16 @@ export class Pengelola {
     const p = o.profil();
     const d = o.dia();
     const pemain = (slot: SlotId, name: string, look: Player["look"]): Player => ({ slot, name, look });
+    const lawan: SlotId = kamu === 0 ? 1 : 0;
     this.game = modul.mount({
-      container: wadah, mode, seed, opsi: this.opsi,
+      container: wadah, mode, seed, opsi: mode === "berdua" ? this.sesi.opsi : this.opsi,
       bawaan: mode === "berdua" ? this.sesi.bawaan : [this.bawaan, this.bawaan],
-      startAt: mode === "berdua" ? mulaiAt : o.net.serverNow() + 4_600,
+      startAt: mode === "berdua" ? this.sesi.mulaiAt : o.net.serverNow() + 4_600,
       serverNow: o.net.serverNow,
       me: pemain(kamu, p.name, p.look),
-      partner: mode === "berdua" && d ? pemain(kamu === 0 ? 1 : 0, d.nama, d.look) : null,
-      send: (tipe, isi) => { if (mode === "berdua") o.net.kirim({ t: "game", tipe, isi }); },
+      // Tempat pasangan bisa sudah dikosongkan kalau dia lama hilang. Kart-nya tetap ada.
+      partner: mode === "berdua" ? (d ? pemain(lawan, d.nama, d.look) : pemain(lawan, "Dia", lookAcak("cowok"))) : null,
+      send: (tipe, isi) => { if (mode === "berdua" && !(tipe === "pos" && o.net.sesak())) o.net.kirim({ t: "game", tipe, isi }); },
       on: (tipe, fn) => {
         const set = this.pendengar.get(tipe) ?? new Set();
         this.pendengar.set(tipe, set);
@@ -167,6 +193,8 @@ export class Pengelola {
       finish: () => this.hasil(mode),
       settings: { reducedMotion: o.tenang, quality: matchMedia("(pointer: coarse)").matches ? "low" : "high" },
     });
+    // Balapannya bisa saja selesai selagi kita masih memuat.
+    if (mode === "berdua" && this.sesi.status === "result") { this.hasilMasuk = true; this.sebar("hasil", this.sesi.hasil, null); }
   }
 
   private hasil(mode: "berdua" | "sendiri") {

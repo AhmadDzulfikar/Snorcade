@@ -21,13 +21,16 @@ npm run dev                              # http://localhost:5173
 | `npm run lembar -- FOLDER` | render semua gambar hewan dan perabot ke PNG |
 | `npm run visual -- FOLDER` | potret Pulau Tempurung dari 10 kamera tetap (butuh server mode uji) |
 | `npm run check` | typecheck dan semua tes |
-| `npm run deploy` | build lalu deploy ke Cloudflare |
+| `npm run cek:deploy` | build, lalu periksa hasilnya dengan alamat production |
+| `npm run deploy` | sama, lalu deploy ke Cloudflare |
 
 ## Deploy pertama kali
 
 1. Bikin akun gratis di Cloudflare dan verifikasi email.
 2. `npx wrangler login`
 3. `npm run deploy`, lalu pilih subdomain `workers.dev` kalau diminta.
+
+Jangan deploy saat sedang main. Room ada di memori, jadi balapan yang berjalan hilang dan semua kembali ke lobby.
 
 ## Alat bantu saat development
 
@@ -44,7 +47,7 @@ Hitungan terburuk: 3 jam sehari, dua orang, tidak pernah berhenti bergerak. Angk
 | | Hitungan | Pakai per hari | Batas gratis per hari |
 |---|---|---|---|
 | Request, di lobby (12 pesan/dtk + ping) | 12,25 x 2 x 10.800 dtk / 20 | sekitar 13.200 | 100.000 |
-| Request, kalau 3 jam balapan (15 pesan/dtk + ping) | 15,25 x 2 x 10.800 dtk / 20 | sekitar 16.500 | 100.000 |
+| Request, kalau 3 jam balapan (15 pesan/dtk + ping, bot ikut di pesan yang sama) | 15,25 x 2 x 10.800 dtk / 20 | sekitar 16.500 | 100.000 |
 | Durasi Durable Object | 10.800 dtk x 0,128 GB | sekitar 1.400 GB-s | 13.000 GB-s |
 | Storage | tidak ada yang disimpan | 0 | 5 GB |
 

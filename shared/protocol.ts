@@ -1,7 +1,7 @@
 import type { Profile } from "./look";
 
 /** Naikkan setiap kali bentuk pesan berubah. Client lama akan diminta refresh. */
-export const PROTOCOL_VERSION = 4;
+export const PROTOCOL_VERSION = 5;
 export const MAX_PESAN = 16 * 1024;
 
 export type SlotId = 0 | 1;
@@ -50,7 +50,8 @@ export type ClientMsg =
   | { t: "mesin"; id: string | null }
   | { t: "solo"; v: boolean }
   | { t: "siap"; v: boolean; bawaan: number }
-  | { t: "opsi"; n: number }
+  /** `awal`: pilihan tersimpan saat baru masuk mesin. Diabaikan kalau pasangan sudah ada di sana. */
+  | { t: "opsi"; n: number; awal?: boolean }
   | { t: "lagi" }
   | { t: "game"; tipe: string; isi: unknown }
   | { t: "keluar" };
@@ -80,3 +81,5 @@ export const LAMA_MINUM = 60_000;
 export const JARAK_GANDENG = 120;
 /** Jeda antara koin kedua masuk dan permainan mulai: koin jatuh, game dimuat, lampu 3 2 1. */
 export const JEDA_MULAI = 7_000;
+/** Lampu start pertama menyala 3 detik sebelum mulai, ditambah waktu untuk kabar di jalan. */
+export const AMBANG_LAMPU = 3_700;

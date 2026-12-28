@@ -71,9 +71,9 @@ test.describe("balapan", () => {
       await page.waitForFunction(() => window.__balap, null, { timeout: 15_000 });
       await page.evaluate(() => { window.__balap!.otomatis = true; });
       await page.waitForFunction(() => window.__balap!.r.waktu > 12, null, { timeout: 30_000 });
-      const jauh = await page.evaluate(() => { const p = window.__balap!.r.peserta.find((x) => x.id === "dia")!; return window.__balap!.r.tempuh(p); });
+      const jauh = await page.evaluate(() => { const { r, bareng } = window.__balap!; return r.tempuh(bareng!.dia); });
       expect(jauh).toBeGreaterThan(80);
-      await expect(page.locator(".hasilBalap tbody tr")).toHaveCount(2, { timeout: 100_000 });
+      await expect(page.locator(".hasilBalap tbody tr")).toHaveCount(6, { timeout: 100_000 });
       await page.getByRole("button", { name: "Main lagi" }).click();
       await expect(page.getByRole("button", { name: "Balapan berdua" })).toBeVisible();
       await page.getByRole("button", { name: "Kembali" }).click();

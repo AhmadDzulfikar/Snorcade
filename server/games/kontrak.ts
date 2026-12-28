@@ -2,7 +2,8 @@ import type { SlotId } from "../../shared/protocol";
 
 export interface KonteksServer {
   now: () => number;
-  mulaiAt: number;
+  /** Bisa mundur selama ada yang masih memuat. */ mulaiAt: () => number;
+  seed: number;
   /** Pilihan bersama dari waiting room. */ opsi: number;
   nama: (s: SlotId) => string;
   kirim: (ke: SlotId, tipe: string, isi: unknown, dari: SlotId | null) => void;
@@ -14,6 +15,10 @@ export interface KonteksServer {
 /** Aturan satu game di server. Room tidak tahu isi pesannya. */
 export interface GameServer {
   pesan(dari: SlotId, tipe: string, isi: unknown): boolean;
+  /** Semua pemain sudah selesai memuat. Kalau belum, start diundur. */
+  siap(): boolean;
+  /** Pemain yang tadi pergi masuk lagi di tengah permainan. */
+  masuk(s: SlotId): void;
   /** Pemain keluar dari mesin, atau tempatnya sudah dikosongkan. */
   pergi(s: SlotId): void;
   detak(): void;

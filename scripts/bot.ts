@@ -5,7 +5,8 @@
  * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, dan balapan sampai finish.
  */
 import { Balapan } from "../shared/balap/balapan";
-import { bacaOpsi, PETA_BERDUA } from "../shared/balap/lintasan";
+import { Bareng, pesertaBerdua } from "../shared/balap/bareng";
+import { bacaOpsi, DATA_PETA } from "../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../shared/balap/supir";
 import { lookAcak } from "../shared/look";
 import { type Arah, type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../shared/protocol";
@@ -32,6 +33,9 @@ let sesi: Sesi | null = null;
 let diajak: string | null = null;
 let diMesin = false;
 let balapan = 0;
+let bareng: Bareng | null = null;
+let mulaiAt = 0;
+let namaDia = "";
 const jam = () => Date.now() + offset;
 
 const kirim = (m: ClientMsg) => { if (siap || m.t === "hello") ws.send(JSON.stringify(m)); };
@@ -56,8 +60,12 @@ function terima(m: ServerMsg) {
     offset = m.now - Date.now();
     diMesin = m.pemain[aku]!.mesin !== null;
     diajak = p && !p.solo ? p.mesin : null;
+    if (p) namaDia = p.profile.name;
+    if (m.sesi) mulaiAt = m.sesi.mulaiAt;
+    bareng?.sambung();
     console.log(`Bot masuk room. Buka: ${link.origin}/?room=${room}`);
-  } else if (m.t === "pemain") Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false });
+  } else if (m.t === "pemain") { Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); if (m.p) namaDia = m.p.profile.name; }
+  else if (m.t === "game") bareng?.terima(m.tipe, m.isi);
   else if (m.t === "gerak") Object.assign(pasangan, { x: m.x, y: m.y });
   else if (m.t === "mesin" && m.slot !== aku) {
     diajak = m.solo ? null : m.id;
@@ -73,6 +81,7 @@ function keluarMesin() { diMesin = false; kirim({ t: "mesin", id: null }); }
 async function ikutSesi(s: Sesi) {
   const tadi = sesi?.status;
   sesi = s;
+  mulaiAt = s.mulaiAt;
   if (!diMesin) return;
   if (s.status === "waiting" && !s.siap[aku]) {
     await tidur(1200);
@@ -81,28 +90,26 @@ async function ikutSesi(s: Sesi) {
   else if (s.status === "result") console.log("Balapan selesai.");
 }
 
-/** Mengemudi dengan simulasi yang sama dengan pemain, lalu mengirim posisinya 15 kali per detik. */
+/** Mengemudi dengan simulasi dan jaringan yang sama persis dengan pemain, termasuk item dan giliran jadi host. */
 async function balap(s: Sesi) {
   const giliran = ++balapan;
   console.log("Bot balapan!");
-  const saya = { id: "aku", nama: profile.name, manusia: true, lokal: true };
-  const dia = { id: "dia", nama: "", manusia: true, lokal: false };
-  const r = new Balapan(PETA_BERDUA[bacaOpsi(s.opsi).peta]!, aku === 0 ? [saya, dia] : [dia, saya], (s.mulaiAt - jam()) / 1000);
-  const p = r.peserta.find((x) => x.id === "aku")!;
+  const waktu = () => (jam() - mulaiAt) / 1000;
+  const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, aku, aku === 0 ? [profile.name, namaDia] : [namaDia, profile.name]), Math.max(0.1, -waktu()), s.seed);
+  const saya = new Bareng(r, aku, (tipe, isi) => kirim({ t: "game", tipe, isi }), waktu);
+  bareng = saya;
+  saya.sudahMuat();
   const supir = new Supir(LAWAN[1]!, 1, acakDari(s.seed));
-  let kirimTerakhir = 0;
-  while (giliran === balapan && diMesin && p.total === null && (sesi?.status === "countdown" || sesi?.status === "playing")) {
-    while (r.waktu < (jam() - s.mulaiAt) / 1000 && p.total === null)
-      r.langkah(new Map([["aku", r.waktu < 0.3 ? { gas: 0, rem: false, belok: 0, drift: false } : supir.putuskan(p.kart, r.jalur, 1 / 60, [], 0, false)]]));
-    if (Date.now() - kirimTerakhir >= 66) {
-      kirimTerakhir = Date.now();
-      const k = p.kart;
-      const b = (n: number) => Math.round(n * 1000) / 1000;
-      kirim({ t: "game", tipe: "pos", isi: { at: Math.round(jam()), x: b(k.x), z: b(k.z), a: b(Math.atan2(Math.sin(k.arah), Math.cos(k.arah))), vx: b(k.vx), vz: b(k.vz), d: k.drift, b: k.boost > 0, c: p.cek } });
-    }
+  const p = saya.aku;
+  let dicatat = false;
+  while (giliran === balapan && diMesin && (sesi?.status === "countdown" || sesi?.status === "playing")) {
+    for (let n = saya.kejar(); n > 0; n--)
+      saya.langkah(r.waktu < 0.3 || p.total !== null ? { gas: 0, rem: false, belok: 0, drift: false } : { ...supir.putuskan(p.kart, r.jalur, 1 / 60, [], 0, false), item: p.sejakItem > 2 });
+    saya.kirimBerkala();
+    if (p.total !== null && !dicatat) { dicatat = true; console.log(`Bot finish: ${(p.total / 1000).toFixed(2)} detik`); }
     await tidur(15);
   }
-  if (p.total !== null) { kirim({ t: "game", tipe: "finish", isi: { lap: p.lap } }); console.log(`Bot finish: ${(p.total / 1000).toFixed(2)} detik`); }
+  if (bareng === saya) bareng = null;
 }
 
 async function jalanKe(x: number, y: number) {

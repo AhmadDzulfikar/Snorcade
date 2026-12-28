@@ -27,6 +27,20 @@ export type Serangan = Item | "kelapa";
 export type KejadianItem = { x: number; y: number; z: number; siapa: string } & (
   | { jenis: "ambil" } | { jenis: "dapat"; item: Item } | { jenis: "pakai"; item: Item } | { jenis: "kena"; oleh: Serangan; dari: string | null } | { jenis: "tangkis"; oleh: Serangan; dari: string | null } | { jenis: "pecah"; oleh: "kerupuk" | "klepon" | "cilok" } | { jenis: "ayam" } | { jenis: "geiser" });
 
+/** Benda yang dilempar, dalam angka saja: id, ruas, s, d, vs, vd, sisa pantul, dan waktu habisnya. */
+export type BendaKirim = [number, number, number, number, number, number, number, number];
+/**
+ * Kabar item antar perangkat. Yang mengirim selalu perangkat yang menghitung `siapa`:
+ * pelempar mengabarkan lemparannya, korban mengabarkan kena atau tidaknya.
+ */
+export type PesanItem =
+  | { j: "ambil"; siapa: string; n: number; w: number }
+  | { j: "pakai"; siapa: string; item: Item; w: number; ke: string | null; b: BendaKirim | null }
+  | { j: "kena"; siapa: string; oleh: Serangan; dari: string | null; tahan: boolean }
+  | { j: "habis"; siapa: string; id: number }
+  | { j: "ayam"; siapa: string; n: number; ke: number; w: number };
+const bulat = (n: number) => Math.round(n * 1000) / 1000;
+
 /** Item, jebakan, dan rintangan yang mengikuti waktu balapan. Semua keacakan berasal dari seed. */
 export class Barang {
   readonly kotak: Kotak[];
@@ -37,7 +51,10 @@ export class Barang {
   /** Lap pembalap terdepan. Dipakai geiser, dan nanti perubahan pulau. */
   fase = 1;
   private rnd: () => number;
-  private nomor = 0;
+  /** Nomor benda. Di mode berdua tiap perangkat memakai nomor ganjil atau genap, supaya tidak bertabrakan. */
+  nomor = 0;
+  lompatNomor = 1;
+  private antre: KejadianItem[] = [];
   private seranganBot = 0;
   private kePemain = 0;
   private terakhirKePemain = new Map<string, number>();
@@ -54,21 +71,25 @@ export class Barang {
     });
   }
 
+  /** Dipanggil di awal langkah balapan, sebelum ada yang memakai item, supaya kejadiannya tidak ikut terhapus. */
+  mulaiLangkah() {
+    this.kejadian.length = 0;
+    this.kejadian.push(...this.antre.splice(0));
+  }
   langkah() {
     const { b } = this;
-    this.kejadian.length = 0;
     if (b.waktu < 0) return;
     this.fase = Math.max(1, ...b.peserta.map((p) => b.lapKe(p)));
     for (const p of b.peserta) {
       if (!p.lokal || p.total !== null) continue;
-      this.ambil(p);
+      if (!p.pasif) this.ambil(p);
       if (p.undian > 0) {
         p.undian -= DT;
         if (p.undian <= 0 && p.undianItem) { p.slot.push(p.undianItem); this.catat(p, { jenis: "dapat", item: p.undianItem }); p.undianItem = null; p.sejakItem = 0; }
       }
       if (p.slot.length) p.sejakItem += DT;
       if (p.tudung > 0) p.tudung -= DT;
-      this.unsur(p);
+      if (!p.pasif) this.unsur(p);
     }
     this.gerak();
     this.pengaruh();
@@ -82,12 +103,13 @@ export class Barang {
   private ambil(p: Peserta) {
     const k = p.kart;
     if (p.slot.length + (p.undianItem ? 1 : 0) >= 2 || k.camar > 0) return;
-    for (const o of this.kotak) {
+    for (const [n, o] of this.kotak.entries()) {
       if (o.r !== k.di.r || this.b.waktu < o.lagi || Math.abs(o.s - k.di.s) > 1.6 || Math.abs(o.d - k.di.d) > 1.35 || k.y - o.y > 2.6) continue;
       o.lagi = this.b.waktu + E.kotakMuncul;
       p.undian = E.undian;
       p.undianItem = undiItem(p.posisi, this.rnd());
       this.catat(p, { jenis: "ambil" });
+      this.b.siar?.({ j: "ambil", siapa: p.id, n, w: bulat(this.b.waktu) });
       return;
     }
   }
@@ -100,10 +122,15 @@ export class Barang {
     const item = p.slot.shift()!;
     p.sejakItem = 0;
     const depan = this.yangDepan(p);
+    let ke: string | null = null;
+    let kirim: BendaKirim | null = null;
     const taruh = (jenis: Benda["jenis"], ds: number, o: Partial<Benda> = {}) => {
       const s = k.di.s + ds;
-      this.benda.push({ id: ++this.nomor, jenis, pemilik: p.id, target: null, r: k.di.r, s, d: k.di.d, vs: 0, vd: 0, pantul: 0, lahir: b.waktu, mati: b.waktu + 20, x: k.x, y: k.y, z: k.z, ...o });
-      this.letakkan(this.benda.at(-1)!);
+      this.benda.push({ id: (this.nomor += this.lompatNomor), jenis, pemilik: p.id, target: null, r: k.di.r, s, d: k.di.d, vs: 0, vd: 0, pantul: 0, lahir: b.waktu, mati: b.waktu + 20, x: k.x, y: k.y, z: k.z, ...o });
+      const baru = this.benda.at(-1)!;
+      this.letakkan(baru);
+      ke = baru.target;
+      kirim = [baru.id, baru.r, bulat(baru.s), bulat(baru.d), bulat(baru.vs), bulat(baru.vd), baru.pantul, bulat(baru.mati)];
     };
     switch (item) {
       case "esteh": beriBoost(k, E.esteh.kali, E.esteh.lama); break;
@@ -119,10 +146,73 @@ export class Barang {
       case "cilok": taruh("cilok", 2.4, { vs: E.cilok.laju, target: depan?.id ?? null, mati: b.waktu + E.cilok.umur }); break;
       case "boba": taruh("boba", -2.9, { mati: b.waktu + E.boba.umur }); break;
       case "kerupuk": taruh("kerupuk", -3.6, { mati: b.waktu + E.kerupuk.umur }); break;
-      case "awan": { const t = b.peserta.find((q) => q.posisi === (p.posisi === 1 ? 2 : 1) && q.total === null); if (t && this.boleh(t, "awan", p.id)) this.awan = { target: t.id, sisa: E.awan }; break; }
-      case "layangan": if (depan && this.jarak(p, depan) < E.layangan.jauh) this.tali.push({ dari: p.id, ke: depan.id, sisa: E.layangan.lama }); else beriBoost(k, 1.15, 1); break;
+      case "awan": { const t = b.peserta.find((q) => q.posisi === (p.posisi === 1 ? 2 : 1) && q.total === null); if (t) { ke = t.id; if (!t.lokal || this.boleh(t, "awan", p.id)) this.awan = { target: t.id, sisa: E.awan }; } break; }
+      case "layangan": if (depan && this.jarak(p, depan) < E.layangan.jauh) { ke = depan.id; this.tali.push({ dari: p.id, ke: depan.id, sisa: E.layangan.lama }); } else beriBoost(k, 1.15, 1); break;
     }
     this.catat(p, { jenis: "pakai", item });
+    b.siar?.({ j: "pakai", siapa: p.id, item, w: bulat(b.waktu), ke, b: kirim });
+    return true;
+  }
+
+  /** Kabar item dari perangkat lain. Kejadiannya lewat antrean, supaya tampil di langkah berikutnya. */
+  terima(e: PesanItem) {
+    const awal = this.kejadian.length;
+    this.terapkanKabar(e);
+    // Yang langsung kena saat kabarnya datang juga harus tampil, jadi ikut antrean.
+    this.antre.push(...this.kejadian.splice(awal));
+  }
+  private terapkanKabar(e: PesanItem) {
+    const p = this.cari(e.siapa);
+    if (!p) return;
+    const di = { siapa: p.id, x: p.kart.x, y: p.kart.y, z: p.kart.z };
+    switch (e.j) {
+      case "ambil": {
+        const o = this.kotak[e.n];
+        if (!o) return;
+        o.lagi = Math.max(o.lagi, e.w + E.kotakMuncul);
+        this.antre.push({ jenis: "ambil", siapa: p.id, x: o.x, y: o.y, z: o.z });
+        break;
+      }
+      case "pakai": {
+        this.antre.push({ jenis: "pakai", item: e.item, ...di });
+        if (e.item === "awan") { const t = this.cari(e.ke); if (t && (!t.lokal || (!t.pasif && this.boleh(t, "awan", p.id)))) this.awan = { target: t.id, sisa: E.awan }; }
+        if (e.item === "layangan" && this.cari(e.ke)) this.tali.push({ dari: p.id, ke: e.ke!, sisa: E.layangan.lama });
+        if (!e.b || (e.item !== "klepon" && e.item !== "cilok" && e.item !== "boba" && e.item !== "kerupuk")) return;
+        const [id, r, s, d, vs, vd, pantul, mati] = e.b;
+        if (!this.b.jalur.semua[r] || this.benda.some((x) => x.id === id)) return;
+        const o: Benda = { id, jenis: e.item, pemilik: p.id, target: e.ke, r, s, d, vs, vd, pantul, lahir: e.w, mati, x: 0, y: p.kart.y, z: 0 };
+        this.letakkan(o);
+        this.benda.push(o);
+        // Kabarnya butuh waktu di jalan, jadi bendanya dimajukan ke tempatnya yang sekarang.
+        const telat = o.vs === 0 ? 0 : Math.min(180, Math.round((this.b.waktu - e.w) / DT));
+        for (let i = 0; i < telat; i++) if (this.langkahBenda(o)) { this.benda.splice(this.benda.indexOf(o), 1); break; }
+        break;
+      }
+      case "kena":
+        this.antre.push({ jenis: e.tahan ? "tangkis" : "kena", oleh: e.oleh, dari: e.dari, ...di });
+        if (e.tahan && e.oleh === "awan" && this.awan?.target === p.id) this.awan = null;
+        break;
+      case "habis": {
+        const n = this.benda.findIndex((x) => x.id === e.id);
+        const o = this.benda[n];
+        if (!o) return;
+        this.benda.splice(n, 1);
+        if (o.jenis !== "boba") this.antre.push({ jenis: "pecah", oleh: o.jenis, siapa: p.id, x: o.x, y: o.y, z: o.z });
+        break;
+      }
+      case "ayam":
+        this.kabur.set(e.n, { ke: e.ke, saat: e.w });
+        this.antre.push({ jenis: "ayam", ...di });
+    }
+  }
+  /** Server bilang kotaknya sudah diambil orang lain. Benar kalau undiannya sempat dibatalkan. */
+  tolakAmbil(n: number, siapa: string, lagi: number): boolean {
+    const o = this.kotak[n];
+    if (o) o.lagi = lagi;
+    const p = this.cari(siapa);
+    if (!p?.undianItem) return false;
+    p.undianItem = null;
+    p.undian = 0;
     return true;
   }
 
@@ -146,6 +236,7 @@ export class Barang {
   private boleh(p: Peserta, oleh: Serangan, dari: string | null): boolean {
     const k = p.kart;
     if (k.kebal > 0 || k.camar > 0 || p.total !== null) return false;
+    this.b.siar?.({ j: "kena", siapa: p.id, oleh, dari, tahan: p.tudung > 0 });
     if (p.tudung > 0) { p.tudung = 0; k.kebal = 0.6; this.catat(p, { jenis: "tangkis", oleh, dari }); return false; }
     this.catat(p, { jenis: "kena", oleh, dari });
     p.kena++;
@@ -176,54 +267,64 @@ export class Barang {
   }
 
   private gerak() {
+    for (let n = this.benda.length - 1; n >= 0; n--) if (this.langkahBenda(this.benda[n]!)) this.benda.splice(n, 1);
+  }
+  /** Majukan satu benda 1/60 detik dan cek siapa yang kena. Benar kalau bendanya habis. */
+  private langkahBenda(o: Benda): boolean {
     const { b } = this;
     const j = b.jalur;
-    for (let n = this.benda.length - 1; n >= 0; n--) {
-      const o = this.benda[n]!;
-      let habis = b.waktu > o.mati;
-      if (o.jenis === "klepon") {
-        const q = o.vs >= 0 ? j.susur(o, o.vs * DT, new Set(o.r ? [o.r] : [])) : { ruas: j.semua[o.r]!, s: o.s + o.vs * DT };
-        o.r = q.ruas.nomor;
-        o.s = q.s;
-        o.d += o.vd * DT;
-        const batas = q.ruas.tembok[q.ruas.indeks(o.s)]! - 0.5;
-        if (Math.abs(o.d) > batas) {
-          o.d = Math.sign(o.d) * batas;
-          o.vd = -o.vd;
-          if (--o.pantul < 0) { habis = true; this.kejadian.push({ jenis: "pecah", oleh: "klepon", siapa: o.pemilik, x: o.x, y: o.y, z: o.z }); }
-        }
-        if (!q.ruas.tutup && (o.s <= 0.5 && o.vs < 0)) habis = true;
-        this.letakkan(o);
-      } else if (o.jenis === "cilok") {
-        const t = this.cari(o.target);
-        const rute = new Set(t && t.kart.di.r ? [t.kart.di.r] : []);
-        const q = j.susur(o, o.vs * DT, rute);
-        o.r = q.ruas.nomor;
-        o.s = q.s;
-        // Belokannya terbatas, jadi drift tajam di saat terakhir bisa menghindarinya.
-        const tuju = t && t.kart.di.r === o.r && Math.abs(t.kart.di.s - o.s) < 45 ? t.kart.di.d : q.ruas.garis[q.ruas.indeks(o.s)]!;
-        const maks = E.cilok.samping * DT;
-        o.d += Math.min(maks, Math.max(-maks, tuju - o.d));
-        if (t && t.kart.di.r === o.r) { const lewat = (((o.s - t.kart.di.s) % j.panjang) + j.panjang) % j.panjang; if (lewat > 3 && lewat < 30) { habis = true; this.kejadian.push({ jenis: "pecah", oleh: "cilok", siapa: o.pemilik, x: o.x, y: o.y, z: o.z }); } }
-        this.letakkan(o);
+    let habis = b.waktu > o.mati;
+    /** Yang memutuskan bendanya habis. Pasangan perlu diberi tahu, karena posisinya sedikit berbeda di layarnya. */
+    let olehSiapa: string | null = null;
+    if (o.jenis === "klepon") {
+      const q = o.vs >= 0 ? j.susur(o, o.vs * DT, new Set(o.r ? [o.r] : [])) : { ruas: j.semua[o.r]!, s: o.s + o.vs * DT };
+      o.r = q.ruas.nomor;
+      o.s = q.s;
+      o.d += o.vd * DT;
+      const batas = q.ruas.tembok[q.ruas.indeks(o.s)]! - 0.5;
+      if (Math.abs(o.d) > batas) {
+        o.d = Math.sign(o.d) * batas;
+        o.vd = -o.vd;
+        if (--o.pantul < 0) { habis = true; this.kejadian.push({ jenis: "pecah", oleh: "klepon", siapa: o.pemilik, x: o.x, y: o.y, z: o.z }); }
       }
-      if (!habis) for (const p of b.peserta) {
-        const k = p.kart;
-        if (!p.lokal || k.di.r !== o.r || (p.id === o.pemilik && b.waktu - o.lahir < (o.jenis === "klepon" ? 0.5 : 1.4))) continue;
-        const ds = Math.abs(k.di.s - o.s);
-        const dd = Math.abs(k.di.d - o.d);
-        const dekat = o.jenis === "kerupuk" ? ds < 1.1 && dd < E.kerupuk.lebar : o.jenis === "boba" ? ds < E.boba.jari && dd < E.boba.jari : ds < 1.7 && dd < (o.jenis === "cilok" ? 1.2 : 1.45);
-        if (!dekat || Math.abs(k.y - o.y) > 1.7) continue;
-        if (o.jenis === "boba") { if (k.licin <= 0 && !k.udara && this.boleh(p, "boba", o.pemilik)) { k.licin = E.boba.licin; perlambat(k, 0.82, 1); } continue; }
-        habis = true;
-        if (o.jenis === "kerupuk") {
-          if (this.boleh(p, "kerupuk", o.pemilik)) { k.vx *= 0.55; k.vz *= 0.55; perlambat(k, E.kerupuk.lambat, E.kerupuk.lama); }
-          this.kejadian.push({ jenis: "pecah", oleh: "kerupuk", siapa: p.id, x: o.x, y: o.y, z: o.z });
-        } else this.serang(p, o.jenis, o.pemilik);
-        break;
+      if (!q.ruas.tutup && (o.s <= 0.5 && o.vs < 0)) habis = true;
+      this.letakkan(o);
+    } else if (o.jenis === "cilok") {
+      const t = this.cari(o.target);
+      const rute = new Set(t && t.kart.di.r ? [t.kart.di.r] : []);
+      const q = j.susur(o, o.vs * DT, rute);
+      o.r = q.ruas.nomor;
+      o.s = q.s;
+      // Belokannya terbatas, jadi drift tajam di saat terakhir bisa menghindarinya.
+      const tuju = t && t.kart.di.r === o.r && Math.abs(t.kart.di.s - o.s) < 45 ? t.kart.di.d : q.ruas.garis[q.ruas.indeks(o.s)]!;
+      const maks = E.cilok.samping * DT;
+      o.d += Math.min(maks, Math.max(-maks, tuju - o.d));
+      if (t && t.kart.di.r === o.r) {
+        const lewat = (((o.s - t.kart.di.s) % j.panjang) + j.panjang) % j.panjang;
+        if (t.lokal) { if (lewat > 3 && lewat < 30) { habis = true; olehSiapa = t.id; this.kejadian.push({ jenis: "pecah", oleh: "cilok", siapa: o.pemilik, x: o.x, y: o.y, z: o.z }); } }
+        // Targetnya dihitung di HP lain: tempel saja di belakangnya sampai ada kabar kena atau lolos.
+        else if (lewat < 30) o.s = t.kart.di.s;
       }
-      if (habis) this.benda.splice(n, 1);
+      this.letakkan(o);
     }
+    if (!habis) for (const p of b.peserta) {
+      const k = p.kart;
+      if (!p.lokal || p.pasif || k.di.r !== o.r || (p.id === o.pemilik && b.waktu - o.lahir < (o.jenis === "klepon" ? 0.5 : 1.4))) continue;
+      const ds = Math.abs(k.di.s - o.s);
+      const dd = Math.abs(k.di.d - o.d);
+      const dekat = o.jenis === "kerupuk" ? ds < 1.1 && dd < E.kerupuk.lebar : o.jenis === "boba" ? ds < E.boba.jari && dd < E.boba.jari : ds < 1.7 && dd < (o.jenis === "cilok" ? 1.2 : 1.45);
+      if (!dekat || Math.abs(k.y - o.y) > 1.7) continue;
+      if (o.jenis === "boba") { if (k.licin <= 0 && !k.udara && this.boleh(p, "boba", o.pemilik)) { k.licin = E.boba.licin; perlambat(k, 0.82, 1); } continue; }
+      habis = true;
+      olehSiapa = p.id;
+      if (o.jenis === "kerupuk") {
+        if (this.boleh(p, "kerupuk", o.pemilik)) { k.vx *= 0.55; k.vz *= 0.55; perlambat(k, E.kerupuk.lambat, E.kerupuk.lama); }
+        this.kejadian.push({ jenis: "pecah", oleh: "kerupuk", siapa: p.id, x: o.x, y: o.y, z: o.z });
+      } else this.serang(p, o.jenis, o.pemilik);
+      break;
+    }
+    if (olehSiapa !== null) b.siar?.({ j: "habis", siapa: olehSiapa, id: o.id });
+    return habis;
   }
 
   private pengaruh() {
@@ -303,6 +404,7 @@ export class Barang {
       this.kabur.set(n, { ke: a.ke, saat: this.b.waktu });
       perlambat(k, 0.78, 0.7);
       this.catat(p, { jenis: "ayam" });
+      this.b.siar?.({ j: "ayam", siapa: p.id, n, ke: a.ke, w: bulat(this.b.waktu) });
     });
   }
 

@@ -1,6 +1,6 @@
 import { MESIN } from "../shared/machines";
 import type { Profile } from "../shared/look";
-import type { AlasanTolak, Gandengan, PemainPublik, Skor, SlotId } from "../shared/protocol";
+import type { AlasanTolak, Gandengan, PemainPublik, Sesi, Skor, SlotId } from "../shared/protocol";
 import type { Objek } from "../shared/world";
 import { audio } from "./audio";
 import type { NamaSuara } from "./audio/mix";
@@ -42,6 +42,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   const kendali = new Kendali();
   const net = new Net(o.room, idRahasia(), () => profil, (s, alasan) => {
     hud.setStatus(s);
+    if (s === "putus") mesin?.koneksi("putus");
     if (s === "berhenti") { bereskan(); o.onSelesai(alasan); }
   });
   const emote = (n: number) => { lobby.aku?.emote(n); bunyiEmote(n); net.kirim({ t: "emote", n }); };
@@ -79,14 +80,14 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     kendali.lepas();
     tutupPanel = bukaPanel(ruang, judul, isi, () => { kendali.aktif = mesin === null; tutupPanel = null; });
   }
-  function bukaMesin(id: string) {
+  function bukaMesin(id: string, sesi: Sesi | null = null) {
     const def = DAFTAR[id];
     if (!def || mesin) return;
     kendali.aktif = false;
     kendali.lepas();
     ruang.classList.add("diMesin");
     mesin = new Pengelola({
-      induk: ruang, net, def, tenang, kamu: () => kamu, profil: () => profil, dia: () => dia, ajak: () => salinTeks(ajakan()),
+      induk: ruang, net, def, tenang, sesi, kamu: () => kamu, profil: () => profil, dia: () => dia, ajak: () => salinTeks(ajakan()),
       onBaju: wardrobe,
       onMain: (v) => { lobby.tidur(v); audio.mintaMusik(v ? null : "musik.lobby"); },
       onTutup: () => { mesin = null; ruang.classList.remove("diMesin"); kendali.aktif = true; },
@@ -161,9 +162,11 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     hud.setPasangan(lawan && { nama: lawan.profile.name, online: lawan.online });
     perbaruiGandeng();
     const tadi = m.pemain[kamu]!.mesin;
-    if (mesin) { if (tadi === null) mesin.masuk(); else if (m.sesi) mesin.terima(m.sesi); }
-    // Refresh di waiting room kembali ke waiting room. Balik ke tengah balapan menyusul di Tahap E.
-    else if (tadi !== null) { if (m.sesi?.status === "playing" || m.sesi?.status === "countdown") net.kirim({ t: "mesin", id: null }); else bukaMesin(tadi); }
+    // Refresh kembali ke tempat yang sama: waiting room, atau langsung ke tengah balapan.
+    if (!mesin && tadi !== null) bukaMesin(tadi, m.sesi);
+    else if (tadi === null) mesin?.masuk();
+    if (tadi !== null && m.sesi) mesin?.terima(m.sesi);
+    mesin?.koneksi("sambung");
   });
   net.on("mesin", (m) => { if (m.slot !== kamu && dia) { dia.mesin = m.id; dia.solo = m.solo; mesin?.gambar(); } });
   net.on("skor", (m) => { skor = m.skor; lobby.aturSkor(skor.menang); });

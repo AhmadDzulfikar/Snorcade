@@ -1,4 +1,4 @@
-import { type AlasanTolak, type ClientMsg, type Gandengan, JARAK_GANDENG, JEDA_MULAI, LAMA_MINUM, MAX_PESAN, type PemainPublik, type Posisi, PROTOCOL_VERSION, type ServerMsg, type Sesi, type Skor, type SlotId, TUTUP } from "../shared/protocol";
+import { type AlasanTolak, AMBANG_LAMPU, type ClientMsg, type Gandengan, JARAK_GANDENG, JEDA_MULAI, LAMA_MINUM, MAX_PESAN, type PemainPublik, type Posisi, PROTOCOL_VERSION, type ServerMsg, type Sesi, type Skor, type SlotId, TUTUP } from "../shared/protocol";
 import type { Profile } from "../shared/look";
 import { MUNCUL } from "../shared/world";
 import { GAME } from "./games/daftar";
@@ -9,7 +9,7 @@ import { skemaClient } from "./skema";
 export interface Conn { send(data: string): void; close(kode: number, alasan: string): void }
 
 interface Slot { id: string; profile: Profile; pos: Posisi; conn: Conn | null; hilangSejak: number; kursi: SlotId | null; minumSampai: number; mesin: string | null; solo: boolean }
-interface Berjalan { sesi: Sesi; game: GameServer | null }
+interface Berjalan { sesi: Sesi; game: GameServer | null; /** Paling lama menunggu yang masih memuat. */ batasMuat: number }
 interface Info { slot: SlotId | null; terakhir: number; token: number; diisi: number; pelanggaran: number }
 
 export const BATAS = {
@@ -17,6 +17,7 @@ export const BATAS = {
   /** Tidak ada pesan sama sekali, anggap putus. */ basi: 15_000,
   /** Setelah ini tempatnya dikosongkan. */ kosongkan: 120_000,
   /** Ajakan gandeng yang tidak dijawab. */ ajakan: 12_000,
+  /** Start diundur paling lama segini untuk HP yang masih memuat. */ muat: 20_000,
   pesanPerDetik: 40, tumpukan: 80, pelanggaran: 60,
 };
 
@@ -108,10 +109,11 @@ export class RoomCore {
     this.aturGandengan(null, null);
     let b = this.sesi.get(id);
     if (!b) {
-      b = { sesi: { mesin: id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: 2, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null }, game: null };
+      b = { sesi: { mesin: id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: 2, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null }, game: null, batasMuat: 0 };
       this.sesi.set(id, b);
     }
     b.sesi.hadir[s] = true;
+    b.game?.masuk(s);
     this.keSemua({ t: "mesin", slot: s, id, solo: false });
     this.kirimSesi(b);
   }
@@ -141,9 +143,10 @@ export class RoomCore {
     // Dua koin masuk: mesinnya menyala.
     if (b.sesi.siap[0] && b.sesi.siap[1] && this.slots[0]?.conn && this.slots[1]?.conn) {
       const mulaiAt = this.now() + JEDA_MULAI;
+      b.batasMuat = mulaiAt + BATAS.muat;
       Object.assign(b.sesi, { status: "countdown", mulaiAt, seed: Math.floor(Math.random() * 2 ** 31) });
       b.game = GAME[b.sesi.mesin]!({
-        now: this.now, mulaiAt, opsi: b.sesi.opsi,
+        now: this.now, mulaiAt: () => b.sesi.mulaiAt, seed: b.sesi.seed, opsi: b.sesi.opsi,
         nama: (x) => this.slots[x]?.profile.name ?? "",
         kirim: (ke, tipe, isi, dari) => { const c = this.slots[ke]?.conn; if (c) this.kirim(c, { t: "game", dari, tipe, isi }); },
         lap: (x, ms) => { if (!this.skor.lapCepat || ms < this.skor.lapCepat.ms) this.skor.lapCepat = { nama: this.slots[x]?.profile.name ?? "", ms }; },
@@ -163,6 +166,11 @@ export class RoomCore {
   }
   private detakSesi(now: number) {
     for (const b of [...this.sesi.values()]) {
+      // Lampu start baru menyala kalau dua-duanya sudah selesai memuat.
+      if (b.sesi.status === "countdown" && now >= b.sesi.mulaiAt - AMBANG_LAMPU && now < b.sesi.mulaiAt && !b.game?.siap() && now < b.batasMuat) {
+        b.sesi.mulaiAt = now + AMBANG_LAMPU + 1000;
+        this.kirimSesi(b);
+      }
       if (b.sesi.status === "countdown" && now >= b.sesi.mulaiAt) { b.sesi.status = "playing"; this.kirimSesi(b); }
       b.game?.detak();
     }
@@ -181,7 +189,7 @@ export class RoomCore {
     for (const info of this.conns.values()) t = Math.min(t, info.terakhir + (info.slot === null ? BATAS.kenalan : BATAS.basi));
     for (const slot of this.slots) if (slot && !slot.conn) t = Math.min(t, slot.hilangSejak + BATAS.kosongkan);
     for (const { sesi, game } of this.sesi.values()) {
-      if (sesi.status === "countdown") t = Math.min(t, sesi.mulaiAt);
+      if (sesi.status === "countdown") { const lampu = sesi.mulaiAt - AMBANG_LAMPU; t = Math.min(t, lampu > this.now() ? lampu : sesi.mulaiAt); }
       t = Math.min(t, game?.berikutnya() ?? Infinity);
     }
     if (this.gandengan.ajakan !== null) t = Math.min(t, this.ajakanSejak + BATAS.ajakan);
@@ -237,7 +245,7 @@ export class RoomCore {
         return this.siap(s, slot, msg.v, msg.bawaan);
       case "opsi": {
         const b = this.sesi.get(slot.mesin ?? "");
-        if (b?.sesi.status !== "waiting") return;
+        if (b?.sesi.status !== "waiting" || (msg.awal && b.sesi.hadir[lawan(s)])) return;
         b.sesi.opsi = msg.n;
         // Pilihan bersama berubah, jadi pasangannya perlu setuju lagi.
         b.sesi.siap[lawan(s)] = false;

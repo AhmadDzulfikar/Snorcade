@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { BATAS, type Conn, RoomCore } from "../../server/core";
+import { botBerdua } from "../../shared/balap/bareng";
 import { lookAcak } from "../../shared/look";
 import { MAX_PESAN, PROTOCOL_VERSION, type ServerMsg, TUTUP } from "../../shared/protocol";
 
@@ -195,6 +196,8 @@ describe("alur mesin", () => {
     return [a, b] as const;
   };
   const LAP = [25_000, 25_000, 25_000];
+  /** Dua koin masuk, dan dua-duanya selesai memuat. */
+  const koin = (...p: Palsu[]) => { for (const x of p) x.kirim({ t: "siap", v: true, bawaan: 0 }); for (const x of p) x.kirim({ t: "game", tipe: "muat", isi: {} }); };
 
   it("satu koin tidak menyalakan mesin, dua koin menyalakan, dan koin bisa ditarik", () => {
     const [a, b] = mulai();
@@ -206,8 +209,30 @@ describe("alur mesin", () => {
     a.kirim({ t: "siap", v: true, bawaan: 2 });
     expect(akhir(a)).toMatchObject({ status: "countdown", bawaan: [2, 1] });
     expect(akhir(a)?.mulaiAt).toBe(akhir(b)?.mulaiAt);
-    detak(7000, a, b);
-    expect(akhir(a)?.status).toBe("playing");
+    // Lampu start menunggu yang masih memuat, dan dua layar tetap sepakat soal waktunya.
+    a.kirim({ t: "game", tipe: "muat", isi: {} });
+    detak(5000, a, b);
+    const diundur = akhir(a)!.mulaiAt;
+    expect(diundur).toBeGreaterThan(now + 2500);
+    expect(akhir(b)!.mulaiAt).toBe(diundur);
+    b.kirim({ t: "game", tipe: "muat", isi: {} });
+    detak(5000, a, b);
+    expect(akhir(a)).toMatchObject({ status: "playing", mulaiAt: diundur });
+  });
+  it("yang masuk belakangan ikut pilihan peta yang sudah ada, tidak menimpanya", () => {
+    const a = new Palsu().hello(ID[0]);
+    const b = new Palsu().hello(ID[1]);
+    a.kirim({ t: "mesin", id: "balap" });
+    a.kirim({ t: "opsi", n: 4, awal: true }); // sendirian: pilihan tersimpannya dipakai
+    expect(akhir(a)?.opsi).toBe(4);
+    b.kirim({ t: "mesin", id: "balap" });
+    a.kirim({ t: "opsi", n: 3 });
+    b.kirim({ t: "opsi", n: 2, awal: true });
+    expect(akhir(a)?.opsi).toBe(3);
+    expect(akhir(b)?.opsi).toBe(3);
+    // Setelah di dalam, dua-duanya tetap boleh mengganti.
+    b.kirim({ t: "opsi", n: 1 });
+    expect(akhir(a)?.opsi).toBe(1);
   });
   it("mesin yang belum jadi tidak bisa dibuka", () => {
     const a = new Palsu().hello(ID[0]).kirim({ t: "mesin", id: "foto" });
@@ -215,33 +240,74 @@ describe("alur mesin", () => {
   });
   it("finish lebih dulu mendapat 1 poin, lap tercepat tercatat, lalu bisa main lagi", () => {
     const [a, b] = mulai();
-    for (const p of [a, b]) p.kirim({ t: "siap", v: true, bawaan: 0 });
+    koin(a, b);
     detak(7000 + 75_100, a, b);
-    b.kirim({ t: "game", tipe: "finish", isi: { lap: LAP } });
+    b.kirim({ t: "game", tipe: "lap", isi: { id: "p1", lap: LAP } });
     detak(2000, a, b);
-    a.kirim({ t: "game", tipe: "finish", isi: { lap: [24_000, 26_000, 27_000] } });
-    expect(akhir(a)).toMatchObject({ status: "result", hasil: { urutan: [{ slot: 1, total: 75_000 }, { slot: 0, total: 77_000 }] } });
+    a.kirim({ t: "game", tipe: "lap", isi: { id: "p0", lap: [24_000, 26_000, 27_000] } });
+    expect(akhir(a)).toMatchObject({ status: "result", hasil: { urutan: [{ id: "p1", total: 75_000, perkiraan: false }, { id: "p0", total: 77_000 }, ...Array(4).fill({ perkiraan: true })] } });
     expect(a.dapat("skor").at(-1)?.skor).toEqual({ menang: [0, 1], main: 1, lapCepat: { nama: "Ayam", ms: 24_000 } });
     a.kirim({ t: "lagi" });
     expect(akhir(b)).toMatchObject({ status: "waiting", siap: [false, false] });
   });
   it("menolak waktu yang tidak masuk akal dan pesan game yang rusak", () => {
     const [a, b] = mulai();
-    for (const p of [a, b]) p.kirim({ t: "siap", v: true, bawaan: 0 });
+    koin(a, b);
     detak(7000 + 40_000, a, b);
-    for (const lap of [[1000, 1000, 1000], LAP, [25_000]]) a.kirim({ t: "game", tipe: "finish", isi: { lap } });
+    for (const lap of [[1000, 1000, 1000], LAP, [25_000, 1000]]) a.kirim({ t: "game", tipe: "lap", isi: { id: "p0", lap } });
+    a.kirim({ t: "game", tipe: "lap", isi: { id: "p1", lap: [25_000] } }); // mengaku sebagai pasangan
     a.kirim({ t: "game", tipe: "pos", isi: { x: "jauh" } });
-    expect(a.dapat("error")).toHaveLength(4);
+    a.kirim({ t: "game", tipe: "pos", isi: { w: 1, k: [1, 2, 3] } });
+    expect(a.dapat("error")).toHaveLength(6);
     expect(akhir(a)?.status).toBe("playing");
     expect(b.dapat("game")).toHaveLength(0);
   });
   it("yang belum finish punya 30 detik, dan yang pergi tidak menggantung balapan", () => {
     const [a, b] = mulai();
-    for (const p of [a, b]) p.kirim({ t: "siap", v: true, bawaan: 0 });
+    koin(a, b);
     detak(7000 + 75_100, a, b);
-    a.kirim({ t: "game", tipe: "finish", isi: { lap: LAP } });
+    a.kirim({ t: "game", tipe: "lap", isi: { id: "p0", lap: LAP } });
     detak(30_000, a, b);
-    expect(akhir(a)).toMatchObject({ status: "result", hasil: { urutan: [{ slot: 0 }, { slot: 1, total: null }] } });
+    const u = (akhir(a)!.hasil as { urutan: { id: string; total: number | null }[] }).urutan;
+    expect(akhir(a)!.status).toBe("result");
+    expect(u[0]!.id).toBe("p0");
+    expect(u.find((x) => x.id === "p1")!.total).toBeNull();
+  });
+  it("satu kotak bekal hanya untuk satu orang, dan cuma host yang boleh bicara soal bot", () => {
+    const [a, b] = mulai();
+    a.kirim({ t: "opsi", n: 2 }); // pulau, supaya ada kotaknya
+    koin(a, b);
+    const bot = botBerdua(akhir(a)!.seed, 2)[0]!.id;
+    detak(7000 + 10_000, a, b);
+    const game = (p: Palsu, tipe: string) => p.dapat("game").filter((m) => m.tipe === tipe);
+    const ambil = (p: Palsu, siapa: string, w: number) => p.kirim({ t: "game", tipe: "item", isi: { j: "ambil", siapa, n: 3, w } });
+    ambil(b, "p1", 9.9);
+    ambil(a, "p0", 9.8);
+    expect(game(a, "item")).toHaveLength(1);
+    expect(game(a, "ambilTolak")[0]!.isi).toMatchObject({ n: 3, siapa: "p0" });
+    expect(game(b, "item")).toHaveLength(0);
+    // Empat detik kemudian kotaknya muncul lagi.
+    detak(5000, a, b);
+    ambil(a, bot, 14.5);
+    expect(game(b, "item")).toHaveLength(1);
+    // Pemain kedua bukan host, jadi kabarnya soal bot diabaikan tanpa dihukum.
+    b.kirim({ t: "game", tipe: "item", isi: { j: "habis", siapa: bot, id: 4 } });
+    expect(game(a, "item")).toHaveLength(1);
+    expect(b.dapat("error")).toHaveLength(0);
+    // Mengaku sebagai pasangan tetap ditolak.
+    b.kirim({ t: "game", tipe: "item", isi: { j: "habis", siapa: "p0", id: 4 } });
+    expect(b.dapat("error")).toHaveLength(1);
+  });
+  it("keluar di tengah balapan lalu masuk lagi: balapannya masih jalan", () => {
+    const [a, b] = mulai();
+    koin(a, b);
+    detak(7000 + 20_000, a, b);
+    a.kirim({ t: "mesin", id: null });
+    expect(b.dapat("game").filter((m) => m.tipe === "host").at(-1)?.isi).toEqual({ slot: 1 });
+    a.kirim({ t: "mesin", id: "balap" });
+    expect(akhir(a)?.status).toBe("playing");
+    a.kirim({ t: "game", tipe: "minta", isi: {} });
+    expect(a.dapat("game").at(-1)).toMatchObject({ tipe: "keadaan", isi: { host: 1 } });
   });
   it("main sendiri tidak menunggu koin dan tidak mengubah skor", () => {
     const [a, b] = mulai();

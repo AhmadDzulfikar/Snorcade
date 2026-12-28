@@ -1,6 +1,6 @@
 import { Jalur, selisihSudut } from "./jalur";
 import { beriBoost, DT, type Kart, kartBaru, type Kejadian, laju, langkahKart, type Setir } from "./kart";
-import { Barang } from "./barang";
+import { Barang, type PesanItem } from "./barang";
 import type { Item } from "./itemTable";
 import type { DataLintasan } from "./lintasan";
 import { type Sifat, Supir, type Tetangga, type Tingkat } from "./supir";
@@ -11,6 +11,12 @@ export interface Peserta {
   manusia: boolean;
   /** Dihitung di perangkat ini. Kart pasangan datang dari jaringan. */
   lokal: boolean;
+  /** Kabarnya sedang hilang, jadi geraknya ditebak dengan supir biasa. Item dan finish-nya tidak diputuskan di sini. */
+  tebak: boolean;
+  /** Sedang menyusul jam server dengan autopilot: tidak mengambil kotak dan tidak bisa diserang. */
+  pasif: boolean;
+  /** Perkiraan jarak yang sudah ditempuh sejak posisi terakhir yang terlihat. */
+  lebih: number;
   sifat: Sifat | null;
   kart: Kart;
   supir: Supir;
@@ -52,6 +58,8 @@ export class Balapan {
   readonly barang: Barang | null;
   private static jalurJadi = new WeakMap<DataLintasan, Jalur>();
   private hitungan = 0;
+  /** Mode berdua: kabarkan kejadian item yang diputuskan di perangkat ini. */
+  siar: ((e: PesanItem) => void) | null = null;
 
   constructor(readonly data: DataLintasan, bahan: readonly BahanPeserta[], hitungMundur = 3, seed = 1) {
     // Bentuk lintasan mahal dihitung, jadi dipakai ulang antar balapan.
@@ -63,7 +71,7 @@ export class Balapan {
       // Grid dua kolom di belakang garis start, urutan pertama paling depan.
       const kart = kartBaru(this.jalur, this.jalur.panjang - 5 - i * 3.4, (i % 2 ? 1 : -1) * data.setengah * 0.45);
       return {
-        id: b.id, nama: b.nama, manusia: b.manusia, lokal: b.lokal, sifat: b.sifat ?? null, kart, supir: new Supir(b.sifat, b.tingkat, b.rnd, b.bentuk),
+        id: b.id, nama: b.nama, manusia: b.manusia, lokal: b.lokal, tebak: false, pasif: false, lebih: 0, sifat: b.sifat ?? null, kart, supir: new Supir(b.sifat, b.tingkat, b.rnd, b.bentuk),
         cek: 0, lapMulai: 0, lap: [], total: null, perkiraan: false, posisi: i + 1, driftKini: 0, driftTerlama: 0, menyalip: 0, terbalik: 0, gasSejak: null, sudahStart: false, kejadian: [], slot: [], undian: 0, undianItem: null, sejakItem: 0, tudung: 0, sambal: 0, kena: 0,
       };
     });
@@ -76,7 +84,7 @@ export class Balapan {
     if (p.cek === 0) return p.kart.di.maju > panjang / 2 ? p.kart.di.maju - panjang : 0;
     const dasar = (p.cek - 1) * this.ruas;
     const di = (((p.kart.di.maju - dasar) % panjang) + panjang) % panjang;
-    return dasar + (di < panjang / 2 ? Math.min(di, this.ruas) : 0);
+    return dasar + (di < panjang / 2 ? Math.min(di, this.ruas) : 0) + p.lebih;
   }
   /** Lap yang sedang dijalani, mulai dari 1. */
   lapKe(p: Peserta) { return Math.min(this.data.lap, Math.max(1, Math.floor((p.cek - 1) / this.data.cekpoin) + 1)); }
@@ -84,13 +92,14 @@ export class Balapan {
   /** Satu langkah 1/60 detik. `setir` untuk peserta manusia lokal, sisanya dikemudikan supirnya. */
   langkah(setir: ReadonlyMap<string, Setir>) {
     this.waktu += DT;
+    this.barang?.mulaiLangkah();
     const { jalur } = this;
     const pemain = this.peserta.filter((p) => p.manusia && p.total === null);
     const acuan = pemain.length ? Math.max(...pemain.map((p) => this.tempuh(p))) : null;
 
     for (const p of this.peserta) {
       p.kejadian.length = 0;
-      if (!p.lokal) continue;
+      if (!p.lokal && !p.tebak) continue;
       const k = p.kart;
       let i = p.total === null ? setir.get(p.id) : undefined;
       if (!i) {
@@ -210,7 +219,8 @@ export class Balapan {
 
   /** Checkpoint harus dilewati berurutan ke depan. Memotong atau mundur tidak menghasilkan apa-apa. */
   private cekpoin(p: Peserta) {
-    if (p.total !== null) return;
+    // Yang datang dari jaringan membawa hitungan checkpoint-nya sendiri.
+    if (p.total !== null || (!p.lokal && !p.tebak)) return;
     const { panjang } = this.jalur;
     const target = (p.cek % this.data.cekpoin) * this.ruas;
     const lewat = (((p.kart.di.maju - target) % panjang) + panjang) % panjang;

@@ -33,6 +33,8 @@ export interface DataCabang {
 export interface DataLintasan {
   id: "mini" | "pulau";
   nama: string;
+  /** Panjang satu lap dalam meter. Dicatat supaya server tidak perlu menghitung bentuknya, dan dicek oleh tes. */
+  panjang: number;
   setengah: number;
   tembok: number;
   lap: number;
@@ -63,6 +65,7 @@ const ASPAL: Bagian = { id: "arena", nama: "Arena", medan: "aspal", bahu: "rumpu
 export const MINI: DataLintasan = {
   id: "mini",
   nama: "Tempurung Mini",
+  panjang: 434.6,
   setengah: 4.5,
   tembok: 8,
   lap: 3,
@@ -98,6 +101,7 @@ export const MINI: DataLintasan = {
 export const PULAU: DataLintasan = {
   id: "pulau",
   nama: "Pulau Tempurung",
+  panjang: 1199.9,
   setengah: 6,
   tembok: 9,
   lap: 3,
@@ -169,8 +173,6 @@ export const PULAU: DataLintasan = {
 /** Urutan peta di waiting room. Nomor pilihannya: peta + 2 x tingkat bot. */
 export const PETA = [{ nama: "Pulau Tempurung", ket: "Loncat, cabang, item" }, { nama: "Tempurung Mini", ket: "Main cepat" }] as const;
 export const DATA_PETA = [PULAU, MINI] as const;
-/** Versi tanpa item dan rintangan. Dipakai mode berdua sampai itemnya bisa disinkronkan. */
-export const PETA_BERDUA: readonly DataLintasan[] = DATA_PETA.map((d) => ({ ...d, kotak: [], unsur: { geiser: [], kelapa: [], ayam: [], ombak: null } }));
 export const bacaOpsi = (n: number) => ({ peta: (n % 2) as 0 | 1, tingkat: (Math.floor(n / 2) % 3) as 0 | 1 | 2 });
 export const NAMA_TINGKAT = ["Santai", "Seru", "Ngebut"] as const;
 /** Delapan warna kart. Nomor dan benderanya ikut warna ini. */

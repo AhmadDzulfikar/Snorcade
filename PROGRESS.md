@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 28 Desember 2026.
+Terakhir diperbarui: 29 Desember 2026.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 ## Selesai
@@ -22,19 +22,51 @@ Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Ve
 - **Pulau Tempurung Tahap 4:** bagian Pantai versi final dan satu kart final (buggy pantai). Penilaiannya di `docs/visual/PENILAIAN.md`.
 - **Suara Tahap 1:** satu sistem audio dengan enam jalur, limiter, prioritas, ducking, dan batas 24 suara (14 di HP). Satu tombol speaker di semua layar (`M`, tahan untuk volume), dan halaman `/dev/suara`.
 - **Suara Tahap 2:** mesin dengan gigi, nitro tiga ukuran, urutan start, gacha, mendarat sesuai medan, finish, musik balapan, dan satu sistem notifikasi yang menyebut siapa dan pakai apa.
+- **Fase 3 Tahap E: Balapan berdua**, ditandai tag `main-berdua-v1`. Dua pemain dan 4 bot yang sama di dua layar, item sinkron, autopilot 20 detik, host pindah sendiri, dan refresh di tengah balapan kembali ke kart yang sama. Dikerjakan lebih dulu dari urutan semula karena mau dimainkan.
 
 ## Lanjut dari sini
 
-**Berhenti di titik TUNGGU SAYA `PROMPT-SUARA.md` Tahap 2.** Syafiq perlu mendengar dengan headphone dan speaker HP, lalu menjawab:
+**Menunggu Syafiq deploy dan main berdua.** Perintahnya `npx wrangler login` (sekali), lalu `npm run deploy`. Catat yang terasa aneh saat main berdua, itu yang dibereskan dulu.
+
+Setelah itu kembali ke suara. **Berhenti di titik TUNGGU SAYA `PROMPT-SUARA.md` Tahap 2.** Syafiq perlu mendengar dengan headphone dan speaker HP, lalu menjawab:
 
 1. Suara mana yang paling mengganggu?
 2. Suara mana yang kurang terasa?
 3. Mesinnya capek didengar setelah 3 lap?
 
 Sesudah itu: setel `client/audio/mix.ts`, lalu Tahap 3 (item, lingkungan, posisi, lap), 4 (suara NPC dan pemain), 5 (emote, lobby, UI), 6 (penyetelan akhir).
-Empat pertanyaan Pulau Tempurung Tahap 4 (kecepatan, loncatan, item, gaya gambar) juga belum dijawab. Sesudahnya Tahap 5 sampai 7 pulau, lalu Tahap E (berdua).
+Empat pertanyaan Pulau Tempurung Tahap 4 (kecepatan, loncatan, item, gaya gambar) juga belum dijawab. Sesudahnya Tahap 5 sampai 7 pulau.
 
-Yang sengaja belum ada: jurus pembalap, perubahan pulau tiap lap, item saat berdua, layar loading, serta kart Bemo dan Bak Mandi. Suara jurus dan dua kart itu menyusul bersama fiturnya.
+Yang sengaja belum ada: jurus pembalap, perubahan pulau tiap lap, Boost Gandengan, podium 3D, layar loading, serta kart Bemo dan Bak Mandi. Suara jurus dan dua kart itu menyusul bersama fiturnya.
+
+## Balapan berdua: cara kerjanya
+
+Logikanya di `shared/balap/bareng.ts`, dipakai game, `npm run bot`, dan tes. Wasitnya di `server/games/balap.ts`.
+
+- Tiap HP menghitung kart-nya sendiri. Satu HP (host) juga menghitung bot, dan semuanya dikirim dalam satu pesan, 15 kali per detik.
+- Kart dari jaringan ditampilkan 0,1 sampai 0,6 detik di belakang. Jedanya menyesuaikan koneksi.
+- Kabar hilang lebih dari 0,25 detik: geraknya ditebak dengan supir biasa, lalu diluruskan pelan saat kabarnya datang.
+- Host diam 1,5 detik: server menunjuk HP satunya.
+- Kena atau tidak ditentukan HP korban. Kotak bekal yang direbut diputuskan server.
+- Lampu start menunggu dua-duanya selesai memuat, paling lama 20 detik.
+- Pemain pertama finish, yang satunya punya 30 detik.
+
+| Dites | Hasil |
+|---|---|
+| Dua browser, delay 150 ms, Pulau Tempurung sampai finish | hasil sama di dua layar. Posisi bot beda 0,36 m (tengah), 0,47 m (95%). Loncatan gambar terbesar 4 cm |
+| Dua browser, host refresh, lalu pasangan putus 5 detik | kembali ke kart yang sama, dua-duanya finish |
+| 30 balapan simulasi dengan putus, layar beku, refresh, dan delay acak | semua selesai, hasil selalu sama |
+| WebKit iPhone lawan Chromium Android | tetap sinkron walau WebKit cuma 12 fps (tanpa GPU) |
+
+Bug lama yang ketemu selama Tahap E dan sudah dibereskan:
+
+- Bunyi Es Teh dan Sambal milik sendiri dari Suara Tahap 2 tidak pernah berbunyi, karena kejadiannya terhapus sebelum dibaca. Sekarang berbunyi, jadi perlu ikut dinilai saat mendengarkan.
+- Pilihan peta bisa tertimpa pilihan lama pasangan yang baru masuk mesin. Sekarang yang masuk belakangan ikut pilihan yang ada.
+- Refresh saat main sendiri membuat koin balapan berdua tidak diterima server.
+
+Tes yang belum stabil: "dua browser bergerak halus" (lobby) gagal sekitar 3 dari 4 kali saat CPU laptop 100% oleh OneDrive. Versi sebelum Tahap E juga gagal dengan angka yang sama di kondisi itu, jadi bukan akibat perubahan ini. Batas tesnya tidak dilonggarkan.
+
+`npm run cek:deploy` menjalankan Worker hasil build dengan alamat production: SQLite, Origin, halaman `/dev`, dan alat debug. Ikut jalan otomatis di `npm run deploy`.
 
 ## Suara: yang final dan yang sementara
 
@@ -77,7 +109,7 @@ Batas draw call dan segitiga **belum tercapai**. Ini dikerjakan di Tahap 7, dan 
 
 - **Dengarkan balapan 3 lap** dengan headphone, lalu dengan speaker HP. Jawab tiga pertanyaan di atas
 - **Main 3 lap di Pulau Tempurung**, lalu jawab empat pertanyaan
-- `npx wrangler login`, lalu `npm run deploy`. Belum pernah di-deploy
+- `npx wrangler login`, lalu `npm run deploy`. Belum pernah di-deploy, jadi delay sungguhan ke server Cloudflare belum pernah diukur
 - Repo GitHub `AhmadDzulfikar/Snorcade` public. Ubah ke private kalau tidak mau spec dan screenshot terlihat orang
 - Sangat disarankan: pindahkan project keluar dari OneDrive. Proses sinkronisasinya terlihat memakan CPU besar selama pengerjaan, dan membuat laptop lambat
 
@@ -85,7 +117,8 @@ Batas draw call dan segitiga **belum tercapai**. Ini dikerjakan di Tahap 7, dan 
 
 - Semuanya. Baru dicoba di Chromium dan WebKit di Windows.
 - Yang paling perlu dicek nanti: suara di iPhone, termasuk tombol silent, setelah telepon masuk, dan pilihan "Tetap bunyi walau mode silent". Di WebKit baru dites sampai waiting room, belum di dalam balapan. Juga joystick di Safari, dan fps di HP.
-- Balapan di HP: setir geser, tombol Drift, dan putar layar baru dites lewat emulasi sentuhan Chromium. Satu balapan penuh belum pernah dijalankan di WebKit, karena WebKit di Windows tidak punya GPU.
+- Balapan di HP: setir geser, tombol Drift, dan putar layar baru dites lewat emulasi sentuhan Chromium. Di WebKit baru dijalankan 20 detik balapan berdua, karena WebKit di Windows tidak punya GPU dan tidak punya audio.
+- Balapan berdua lewat internet. Delay, jitter, dan putusnya baru buatan.
 - 61 fps itu hasil di laptop ini, termasuk untuk ukuran layar HP. Bukan bukti fps di HP asli.
 
 ## Keputusan yang diambil sendiri
@@ -119,5 +152,9 @@ Batas draw call dan segitiga **belum tercapai**. Ini dikerjakan di Tahap 7, dan 
 - **Jalan utama menang di persimpangan**: kart baru pindah ke cabang setelah keluar dari badan jalan utama.
 - **Persentase kemenangan pemimpin dites dengan 60 balapan**, bukan 30, karena 30 sampel hasilnya naik turun terlalu jauh.
 - **Kemampuan bot berubah sedikit tiap lap di pulau**, supaya urutan bisa berganti.
-- **Mode berdua di pulau sementara tanpa item**, sampai itemnya bisa disinkronkan.
+- **Tahap E didahulukan** sebelum Tahap 5 sampai 7 pulau, atas permintaan Syafiq supaya bisa main berdua.
+- **Berdua memakai 4 dari 5 bot**, dipilih acak dari seed. Yang satu absen bergantian.
+- **Saat menyusul setelah putus, kart tidak mengambil kotak dan tidak bisa diserang**, supaya tidak kembali dalam keadaan pusing.
+- **Pemain yang tidak finish tertulis "Belum finish"**, sedangkan bot diberi waktu perkiraan.
+- **Yang keluar di tengah balapan bisa masuk lagi** lewat mesinnya, selama balapannya masih jalan.
 - **Cilok bisa dihindari** dengan drift sekitar 1 detik sebelum kena.

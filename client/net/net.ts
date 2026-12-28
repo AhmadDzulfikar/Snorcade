@@ -42,6 +42,9 @@ export class Net {
     return () => set.delete(fn as (m: never) => void);
   }
 
+  /** Kiriman masih menumpuk di HP ini, jadi posisi yang cepat basi lebih baik dilewati. */
+  sesak() { return (this.ws?.bufferedAmount ?? 0) > 8_000; }
+
   kirim(msg: ClientMsg) {
     const ws = this.ws;
     if (ws?.readyState !== WebSocket.OPEN || (this.status !== "tersambung" && msg.t !== "hello")) return;
@@ -91,8 +94,8 @@ export class Net {
     const msg = JSON.parse(data) as ServerMsg;
     if (msg.t === "halo") {
       this.percobaan = 0;
-      this.offset = msg.now - Date.now();
-      this.sampel = [];
+      // Selisih jam tidak berubah karena sambung ulang. Taksiran kasar hanya dipakai pertama kali.
+      if (this.sampel.length === 0) this.offset = msg.now - Date.now();
       this.ubah("tersambung");
       for (let i = 0; i < 4; i++) setTimeout(() => this.pingSekarang(), i * 250);
     } else if (msg.t === "pong") {
