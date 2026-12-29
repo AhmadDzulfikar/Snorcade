@@ -28,14 +28,16 @@ export const acakUrut = <T>(d: readonly T[], r: Acak) => { const a = [...d]; for
 /** Kata menjadi ubin-ubinnya. "Qu" selalu satu ubin. */
 export const uraikan = (k: string): string[] => k.match(/qu|./g) ?? [];
 const hitung = (h: readonly string[]) => { const m = new Map<string, number>(); for (const x of h) m.set(x, (m.get(x) ?? 0) + 1); return m; };
-const kurang = (kata: string, punya: Map<string, number>) => { const m = hitung([...kata]); const k: string[] = []; for (const [h, n] of m) for (let i = punya.get(h) ?? 0; i < n; i++) k.push(h); return k; };
+/** Isi huruf tiap kata tanaman, dihitung sekali saja karena dipakai di setiap papan. */
+const TANAMAN = ENAM.map((k) => [...hitung([...k])]);
+const kurang = (isi: readonly (readonly [string, number])[], punya: Map<string, number>) => { const k: string[] = []; for (const [h, n] of isi) for (let i = punya.get(h) ?? 0; i < n; i++) k.push(h); return k; };
 
 /** Papan memenuhi aturan: cukup vokal, tidak ada huruf yang menumpuk, dan ada kata umum 6 huruf yang bisa dibuat. */
 export function papanSah(huruf: readonly string[]): boolean {
   const m = hitung(huruf);
   if (huruf.filter((h) => VOKAL.includes(h)).length < VOKAL_MIN) return false;
   for (const [h, n] of m) if (h !== "?" && n > batasHuruf(h)) return false;
-  return ENAM.some((k) => kurang(k, m).length <= (m.get("?") ?? 0));
+  return TANAMAN.some((k) => kurang(k, m).length <= (m.get("?") ?? 0));
 }
 
 /**
@@ -46,7 +48,7 @@ export function isiHuruf(sisa: readonly string[], n: number, r: Acak): string[] 
   const punya = hitung(sisa);
   const boleh = (tambah: readonly string[]) => { const m = hitung([...sisa, ...tambah]); return tambah.every((h) => m.get(h)! <= batasHuruf(h)); };
   const vokal = sisa.filter((h) => VOKAL.includes(h)).length;
-  const calon = ENAM.map((k) => kurang(k, punya)).filter((k) => k.length <= n && vokal + k.filter((h) => VOKAL.includes(h)).length + (n - k.length) >= VOKAL_MIN && boleh(k));
+  const calon = TANAMAN.map((k) => kurang(k, punya)).filter((k) => k.length <= n && vokal + k.filter((h) => VOKAL.includes(h)).length + (n - k.length) >= VOKAL_MIN && boleh(k));
   if (!calon.length) return null;
   for (let coba = 0; coba < 60; coba++) {
     const isi = [...pilih(calon, r)];

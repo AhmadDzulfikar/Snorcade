@@ -4,6 +4,52 @@ Terakhir diperbarui: 29 Desember 2026.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 
+## Adu Kata (branch `lobby-adu-kata`)
+
+Spesifikasinya `PROMPT-ADU-KATA.md`, laporannya `LAPORAN-ADU-KATA.md`, penjelasannya `docs/adu-kata-dialog.md`. Tag `sebelum-adu-kata` adalah keadaan sebelum mulai. Semua tahap selesai.
+
+| Bagian | Tempatnya |
+|---|---|
+| Aturan, papan, solver, arti, semua angka | `shared/adu-kata/`, dipakai server, layar, bot, dan tes |
+| Data | `content/arti-tambahan.csv`, `content/kata-terlarang.txt`, `content/kata-hidup.ts`, digabung `npm run kata:build` ke `public/kata/v1/` |
+| Server | `server/games/kata.ts` |
+| Layar | `client/games/kata/`, gambarnya di `seni/`, suaranya di `client/audio/resep/kata.ts` |
+| Ruang tunggu | `client/games/kata/tunggu.ts`, menumpang ruang tunggu bersama dari lobby baru |
+
+Yang diputuskan sendiri:
+
+- **Papan ditanami satu kata umum 6 huruf**, bukan diacak lalu diperiksa. Jadi server bisa membuat papan adil tanpa kamus.
+- **Es melawan bot, atau saat "Tanpa waktu", mengurangi serangan berikutnya 20%**, karena bot tidak peduli waktu.
+- **Mode, lawan, tingkat, dan "Tanpa waktu" digabung jadi satu nomor**, supaya lewat jalur pilihan ruang tunggu yang sudah ada.
+- **Kata bos di mode berdua dihitung laptop pemain**, bukan server. Dua laptop menghitung kata yang sama, server memakai yang pertama sampai.
+- **Berdua lawan bos: darah tim 150, bos 260, serangan bos x1,5.** Darah 130 di tabel terlalu cepat habis kalau dikeroyok.
+- **Pelangi yang dipakai untuk Q langsung menjadi Qu.**
+- **Jeda karena terputus paling lama 30 detik per orang per pertarungan**, bukan per kejadian.
+- **Tapi bangun dengan serangan x3,4 dan Joni menyeruduk x1,25**, hasil penyetelan simulasi.
+- **Arti yang kasar atau menyesatkan di kamus asli dikosongkan**, dan katanya tetap sah.
+- **Buku Kata dan progres Petualangan disimpan di browser masing-masing.** Tidak ikut pindah laptop.
+
+### Hasil tes wajib (bagian 13)
+
+| No | Dites | Hasil |
+|---|---|---|
+| 1 | 1.000 papan acak | Lolos, diperiksa solver yang terpisah dari pembuat papannya |
+| 2, 3 | HEAVY, RUNNING, kata tanpa arti, 300 kata teratas | Lolos |
+| 4, 5 | 501 pertarungan, bos, dan keadilan kursi | Lolos. 7 sampai 10 ronde, bos rata-rata di bawah 13 |
+| 6 | Kata lawan tidak ada di pesan jaringan | Lolos, di server dan di dua browser |
+| 7 | Putus dan refresh di tengah ronde | Lolos |
+| 8 | Mengetik cepat, termasuk M, C, dan G | Lolos |
+| 9 | Muat di 1366x625, 1440x780, 1920x910 | Lolos di Chromium dan WebKit. Safari asli belum |
+| 10 | Kata hinaan | Lolos untuk daftar di `content/kata-terlarang.txt` |
+| 11 | Buka tutup 20 kali | Lolos. 17,1 ke 17,5 MB |
+| 12 | Tes balapan, photobooth, lobby | Lolos: laptop, layar Android, dan WebKit iPhone |
+| 13 | Ubin dalam hitam putih | Dilihat sendiri, `docs/visual/adu-kata/ubin-hitam-putih.jpg` |
+| 14 | Arti tidak tertutup efek, tinggi papan tetap | Lolos |
+
+`npm run bot` sudah memainkan mode pasangan dan bos sampai selesai.
+
+Angka dari simulasi, pemain dengan kosakata menengah: Santai 87%, Seru 63%, Jago 33%. Petualangan: Bebi 99%, Tapi 72%, Cici 57%, Joni 53%, Oyen 55%, Uhu 34%. Berdua lawan bos 53%. Selisih menang kursi pertama dan kedua 1,3% dari 4.800 pertarungan.
+
 ## Lobby baru (branch `lobby-adu-kata`, tag `lobby-baru`)
 
 Spesifikasinya `PROMPT-RAPIIN-LOBBY.md`, laporannya `LAPORAN-LOBBY.md`. Semua tahap selesai.
@@ -14,6 +60,8 @@ Spesifikasinya `PROMPT-RAPIIN-LOBBY.md`, laporannya `LAPORAN-LOBBY.md`. Semua ta
 - Foto dinding di `client/dinding.ts` (IndexedDB `kd-dinding`). Disimpan sebagai data mentah, karena Safari privat menolak Blob.
 - `/ada?room=KODE` di server menjawab apakah room itu ada dan masih muat. Hanya untuk halaman sendiri.
 - Gambar lobby lama (`dinding`, `karpet`, `dindingFoto` di `perabot.ts`) dibiarkan, karena dipakai latar "Lobby" di photobooth.
+
+Tes di commit bertag `lobby-baru`: 47 tes browser di Chromium laptop dan layar Android lolos. Tiga tes gagal waktu semuanya berjalan bersamaan (warna kart di bawah satu detik, petir gestur, dan gandeng di WebKit), dan ketiganya lolos waktu diulang sendirian.
 
 Yang diputuskan sendiri: tulisan "Belum masukin koin" ada di bawah tiap podium, jadi tidak ada baris status lagi. Rekor per peta disimpan di browser mulai sekarang.
 
