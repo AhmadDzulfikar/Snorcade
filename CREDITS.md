@@ -32,6 +32,13 @@ Semua foto di bawah ini berlisensi [CC0 1.0](https://creativecommons.org/publicd
 | File | Foto asli | Lisensi |
 |---|---|---|
 | `pustaka.jpg` | [Abbotsford House Study Room](https://commons.wikimedia.org/wiki/File:Abbotsford_House_Study_Room.jpg), Wikimedia Commons | CC0 1.0 |
+| `kafe.jpg` | [Mawson Cafe, Meadows](https://commons.wikimedia.org/wiki/File:Mawson_Cafe,_Meadows_20250128-104348.jpg), Wikimedia Commons | CC0 1.0 |
+| `stasiun.jpg` | [廃止後の山部駅駅舎 (bangunan bekas Stasiun Yamabe)](https://commons.wikimedia.org/wiki/File:%E5%BB%83%E6%AD%A2%E5%BE%8C%E3%81%AE%E5%B1%B1%E9%83%A8%E9%A7%85%E8%88%8E.jpg), Wikimedia Commons | CC0 1.0 |
+| `taman.jpg` | [Harburg, park, young trees on lawn](https://commons.wikimedia.org/wiki/File:Harburg,_park,_young_trees_on_lawn.jpg), Wikimedia Commons | CC0 1.0 |
+| `atap.jpg` | [Toronto skyline, at night](https://commons.wikimedia.org/wiki/File:Toronto_skyline,_at_night,_2023_05_30_(52939252504).jpg), Wikimedia Commons | CC0 1.0 |
+| `tirai.jpg` | Dirender sendiri dari rumus, bukan foto | Milik project |
+
+Semuanya dipotong ke 16:9 dan diperkecil ke 2560 x 1440. File `-kecil.jpg` adalah versi kecilnya untuk rak.
 
 ### Contoh kamera untuk tes (`tests/bahan/`), tidak ikut ter-deploy
 

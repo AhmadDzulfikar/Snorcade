@@ -77,3 +77,17 @@ Penjelasan singkat tiap tahap, buat dibaca pagi-pagi.
 🧑🏻‍🚀 Syafiq: Pas dijepret petirnya ikut?
 
 🧛🏻‍♂ Gw: Ikut. Daftar efek dan jamnya disimpan bareng foto, lalu dilukis ulang di ukuran cetak. Jadi garisnya tetap tajam, bukan hasil memperbesar layar.
+
+## Tahap 5: sisa frame dan latar
+
+🧑🏻‍🚀 Syafiq: 16 frame, kok tidak terasa cuma ganti warna?
+
+🧛🏻‍♂ Gw: Karena yang dibedakan siluetnya dulu. Tiket punya tepi bergerigi, roll film berlubang sungguhan, lidah ujungnya membulat, amplop punya tutup, album ada piringan hitamnya. PNG-nya tembus pandang di luar bentuk itu.
+
+🧑🏻‍🚀 Syafiq: Latar gambarnya ringan?
+
+🧛🏻‍♂ Gw: Ringan. Itu bukan file gambar, tapi resep: "gambar bukit di sini, warna ini". Browser yang melukis di 2560 piksel. Tiap latar terdiri dari tiga lapis, dan lapis depannya lewat di depan badan kalian, jadi kelihatan ada di dalam tempatnya.
+
+🧑🏻‍🚀 Syafiq: Foto aslinya boleh dipakai?
+
+🧛🏻‍♂ Gw: Boleh, lisensinya CC0, artinya dilepas bebas oleh pemotretnya. Sumbernya aku catat satu-satu di `CREDITS.md`. Beberapa foto bagus aku buang karena ada orang lewat.
