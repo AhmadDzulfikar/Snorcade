@@ -16,7 +16,7 @@ import { type Otak, pinjamOtak } from "./data";
 import { Gerak } from "./gerak";
 import { type Pendengar, type Pengendali, lawanBot, lewatServer } from "./pengendali";
 import { Petarung } from "./petarung";
-import { gembok, ikonEfek, ikonUbin, JIMAT_GAMBAR, latar, type Tema } from "./seni/latar";
+import { gembok, hiasMeja, ikonEfek, ikonUbin, JIMAT_GAMBAR, latar, type Tema } from "./seni/latar";
 import { NAMA_LAWAN } from "./seni/lawan";
 import { mainkanSerangan, tingkatSerangan } from "./serangan";
 import { buku, petualangan } from "./simpanan";
@@ -76,7 +76,7 @@ export function mount(ctx: GameContext): GameInstance {
   const bukuEl = h("button", { class: "tombol kecil", onclick: (e) => { (e.currentTarget as HTMLElement).blur(); bukaBuku(); } }, "Buku Kata");
   const laci = h("div", { class: "laci laciKata", hidden: true }, ...EMOTE.map((nama, n) => h("button", { class: "emote", "aria-label": nama, onclick: () => { laci.hidden = true; tampilEmote(balonKita, n); kendali?.emote(n); } }, n < 4 ? h("img", { src: dataUrl(ikonEmote(n)), alt: "" }) : nama)));
   const emoteEl = h("div", { class: "tempatEmote" }, laci, h("button", { class: "tombol kecil", onclick: (e) => { (e.currentTarget as HTMLElement).blur(); audio.emit("ui.tekan"); laci.hidden = !laci.hidden; } }, "Emote"));
-  const meja = h("div", { class: "mejaKata" }, h("div", { class: "sisiMeja" }, jimatEl, bukuEl, emoteEl), nampan, h("div", { class: "sisiMeja kananMeja" }, serangEl, hapusEl, kocokEl));
+  const meja = h("div", { class: "mejaKata" }, ...[false, true].map((x) => h("img", { class: `hiasMeja ${x ? "sisiKa" : "sisiKi"}`, src: dataUrl(hiasMeja(x)), alt: "" })), h("div", { class: "sisiMeja" }, jimatEl, bukuEl, emoteEl), nampan, h("div", { class: "sisiMeja kananMeja" }, serangEl, hapusEl, kocokEl));
   const pita = h("div", { class: "pitaJeda", hidden: true, role: "status" });
   const akar = h("div", { class: `aduKata tema-${tema} mode-${mode}` }, arena, meja, pita, jam);
   ctx.container.append(akar);
