@@ -43,7 +43,7 @@ export function layarKamera(o: { p: Panggung; nama: [string, string]; satuKamera
     const x = o.progres();
     bar.hidden = x.siap;
     bar.classList.toggle("gagal", x.gagal);
-    if (x.gagal) { teksBar.replaceChildren("Studionya gagal diunduh. ", h("button", { class: "tautan", onclick: () => { klik(); o.ulangUnduh(); } }, "Coba lagi")); return; }
+    if (x.gagal) { teksBar.replaceChildren(typeof OffscreenCanvas === "undefined" ? "Browser ini perlu di-update supaya bisa memotong latar. Fotonya tetap jadi, dengan latar asli kamera. " : "Studionya gagal disiapkan. Bisa lanjut dengan latar asli kamera, atau ", h("button", { class: "tautan", onclick: () => { klik(); o.ulangUnduh(); } }, "coba lagi")); return; }
     const penuh = x.sudah >= x.total;
     teksBar.textContent = penuh ? "Sebentar, studionya lagi dirapikan..." : `Menyiapkan studio, ${satuDua(x.sudah)} dari ${satuDua(x.total)} MB`;
     isiBar.style.width = `${(x.sudah / x.total) * 100}%`;
@@ -97,7 +97,7 @@ export function layarKamera(o: { p: Panggung; nama: [string, string]; satuKamera
     lampu.forEach((l, i) => l.classList.toggle("nyala", i < nyala));
     lanjut.disabled = !hidup;
     const siap = o.progres().siap;
-    saran.textContent = !hidup ? "" : !siap ? "Muka dan cahaya dicek setelah studionya siap." : wajah && !terang ? "Agak gelap. Coba hadap jendela atau nyalain lampu di depan muka" : saranMuka(m, o.nama, o.satuKamera) ?? "Cakep! Tinggal lanjut.";
+    saran.textContent = !hidup ? "" : !siap ? (o.progres().gagal ? "" : "Muka dan cahaya dicek setelah studionya siap.") : wajah && !terang ? "Agak gelap. Coba hadap jendela atau nyalain lampu di depan muka" : saranMuka(m, o.nama, o.satuKamera) ?? "Cakep! Tinggal lanjut.";
     if (o.satuKamera && hidup && m.length === 2 && !o.nama[1].trim() && !ditawar) {
       ditawar = true;
       const i = h("input", { class: "isian", placeholder: "Nama dia", maxlength: 28, "aria-label": "Nama pasangan" });

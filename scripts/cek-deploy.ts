@@ -50,7 +50,16 @@ try {
   }
   const buka = async (p: string) => (await mf.dispatchFetch(`https://koin-dua.contoh.workers.dev${p}`, { redirect: "manual" })).status;
   cek("Halaman depan terbuka", (await buka("/")) === 200 && (await buka("/?room=ABCDEFGH23")) === 200);
-  for (const p of ["/dev/kart/", "/dev/suara/", "/dev/kart/index.html", "/client/dev/kart.ts", "/PROMPT-SUARA.md"]) { const s = await buka(p); cek(`${p} tidak ada`, s === 404, `status ${s}`); }
+  for (const p of ["/dev/kart/", "/dev/suara/", "/dev/foto/", "/dev/kart/index.html", "/client/dev/kart.ts", "/PROMPT-SUARA.md"]) { const s = await buka(p); cek(`${p} tidak ada`, s === 404, `status ${s}`); }
+  // Photobooth: file AI-nya ada di project sendiri, WASM-nya boleh jalan, dan relay TURN mati selama rahasianya kosong.
+  const A = "https://koin-dua.contoh.workers.dev";
+  for (const f of ["vision_wasm_module_internal.wasm", "selfie_multiclass_256x256.tflite", "gesture_recognizer.task"]) cek(`File AI ${f} ada`, (await buka(`/foto/m1/${f}`)) === 200);
+  const kepala = readFileSync(join(KLIEN, "_headers"), "utf8");
+  cek("Kamera, mic, dan WASM diizinkan, dan tidak ada server luar", /camera=\(self\), microphone=\(self\)/.test(kepala) && /script-src 'self' 'wasm-unsafe-eval'/.test(kepala) && /connect-src 'self';/.test(kepala));
+  const turn = (h: Record<string, string>) => mf.dispatchFetch(`${A}/turn?room=ABCDEFGH23`, { headers: h });
+  const kosong = await turn({ "Sec-Fetch-Site": "same-origin" });
+  cek("TURN mati secara default", kosong.status === 200 && JSON.stringify(await kosong.json()) === '{"iceServers":[]}');
+  cek("TURN tidak bisa diminta situs lain", (await turn({ "Sec-Fetch-Site": "cross-site" })).status === 403 && (await turn({})).status === 403);
 } finally { await mf.dispose(); }
 if (gagal) { console.error(`\n${gagal} pemeriksaan gagal. Jangan deploy dulu.`); process.exit(1); }
 console.log("\nSiap di-deploy.");

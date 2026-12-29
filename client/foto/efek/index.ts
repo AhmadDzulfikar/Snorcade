@@ -200,7 +200,7 @@ export class EfekFoto {
     this.amat.pelacak.cermin = p.orang.mirror;
     this.kecil.getContext("2d", { willReadFrequently: true })!.drawImage(bm, 0, 0, 96, 54);
     if (p.muka !== this.mukaTadi && !(this.perluWajah && p.otak.efekSiap)) { this.mukaTadi = p.muka; const k = p.muka.map(kepalaDariMuka); this.amat.lihatKepala(k, this.ciri(k), t); }
-    if (!p.otak.efekSiap || p.otak.efekSibuk || performance.now() - this.bacaAt < JEDA_BACA) return;
+    if (!p.otak.efekSiap || p.otak.efekSibuk || performance.now() - this.bacaAt < (p.fps < 19 ? JEDA_BACA * 1.5 : JEDA_BACA)) return;
     const [tangan, wajah] = [this.perluTangan, this.perluWajah];
     if (!tangan && !wajah) return;
     this.bacaAt = performance.now();

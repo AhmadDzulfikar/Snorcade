@@ -44,6 +44,8 @@
 .kecilFoto { width: min(100%, 470px); }
 .ketFoto { color: var(--abu); font-size: 16px; line-height: 1.35; } .ketFoto:empty { display: none; }
 .barisTombol { display: flex; gap: 12px; align-items: center; } .barisTombol .tombol { flex: 1; white-space: nowrap; } .barisTombol .isian { flex: 1.4; min-width: 0; }
+/* Lilita One tidak punya versi tebal. Tanpa ini browser menebalkannya paksa dan hurufnya menempel. */
+.foto .tombol { font-weight: 400; }
 .foto .tombol:disabled { opacity: 1; background: #d9d2c5; color: var(--abu); box-shadow: 0 2px 0 var(--tinta); transform: translateY(3px); }
 @media (hover: hover) { .foto .tombol:not(:disabled):hover, .foto .ikon:hover, .foto .tombolAlat:hover, .foto .kartuPerangkat:hover, .foto .kartuRak:hover { filter: brightness(1.05); } .foto .tombol:not(.utama):not(:disabled):hover, .foto .ikon:hover { background: #fff; } }
 .foto .tombol.kecil { min-height: 44px; padding: 4px 16px; font-size: 17px; gap: 8px; box-shadow: 0 4px 0 var(--tinta); } .foto .tombol.kecil:active { transform: translateY(4px); box-shadow: none; }

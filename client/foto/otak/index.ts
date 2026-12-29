@@ -57,9 +57,11 @@ class Pekerja {
         this.sibuk = false;
       } else { this.tunggu.get(m.n)?.(m); this.tunggu.delete(m.n); }
     };
-    this.w.onerror = (e) => { this.siapkan?.gagal(new Error(e.message || "Worker AI gagal")); this.siapkan = null; };
+    // Browser lama bisa gagal memuat worker sebelum sempat diminta apa pun. Kegagalannya diingat, supaya tidak menunggu selamanya.
+    this.w.onerror = (e) => { this.rusak = new Error(e.message || "Worker AI gagal"); this.siapkan?.gagal(this.rusak); this.siapkan = null; };
   }
-  mulai(m: KePekerja) { return new Promise<void>((ok, gagal) => { this.siapkan = { ok, gagal }; this.w.postMessage(m); }); }
+  private rusak: Error | null = null;
+  mulai(m: KePekerja) { if (this.rusak) return Promise.reject(this.rusak); return new Promise<void>((ok, gagal) => { this.siapkan = { ok, gagal }; this.w.postMessage(m); }); }
   minta<T extends DariPekerja["t"]>(m: (n: number) => KePekerja, pindah: Transferable[]): Promise<Extract<DariPekerja, { t: T }>> {
     const n = ++this.nomor;
     return new Promise((ok, gagal) => {
@@ -79,10 +81,10 @@ export class Otak {
   async mulai(paksa?: Cara) { await this.potong.mulai({ t: "siap", paksa }); this.siap = true; }
   get cara() { return this.potong.cara; }
   get sibuk() { return this.potong.sibuk; }
-  async bingkai(bm: ImageBitmap, muka: boolean): Promise<HasilBingkai> {
+  async bingkai(bm: ImageBitmap, muka: boolean, irit = false): Promise<HasilBingkai> {
     this.potong.sibuk = true;
     try {
-      const r = await this.potong.minta<"bingkai">((n) => ({ t: "bingkai", n, bm, muka }), [bm]);
+      const r = await this.potong.minta<"bingkai">((n) => ({ t: "bingkai", n, bm, muka, irit }), [bm]);
       if (r.lama) this.lama += (r.lama - this.lama) * 0.1;
       return r;
     } finally { this.potong.sibuk = false; }

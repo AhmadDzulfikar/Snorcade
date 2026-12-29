@@ -5,6 +5,8 @@ import { lookAcak } from "../../shared/look";
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ browserName }) => browserName !== "chromium", "Kamera palsu hanya ada di Chromium");
 test.use({ launchOptions: { args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${process.cwd().replaceAll("\\", "/")}/tests/bahan/kamera-satu.mjpeg`] } });
+// Laptop dari tes sebelumnya ditutup. Kalau tidak, AI-nya terus berjalan dan membebani tes berikutnya.
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
 const LAYAR = { baseURL: "http://localhost:4173", viewport: { width: 1000, height: 600 }, deviceScaleFactor: 1, acceptDownloads: true };
 interface Catatan { masalah: string[]; url: string[]; ws: string[] }
@@ -60,7 +62,7 @@ async function hasilSama(a: Page, b: Page) {
 }
 const isi = (p: Page) => p.evaluate(() => { const d = window.__foto.booth.dua!; return { foto: d.status!.foto, langkah: d.status!.langkah, utuh: window.__foto.booth.s.foto.map((x) => x?.orang.length ?? 0), mutu: d.sambungan.mutu }; });
 
-test("dua laptop: link ajakan, hitung mundur bersamaan, video langsung, dan PNG sama persis", async ({ browser }) => {
+test("dua laptop: link ajakan, hitung mundur bersamaan, video langsung, dan PNG sama persis @berat", async ({ browser }) => {
   test.setTimeout(150_000);
   const { a, b, ca, cb, room } = await keStudio(browser);
   // Link ajakan langsung ke photobooth: lobby (Phaser) dan balapan (Three.js) tidak ikut dimuat.
@@ -96,7 +98,7 @@ test("dua laptop: link ajakan, hitung mundur bersamaan, video langsung, dan PNG 
   expect([...ca.masalah, ...cb.masalah]).toEqual([]);
 });
 
-test("WebRTC diblokir: tanpa video, countdown dan foto tetap jadi lewat WebSocket", async ({ browser }) => {
+test("WebRTC diblokir: tanpa video, countdown dan foto tetap jadi lewat WebSocket @berat", async ({ browser }) => {
   test.setTimeout(150_000);
   const { a, b, ca, cb } = await keStudio(browser, "&rtc=mati");
   for (const p of [a, b]) await expect(p.locator(".mutuFoto")).toHaveText("Tanpa video", { timeout: 40_000 });
@@ -108,7 +110,7 @@ test("WebRTC diblokir: tanpa video, countdown dan foto tetap jadi lewat WebSocke
   expect([...ca.masalah, ...cb.masalah]).toEqual([]);
 });
 
-test("terputus 10 detik dan refresh di tengah sesi: tidak ada foto yang hilang", async ({ browser }) => {
+test("terputus 10 detik dan refresh di tengah sesi: tidak ada foto yang hilang @berat", async ({ browser }) => {
   test.setTimeout(200_000);
   const { a, b, ca, cb } = await keStudio(browser, "", ["Frame Kereta Malam", "Frame Kereta Malam"]);
   for (const p of [a, b]) await expect(p.locator(".mutuFoto")).toHaveText(/Bagus|Kurang stabil/, { timeout: 25_000 });

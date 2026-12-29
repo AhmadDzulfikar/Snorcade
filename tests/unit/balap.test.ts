@@ -134,5 +134,6 @@ describe("bot", () => {
     });
     expect(rata[0]).toBeGreaterThan(rata[1]!);
     expect(rata[1]).toBeGreaterThan(rata[2]!);
-  }, 60_000);
+    // Hitungannya sendiri makan sekitar 50 detik di laptop ini, dan lebih lama kalau tes lain ikut berjalan.
+  }, 180_000);
 });

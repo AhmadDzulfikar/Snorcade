@@ -58,6 +58,20 @@ export function redamKedip(lalu: Float32Array, kini: Float32Array) {
   }
 }
 
+/**
+ * Preview di laptop biasa: tepi dari model cepat tiap frame, dijaga model teliti yang dihitung sesekali.
+ * `luar`: di luar sini pasti bukan orang, misalnya bantal atau orang lewat. `dalam`: di sini pasti orang, misalnya topi yang luput.
+ */
+export interface Pagar { luar: Float32Array; dalam: Float32Array }
+export function buatPagar(teliti: Float32Array, w: number, h: number, r = 5): Pagar {
+  const luar = new Float32Array(teliti.length);
+  const dalam = new Float32Array(teliti.length);
+  kotakBlur(teliti, w, h, r, luar, dalam);
+  for (let i = 0; i < luar.length; i++) { const v = luar[i]!; dalam[i] = Math.min(1, Math.max(0, (v - 0.86) / 0.12)); luar[i] = Math.min(1, Math.max(0, (v - 0.06) / 0.18)); }
+  return { luar, dalam };
+}
+export function pagari(cepat: Float32Array, p: Pagar) { for (let i = 0; i < cepat.length; i++) cepat[i] = Math.max(Math.min(cepat[i]!, p.luar[i]!), p.dalam[i]!); }
+
 /** Mask masuk akal: tidak NaN, tidak penuh, tidak kosong total, dan mirip pembandingnya kalau ada. */
 export function maskMasukAkal(m: Float32Array, banding?: Float32Array): boolean {
   let n = 0;

@@ -11,6 +11,8 @@ export interface PilihanAdegan { latar: string; warna: string; milik: HTMLCanvas
 
 const PROSES = [960, 768, 640, 480];
 const LEBAR_AI = 448;
+/** Muka cukup dicari tiap beberapa frame. Di antaranya posisinya dihaluskan. */
+const SELANG_MUKA = 5;
 const kanvas = (w: number, h: number) => { const k = document.createElement("canvas"); k.width = w; k.height = h; return k; };
 const keBlob = (k: HTMLCanvasElement, jenis: string, q?: number) => new Promise<Blob>((ok, gagal) => k.toBlob((b) => (b ? ok(b) : gagal(new Error("Gambar gagal disimpan"))), jenis, q));
 
@@ -37,7 +39,8 @@ export class Panggung {
   muka: MukaTerukur[] = [];
   /** Area cetak di dalam kanvas, dalam pecahan. */ area: Area = { x: 0, y: 0, w: 1, h: 1 };
   luar = 0.62;
-  fps = 0;
+  fps = 24;
+  private jedaFrame = 42;
   /** Dipanggil sebelum melukis, untuk menambah orang kedua dan efek. */ onLukis: ((a: AdeganGL, kini: number) => void) | null = null;
   /** Ada yang bergerak selain kamera, misalnya efek. */ bergerak: (() => boolean) | null = null;
   onSesudah: (() => void) | null = null;
@@ -49,6 +52,7 @@ export class Panggung {
   private hitung = 0;
   private ukuran = 0;
   private lambat = 0;
+  /** Preview memakai model cepat, dijaga model teliti. Foto selalu memakai yang teliti. */ irit = false;
   private waktuFrame = -1;
   private terakhir = performance.now();
   private jeda = false;
@@ -99,7 +103,7 @@ export class Panggung {
     if (!x || this.mati || (x.kecil && this.otak.sibuk)) return;
     this.siapan = null;
     if (!x.kecil) { this.perender.aturMentah(this.aku, x.bm, x.w, x.t, null); this.selesaiFrame(x.bm, null); return; }
-    void this.otak.bingkai(x.kecil, this.hitung++ % 3 === 0).then((r) => {
+    void this.otak.bingkai(x.kecil, this.hitung++ % SELANG_MUKA === 0, this.irit).then((r) => {
       if (this.mati) { x.bm.close(); return; }
       this.pompa();
       if (r.muka) this.aturMuka(r.muka);
@@ -116,12 +120,16 @@ export class Panggung {
     bm.close();
     this.lukisMau = true;
     const t = performance.now();
-    this.fps += (1000 / Math.max(1, t - this.terakhir) - this.fps) * 0.08;
+    // Dirata-rata dari jeda antar frame, bukan dari kecepatan sesaat, supaya tidak terlihat lebih cepat daripada kenyataannya.
+    this.jedaFrame += (Math.min(400, t - this.terakhir) - this.jedaFrame) * 0.06;
+    this.fps = 1000 / this.jedaFrame;
     this.terakhir = t;
   }
   private jagaBeban() {
     // Di bawah 20 fps selama beberapa detik: kecilkan gambar yang diproses dan kanvas preview. Foto tetap ukuran penuh.
-    this.lambat = this.fps < 20 ? this.lambat + 1 : Math.max(0, this.lambat - 1);
+    this.lambat = this.fps < (this.irit ? 20 : 25) ? this.lambat + 1 : Math.max(0, this.lambat - 1);
+    // Langkah pertama tidak terlihat bedanya: model teliti tidak lagi dipakai tiap frame, hanya jadi pagar.
+    if (this.lambat > 24 && !this.irit) { this.irit = true; this.lambat = 0; return; }
     if (this.lambat > 40 && this.ukuran < PROSES.length - 1) { this.ukuran++; this.lambat = 0; this.onRingan?.(); }
   }
   /** Kotak muka dihaluskan supaya penjaga cahaya muka tidak bergetar. */

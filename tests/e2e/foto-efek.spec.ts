@@ -6,8 +6,10 @@ const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ234
 test.skip(({ browserName }) => browserName !== "chromium", "Kamera palsu hanya ada di Chromium");
 // Kameranya berisi orang yang menunjuk ke atas dengan satu jari, jadi gesturnya dibaca sungguhan.
 test.use({ launchOptions: { args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${process.cwd().replaceAll("\\", "/")}/tests/bahan/kamera-tunjuk.mjpeg`] } });
+// Laptop dari tes sebelumnya ditutup. Kalau tidak, AI-nya terus berjalan dan membebani tes berikutnya.
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
-test("petir dari gestur sungguhan muncul di tempat yang sama di dua laptop, dan ikut tercetak", async ({ browser }) => {
+test("petir dari gestur sungguhan muncul di tempat yang sama di dua laptop, dan ikut tercetak @berat", async ({ browser }) => {
   test.setTimeout(170_000);
   const room = kode();
   const masalah: string[] = [];

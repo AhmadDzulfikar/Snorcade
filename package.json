@@ -15,7 +15,7 @@
     "deploy": "npm run cek:deploy && wrangler deploy",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.server.json",
     "test": "node scripts/tes.mjs",
-    "test:e2e": "playwright test --project=laptop --project=android && playwright test --project=iphone --workers=1",
+    "test:e2e": "playwright test --project=laptop --project=android --grep-invert @berat && playwright test --project=laptop --grep @berat --workers=1 && playwright test --project=iphone --workers=1",
     "check": "npm run typecheck && npm test && npm run test:e2e",
     "bot": "tsx scripts/bot.ts",
     "lembar": "tsx scripts/lembar.ts",

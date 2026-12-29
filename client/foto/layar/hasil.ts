@@ -12,6 +12,7 @@ export interface OpsiHasil {
   s: Sesi;
   /** Menyusun PNG ukuran penuh sambil melapor progres asli, 0 sampai 1. */ siapkan: (lapor: (v: number) => void) => Promise<HTMLCanvasElement>;
   /** Langsung ke hasil tanpa animasi, misalnya setelah ganti frame. */ langsung: boolean;
+  /** Fotonya sudah lepas dari mulut kuda nil dan halaman hasilnya terbuka. */ terbuka?: () => void;
   tenang: boolean;
   /** Dua laptop: animasinya mulai di jam yang sama. */ tungguMulai?: () => Promise<void>;
   ulang: (i: number[]) => void;
@@ -131,6 +132,7 @@ export function layarHasil(o: OpsiHasil): Layar & { kabari: (t: string) => void 
     hasil.hidden = false;
     el.classList.add("terang");
     pasangGambar();
+    o.terbuka?.();
     unduh.focus({ preventScroll: true });
     waktu.push(window.setTimeout(() => panggung.remove(), 420));
   };

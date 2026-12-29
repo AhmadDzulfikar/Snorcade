@@ -292,13 +292,16 @@ export class AlurDua {
     const tukar = tombolFoto("tukar", "Tukar", () => { klik(); const p = this.b.panggung(); const x = p.orang.letak.x; p.orang.letak.x = this.dia.orang.letak.x; p.segarkan(); this.sambungan.kirimRt({ tukar: x }, true); this.rtKotor = true; this.b.studio?.segarOrang(); }, true);
     return [mic, depan, tukar];
   }
+  /** Foto yang sudah pernah keluar dari mulut kuda nil di laptop ini. Ganti frame atau latar tidak mencetaknya ulang. */
+  private sudahKeluar = "";
   private halamanHasil() {
     const { b } = this;
     const p = b.panggung();
+    const cetakan = `${this.status!.sesi}-${this.status!.foto.join("-")}`;
     p.jedakan(true);
     const lanjutkan = () => p.jedakan(false);
     this.hasil = b.ganti(() => layarHasil({
-      s: b.s, langsung: this.status?.cetakAt != null && b.o.net.serverNow() > this.status.cetakAt + 1500, tenang: b.o.tenang,
+      s: b.s, langsung: this.sudahKeluar === cetakan || (this.status?.cetakAt != null && b.o.net.serverNow() > this.status.cetakAt + 1500), terbuka: () => { this.sudahKeluar = cetakan; }, tenang: b.o.tenang,
       siapkan: async (lapor) => { const k = await b.siapkanCetak(lapor); this.kirim("siapCetak", {}); return k; },
       tungguMulai: async () => { while (!this.mati && this.status?.langkah === "hasil" && (this.status.cetakAt === null || b.o.net.serverNow() < this.status.cetakAt)) await new Promise((ok) => setTimeout(ok, 15)); },
       ulang: (ke) => { lanjutkan(); this.kirim("ulang", { ke }); }, gantiFrame: () => { lanjutkan(); this.gantiRak("hasil"); },

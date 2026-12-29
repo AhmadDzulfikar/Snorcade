@@ -18,6 +18,9 @@ vec3 warna(vec2 p){ return uPaket > 0.5 ? texture(uA, vec2(p.x, p.y * 0.5)).rgb 
 float mask(vec2 p){ return uPaket > 0.5 ? clamp((texture(uA, vec2(p.x, 0.5 + clamp(p.y, 0.003, 0.997) * 0.5)).g - 0.05) / 0.9, 0.0, 1.0) : texture(uM, p).r; }
 void main(){
   if (uPaket > 0.5) { o = vec4(mask(v)); return; }
+  // Sebagian besar piksel jelas orang atau jelas latar. Hitungan yang mahal hanya untuk yang dekat tepi.
+  vec2 r = vec2(2.6 / 256.0); float m0 = mask(v), m1 = mask(v + r), m2 = mask(v - r), m3 = mask(v + vec2(r.x, -r.y)), m4 = mask(v + vec2(-r.x, r.y));
+  if (max(max(max(m1, m2), max(m3, m4)), m0) - min(min(min(m1, m2), min(m3, m4)), m0) < 0.03) { o = vec4(smoothstep(0.3, 0.7, m0)); return; }
   vec3 c = warna(v); float n = 0.0, b = 0.0, lo = 1.0, hi = 0.0;
   for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
     vec2 q = v + vec2(x, y) * vec2(1.15 / 256.0);

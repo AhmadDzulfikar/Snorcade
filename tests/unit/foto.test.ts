@@ -6,7 +6,7 @@ import { gabungNama, isiTeks, namaBerkas, pngBersih, tanggalKini } from "../../c
 import { cukupTerang, saranMuka } from "../../client/foto/layar/cekKamera";
 import { majuCetak } from "../../client/foto/layar/hasil";
 import { rapikanNamaFoto } from "../../client/foto/layar/pilih";
-import { kotakBlur, maskMasukAkal, matangkan, type MukaTerukur, redamKedip, ubahUkuran, ukurMuka } from "../../client/foto/otak/potong";
+import { buatPagar, kotakBlur, maskMasukAkal, matangkan, type MukaTerukur, pagari, redamKedip, ubahUkuran, ukurMuka } from "../../client/foto/otak/potong";
 
 const muka = (x: number, y: number, w = 0.16, h = 0.28, terang = 0.55, puncak = 0.75): MukaTerukur => ({ x, y, w, h, terang, puncak, kulit: [0.7, 0.55, 0.45] });
 
@@ -24,6 +24,19 @@ describe("memotong orang", () => {
     expect(lalu[0]!).toBeGreaterThan(0.5);
     expect(lalu[0]!).toBeLessThan(0.54);
     expect(lalu[1]!).toBe(1);
+  });
+  test("pagar teliti membuang benda yang salah dikira orang, dan menambal yang luput", () => {
+    const [w, h] = [64, 64];
+    const kotak = (x0: number, x1: number) => (_: unknown, i: number) => (i % w >= x0 && i % w < x1 ? 1 : 0);
+    const teliti = Float32Array.from({ length: w * h }, kotak(20, 44));
+    // Model cepat: ikut membawa bantal di kiri, bolong di tengah badan, dan tepinya geser 2 piksel karena orangnya bergerak.
+    const cepat = Float32Array.from({ length: w * h }, (_, i) => { const x = i % w; return (x < 8 || (x >= 22 && x < 46)) && !(x > 30 && x < 33) ? 1 : 0; });
+    pagari(cepat, buatPagar(teliti, w, h, 5));
+    const b = 32 * w;
+    expect(cepat[b + 3]).toBe(0);
+    expect(cepat[b + 31]).toBe(1);
+    expect(cepat[b + 45]!).toBeGreaterThan(0.8);
+    expect(cepat[b + 21]!).toBe(0);
   });
   test("mask kacau dikenali", () => {
     const n = 64 * 64;

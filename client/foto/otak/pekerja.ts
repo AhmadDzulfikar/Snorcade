@@ -1,7 +1,7 @@
 /** Worker: semua AI jalan di sini, supaya tombol dan preview tidak pernah macet. Satu worker memisahkan orang, satu lagi membaca gestur. */
 import { FaceDetector, FaceLandmarker, GestureRecognizer, ImageSegmenter, type WasmFileset } from "@mediapipe/tasks-vision";
 import { BERKAS_AI, type Cara, type DariPekerja, type KePekerja, SISI_MASK } from "./pesan";
-import { maskMasukAkal, matangkan, type MukaTerukur, redamKedip, ubahUkuran, ukurMuka } from "./potong";
+import { buatPagar, maskMasukAkal, matangkan, type MukaTerukur, type Pagar, pagari, redamKedip, ubahUkuran, ukurMuka } from "./potong";
 
 const pos = self as unknown as { postMessage(m: DariPekerja, t?: Transferable[]): void; onmessage: ((e: MessageEvent<KePekerja>) => void) | null };
 const N = SISI_MASK * SISI_MASK;
@@ -20,6 +20,10 @@ const waktu = () => (jam = Math.max(jam + 1, Math.round(performance.now())));
 // ---- Memisahkan orang ----
 let seg: ImageSegmenter | null = null;
 let cara: Cara = "teliti-gpu";
+let cepat: ImageSegmenter | null = null;
+let pagar: Pagar | null = null;
+let sejakPagar = 0;
+const SELANG_PAGAR = 4;
 let detektor: FaceDetector | null = null;
 let lalu: Float32Array | null = null;
 let muka: MukaTerukur[] = [];
@@ -161,13 +165,20 @@ pos.onmessage = async (e) => {
       await pasangSeg(m.paksa ?? "teliti-gpu");
       detektor = await FaceDetector.createFromOptions(await berkas(), { baseOptions: { modelAssetPath: location.origin + BERKAS_AI.muka.url, delegate: "CPU" }, runningMode: "VIDEO", minDetectionConfidence: 0.5 });
       banding = await bikinSeg("ringan-cpu").catch(() => null);
-      pemanasan((k) => { hitungMask(seg!, cara, k); cariMuka(k); });
+      // Model cepat disiapkan sekalian. Kalau ditunda, preview membeku sedetik di tengah sesi.
+      if (cara === "teliti-gpu") cepat = await bikinSeg("ringan-gpu").catch(() => null);
+      pemanasan((k) => { hitungMask(seg!, cara, k); if (cepat) hitungMask(cepat, "ringan-gpu", k); cariMuka(k); });
       pos.postMessage({ t: "siap", cara });
     } else if (m.t === "bingkai") {
       const t = performance.now();
       if (!seg) { m.bm.close(); pos.postMessage({ t: "bingkai", n: m.n, mask: null, muka: null, lama: 0 }); return; }
       if (cek++ === 0) await periksa(m.bm);
-      const kini = hitungMask(seg, cara, m.bm);
+      let kini: Float32Array;
+      if (m.irit && cepat && cara === "teliti-gpu") {
+        if (!pagar || ++sejakPagar >= SELANG_PAGAR) { pagar = buatPagar(hitungMask(seg, cara, m.bm), SISI_MASK, SISI_MASK); sejakPagar = 0; }
+        kini = hitungMask(cepat, "ringan-gpu", m.bm);
+        pagari(kini, pagar);
+      } else { pagar = null; kini = hitungMask(seg, cara, m.bm); }
       if (lalu) redamKedip(lalu, kini); else lalu = kini;
       if (m.muka) muka = cariMuka(m.bm);
       const mask = ke8(lalu);

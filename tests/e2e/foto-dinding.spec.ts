@@ -4,8 +4,10 @@ import { lookAcak } from "../../shared/look";
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ browserName }) => browserName !== "chromium", "Kamera palsu hanya ada di Chromium");
 test.use({ launchOptions: { args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${process.cwd().replaceAll("\\", "/")}/tests/bahan/kamera-satu.mjpeg`] } });
+// Laptop dari tes sebelumnya ditutup. Kalau tidak, AI-nya terus berjalan dan membebani tes berikutnya.
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
 
-test("dinding foto: harus dua-duanya setuju, muncul di dua lobby, dan siapa pun bisa menurunkan", async ({ browser }) => {
+test("dinding foto: harus dua-duanya setuju, muncul di dua lobby, dan siapa pun bisa menurunkan @berat", async ({ browser }) => {
   test.setTimeout(170_000);
   const room = kode();
   const masalah: string[] = [];

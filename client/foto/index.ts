@@ -47,7 +47,7 @@ audio.daftarkan("foto", RESEP_FOTO);
 function siapkanSuara(batal: AbortSignal) {
   const antre = (Object.keys(RESEP_FOTO) as NamaSuara[]).flatMap((n) => Array.from({ length: aturanSuara(n).variasi ?? 1 }, (_, v) => [n, v] as const));
   const satu = () => { if (batal.aborted) return; const x = antre.shift(); if (!x) return; audio.simpan(x[0], x[1], panggang(x[0], RESEP_FOTO[x[0]]!, x[1], false)); setTimeout(satu, 40); };
-  setTimeout(satu, 1500);
+  if (typeof AudioBuffer !== "undefined") setTimeout(satu, 1500);
 }
 export const cumaHp = () => matchMedia("(hover: none) and (pointer: coarse)").matches || Math.min(screen.width, screen.height) < 500;
 

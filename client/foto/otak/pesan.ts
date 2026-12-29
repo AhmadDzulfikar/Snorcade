@@ -26,7 +26,8 @@ export interface WajahMentah { titik: Titik[]; /** Nilai ekspresi 0 sampai 1. */
 
 export type KePekerja =
   | { t: "siap"; paksa?: Cara }
-  | { t: "bingkai"; n: number; bm: ImageBitmap; muka: boolean }
+  /** `irit`: tepi dari model cepat, model teliti hanya sesekali. */
+  | { t: "bingkai"; n: number; bm: ImageBitmap; muka: boolean; irit: boolean }
   | { t: "foto"; n: number; bm: ImageBitmap }
   | { t: "efek-siap" }
   | { t: "efek"; n: number; bm: ImageBitmap; tangan: boolean; wajah: boolean; /** Jumlah orang di kamera ini. */ orang: number };

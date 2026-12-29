@@ -35,7 +35,9 @@ const waktu = (p: Page, w: number) => p.waitForFunction((x) => window.__balap!.r
 const keadaan = (p: Page) => p.evaluate(() => { const { r, bareng } = window.__balap!; const b = bareng!; return { waktu: r.waktu, host: b.host, tempuh: r.tempuh(b.aku), dia: r.tempuh(b.dia), lap: b.aku.lap.length, botLokal: b.bot.filter((x) => x.lokal).length, tunda: b.tunda }; });
 const tabel = (p: Page) => p.locator(".hasilBalap tbody tr").evaluateAll((r) => r.map((x) => x.textContent));
 
-test.describe("balapan berdua di dua browser, delay 150 ms", () => {
+test.describe("balapan berdua di dua browser, delay 150 ms @berat", () => {
+  // HP dari tes sebelumnya ditutup. Kalau tidak, balapannya terus berjalan di belakang dan membebani tes berikutnya.
+  test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
   test.skip(({ browserName }) => browserName !== "chromium", "WebKit di Windows tidak punya GPU, terlalu lambat untuk balapan penuh");
   test.describe.configure({ mode: "serial" });
 
@@ -122,7 +124,11 @@ test.describe("balapan berdua di dua browser, delay 150 ms", () => {
     await waktu(a, 12);
     const tadi = await keadaan(a);
     expect(tadi.host).toBe(0);
-    await a.reload();
+    // Refresh yang selesai dalam 1,5 detik tidak memindahkan host. Jadi halamannya ditinggal dulu, seperti di HP yang lambat.
+    const alamat = a.url();
+    await a.goto("about:blank");
+    await a.waitForTimeout(2500);
+    await a.goto(alamat);
     await otomatis(a);
     await a.waitForFunction(() => window.__balap!.bareng!.siap && !window.__balap!.bareng!.menyusul && window.__balap!.r.waktu > 13, null, { timeout: 20_000 });
     const kini = await keadaan(a);
