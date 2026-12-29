@@ -7,7 +7,7 @@ export type JenisEfek = "petir" | "pistol" | "love" | "cium" | "konfeti" | "gele
 export type Gaya = "k" | "p";
 export type Aksesori = "nil" | "kura" | "koin" | "kacamata" | "katak";
 /** Kepala satu orang, dalam pecahan gambar kamera. `r` setengah tinggi muka dibanding tinggi gambar. */
-export interface Kepala { x: number; y: number; r: number; miring: number; mulut: [number, number] }
+export interface Kepala { x: number; y: number; r: number; miring: number; mulut: [number, number]; /** Hanya dari kotak muka, jadi kemiringannya tidak diketahui. */ kasar?: boolean }
 /** Efek yang terus menyala selama gesturnya ditahan. */
 export interface Aktif { id: number; j: JenisEfek; o: number; t0: number; t1: number | null; g: Gaya; /** Titik dan arah di gambar kamera, lalu besarnya. */ a: [number, number, number, number, number]; /** Petir: panjangnya di adegan, dan apakah kena. */ p?: number; kena?: number | null }
 /** Peluru bintang. Titiknya di adegan, dihitung dari tengah foto. */
@@ -60,8 +60,10 @@ export type Ciri = [number, number, number, number, number, number];
 /** Dua orang di satu kamera: siapa yang mana, tetap sama walau mereka bertukar tempat. */
 export class Pelacak {
   orang: ({ x: number; y: number; ciri: Ciri | null; t: number } | null)[] = [null, null];
+  /** Preview dicermin: yang di kanan kamera terlihat di kiri. Nama pertama selalu orang yang terlihat di kiri. */ cermin = false;
   /** Mengembalikan nomor orang untuk tiap muka, urut sesuai masukan. */
   kenali(m: { x: number; y: number; ciri: Ciri | null }[], t: number): number[] {
+    if (!m.length) return [];
     const beda = (a: { x: number; y: number; ciri: Ciri | null }, i: number) => {
       const o = this.orang[i];
       if (!o) return 0.5;
@@ -72,7 +74,7 @@ export class Pelacak {
     };
     let hasil: number[];
     if (m.length === 1) hasil = [!this.orang[0] || (this.orang[1] && beda(m[0]!, 1) < beda(m[0]!, 0)) ? (this.orang[0] ? 1 : 0) : 0];
-    else if (!this.orang[1]) hasil = !this.orang[0] || beda(m[0]!, 0) <= beda(m[1]!, 0) ? [0, 1] : [1, 0];
+    else if (!this.orang[1]) hasil = (this.orang[0] ? beda(m[0]!, 0) <= beda(m[1]!, 0) : m[0]!.x < m[1]!.x !== this.cermin) ? [0, 1] : [1, 0];
     else hasil = beda(m[0]!, 0) + beda(m[1]!, 1) <= beda(m[0]!, 1) + beda(m[1]!, 0) ? [0, 1] : [1, 0];
     m.slice(0, 2).forEach((x, k) => {
       const i = hasil[k]!;
@@ -92,7 +94,7 @@ export function kepalaDariWajah(w: WajahMentah, aspek: number): Kepala {
   const mir = Math.atan2(kanan.y - kiri.y, (kanan.x - kiri.x) * aspek);
   return { x: (atas.x + bawah.x) / 2, y: (atas.y + bawah.y) / 2, r: Math.hypot((atas.x - bawah.x) * aspek, atas.y - bawah.y) / 2, miring: mir, mulut: [(p(13).x + p(14).x) / 2, (p(13).y + p(14).y) / 2] };
 }
-export const kepalaDariMuka = (m: MukaTerukur): Kepala => ({ x: m.x + m.w / 2, y: m.y + m.h * 0.46, r: m.h * 0.62, miring: 0, mulut: [m.x + m.w / 2, m.y + m.h * 0.78] });
+export const kepalaDariMuka = (m: MukaTerukur): Kepala => ({ x: m.x + m.w / 2, y: m.y + m.h * 0.46, r: m.h * 0.62, miring: 0, mulut: [m.x + m.w / 2, m.y + m.h * 0.78], kasar: true });
 /** Bibir mengerucut: monyong, tidak menganga, dan tidak sedang tersenyum. */
 export const monyong = (w: WajahMentah) => w.kerucut > 0.55 && w.buka < 0.25 && w.senyum < 0.35;
 
@@ -121,16 +123,19 @@ export class Pengamat {
       const o = no[i]!;
       const l = this.paket.kepala[o];
       const h = (a: number, b: number) => a + (b - a) * 0.55;
+      // Muka yang menoleh hanya terbaca kotaknya. Kemiringan dan ukuran terakhir tetap dipakai.
+      if (l && x.kasar && !l.kasar) x = { ...x, r: l.r, miring: l.miring, kasar: false };
       const putar = l ? Math.atan2(Math.sin(x.miring - l.miring), Math.cos(x.miring - l.miring)) : 0;
-      baru[o] = l && Math.hypot(l.x - x.x, l.y - x.y) < 0.25 ? { x: h(l.x, x.x), y: h(l.y, x.y), r: h(l.r, x.r), miring: l.miring + putar * 0.55, mulut: [h(l.mulut[0], x.mulut[0]), h(l.mulut[1], x.mulut[1])] } : x;
+      baru[o] = l && Math.hypot(l.x - x.x, l.y - x.y) < 0.25 ? { x: h(l.x, x.x), y: h(l.y, x.y), r: h(l.r, x.r), miring: l.miring + putar * 0.55, mulut: [h(l.mulut[0], x.mulut[0]), h(l.mulut[1], x.mulut[1])], kasar: x.kasar } : x;
     });
     // Muka yang tertutup sekejap (menunduk, kena tangan) tidak langsung dianggap hilang.
     for (const o of [0, 1]) if (!baru[o] && this.paket.kepala[o] && t - (this.pelacak.orang[o]?.t ?? 0) < 500) baru[o] = this.paket.kepala[o]!;
     this.paket.kepala = baru;
   }
-  lihatWajah(w: WajahMentah[], aspek: number, ciri: (Ciri | null)[], t: number, adegan: AdeganEfek) {
+  /** `sisa`: muka yang terlihat pendeteksi ringan tapi tidak terbaca titiknya, misalnya karena menoleh ke samping. */
+  lihatWajah(w: WajahMentah[], aspek: number, ciri: (Ciri | null)[], t: number, adegan: AdeganEfek, sisa: Kepala[] = []) {
     const k = w.map((x) => kepalaDariWajah(x, aspek));
-    this.lihatKepala(k, ciri, t);
+    this.lihatKepala([...k, ...sisa], ciri, t);
     if (!this.hidup("cium")) return;
     w.forEach((x, i) => {
       const o = this.paket.kepala.findIndex((q) => q && Math.hypot(q.x - k[i]!.x, q.y - k[i]!.y) < 0.12);
@@ -221,3 +226,12 @@ export class Pengamat {
   get sepi() { const { paket: P } = this; return !P.aktif.length && !P.tembak.length && !P.cium.length && !P.aks.some(Boolean); }
 }
 export interface AdeganEfek { orang: Orang; sumber: number; aspek: number; /** Semua orang di adegan, termasuk diri sendiri. */ tokoh: Tokoh[] }
+
+/** Dua orang, dua setengah hati. Kalau bertemu, jadi satu hati besar. */
+export interface SetengahHati { x: number; y: number; jx: number; jy: number; s: number; kunci: number; e: Aktif }
+export function hatiBertemu(a: SetengahHati, b: SetengahHati): { x: number; y: number; s: number } | null {
+  const s = (a.s + b.s) / 2;
+  const atas = Math.hypot(a.x - b.x, a.y - b.y), bawah = Math.hypot(a.jx - b.jx, a.jy - b.jy);
+  if (atas > s * 1.5 || bawah > s * 1.7) return null;
+  return { x: (a.x + b.x + a.jx + b.jx) / 4, y: (a.y + b.y + a.jy + b.jy) / 4, s };
+}

@@ -1,5 +1,6 @@
 import type { Profile } from "../../shared/look";
 import type { AlasanTolak, PemainPublik, SlotId } from "../../shared/protocol";
+import { dinding } from "../dinding";
 import { Net } from "../net/net";
 import { idRahasia } from "../simpanan";
 import { h } from "../ui/dom";
@@ -21,12 +22,13 @@ export function bukaLangsung(o: { app: HTMLElement; room: string; profil: Profil
     if (booth || selesai) return;
     ruang.replaceChildren();
     booth = new Photobooth({
-      induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => o.profil, dia: () => dia, dua: true, tenang: matchMedia("(prefers-reduced-motion: reduce)").matches, onPindah: o.onPindah,
+      induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => o.profil, dia: () => dia, dua: true, tenang: matchMedia("(prefers-reduced-motion: reduce)").matches, onPindah: o.onPindah, onPajang: (id, g) => dinding.pajang(id, g),
       // Balik ke lobby di room yang sama. Koneksinya dibuat ulang oleh lobby, dengan tempat yang sama.
       onTutup: () => { if (selesai) return; selesai = true; net.lepaskan(); ruang.remove(); o.keLobby(); },
     });
   });
   net.on("pemain", (m) => terima(m.p));
+  net.on("turun", (m) => dinding.turunkan(m.id));
   net.on("mesin", (m) => { if (m.slot !== kamu && dia) { dia.mesin = m.id; dia.solo = m.solo; } });
   if (import.meta.env.DEV || import.meta.env.MODE === "uji") { net.lag = Number(new URLSearchParams(location.search).get("lag")) || 0; Object.assign(window, { __kd: { net } }); }
 }

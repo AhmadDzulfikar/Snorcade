@@ -15,8 +15,8 @@ Tag `sebelum-photobooth` adalah keadaan sebelum mulai. Branch ini belum di-push 
 | 3 | Dua laptop: kode room, video langsung, suit, foto bersama, putus dan refresh | Selesai |
 | 4 | Petir, pistol, love, dan cium, termasuk yang mengenai pasangan | Selesai |
 | 5 | 16 frame, 4 latar Snorcade, 6 ilustrasi, 6 foto, 6 polos dan warna bebas, foto sendiri | Selesai |
-| 6 | Efek tambahan, aksesori, dinding foto, suara | Sedang dikerjakan |
-| 7 | Semua tes, performa, laporan | Belum |
+| 6 | Konfeti, gelembung, bintang, saranghae, hati berdua, 5 aksesori, dinding foto, 17 suara | Selesai |
+| 7 | Semua tes, performa, laporan | Sedang dikerjakan |
 
 Kode ada di `client/foto/`: `index.ts` (alur), `panggung.ts` (kamera, AI, pelukis), `otak/` (worker AI), `gambar/` (WebGL dan penyusun frame), `data/` (frame dan latar), `layar/` (halaman).
 

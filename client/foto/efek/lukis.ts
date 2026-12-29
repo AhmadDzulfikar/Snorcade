@@ -2,7 +2,7 @@ import { C } from "../../art/svg";
 import { keAdegan, type Orang } from "../adegan";
 import { JALUR_HATI } from "../seni/alat";
 import { AKSESORI } from "./aksesori";
-import { type Aktif, arahAdegan, type Cium, type Gaya, kunciOrang, LAMA_JEJAK, LAMA_TERBANG, type PaketEfek, PUDAR, type Tembak, type Tokoh, tokohDari } from "./keadaan";
+import { type Aktif, arahAdegan, type Cium, type Gaya, hatiBertemu, kunciOrang, LAMA_JEJAK, LAMA_TERBANG, type PaketEfek, PUDAR, type SetengahHati, type Tembak, type Tokoh, tokohDari } from "./keadaan";
 
 /** Paket efek satu laptop, beserta tempat orangnya di adegan. */
 export interface MilikEfek { slot: number; paket: PaketEfek; orang: Orang; sumber: number }
@@ -342,15 +342,6 @@ function saranghae(c: Ctx, e: Aktif, x: number, y: number, s: number, t: number,
   hati(c, x, y - s * (0.62 + 0.08 * Math.sin(u * 3)), s * 0.62 * m * denyut, C.tomat, Math.sin(u * 2) * 0.08, alfa);
   for (let i = 0; i < 3; i++) { const v = (u * 0.7 + i / 3) % 1; hati(c, x + Math.sin(i * 2.4 + v * 5) * s * 0.5, y - s * (1.1 + v * 1.5), s * 0.17 * Math.sin(v * Math.PI), C.permen, 0, alfa); }
 }
-/** Dua orang, dua setengah hati. Kalau bertemu, jadi satu hati besar. */
-export interface SetengahHati { x: number; y: number; jx: number; jy: number; s: number; kunci: number; e: Aktif }
-export function hatiBertemu(a: SetengahHati, b: SetengahHati): { x: number; y: number; s: number } | null {
-  const s = (a.s + b.s) / 2;
-  const atas = Math.hypot(a.x - b.x, a.y - b.y), bawah = Math.hypot(a.jx - b.jx, a.jy - b.jy);
-  if (atas > s * 1.5 || bawah > s * 1.7) return null;
-  return { x: (a.x + b.x + a.jx + b.jx) / 4, y: (a.y + b.y + a.jy + b.jy) / 4, s };
-}
-
 /** Gambar semua efek dan aksesori. Hasilnya hanya bergantung pada paket dan jam, jadi dua laptop dan cetakannya sama. */
 export function lukisEfek(k: { belakang: Ctx; depan: Ctx; kecilB: Ctx; kecilD: Ctx }, milik: MilikEfek[], t: number, aspek: number, gambar: (id: string) => CanvasImageSource | null): HasilEfek & { pixelB: boolean; pixelD: boolean } {
   const nyala: HasilEfek["nyala"] = new Map();

@@ -19,6 +19,7 @@ import { gambarMesin, Mesin, S } from "./mesin";
 const LAJU = 235;
 /** Jarak dua karakter saat gandengan. */
 const JARAK_TANGAN = 78;
+let nomorPajangan = 0;
 const SOFA = OBJEK.find((o) => o.jenis === "sofa")!;
 const kursiX = (k: SlotId) => SOFA.x + (k === 0 ? -50 : 50);
 
@@ -293,6 +294,31 @@ export class Lobby extends Phaser.Scene {
     const k = cam.zoom * this.scale.zoom;
     return { x: (m.o.x - cam.worldView.x) * k, y: (m.o.y - 120 - cam.worldView.y) * k };
   }
+
+  /** Isi bingkai di dinding dengan foto dari photobooth. */
+  pajang(foto: readonly HTMLCanvasElement[]) {
+    this.siap(() => {
+      for (const x of this.pajangan) { const k = x.texture.key; x.destroy(); this.textures.remove(k); }
+      const o = OBJEK.find((q) => q.jenis === "foto")!;
+      this.pajangan = foto.slice(0, P.BINGKAI.length).flatMap((g, i) => {
+        const [x, y, w, h, d] = P.BINGKAI[i]!;
+        const [iw, ih] = [w - 18, h - 18];
+        const c = document.createElement("canvas");
+        c.width = iw * 4; c.height = ih * 4;
+        // Bingkainya kecil, jadi yang ditampilkan bagian atas-tengah fotonya, tempat muka biasanya berada.
+        const s = Math.max(c.width / g.width, c.height / g.height);
+        const k = c.getContext("2d")!;
+        k.imageSmoothingQuality = "high";
+        k.drawImage(g, (c.width - g.width * s) / 2, (c.height - g.height * s) * 0.3, g.width * s, g.height * s);
+        const kunci = `pajangan-${nomorPajangan++}`;
+        if (!this.textures.addCanvas(kunci, c)) return [];
+        const r = (d * Math.PI) / 180;
+        const dy = 9 + ih / 2;
+        return [this.add.image(o.x - 220 + x + w / 2 - Math.sin(r) * dy, 104 - 70 + y + Math.cos(r) * dy, kunci).setScale(0.25).setRotation(r).setDepth(-14)];
+      });
+    });
+  }
+  private pajangan: Phaser.GameObjects.Image[] = [];
 
   private aturKamera() {
     const cam = this.cameras.main;

@@ -109,7 +109,7 @@ class Halus {
     const tadi = this.paket;
     this.paket = {
       ...m,
-      kepala: m.kepala.map((q, i): Kepala | null => { const p = tadi.kepala[i]; return q && p ? { x: l(p.x, q.x), y: l(p.y, q.y), r: l(p.r, q.r), miring: l(p.miring, q.miring), mulut: [l(p.mulut[0], q.mulut[0]), l(p.mulut[1], q.mulut[1])] } : q; }),
+      kepala: m.kepala.map((q, i): Kepala | null => { const p = tadi.kepala[i]; return q && p ? { x: l(p.x, q.x), y: l(p.y, q.y), r: l(p.r, q.r), miring: l(p.miring, q.miring), mulut: [l(p.mulut[0], q.mulut[0]), l(p.mulut[1], q.mulut[1])], kasar: q.kasar } : q; }),
       aktif: m.aktif.map((e): Aktif => { const p = tadi.aktif.find((x) => x.id === e.id); return p ? { ...e, a: e.a.map((v, i) => l(p.a[i]!, v)) as Aktif["a"], p: e.p !== undefined && p.p !== undefined ? l(p.p, e.p) : e.p } : e; }),
     };
   }
@@ -197,6 +197,7 @@ export class EfekFoto {
   frame(bm: ImageBitmap) {
     const { p } = this;
     const t = this.jam();
+    this.amat.pelacak.cermin = p.orang.mirror;
     this.kecil.getContext("2d", { willReadFrequently: true })!.drawImage(bm, 0, 0, 96, 54);
     if (p.muka !== this.mukaTadi && !(this.perluWajah && p.otak.efekSiap)) { this.mukaTadi = p.muka; const k = p.muka.map(kepalaDariMuka); this.amat.lihatKepala(k, this.ciri(k), t); }
     if (!p.otak.efekSiap || p.otak.efekSibuk || performance.now() - this.bacaAt < JEDA_BACA) return;
@@ -211,7 +212,7 @@ export class EfekFoto {
       const r = await p.otak.bacaEfek(x, bt, bw, this.duaOrang() ? 2 : 1);
       if (!r || p.mati) return;
       const kini = this.jam();
-      if (r.wajah) { const k = r.wajah.map((w) => ({ x: (w.titik[10]!.x + w.titik[152]!.x) / 2, y: (w.titik[10]!.y + w.titik[152]!.y) / 2, r: Math.abs(w.titik[10]!.y - w.titik[152]!.y) / 2, miring: 0, mulut: [0, 0] as [number, number] })); this.amat.lihatWajah(r.wajah, aspek, this.ciri(k), kini, this.adegan()); }
+      if (r.wajah) { const k = r.wajah.map((w) => ({ x: (w.titik[10]!.x + w.titik[152]!.x) / 2, y: (w.titik[10]!.y + w.titik[152]!.y) / 2, r: Math.abs(w.titik[10]!.y - w.titik[152]!.y) / 2, miring: 0, mulut: [0, 0] as [number, number] })); const sisa = p.muka.map(kepalaDariMuka).filter((q) => !k.some((z) => Math.abs(z.x - q.x) < 0.1)).slice(0, 2 - k.length); this.amat.lihatWajah(r.wajah, aspek, this.ciri([...k, ...sisa]), kini, this.adegan(), sisa); }
       if (r.tangan) this.amat.lihatTangan(r.tangan, aspek, kini, this.adegan());
     }).catch(() => {});
   }

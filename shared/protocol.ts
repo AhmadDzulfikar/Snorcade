@@ -54,6 +54,7 @@ export type ClientMsg =
   | { t: "opsi"; n: number; awal?: boolean }
   | { t: "lagi" }
   | { t: "game"; tipe: string; isi: unknown }
+  /** Foto di dinding diturunkan oleh salah satu. Fotonya sendiri tidak pernah lewat server. */ | { t: "turun"; id: string }
   | { t: "keluar" };
 
 export type AlasanTolak = "penuh" | "tab-lain" | "versi";
@@ -69,6 +70,7 @@ export type ServerMsg =
   | { t: "sesi"; sesi: Sesi }
   | { t: "skor"; skor: Skor }
   | { t: "game"; dari: SlotId | null; tipe: string; isi: unknown }
+  | { t: "turun"; id: string }
   | { t: "pong"; c: number; s: number }
   | { t: "tolak"; alasan: AlasanTolak }
   | { t: "error"; kode: "pesan-tidak-sah" | "terlalu-cepat" };

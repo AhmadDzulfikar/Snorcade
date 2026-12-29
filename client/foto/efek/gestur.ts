@@ -34,7 +34,7 @@ export function bacaTangan(t: Pick<TanganMentah, "titik" | "nama" | "skor">, asp
   else {
     // Setengah hati: empat jari melengkung bersama ke samping, jempol menjauh ke arah lain.
     const lengkung = tekuk.filter((x) => x > 14 && x < 82).length >= 3 && jauh.every((x) => x > 0.95);
-    if (lengkung && derajat(v(1, 4), v(5, 8)) > 38 && jepitUjung > 0.6) gestur = "setengahHati";
+    if (lengkung && derajat(v(1, 4), v(5, 8)) > 27 && jepitUjung > 0.75) gestur = "setengahHati";
   }
   // Tebakan bawaan dipakai untuk mengisi yang ragu, selama tidak bertentangan dengan jumlah jarinya.
   if (!gestur && t.skor > 0.6) { if (t.nama === "Pointing_Up" && a && !b) gestur = "tunjuk"; else if (t.nama === "Victory" && rapat > 0.4) gestur = "peace"; else if (t.nama === "Open_Palm") gestur = "telapak"; else if (t.nama === "Thumb_Up" && !a && !b) gestur = "jempol"; }

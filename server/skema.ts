@@ -29,5 +29,6 @@ export const skemaClient: z.ZodType<ClientMsg> = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("opsi"), n: pilih(8), awal: z.boolean().optional() }),
   z.strictObject({ t: z.literal("lagi") }),
   z.strictObject({ t: z.literal("game"), tipe: z.string().max(16), isi: z.unknown() }),
+  z.strictObject({ t: z.literal("turun"), id: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
   z.strictObject({ t: z.literal("keluar") }),
 ]);

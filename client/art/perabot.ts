@@ -31,13 +31,15 @@ export const papanSkor = (): Gambar => ({ w: 240, h: 250, isi: bayangan(120, 238
   kotak(14, 112, 212, 124, 16, KAYU) + kotak(28, 126, 184, 76, 12, C.karpet) + lin("M120 134v60", 3, C.abu) + lin("M34 219h172", 4, KAYU_TUA) +
   bentuk("M64 112q-4 -12 8 -14t14 14z", "#A9744A") + bentuk("M154 112q2 -16 14 -14t8 14z", "#A9744A") });
 
+/** Letak empat bingkai di dinding: x, y, lebar, tinggi, dan miringnya. Dipakai juga untuk memajang foto. */
+export const BINGKAI = [[20, 28, 84, 98, -3], [124, 34, 100, 78, 2], [246, 26, 74, 104, -1], [342, 34, 82, 84, 4]] as const;
 /** Bingkai kosong menunggu foto. */
 export const dindingFoto = (): Gambar => {
   const bingkai = (x: number, y: number, w: number, h: number, d: number, warna: string, isi: string) =>
     `<g transform="rotate(${d} ${x + w / 2} ${y})">${lin(`M${x + w / 2} ${y - 14}L${x + 8} ${y}M${x + w / 2} ${y - 14}L${x + w - 8} ${y}`, 3)}${kotak(x, y, w, h, 7, warna)}${kotak(x + 9, y + 9, w - 18, h - 18, 4, "#E9DDBF")}<g transform="translate(${x + w / 2} ${y + h / 2})" opacity=".6">${isi}</g></g>`;
   const hati = `<path d="M0 12C-20 -2 -14 -18 -5 -16Q-1 -15 0 -10Q1 -15 5 -16C14 -18 20 -2 0 12z" fill="${C.tomat}"/>`;
   const muka = `<circle r="13" fill="none" stroke="${C.abu}" stroke-width="4"/>` + lin("M-5 -3v1M5 -3v1M-5 4q5 5 10 0", 4, C.abu);
-  return { w: 440, h: 140, isi: bingkai(20, 28, 84, 98, -3, C.kunyit, hati) + bingkai(124, 34, 100, 78, 2, C.mint, muka) + bingkai(246, 26, 74, 104, -1, C.permen, muka) + bingkai(342, 34, 82, 84, 4, C.tomat, hati) };
+  return { w: 440, h: 140, isi: BINGKAI.map(([x, y, w, h, d], i) => bingkai(x, y, w, h, d, [C.kunyit, C.mint, C.permen, C.tomat][i]!, i % 3 ? muka : hati)).join("") };
 };
 
 export const keset = (): Gambar => ({ w: 280, h: 92, isi: bentuk("M22 18H258L276 80H4z", "#B8683A") + `<path d="M34 27H246L259 71H21z" fill="none" stroke="${C.krem}" stroke-width="3" stroke-dasharray="9 7"/>` });

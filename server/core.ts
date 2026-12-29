@@ -269,6 +269,8 @@ export class RoomCore {
         if (g && !g.pesan(s, msg.tipe, msg.isi)) this.tegur(conn, this.conns.get(conn)!, "pesan-tidak-sah");
         return;
       }
+      case "turun":
+        return this.kePasangan(s, { t: "turun", id: msg.id });
       case "minum":
         slot.minumSampai = this.now() + LAMA_MINUM;
         return this.keSemua({ t: "minum", slot: s, sampai: slot.minumSampai });

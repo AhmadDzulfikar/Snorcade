@@ -3,6 +3,7 @@ import type { Profile } from "../shared/look";
 import type { AlasanTolak, Gandengan, PemainPublik, Sesi, Skor, SlotId } from "../shared/protocol";
 import type { Objek } from "../shared/world";
 import { audio } from "./audio";
+import { dinding } from "./dinding";
 import type { NamaSuara } from "./audio/mix";
 import { Kendali } from "./lobby/kendali";
 import { Net } from "./net/net";
@@ -67,6 +68,10 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     onDekatPasangan: (v) => { dekatPasangan = v; perbaruiGandeng(); },
   });
   const phaser = mulaiPhaser(lobby, kanvas);
+  // Foto yang dipajang dari photobooth muncul di bingkai dinding.
+  const gantungFoto = () => lobby.pajang(dinding.daftar.map((x) => x.gambar));
+  const lepasDinding = dinding.pantau(gantungFoto);
+  if (dinding.daftar.length) gantungFoto();
   audio.mintaMusik("musik.lobby");
 
   function perbaruiAksi() {
@@ -78,10 +83,10 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     hud.setDiajak(ajakan !== null && ajakan !== kamu ? namaDia : null);
     hud.setGandeng(penuntun !== null ? "lepas" : ajakan === kamu ? "menunggu" : dekatPasangan && ajakan === null ? "ajak" : null);
   }
-  function panel(judul: string, isi: Node[]) {
+  function panel(judul: string, isi: Node[], saatTutup?: () => void) {
     kendali.aktif = false;
     kendali.lepas();
-    tutupPanel = bukaPanel(ruang, judul, isi, () => { kendali.aktif = mesin === null && !fotoDibuka; tutupPanel = null; });
+    tutupPanel = bukaPanel(ruang, judul, isi, () => { kendali.aktif = mesin === null && !fotoDibuka; tutupPanel = null; saatTutup?.(); });
   }
   function bukaMesin(id: string, sesi: Sesi | null = null) {
     const def = DAFTAR[id];
@@ -111,7 +116,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       ruang.classList.add("diMesin");
       lobby.tidur(true);
       audio.mintaMusik(null);
-      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => profil, dia: () => dia, tenang, dua, onTutup: tutup, onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; } });
+      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => profil, dia: () => dia, tenang, dua, onPajang: (id, g) => dinding.pajang(id, g), onTutup: tutup, onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; } });
     }).catch(() => { muat.remove(); tutup(); hud.beritahu("Photobooth gagal dimuat. Coba lagi, ya."); });
   }
   function terimaDia(p: PemainPublik | null) {
@@ -125,6 +130,16 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     const p = id ? lobby.posisiMesin(id) : null;
     hud.tunjuk(p && id ? `${namaDia} nunggu di ${MESIN[id]!.name}` : null, p?.x, p?.y);
   }, 120);
+  function panelDinding() {
+    const isi = h("div", { class: "dindingFoto" });
+    const gambar = () => {
+      const d = dinding.daftar;
+      isi.replaceChildren(...(d.length ? d.map((x) => { const k = h("canvas", { width: x.gambar.width, height: x.gambar.height, role: "img", "aria-label": "Foto di dinding" }); k.getContext("2d")!.drawImage(x.gambar, 0, 0); return h("figure", {}, k, h("button", { class: "tombol kecil", onclick: () => { audio.emit("ui.tekan"); dinding.turunkan(x.id); net.kirim({ t: "turun", id: x.id }); } }, "Turunin")); })
+        : [h("p", { class: "rata" }, "Belum ada foto. Bingkainya sudah siap! Foto di kuda nil, lalu tekan Pajang di dinding.")]));
+    };
+    gambar();
+    panel("Dinding foto", [isi], dinding.pantau(gambar));
+  }
   function wardrobe() {
     if (tutupPanel || fotoDibuka || mesin?.sedangMain()) return;
     mesin?.tarikKoin();
@@ -158,7 +173,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
         h("p", { class: "rata" }, `Main bareng: ${skor.main} kali`),
         h("p", { class: "rata" }, skor.lapCepat ? `Lap tercepat: ${(skor.lapCepat.ms / 1000).toFixed(2).replace(".", ",")} detik, ${skor.lapCepat.nama}` : "Lap tercepat: belum ada")]);
       case "foto":
-        return panel("Dinding foto", [h("p", { class: "rata" }, "Belum ada foto. Bingkainya sudah siap!")]);
+        return panelDinding();
       case "cermin":
         return wardrobe();
     }
@@ -199,6 +214,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     hud.setPasangan(m.p && { nama: m.p.profile.name, online: m.p.online });
   });
   net.on("gerak", (m) => lobby.gerakPasangan(m));
+  net.on("turun", (m) => dinding.turunkan(m.id));
   net.on("emote", (m) => { lobby.dia?.emote(m.n); bunyiEmote(m.n); });
   net.on("minum", (m) => { const a = lobby.avatar(m.slot); if (a) a.minumSampai = m.sampai; });
   net.on("duduk", (m) => { lobby.aturKursi(m.slot, m.kursi); perbaruiAksi(); });
@@ -225,6 +241,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   function bereskan() {
     putus.abort();
     clearInterval(penunjuk);
+    lepasDinding();
     mesin?.tutup();
     foto?.tutup();
     tutupPanel?.();

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { orangBaru } from "../../client/foto/adegan";
 import { bacaTangan, type Gestur, Tahan } from "../../client/foto/efek/gestur";
-import { type AdeganEfek, kenaTokoh, type Kepala, kunciOrang, LAMA_JEJAK, LAMA_TERBANG, Pelacak, Pengamat, tokohDari } from "../../client/foto/efek/keadaan";
+import { type AdeganEfek, hatiBertemu, kenaTokoh, type Kepala, kunciOrang, LAMA_JEJAK, LAMA_TERBANG, Pelacak, Pengamat, tokohDari } from "../../client/foto/efek/keadaan";
 import type { Titik } from "../../client/foto/otak/pesan";
 
 /** Titik tangan yang dibaca MediaPipe dari foto tangan sungguhan. */
@@ -134,7 +134,34 @@ describe("efek mengenai pasangan", () => {
   });
 });
 
+describe("hati berdua", () => {
+  /** Setengah hati: empat jari melengkung ke tengah, jempol turun ke tengah. `s` 1 untuk tangan kiri, -1 untuk kanan. */
+  const setengah = (x: number, y: number, s: number, k = 0.11): Titik[] => {
+    const p: [number, number][] = [[-1.5, 0.95], [-1.15, 0.75], [-0.85, 0.72], [-0.45, 0.82], [0, 1.0]];
+    for (const g of [0, 0.16, 0.3, 0.42]) p.push([-1.05 + g * 0.2, -0.05 + g], [-0.78 + g * 0.2, -0.52 + g], [-0.4 + g * 0.2, -0.66 + g], [-0.02, -0.5 + g * 0.8]);
+    return p.map(([a, b]) => ({ x: x + (a * s * k) / (16 / 9), y: y + b * k, z: 0 }));
+  };
+  test("dua orang yang mempertemukan setengah hati membuat satu hati besar", () => {
+    expect(bacaTangan({ titik: setengah(0.5, 0.5, 1), nama: "None", skor: 0 }, 16 / 9).gestur).toBe("setengahHati");
+    const orang = { ...orangBaru(), mirror: false };
+    const p = new Pengamat(0, { hidup: { berdua: true }, gaya: {}, aks: [null, null], ag: "k" });
+    const adegan = (): AdeganEfek => ({ orang, sumber: 16 / 9, aspek: 4 / 3, tokoh: [] });
+    p.lihatKepala([kepala(0.3), kepala(0.7)], [null, null], 0);
+    for (let ms = 0; ms <= 600; ms += 80) p.lihatTangan([setengah(0.495, 0.6, 1), setengah(0.505, 0.6, -1)].map((titik) => ({ titik, nama: "None", skor: 0, kanan: true })), 16 / 9, ms, adegan());
+    const e = p.paket.aktif.filter((x) => x.j === "berdua");
+    expect(e.map((x) => x.o).sort()).toEqual([0, 1]);
+    const ke = (q: (typeof e)[number]) => ({ x: q.a[0] * (16 / 9), y: q.a[1], jx: q.a[2] * (16 / 9), jy: q.a[3], s: q.a[4], kunci: q.o, e: q });
+    expect(hatiBertemu(ke(e[0]!), ke(e[1]!))).not.toBeNull();
+    expect(hatiBertemu(ke(e[0]!), { ...ke(e[1]!), x: ke(e[1]!).x + 0.4 })).toBeNull();
+  });
+});
+
 describe("dua orang di satu kamera", () => {
+  test("tidak ada muka sama sekali, lalu muncul lagi, tidak membuat apa pun rusak", () => {
+    const p = new Pengamat(0, { hidup: {}, gaya: {}, aks: ["nil", null], ag: "k" });
+    for (const [k, t] of [[[], 0], [[kepala(0.4)], 100], [[], 200], [[], 900], [[kepala(0.6)], 1000], [[kepala(0.3), kepala(0.7)], 1100], [[], 5000]] as [Kepala[], number][]) { p.lihatKepala(k, k.map(() => null), t); p.rapikan(t); }
+    expect(p.paket.kepala).toEqual([null, null]);
+  });
   const A = [0.8, 0.2, 0.2, 0.1, 0.1, 0.1] as const;
   const B = [0.2, 0.3, 0.8, 0.5, 0.3, 0.2] as const;
   test("aksesori tetap ikut pemiliknya saat bertukar tempat, walau sempat saling menutupi", () => {

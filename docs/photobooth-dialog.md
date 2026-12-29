@@ -91,3 +91,17 @@ Penjelasan singkat tiap tahap, buat dibaca pagi-pagi.
 🧑🏻‍🚀 Syafiq: Foto aslinya boleh dipakai?
 
 🧛🏻‍♂ Gw: Boleh, lisensinya CC0, artinya dilepas bebas oleh pemotretnya. Sumbernya aku catat satu-satu di `CREDITS.md`. Beberapa foto bagus aku buang karena ada orang lewat.
+
+## Tahap 6: efek tambahan, aksesori, dinding foto, suara
+
+🧑🏻‍🚀 Syafiq: Kalau kami tukar tempat duduk di satu laptop, kok helmnya tidak ketukar?
+
+🧛🏻‍♂ Gw: Tiap orang punya "ciri": posisi terakhir, warna baju, dan warna rambut atau kerudungnya. Waktu kalian lewat bersilangan dan salah satu tertutup, posisinya tidak bisa dipercaya, jadi warnanya yang menentukan.
+
+🧑🏻‍🚀 Syafiq: Foto di dinding lobby itu disimpan di mana?
+
+🧛🏻‍♂ Gw: Di memori tab browser masing-masing. Server cuma tahu "dua-duanya setuju" dan "yang ini diturunkan". Begitu tabnya ditutup, fotonya hilang dari dinding. Makanya tetap di-download, ya.
+
+🧑🏻‍🚀 Syafiq: Bunyi kuda nil ngunyah itu rekaman?
+
+🧛🏻‍♂ Gw: Bukan, itu dengungan dan desis yang dibentuk dari rumus, sama seperti suara balapan. Aku tidak bisa mendengar, jadi enak atau tidaknya kamu yang menilai.

@@ -40,7 +40,7 @@ export interface KonteksFoto {
   /** Langsung ke mode dua laptop: dari link ajakan, atau balik setelah refresh. */ dua: boolean;
   onTutup: () => void;
   /** Masuk ke room lain lewat kode. */ onPindah: (room: string) => void;
-  /** Pajang foto di dinding lobby. */ onPajang?: (g: HTMLCanvasElement) => void;
+  /** Pajang foto di dinding lobby. */ onPajang?: (id: string, g: HTMLCanvasElement) => void;
 }
 audio.daftarkan("foto", RESEP_FOTO);
 /** Siapkan suara satu per satu di sela waktu, supaya tidak ada yang tersendat saat pertama berbunyi. */
@@ -219,6 +219,8 @@ export class Photobooth {
       gantiFrame: () => { lanjutkan(); this.gantiRak(); },
       baru: () => { lanjutkan(); s.foto = []; s.diunduh = false; const { mirror } = p.orang; p.orang = { ...orangBaru(), mirror }; this.halamanRak(); },
       keluar: () => this.tutup(),
+      // Satu laptop: yang ada di depan laptop ini sudah setuju semua, dan fotonya hanya tampil di sini.
+      pajang: this.o.onPajang ? async () => { this.o.onPajang!(`satu-${Date.now().toString(36)}`, await this.siapkanCetak(() => {})); return "Dipajang di dinding lobby laptop ini. Tidak dikirim ke mana-mana."; } : undefined,
       ajak: () => salinTeks(this.ajakan()),
     }), false);
   }
