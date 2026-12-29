@@ -15,7 +15,7 @@ export interface LayarSuit extends Layar { terapkan: (s: NonNullable<StatusFoto[
 /** Batu, gunting, kertas. Pilihan lawan baru datang dari server setelah dua-duanya memilih. */
 export function layarSuit(o: { kamu: SlotId; nama: [string, string]; pilih: (t: Tangan) => void; terserah: () => void }): LayarSuit {
   const gbr = [0, 1].map(() => h("img", { alt: "", draggable: "false" }));
-  const sisi = [0, 1].map((i) => h("div", { class: `sisiSuit ${i ? "kanan" : "kiri"}` }, gbr[i]!, h("b", { class: "namaSuit" }, o.nama[i]!)));
+  const sisi = [0, 1].map((i) => h("div", { class: `sisiSuit ${i ? "sisiB" : "sisiA"}` }, gbr[i]!, h("b", { class: "namaSuit" }, o.nama[i]!)));
   const kata = h("p", { class: "kataWasit", role: "status" });
   const arena = h("div", { class: "arenaSuit kocok" }, sisi[0]!, h("div", { class: "wasitSuit" }, kata, h("img", { src: wasit(), alt: "" })), sisi[1]!);
   const tahu = (i: 0 | 1, t: Tangan) => { gbr[i]!.src = dataUrl(gambarSuit(t, ...WARNA[i]), 2); };

@@ -112,18 +112,18 @@ test("terputus 10 detik dan refresh di tengah sesi: tidak ada foto yang hilang",
   test.setTimeout(200_000);
   const { a, b, ca, cb } = await keStudio(browser, "", ["Frame Kereta Malam", "Frame Kereta Malam"]);
   for (const p of [a, b]) await expect(p.locator(".mutuFoto")).toHaveText(/Bagus|Kurang stabil/, { timeout: 25_000 });
+  // Laptop Kirana lambat: potongan foto pertamanya belum jadi waktu foto kedua sudah dijepret.
+  await b.evaluate(() => { const { otak } = window.__foto.booth.p!; const asli = otak.foto.bind(otak); otak.foto = async (bm) => { await new Promise((ok) => setTimeout(ok, 6000)); return asli(bm); }; });
   await jepret(a, [a, b], 1);
-  await expect.poll(async () => (await isi(b)).utuh[0], { timeout: 15_000 }).toBe(2);
+  await jepret(b, [a, b], 2);
+  for (const p of [a, b]) await expect.poll(async () => (await isi(p)).utuh.slice(0, 2), { timeout: 25_000 }).toEqual([2, 2]);
   // Dua-duanya putus: WebSocket 10 detik, dan jalur langsungnya ikut mati.
   await b.evaluate(() => { window.__kd.net.putusSebentar(10_000); window.__foto.booth.dua!.sambungan.putuskan(); });
   await expect(a.locator(".mutuFoto")).toContainText(/hilang|Terputus|Menyambung/);
   await expect.poll(() => b.evaluate(() => window.__kd.net.status), { timeout: 25_000 }).toBe("tersambung");
   for (const p of [a, b]) await expect(p.locator(".mutuFoto")).toHaveText(/Bagus|Kurang stabil/, { timeout: 40_000 });
-  expect((await isi(a)).utuh[0]).toBe(2);
-  expect((await isi(b)).utuh[0]).toBe(2);
-  await jepret(b, [a, b], 2);
-  // Refresh tepat setelah jepret. Foto diambil lagi dari simpanan sementara, atau dikirim ulang oleh pasangan.
-  await expect.poll(async () => (await isi(b)).utuh[1], { timeout: 15_000 }).toBe(2);
+  for (const p of [a, b]) expect((await isi(p)).utuh.slice(0, 2)).toEqual([2, 2]);
+  // Refresh di tengah sesi. Foto diambil lagi dari simpanan sementara, atau dikirim ulang oleh pasangan.
   await b.reload();
   await expect(b.getByRole("button", { name: "Jepret" })).toBeVisible({ timeout: 45_000 });
   await expect.poll(async () => (await isi(b)).utuh.slice(0, 2), { timeout: 30_000 }).toEqual([2, 2]);

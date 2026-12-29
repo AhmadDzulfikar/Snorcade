@@ -61,6 +61,9 @@ export class Panggung {
     this.aku = this.perender.sumber();
     this.jalan();
   }
+  /** Kanvas preview ikut mengecil di laptop yang berat. */
+  get skalaPreview() { return [1, 0.86, 0.74, 0.62][this.ukuran]!; }
+  /** Ukuran proses baru saja diturunkan. */ onRingan: (() => void) | null = null;
   /** Lebar gambar yang diproses AI. Turun sendiri di laptop yang berat, sedangkan foto tetap ukuran penuh. */
   get lebarProses() { return PROSES[this.ukuran]!; }
   get aspekSumber() { return this.aku.w / this.aku.h; }
@@ -117,9 +120,9 @@ export class Panggung {
     this.terakhir = t;
   }
   private jagaBeban() {
-    // Lebih dari 55 ms selama beberapa detik: kecilkan gambar yang diproses.
-    this.lambat = this.otak.lama > 55 ? this.lambat + 1 : 0;
-    if (this.lambat > 50 && this.ukuran < PROSES.length - 1) { this.ukuran++; this.lambat = 0; }
+    // Di bawah 20 fps selama beberapa detik: kecilkan gambar yang diproses dan kanvas preview. Foto tetap ukuran penuh.
+    this.lambat = this.fps < 20 ? this.lambat + 1 : Math.max(0, this.lambat - 1);
+    if (this.lambat > 40 && this.ukuran < PROSES.length - 1) { this.ukuran++; this.lambat = 0; this.onRingan?.(); }
   }
   /** Kotak muka dihaluskan supaya penjaga cahaya muka tidak bergetar. */
   private aturMuka(m: MukaTerukur[]) {
@@ -206,7 +209,7 @@ export class Panggung {
     if (this.mati) return;
     this.mati = true;
     cancelAnimationFrame(this.raf);
-    this.onLukis = this.onSesudah = this.onMuka = this.onFrame = this.bergerak = null;
+    this.onLukis = this.onSesudah = this.onMuka = this.onFrame = this.bergerak = this.onRingan = null;
     this.kamera.tutup();
     this.otak.tutup();
     this.perender.buangSumber(this.aku);

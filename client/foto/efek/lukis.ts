@@ -210,7 +210,7 @@ function peluru(c: Ctx, e: Tembak, t: number) {
 
 // ---- Love ----
 /** Hati naik di sekitar kepala. Separuhnya lewat di belakang orang. */
-function love(b: Ctx, d: Ctx, e: Aktif, q: Tokoh, t: number, dekat: Tokoh | null) {
+function love(b: Ctx, d: Ctx, e: Aktif, q: Tokoh, t: number, dekat: Tokoh | null, tokoh: readonly Tokoh[]) {
   const akhir = e.t1 ?? Infinity;
   const jumlah = dekat ? 2 : 1;
   for (let k = 0; k < jumlah; k++) {
@@ -231,7 +231,9 @@ function love(b: Ctx, d: Ctx, e: Aktif, q: Tokoh, t: number, dekat: Tokoh | null
       const y = cy + R * (tengah ? -0.85 : 0.95) - u * R * (tengah ? 1.5 : 2.5 + r() * 0.9);
       const x = cx + x0 * (1 - u * 0.25) + Math.sin(u * 6 + r() * 6) * R * 0.16;
       const s = besar * Math.min(1, u * 7) * (1 + Math.sin(u * 14) * 0.05);
-      hati(depan ? d : b, x, y, s, r() < 0.62 ? C.tomat : C.permen, Math.sin(u * 5 + i) * 0.28, jepit((1 - u) / 0.28));
+      // Hati yang jalurnya melewati muka siapa pun terbang di belakang, supaya mukanya tidak pernah tertutup.
+      const lewatMuka = tokoh.some((z) => { for (let v = 0; v <= 1; v += 0.125) { const hx = cx + x0 * (1 - v * 0.25), hy = cy + R * (tengah ? -0.85 : 0.95) - v * R * (tengah ? 1.5 : 2.95); if (Math.hypot((hx - z.x) / (z.r * 0.86 + besar), (hy - z.y) / (z.r * 1.05 + besar)) < 1) return true; } return false; });
+      hati(depan && !lewatMuka ? d : b, x, y, s, r() < 0.62 ? C.tomat : C.permen, Math.sin(u * 5 + i) * 0.28, jepit((1 - u) / 0.28));
     }
   }
 }
@@ -374,7 +376,7 @@ export function lukisEfek(k: { belakang: Ctx; depan: Ctx; kecilB: Ctx; kecilD: C
     const s = e.a[4] * m.orang.letak.z;
     const [dx, dy] = arahAdegan(m.orang, e.a[2], e.a[3]);
     const aku = kunciOrang(m.slot, e.o);
-    if (e.j === "love") { const q = tokoh.find((z) => z.kunci === aku); if (q) { const l = tokoh.find((z) => z.kunci !== aku && Math.hypot(z.x - q.x, z.y - q.y) < (z.r + q.r) * 2.1 && milik.some((n) => n.paket.aktif.some((w) => w.j === "love" && w.t1 === null && kunciOrang(n.slot, w.o) === z.kunci))) ?? null; love(b, d, e, q, t, l && aku < l.kunci ? l : null); } continue; }
+    if (e.j === "love") { const q = tokoh.find((z) => z.kunci === aku); if (q) { const l = tokoh.find((z) => z.kunci !== aku && Math.hypot(z.x - q.x, z.y - q.y) < (z.r + q.r) * 2.1 && milik.some((n) => n.paket.aktif.some((w) => w.j === "love" && w.t1 === null && kunciOrang(n.slot, w.o) === z.kunci))) ?? null; love(b, d, e, q, t, l && aku < l.kunci ? l : null, tokoh); } continue; }
     if (e.j === "konfeti") { konfeti(d, e, x, y, s, t); continue; }
     if (e.j === "gelembung") { gelembung(b, d, e, x, y, s, t); continue; }
     if (alfa <= 0) continue;

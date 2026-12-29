@@ -48,6 +48,7 @@ export class AlurDua {
   private rtKotor = true;
   private rtKabar = 0;
   private diambil = 0;
+  /** Foto yang potongannya masih dikerjakan di belakang layar. Belum ada bukan berarti hilang. */ private dipotong = new Set<number>();
   private diaTadi = false;
   private dimuat = false;
   private mati = false;
@@ -159,7 +160,7 @@ export class AlurDua {
     // Foto yang diulang tidak perlu dikirim lagi.
     for (const id of [...this.paruh.keys()]) if (!s.foto.includes(id) && s.jepret?.id !== id && this.jadwal?.id !== id) { this.paruh.delete(id); this.kiriman.batal(id * 2 + this.slot); this.tunggu.delete(id); }
     // Potongan kita sendiri hilang, misalnya browsernya menolak menyimpan: minta foto itu diulang.
-    if (this.dimuat && !s.jepret) for (const id of s.foto) if (id && id !== this.diambil && id !== this.jadwal?.id && !this.paruh.get(id)?.isi[this.slot]) this.kirim("gagal", { id });
+    if (this.dimuat && !s.jepret) for (const id of s.foto) if (id && id !== this.jadwal?.id && !this.dipotong.has(id) && !this.paruh.get(id)?.isi[this.slot]) this.kirim("gagal", { id });
     this.b.studio?.segar();
   }
 
@@ -366,6 +367,7 @@ export class AlurDua {
   private jepretTadi = 0;
   private async ambil(id: number, ke: number) {
     this.diambil = id;
+    this.dipotong.add(id);
     const { b } = this;
     const p = b.panggung();
     const orang = structuredClone(p.orang);
@@ -381,9 +383,10 @@ export class AlurDua {
       const potongan = await (await siap).jadi;
       if (this.mati) return;
       this.isiParuh(id, ke, this.slot, { potongan, orang, efek });
+      this.dipotong.delete(id);
       void simpanFoto({ sesi: this.kunci, id, ke, slot: this.slot, potongan, orang, efek });
       void this.kirimParuh(id);
-    } catch { this.diambil = 0; b.s.antre.delete(ke); this.kirim("gagal", { id }); }
+    } catch { this.diambil = 0; this.dipotong.delete(id); b.s.antre.delete(ke); this.kirim("gagal", { id }); }
   }
   /** Dibaca tes: jam server saat foto benar-benar diambil. */ readonly waktuJepret = new Map<number, number>();
   private catatWaktu(id: number) { this.waktuJepret.set(id, this.b.o.net.serverNow()); }

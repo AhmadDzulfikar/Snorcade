@@ -12,7 +12,7 @@ import { salinTeks } from "../ui/hud";
 import { orangBaru, rapikan } from "./adegan";
 import { FRAME } from "./data/frame";
 import { LATAR, muatLatar } from "./data/latar";
-import { cetakFrame } from "./gambar/susun";
+import { cetakFrame, gambarTeks, isiTeks, muatHuruf } from "./gambar/susun";
 import { layarKamera } from "./layar/cekKamera";
 import { layarHasil } from "./layar/hasil";
 import { layarHanyaLaptop, layarNama, layarPilih, rapikanNamaFoto } from "./layar/pilih";
@@ -78,7 +78,7 @@ export class Photobooth {
     addEventListener("beforeunload", this.cegah);
     if (o.dua) this.mulaiDua(); else this.halamanPilih();
     // Alat bantu tes. Build production membuang blok ini sepenuhnya.
-    if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __foto: { booth: this, LATAR, FRAME, lukisSel, cetakFrame, orangBaru, rapikan, muatLatar } });
+    if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __foto: { booth: this, gambarTeks, isiTeks, muatHuruf, LATAR, FRAME, lukisSel, cetakFrame, orangBaru, rapikan, muatLatar } });
   }
   /** Peringatan bawaan browser kalau tab ditutup saat ada foto yang belum diunduh. */
   private cegah = (e: BeforeUnloadEvent) => { if (this.s.foto.some(Boolean) && !this.s.diunduh) e.preventDefault(); };
@@ -95,7 +95,7 @@ export class Photobooth {
     this.layar = null;
     this.studio = null;
     clearInterval(this.jam);
-    if (this.p) this.p.onFrame = this.p.onLukis = this.p.onMuka = this.p.onSesudah = this.p.bergerak = null;
+    if (this.p) this.p.onFrame = this.p.onLukis = this.p.onMuka = this.p.onSesudah = this.p.bergerak = this.p.onRingan = null;
     const l = buat();
     this.layar = l;
     // Studio memakai warna netral, supaya warna kulit di foto tidak terpengaruh.
@@ -121,11 +121,14 @@ export class Photobooth {
   /** Unduh dan siapkan AI lebih awal, selagi nama diisi dan kamera dicek. */
   siapkanStudio() {
     const p = this.panggung();
-    if (this.progres.siap || (this.progres.sudah > 0 && !this.progres.gagal)) return;
-    const kabar = (x: Partial<typeof this.progres>) => { Object.assign(this.progres, x); for (const f of this.pantau) f(); };
-    kabar({ gagal: false, sudah: 1 });
-    void unduh(PAKET.studio, (x) => kabar(x), this.batal.signal).then(() => p.otak.mulai()).then(() => kabar({ siap: true }), () => { if (!this.mati && this.p === p) kabar({ gagal: true }); });
+    if (this.siapUntuk === p && !this.progres.gagal) return;
+    this.siapUntuk = p;
+    // Kalau pemain mundur dan masuk lagi, panggungnya sudah baru. Laporan dari yang lama tidak boleh ikut terhitung.
+    const kabar = (x: Partial<typeof this.progres>) => { if (this.p !== p || this.mati) return; Object.assign(this.progres, x); for (const f of this.pantau) f(); };
+    kabar({ gagal: false, siap: false });
+    void unduh(PAKET.studio, (x) => kabar(x), this.batal.signal).then(() => (p.mati ? undefined : p.otak.mulai())).then(() => kabar({ siap: true }), () => kabar({ gagal: true }));
   }
+  private siapUntuk: Panggung | null = null;
   private halamanKamera() {
     const p = this.panggung();
     this.siapkanStudio();

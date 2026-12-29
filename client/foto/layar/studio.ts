@@ -60,7 +60,7 @@ export function layarStudio(o: OpsiStudio): Studio {
   const saran = h("p", { class: "saranStudio", hidden: true });
   const pose = h("div", { class: "posePita", hidden: true });
   const mini = h("canvas", { class: "miniFrame", role: "img", "aria-label": "Isi frame" });
-  const pindahMini = h("button", { class: "pindahMini", "aria-label": "Pindahkan frame kecil", title: "Pindah sisi", onclick: () => { klik(); bungkusMini.classList.toggle("kiri"); } }, ikonFoto("geser"));
+  const pindahMini = h("button", { class: "pindahMini", "aria-label": "Pindahkan frame kecil", title: "Pindah sisi", onclick: () => { klik(); bungkusMini.classList.toggle("diKiri"); } }, ikonFoto("geser"));
   const bungkusMini = h("div", { class: "bungkusMini" }, mini, pindahMini);
   const lapisPreview = h("div", { class: "lapisPreview" });
   const area = h("div", { class: "areaStudio", tabindex: 0, role: "application", "aria-label": "Preview. Tarik untuk menggeser, scroll untuk memperbesar, panah untuk menggeser pelan." }, pratinjau, garisV, garisH, lapisPreview, saran, pose, tempel, bungkusMini, angka, kilat);
@@ -69,7 +69,7 @@ export function layarStudio(o: OpsiStudio): Studio {
   const ukur = () => {
     const r = area.getBoundingClientRect();
     if (!r.width) return;
-    const d = Math.min(1.5, devicePixelRatio, 1366 / r.width);
+    const d = Math.min(1.5, devicePixelRatio, 1366 / r.width) * p.skalaPreview;
     const baru = s.aspek(ke);
     if (Math.abs(baru - p.aspek) > 0.01) {
       const tadi = p.aspek;
@@ -88,6 +88,7 @@ export function layarStudio(o: OpsiStudio): Studio {
     area.style.setProperty("--ah", `${p.area.h * 100}%`);
   };
   const amati = new ResizeObserver(() => { ukur(); void miniPasang(); });
+  p.onRingan = ukur;
   amati.observe(area);
 
   // ---- Tarik dan scroll ----
@@ -261,7 +262,7 @@ export function layarStudio(o: OpsiStudio): Studio {
         // Angka ditaruh di sisi yang tidak ada mukanya.
         const m = p.muka[0];
         const u = m ? (p.orang.mirror ? 1 - (m.x + m.w / 2) : m.x + m.w / 2) : 0.5;
-        angka.classList.toggle("kananAngka", bungkusMini.classList.contains("kiri") || (u < 0.36 && s.data.bentuk !== "strip"));
+        angka.classList.toggle("kananAngka", bungkusMini.classList.contains("diKiri") || (u < 0.36 && s.data.bentuk !== "strip"));
         audio.emit("foto.hitung");
       }
       if (n === null) delete angka.dataset.n;
