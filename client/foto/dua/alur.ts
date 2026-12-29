@@ -134,7 +134,7 @@ export class AlurDua {
     // Dari hasil, status "ganti" membuat frame dan latarnya disusun ulang di dua laptop.
     if (lama && s.langkah === "hasil" && lama.langkah === "hasil" && JSON.stringify(lama.pilihan) !== JSON.stringify(s.pilihan)) this.tampil = "";
     this.halaman(s);
-    if (s.langkah === "hasil" && s.pajang[this.slotDia] && !s.pajang[this.slot] && !lama?.pajang[this.slotDia]) this.hasil?.kabari(`${this.namaDia} mau majang foto ini di dinding. Tekan "Pajang di dinding" kalau kamu setuju.`);
+    if (s.langkah === "hasil" && s.pajang[this.slotDia] && !s.pajang[this.slot] && !lama?.pajang[this.slotDia]) this.hasil?.kabari(`${this.namaDia} mau majang foto ini di lobby. Tekan "Pajang di lobby" kalau kamu setuju.`);
     if (s.langkah === "hasil" && s.pajang[0] && s.pajang[1] && !(lama?.pajang[0] && lama.pajang[1])) this.pasangDinding();
   }
   private get kunci() { return `dua-${this.b.o.room}-${this.status?.sesi ?? 0}`; }
@@ -310,7 +310,7 @@ export class AlurDua {
     }));
     if (this.status?.langkah === "hasil") p.jedakan(true);
   }
-  private pasangDinding() { void this.b.siapkanCetak(() => {}).then((k) => { this.b.o.onPajang?.(`dua-${this.status!.sesi}-${this.status!.foto.join("-")}`, k); this.hasil?.kabari("Sudah dipajang di dinding lobby. Siapa pun boleh menurunkannya."); }); }
+  private pasangDinding() { void this.b.siapkanCetak(() => {}).then((k) => { this.b.o.onPajang?.(`dua-${this.status!.sesi}-${this.status!.foto.join("-")}`, k); this.hasil?.kabari("Sudah dipajang di lobby kalian berdua."); }); }
   /** Salah satu mengganti frame atau latar, dan dua laptop ikut berubah. */
   private gantiRak(dari: "studio" | "hasil") {
     const { b } = this;

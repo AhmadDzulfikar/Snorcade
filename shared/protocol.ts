@@ -78,7 +78,7 @@ export type ServerMsg =
 export const TUTUP = { tabLain: 4001, penuh: 4002, versi: 4003, basi: 4004, keluar: 4005, bandel: 4008, terlaluBesar: 1009 } as const;
 
 export const JUMLAH_EMOTE = 6;
-export const LAMA_MINUM = 60_000;
+export const LAMA_MINUM = 30_000;
 /** Jarak untuk bisa mengajak gandengan. */
 export const JARAK_GANDENG = 120;
 /** Jeda antara koin kedua masuk dan permainan mulai: koin jatuh, game dimuat, lampu 3 2 1. */

@@ -1,6 +1,9 @@
 /** `npm run audio:rekam`: rekam 40 detik balapan sungguhan (disetir otomatis) dan ukur tiap jalur. Butuh server build uji di port 4173. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
+import { OBJEK } from "../shared/world";
+
+const MESIN_BALAP = OBJEK.find((o) => o.id === "balap")!;
 
 const LAMA = Number(process.argv[2] ?? 40);
 const b = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"] });
@@ -8,13 +11,14 @@ const page = await b.newPage({ viewport: { width: 900, height: 480 } });
 page.on("pageerror", (e) => console.log("ERROR", e.message));
 // tsx menyisipkan pemanggilan __name ke dalam fungsi yang dikirim ke halaman.
 await page.addInitScript("window.__name = (f) => f");
+await page.addInitScript(() => localStorage.setItem("kd.cara.balap", "1"));
 await page.goto(`http://localhost:4173/?room=${Array.from({ length: 10 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ"[Math.floor(Math.random() * 23)]).join("")}`);
 await page.getByRole("button", { name: "Masuk room" }).click();
 await page.getByRole("button", { name: "Cowok" }).click();
 await page.getByLabel("Nama kamu").fill("Kuping");
 await page.getByRole("button", { name: "Masuk lobby" }).click();
 await page.waitForFunction(() => window.__kd?.lobby.aku);
-await page.evaluate(() => window.__kd.lobby.aku.pindah(1412, 545, "atas", false));
+await page.evaluate(([x, y]) => window.__kd.lobby.aku.pindah(x!, y!, "atas", false), [MESIN_BALAP.x, MESIN_BALAP.y + 40]);
 await page.getByRole("button", { name: /^Main/ }).click();
 await page.evaluate(() => {
   const w = window as unknown as { __rekam: Record<string, Float32Array[]>; __audio: { ctx: AudioContext; tujuan(n: string): AudioNode; ujung: AudioNode; meter(): AnalyserNode } };

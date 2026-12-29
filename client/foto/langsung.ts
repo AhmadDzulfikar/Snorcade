@@ -28,6 +28,7 @@ export function bukaLangsung(o: { app: HTMLElement; room: string; profil: Profil
     });
   });
   net.on("pemain", (m) => terima(m.p));
+  void dinding.muat();
   net.on("turun", (m) => dinding.turunkan(m.id));
   net.on("mesin", (m) => { if (m.slot !== kamu && dia) { dia.mesin = m.id; dia.solo = m.solo; } });
   if (import.meta.env.DEV || import.meta.env.MODE === "uji") { net.lag = Number(new URLSearchParams(location.search).get("lag")) || 0; Object.assign(window, { __kd: { net } }); }

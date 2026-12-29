@@ -4,7 +4,7 @@ import type { AlasanTolak } from "../shared/protocol";
 import { kodeBaru, POLA_KODE } from "../shared/room";
 import { audio } from "./audio";
 import { bacaProfil, bahanProfil, roomTerakhir, simpanProfil, simpanRoom } from "./simpanan";
-import { layarDepan } from "./ui/depan";
+import { halamanDepan, layarDepan } from "./ui/depan";
 import { editorKarakter, pilihJenis } from "./ui/editor";
 import { h } from "./ui/dom";
 import { pasangTombolSuara } from "./ui/tombolSuara";
@@ -31,7 +31,7 @@ function masuk(profil: Profile, room: string) {
   simpanProfil(profil);
   simpanRoom(room);
   aturUrl(room);
-  app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, "Bangunin hewannya...")));
+  app.replaceChildren(halamanDepan("sebentar", h("h2", {}, "Bangunin hewannya...")));
   void import("./ruang").then((m) => m.bukaRuang({ app, room, profil, onSelesai: (alasan) => (alasan ? berhenti(alasan) : (aturUrl(null), depan())) }))
     .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
 }
@@ -40,7 +40,9 @@ function depan() {
   const diajak = roomDiUrl();
   app.replaceChildren(layarDepan({
     diajak: diajak !== null, terakhir: roomTerakhir(),
-    masuk: (pilih) => {
+    masuk: (pilih, foto) => {
+      // Yang ditempel link photobooth: ikuti ke photobooth, sama seperti membuka linknya.
+      if (pilih && foto) { location.href = `/?room=${pilih}&ke=foto`; return; }
       const tujuan = pilih ?? diajak ?? kodeBaru();
       const p = bacaProfil();
       if (p) masuk(p, tujuan); else kenalan(tujuan);
@@ -53,7 +55,7 @@ const keFoto = () => new URLSearchParams(location.search).get("ke") === "foto";
 function foto(profil: Profile, room: string) {
   simpanProfil(profil);
   simpanRoom(room);
-  app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, "Kuda nilnya lagi mangap...")));
+  app.replaceChildren(halamanDepan("sebentar", h("h2", {}, "Kuda nilnya lagi mangap...")));
   void import("./foto/langsung").then((m) => m.bukaLangsung({ app, room, profil, keLobby: () => masuk(bacaProfil() ?? profil, room), onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; }, onBerhenti: (a) => (a ? berhenti(a) : (aturUrl(null), depan())) }))
     .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
 }
@@ -63,7 +65,7 @@ function namaDulu(room: string) {
   isi.addEventListener("input", () => { const r = rapikanNama(isi.value); if (r !== isi.value) isi.value = r; });
   const form = h("form", { class: "kolom" }, isi, h("button", { class: "tombol utama", type: "submit" }, "Masuk photobooth"));
   form.addEventListener("submit", (e) => { e.preventDefault(); const name = isi.value.trim(); if (!name) { isi.classList.remove("goyang"); void isi.offsetWidth; isi.classList.add("goyang"); isi.focus(); return; } foto({ name, look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") }, room); });
-  app.replaceChildren(h("main", { class: "depan" }, h("h1", {}, "Photobooth"), h("p", {}, "Kamu diajak foto bareng. Isi nama dulu, ya."), form));
+  app.replaceChildren(halamanDepan("", h("h1", {}, "Photobooth"), h("p", {}, "Kamu diajak foto bareng. Isi nama dulu, ya."), form));
   isi.focus();
 }
 
@@ -76,7 +78,7 @@ function kenalan(tujuan: string) {
 }
 
 function pesan(judul: string, isi: string, tombol: string, aksi: () => void) {
-  app.replaceChildren(h("main", { class: "depan" }, h("h2", {}, judul), h("p", {}, isi), h("button", { class: "tombol utama", onclick: aksi }, tombol)));
+  app.replaceChildren(halamanDepan("", h("h2", {}, judul), h("p", {}, isi), h("button", { class: "tombol utama", onclick: aksi }, tombol)));
 }
 function berhenti(alasan: AlasanTolak) {
   if (alasan === "penuh") pesan("Room-nya sudah penuh", "Room ini cuma muat berdua.", "Ke halaman depan", () => { aturUrl(null); depan(); });

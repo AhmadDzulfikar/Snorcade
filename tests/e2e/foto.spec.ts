@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
+import { berdiriDi } from "./bantu";
 
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ browserName }) => browserName !== "chromium", "Kamera palsu hanya ada di Chromium");
@@ -10,7 +11,7 @@ async function bukaMesin(page: Page) {
   await page.addInitScript((v) => { if (!localStorage.getItem("kd.profil")) localStorage.setItem("kd.profil", v); }, JSON.stringify({ name: "Delf", look: lookAcak("cowok", () => 0.3) }));
   await page.goto(`/?room=${kode()}`);
   await page.waitForFunction(() => window.__kd?.lobby.aku);
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(896, 515, "atas", false));
+  await berdiriDi(page, "foto");
   await page.getByRole("button", { name: /^Foto/ }).click();
   await expect(page.getByRole("button", { name: /^Satu laptop/ })).toBeVisible();
 }

@@ -2,19 +2,24 @@ import type Phaser from "phaser";
 import { MESIN } from "../../shared/machines";
 import type { Objek } from "../../shared/world";
 import { type Hewan, HEWAN, kain, type Kain, type Mood, pupilSvg } from "../art/hewan";
-import { papanNama } from "../art/perabot";
+import { labelSegera, papanMesin, WARNA_MESIN } from "../art/ruangan";
 import { C, type Gambar } from "../art/svg";
 import { Pegas } from "./pegas";
 
 const ALAS: Record<string, number> = { katak: 222, kudanil: 240, kura: 226, kain: 204 };
 const MOOD: Mood[] = ["tidur", "bangun", "senang"];
 export const S = 0.5;
+/** Cahaya di lantai: biasa, dan saat ada yang mendekat. */
+const REDUP = 0.34;
+const TERANG = 0.72;
 
+const bisa = (id: string) => MESIN[id]?.siap === true;
 /** Daftar gambar yang perlu dijadikan texture untuk semua mesin. */
-export function gambarMesin(): Record<string, Gambar> {
-  const g: Record<string, Gambar> = { "papan-0": papanNama(false), "papan-1": papanNama(true), pupil: pupilSvg(10) };
+export function gambarMesin(kainDipakai: readonly Kain[]): Record<string, Gambar> {
+  const g: Record<string, Gambar> = { "papan-abu": papanMesin(null), segera: labelSegera(), pupil: pupilSvg(10) };
+  for (const id of Object.keys(MESIN)) if (bisa(id)) { const w = WARNA_MESIN[id]!; g[`papan-${id}-0`] = papanMesin(w); g[`papan-${id}-1`] = papanMesin(w, true); }
   for (const [n, h] of Object.entries(HEWAN)) for (const m of MOOD) g[`${n}-${m}`] = h.gambar(m);
-  for (const k of ["gurita", "gajah", "penguin"] as Kain[]) g[`kain-${k}`] = kain(k);
+  for (const k of kainDipakai) g[`kain-${k}`] = kain(k);
   return g;
 }
 
@@ -26,7 +31,11 @@ export class Mesin {
   private c: Phaser.GameObjects.Container;
   private img: Phaser.GameObjects.Image;
   private pupil: Phaser.GameObjects.Image[] = [];
-  private papan: Phaser.GameObjects.Image | null = null;
+  private papan: Phaser.GameObjects.Image;
+  private gantung: Phaser.GameObjects.Container;
+  private cahaya: Phaser.GameObjects.Image | null = null;
+  private terang = REDUP;
+  private ayun = 0;
   private zzz: Phaser.GameObjects.Text[] = [];
   private pegas = new Pegas(260, 9);
   private umur = Math.random() * 10;
@@ -35,13 +44,16 @@ export class Mesin {
   private hewan: Hewan | null;
   private kunci: string;
   private lebar: number;
-  private alas: number;
+  /** Tinggi gambar di atas garis lantai. */ readonly alas: number;
+  private nyala: boolean;
 
   constructor(scene: Phaser.Scene, readonly o: Objek, private tenang: boolean, private onBangun: (jenis: string) => void) {
     const info = MESIN[o.id];
     this.kunci = info?.animal ?? "kain";
     this.hewan = info ? HEWAN[info.animal as keyof typeof HEWAN] : null;
     this.alas = ALAS[this.kunci]!;
+    this.nyala = bisa(o.id);
+    if (this.nyala) this.cahaya = scene.add.image(o.x, o.y + 26, "cahaya").setTint(Number.parseInt(WARNA_MESIN[o.id]!.slice(1), 16)).setScale(1.150, 0.46).setAlpha(REDUP).setDepth(-12);
     this.img = scene.add.image(0, 0, info ? `${this.kunci}-tidur` : `kain-${o.id}`).setScale(S);
     this.lebar = this.img.width * S;
     const tinggi = this.img.height * S;
@@ -55,17 +67,19 @@ export class Mesin {
     for (let i = 0; i < 3; i++) {
       this.zzz.push(scene.add.text(o.x, o.y, "z", { fontFamily: '"Lilita One"', fontSize: `${18 + i * 7}px`, color: C.krem, stroke: C.tinta, strokeThickness: 5, resolution: 2 }).setOrigin(0.5).setDepth(o.y + 1));
     }
-    if (info) {
-      const y = o.y - this.alas - 4;
-      this.papan = scene.add.image(o.x, y, "papan-0").setScale(S).setDepth(o.y + 1);
-      scene.add.text(o.x, y + 4, info.name, { fontFamily: '"Lilita One"', fontSize: "22px", color: C.tinta, resolution: 2.5 }).setOrigin(0.5).setDepth(o.y + 2);
-    }
+    // Papan nama digantung dari atas, jadi berayun di pakunya.
+    this.papan = scene.add.image(0, 0, this.nyala ? `papan-${o.id}-0` : info ? "papan-abu" : "segera").setScale(S).setOrigin(0.5, info ? 4 / 72 : 0.5);
+    const teks = scene.add.text(0, info ? 38 : 0, info?.name ?? "Segera", { fontFamily: '"Lilita One"', fontSize: "23px", color: this.nyala ? C.tinta : C.susu, resolution: 2.5 }).setOrigin(0.5).setRotation(info ? 0 : -0.07);
+    this.gantung = scene.add.container(o.x, o.y - (info ? this.alas + 42 : 84), [this.papan, teks]).setDepth(o.y + 1);
   }
 
   jingkrak(ms = 2600) {
     this.senangSampai = this.umur + ms / 1000;
     this.pegas.tendang(this.hewan ? -7 : -5);
+    this.ayun = 0.1;
   }
+  /** Kotak yang dipakai gambar dan papan namanya, dalam satuan dunia. */
+  kotak() { const y = Math.min(this.gantung.y, this.o.y - this.alas); return { x: this.o.x - this.lebar / 2, y, w: this.lebar, h: this.o.y - y }; }
 
   /** `dekat` adalah pemain terdekat, atau null kalau tidak ada yang di sekitar. */
   perbarui(dt: number, dekat: Titik | null) {
@@ -75,11 +89,10 @@ export class Mesin {
     // Setelah ditinggal, dia celingukan sebentar sebelum tidur lagi.
     const mood: Mood = senang ? "senang" : dekat || (this.mood !== "tidur" && this.umur - this.sepiSejak < 1.4) ? "bangun" : "tidur";
     if (mood !== this.mood) {
-      if (this.mood === "tidur") { this.pegas.tendang(5); if (this.hewan) this.onBangun(this.kunci); }
+      if (this.mood === "tidur") { this.pegas.tendang(5); this.ayun = 0.12; if (this.hewan) this.onBangun(this.kunci); }
       this.mood = mood;
       if (this.hewan) this.img.setTexture(`${this.kunci}-${mood}`);
-      this.papan?.setTexture(mood === "tidur" ? "papan-0" : "papan-1");
-      if (this.papan) this.papan.setScale(S);
+      if (this.nyala) this.papan.setTexture(`papan-${this.o.id}-${mood === "tidur" ? 0 : 1}`);
     }
     const tidur = this.mood === "tidur" || !this.hewan;
     const napas = this.tenang ? 0 : Math.sin(this.umur * (tidur ? 1.7 : 3)) * (tidur ? 0.026 : 0.01);
@@ -87,6 +100,12 @@ export class Mesin {
     this.c.setScale(2 - s, s);
     const lompat = senang && this.hewan && !this.tenang ? Math.abs(Math.sin(this.umur * 9)) * 13 : 0;
     this.c.y = this.o.y - lompat;
+    this.ayun = Math.max(this.mood === "tidur" ? 0 : 0.016, this.ayun * Math.exp(-dt * 1.500));
+    this.gantung.setRotation(this.tenang ? 0 : Math.sin(this.umur * 4.600) * this.ayun);
+    if (this.cahaya) {
+      this.terang += ((this.mood === "tidur" ? REDUP : TERANG) - this.terang) * Math.min(1, dt * 5);
+      this.cahaya.setAlpha(this.terang);
+    }
 
     this.pupil.forEach((e, i) => {
       const p = this.hewan!.pupil[i]!;
@@ -103,7 +122,7 @@ export class Mesin {
     this.zzz.forEach((z, i) => {
       const f = (this.umur * 0.38 + i / 3) % 1;
       z.setVisible(this.mood === "tidur").setAlpha(this.tenang ? 0.9 : Math.sin(f * Math.PI))
-        .setPosition(this.o.x + this.lebar * 0.3 + (this.tenang ? i * 16 : f * 34 + Math.sin(f * 7) * 6), this.o.y - this.alas * 0.72 - (this.tenang ? i * 20 : f * 64));
+        .setPosition(this.o.x + this.lebar * 0.36 + (this.tenang ? i * 16 : f * 30 + Math.sin(f * 7) * 6), this.o.y - this.alas * 0.66 - (this.tenang ? i * 20 : f * 56));
     });
   }
 }

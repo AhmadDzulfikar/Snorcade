@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
+import { berdiriDi } from "./bantu";
 
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ browserName }) => browserName !== "chromium", "Kamera palsu hanya ada di Chromium");
@@ -43,22 +44,28 @@ test("dinding foto: harus dua-duanya setuju, muncul di dua lobby, dan siapa pun 
   await b.getByRole("button", { name: "Pakai ini" }).click();
   for (const p of dua) { await expect.poll(() => p.evaluate(() => window.__foto.booth.p!.pilihan.latar)).toBe("kebun"); await expect(p.getByRole("button", { name: "Download PNG" })).toBeEnabled({ timeout: 45_000 }); }
 
-  await a.getByRole("button", { name: "Pajang di dinding" }).click();
+  await a.getByRole("button", { name: "Pajang di lobby" }).click();
   await expect(b.getByText(/Delf mau majang foto ini/)).toBeVisible();
   await a.waitForTimeout(600);
   const pajangan = (p: Page) => p.evaluate(() => (window.__kd.lobby as unknown as { pajangan?: unknown[] } | undefined)?.pajangan?.length ?? -1);
-  await b.getByRole("button", { name: "Pajang di dinding" }).click();
-  for (const p of dua) await expect(p.getByText(/Sudah dipajang di dinding lobby/)).toBeVisible({ timeout: 20_000 });
+  await b.getByRole("button", { name: "Pajang di lobby" }).click();
+  for (const p of dua) await expect(p.getByText(/Sudah dipajang di lobby/)).toBeVisible({ timeout: 20_000 });
   for (const p of dua) { await p.getByRole("button", { name: "Balik ke lobby" }).click(); await p.getByRole("button", { name: "Tetap keluar" }).click(); await p.waitForFunction(() => window.__kd?.lobby?.aku); }
   for (const p of dua) await expect.poll(() => pajangan(p)).toBe(1);
   // Alamatnya kembali ke lobby, bukan ke photobooth.
   expect(new URL(a.url()).searchParams.get("ke")).toBeNull();
-  await a.evaluate(() => window.__kd.lobby.aku.pindah(590, 254, "atas", false));
+  await berdiriDi(a, "dinding-foto");
   await a.waitForTimeout(500);
   await a.screenshot({ path: "test-results/dinding.png" });
+  // Fotonya tetap ada setelah refresh.
+  await a.reload();
+  await a.waitForFunction(() => window.__kd?.lobby?.aku);
+  await expect.poll(() => pajangan(a)).toBe(1);
+  await berdiriDi(a, "dinding-foto");
   await a.getByRole("button", { name: /^Lihat/ }).click();
-  await expect(a.locator(".dindingFoto figure")).toHaveCount(1);
-  await a.getByRole("button", { name: "Turunin" }).click();
+  await expect(a.locator(".fotoBesar > canvas")).toHaveCount(1);
+  await a.getByRole("button", { name: "Hapus foto" }).click();
+  await a.getByRole("button", { name: "Yakin, hapus" }).click();
   for (const p of dua) await expect.poll(() => pajangan(p)).toBe(0);
   expect(masalah).toEqual([]);
 });

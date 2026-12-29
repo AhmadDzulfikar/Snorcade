@@ -1,4 +1,4 @@
-import { gabungOpsi, type GameInstance, type MachineDefinition, pisahOpsi, type Player } from "../../shared/machines";
+import { gabungOpsi, type GameInstance, type MachineDefinition, type OrangTunggu, pisahOpsi, type Player } from "../../shared/machines";
 import { lookAcak, type Profile } from "../../shared/look";
 import type { Sesi, SlotId } from "../../shared/protocol";
 import { audio } from "../audio";
@@ -6,7 +6,7 @@ import type { Net } from "../net/net";
 import { h } from "../ui/dom";
 import { tombolIkon } from "../ui/ikon";
 import { bacaPilihan, simpanPilihan } from "../simpanan";
-import { type OrangTunggu, RuangTunggu } from "./ruangTunggu";
+import { RuangTunggu } from "./ruangTunggu";
 
 export interface OpsiPengelola {
   induk: HTMLElement;
@@ -65,9 +65,10 @@ export class Pengelola {
       },
       onSendiri: () => void this.mainSendiri(),
       onOpsi: (n) => { this.opsi = n; this.simpan(); this.kirimOpsi(); this.gambar(); },
-      onBawaan: (n) => { this.bawaan = n; this.simpan(); if (this.sesi.siap[o.kamu()]) this.kirimSiap(true); this.gambar(); },
+      // Dikirim walau koinnya belum masuk, supaya pasangan langsung melihat warna barunya.
+      onBawaan: (n) => { this.bawaan = n; this.simpan(); this.kirimSiap(this.sesi.siap[o.kamu()]); this.gambar(); },
       onAjak: o.ajak,
-    });
+    }, o.tenang);
     this.lepas.push(net.on("sesi", (m) => { if (m.sesi.mesin === def.id) this.terima(m.sesi); }));
     this.lepas.push(net.on("game", (m) => this.sebar(m.tipe, m.isi, m.dari)));
     const terlihat = () => { if (this.solo) { if (document.hidden) this.game?.pause(); else this.game?.resume(); } };
@@ -87,6 +88,7 @@ export class Pengelola {
     if (this.solo) return;
     // Jawaban server yang menentukan: kalau pasangan sudah di sini, pilihan dia yang berlaku.
     if (!this.sesi.hadir.some(Boolean)) this.o.net.kirim({ t: "opsi", n: this.opsi, awal: true });
+    if (!this.sesi.siap[this.o.kamu()]) this.kirimSiap(false);
   }
   sedangMain() { return this.layar === "main" || this.sesi.status === "countdown"; }
   /** Koneksi putus, atau tersambung lagi di tengah permainan. */
@@ -134,6 +136,7 @@ export class Pengelola {
     this.bongkar();
     this.o.onMain(false);
     for (const f of this.lepas) f();
+    this.tunggu.tutup();
     this.o.net.kirim({ t: "mesin", id: null });
     this.el.remove();
     this.o.onTutup();
@@ -190,7 +193,12 @@ export class Pengelola {
         set.add(fn);
         return () => set.delete(fn);
       },
-      finish: () => this.hasil(mode),
+      finish: (hasil) => {
+        const orang = [p.name, d?.nama ?? "Dia"];
+        if (kamu === 1) orang.reverse();
+        o.def.catat?.(hasil, { opsi: mode === "berdua" ? this.sesi.opsi : this.opsi, nama: (id) => (id === "aku" ? p.name : id === "p0" ? orang[0]! : id === "p1" ? orang[1]! : null) });
+        this.hasil(mode);
+      },
       settings: { reducedMotion: o.tenang, quality: matchMedia("(pointer: coarse)").matches ? "low" : "high" },
     });
     // Balapannya bisa saja selesai selagi kita masih memuat.

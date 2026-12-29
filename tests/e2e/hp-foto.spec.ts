@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
+import { berdiriDi } from "./bantu";
 
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ isMobile }) => !isMobile, "Khusus HP");
@@ -13,7 +14,7 @@ test("di HP, photobooth menjelaskan kenapa tidak bisa dibuka, dan lobby tetap ja
   const room = kode();
   await page.goto(`/?room=${room}`);
   await page.waitForFunction(() => window.__kd?.lobby.aku);
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(896, 515, "atas", false));
+  await berdiriDi(page, "foto");
   await page.getByRole("button", { name: /^Foto/ }).click();
   await expect(page.getByText("Photobooth cuma bisa dibuka di laptop")).toBeVisible();
   // Kartunya muat di layar HP, tidak ada yang keluar ke samping.

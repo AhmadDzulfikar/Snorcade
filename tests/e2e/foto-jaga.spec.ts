@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
+import { berdiriDi, lewatiCara } from "./bantu";
 
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ browserName }) => browserName !== "chromium", "Kamera palsu hanya ada di Chromium");
@@ -8,11 +9,12 @@ test.use({ viewport: { width: 1000, height: 640 }, launchOptions: { args: ["--en
 
 async function keLobby(page: Page) {
   await page.addInitScript((v) => localStorage.setItem("kd.profil", v), JSON.stringify({ name: "Delf", look: lookAcak("cowok", () => 0.3) }));
+  await lewatiCara(page);
   await page.goto(`/?room=${kode()}`);
   await page.waitForFunction(() => window.__kd?.lobby.aku);
 }
 async function buka(page: Page) {
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(896, 515, "atas", false));
+  await berdiriDi(page, "foto");
   await page.getByRole("button", { name: /^Foto/ }).click();
   await page.getByRole("button", { name: /^Satu laptop/ }).click();
   await page.getByRole("button", { name: "Lanjut ke kamera" }).click();
@@ -23,7 +25,7 @@ test("lobby dan balapan tidak memuat satu pun file photobooth", async ({ page })
   const url: string[] = [];
   page.on("request", (r) => url.push(r.url()));
   await keLobby(page);
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(1412, 545, "atas", false));
+  await berdiriDi(page, "balap");
   await page.getByRole("button", { name: /^Main/ }).click();
   await page.getByRole("button", { name: "Main sendiri" }).click();
   await page.waitForFunction(() => window.__balap && window.__balap.r.waktu > 0.5, null, { timeout: 40_000 });

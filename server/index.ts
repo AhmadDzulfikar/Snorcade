@@ -23,7 +23,9 @@ export class Room extends DurableObject<Env> {
   private jatuhTempo = 0;
 
   override async fetch(request: Request): Promise<Response> {
-    if (new URL(request.url).pathname === "/turn") return this.turn(request.headers.get("X-Kd-Id") ?? "");
+    const jalur = new URL(request.url).pathname;
+    if (jalur === "/turn") return this.turn(request.headers.get("X-Kd-Id") ?? "");
+    if (jalur === "/ada") return Response.json(this.core.isi(request.headers.get("X-Kd-Id") ?? ""), { headers: { "Cache-Control": "no-store" } });
     const { 0: client, 1: server } = new WebSocketPair();
     server.accept();
     const conn: Conn = server;
@@ -67,7 +69,7 @@ const polos = (status: number, teks: string) => new Response(teks, { status, hea
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/turn") {
+    if (url.pathname === "/turn" || url.pathname === "/ada") {
       const kode = url.searchParams.get("room") ?? "";
       // Permintaan dari halaman sendiri: browser mengisi Sec-Fetch-Site, dan situs lain tidak bisa memalsukannya.
       if (request.method !== "GET" || request.headers.get("Sec-Fetch-Site") !== "same-origin" || !POLA_KODE.test(kode)) return polos(403, "Tidak boleh");

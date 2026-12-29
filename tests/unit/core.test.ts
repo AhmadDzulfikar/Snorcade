@@ -85,6 +85,25 @@ describe("masuk room", () => {
   });
 });
 
+describe("cek kode sebelum masuk", () => {
+  it("tahu room kosong, terisi, dan penuh, tanpa membuat pemain baru", () => {
+    expect(core.isi(ID[2])).toEqual({ ada: false, penuh: false });
+    new Palsu().hello(ID[0]);
+    expect(core.isi(ID[2])).toEqual({ ada: true, penuh: false });
+    new Palsu().hello(ID[1]);
+    expect(core.isi(ID[2])).toEqual({ ada: true, penuh: true });
+    // Pemilik tempatnya boleh balik lagi.
+    expect(core.isi(ID[1])).toEqual({ ada: true, penuh: false });
+  });
+  it("warna kart terlihat pasangan walau koinnya belum masuk", () => {
+    const a = new Palsu().hello(ID[0]);
+    const b = new Palsu().hello(ID[1]);
+    for (const p of [a, b]) p.kirim({ t: "mesin", id: "balap" });
+    a.kirim({ t: "siap", v: false, bawaan: 5 });
+    expect(b.dapat("sesi").at(-1)?.sesi).toMatchObject({ siap: [false, false], bawaan: [5, 0], status: "waiting" });
+  });
+});
+
 describe("keamanan pesan", () => {
   it("menolak pesan yang mengaku sebagai pemain lain", () => {
     const a = new Palsu().hello(ID[0]);
@@ -159,9 +178,9 @@ describe("berdua di lobby", () => {
   });
   it("tidak bisa mengajak dari jauh, dan ajakan habis sendiri", () => {
     const [a, b] = berdua();
-    a.kirim({ ...gerak, x: 100, y: 1000 }).kirim({ t: "gandeng", aksi: "ajak" });
+    a.kirim({ ...gerak, x: 100, y: 700 }).kirim({ t: "gandeng", aksi: "ajak" });
     expect(akhir(b)).toBeUndefined();
-    a.kirim({ ...gerak, x: 900, y: 1040 }).kirim({ t: "gandeng", aksi: "ajak" });
+    a.kirim({ ...gerak, x: 1100, y: 800 }).kirim({ t: "gandeng", aksi: "ajak" });
     expect(akhir(b)).toMatchObject({ ajakan: 0 });
     now += BATAS.ajakan;
     core.detak();

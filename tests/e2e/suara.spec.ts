@@ -1,14 +1,16 @@
 import { expect, type Page, test } from "@playwright/test";
+import { berdiriDi, lewatiCara } from "./bantu";
 
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 async function kePasangMesin(page: Page) {
+  await lewatiCara(page);
   await page.goto(`/?room=${kode()}`);
   await page.getByRole("button", { name: "Masuk room" }).click();
   await page.getByRole("button", { name: "Cowok" }).click();
   await page.getByLabel("Nama kamu").fill("Kuping");
   await page.getByRole("button", { name: "Masuk lobby" }).click();
   await page.waitForFunction(() => window.__kd?.lobby.aku);
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(1412, 545, "atas", false));
+  await berdiriDi(page, "balap");
 }
 const speaker = (page: Page) => page.getByRole("button", { name: "Suara", exact: true });
 const bisu = (page: Page) => page.evaluate(() => window.__audio.pilihan.bisu);
@@ -43,7 +45,7 @@ test("tombol suara ada di semua layar, tersimpan setelah refresh, dan punya pane
   expect(await bisu(page)).toBe(false);
   await page.keyboard.press("Escape");
 
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(1412, 545, "atas", false));
+  await berdiriDi(page, "balap");
   await page.getByRole("button", { name: /^Main/ }).click();
   await expect(page.getByRole("button", { name: "Main sendiri" })).toBeVisible();
   await speaker(page).click();

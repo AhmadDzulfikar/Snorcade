@@ -171,6 +171,8 @@ export class RoomCore {
   }
   /** ID rahasia ini memang milik salah satu pemain di room. */
   kenal(id: string) { return this.slots.some((s) => s?.id === id && s.conn !== null); }
+  /** Untuk mengecek kode sebelum masuk. `penuh` dihitung dari sudut pandang pemilik ID ini. */
+  isi(id: string) { const n = this.slots.filter(Boolean).length; return { ada: n > 0, penuh: n === 2 && !this.slots.some((s) => s?.id === id) }; }
   private detakSesi(now: number) {
     for (const b of [...this.sesi.values()]) {
       // Lampu start baru menyala kalau dua-duanya sudah selesai memuat.

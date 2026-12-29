@@ -1,5 +1,5 @@
 import type { Look } from "./look";
-import type { SlotId } from "./protocol";
+import type { Sesi, SlotId } from "./protocol";
 
 /** Info mesin yang boleh diketahui lobby. Isi gamenya ditambahkan lewat MachineDefinition di Fase 3. */
 export interface InfoMesin { id: string; name: string; tagline: string; animal: string; siap: boolean }
@@ -16,7 +16,8 @@ export interface Player { slot: SlotId; name: string; look: Look }
 export interface MachineDefinition extends InfoMesin {
   supportsSolo: boolean;
   orientation: "any" | "landscape";
-  howTo: { image: string; text: string }[];
+  /** Petunjuknya mengikuti perangkat: keyboard di laptop, gerakan jari di HP. */
+  howTo: { image: string; laptop: string; hp: string }[];
   /** Teks tombol di waiting room. */
   label: { berdua: string; sendiri: string };
   /** Pilihan bersama, misalnya peta dan tingkat bot. Digabung jadi satu nomor saat dikirim ke server. */
@@ -24,6 +25,28 @@ export interface MachineDefinition extends InfoMesin {
   /** Pilihan masing-masing, misalnya warna kart. */
   bawaan: { judul: string; warna: readonly string[] } | null;
   load: () => Promise<{ mount: (ctx: GameContext) => GameInstance }>;
+  /** Isi ruang tunggunya. Tata letak dan tombolnya sama untuk semua mesin. */
+  panggung: (o: BahanPanggung) => PanggungTunggu;
+  /** Dipanggil saat permainan selesai, misalnya untuk mencatat rekor di browser ini. */
+  catat?: (hasil: unknown, o: { opsi: number; nama: (id: string) => string | null }) => void;
+}
+export interface OrangTunggu { nama: string; look: Look; online: boolean; solo: boolean }
+export interface KeadaanTunggu {
+  kamu: SlotId;
+  /** Kita selalu di kiri, pasangan di kanan. */ aku: OrangTunggu;
+  dia: OrangTunggu | null;
+  sesi: Sesi;
+  opsi: number;
+  bawaan: number;
+}
+export interface AksiPanggung { onOpsi: (n: number) => void; onBawaan: (n: number) => void }
+export interface BahanPanggung { tenang: boolean; aksi: AksiPanggung }
+export interface PanggungTunggu {
+  /** Dindingnya sampai ke tepi layar, di belakang panel dan tombol. */ latar: HTMLElement;
+  el: HTMLElement;
+  /** Panel buatan sendiri, menggantikan daftar pilihan biasa. */ panel?: HTMLElement;
+  tampil(s: KeadaanTunggu): void;
+  tutup(): void;
 }
 export interface KelompokOpsi { judul: string; awal: number; pilihan: readonly { nama: string; gambar?: string; ket?: string; mati?: boolean }[] }
 /** Gabungkan pilihan tiap kelompok menjadi satu nomor, dan sebaliknya. */

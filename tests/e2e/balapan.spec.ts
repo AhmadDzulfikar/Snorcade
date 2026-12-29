@@ -1,15 +1,18 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
+import { OBJEK } from "../../shared/world";
+import { berdiriDi, lewatiCara } from "./bantu";
 
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 async function kePasangMesin(page: Page, room: string) {
+  await lewatiCara(page);
   await page.goto(`/?room=${room}`);
   await page.getByRole("button", { name: "Masuk room" }).click();
   await page.getByRole("button", { name: "Cowok" }).click();
   await page.getByLabel("Nama kamu").fill("Ayam");
   await page.getByRole("button", { name: "Masuk lobby" }).click();
   await page.waitForFunction(() => window.__kd?.lobby.aku);
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(1412, 545, "atas", false));
+  await berdiriDi(page, "balap");
 }
 
 test.describe("balapan", () => {
@@ -40,7 +43,7 @@ test.describe("balapan", () => {
     await page.getByRole("button", { name: "Keluar dari permainan" }).click();
     await page.getByRole("button", { name: "Kembali" }).click();
     await expect(page.locator(".status")).toBeVisible();
-    expect(await page.evaluate(() => window.__kd.lobby.aku.x)).toBe(1412);
+    expect(await page.evaluate(() => window.__kd.lobby.aku.x)).toBe(OBJEK.find((o) => o.id === "balap")!.x);
     expect(masalah).toEqual([]);
   });
 
@@ -66,8 +69,8 @@ test.describe("balapan", () => {
     try {
       await page.getByRole("button", { name: /^Main/ }).click();
       await page.getByRole("button", { name: "Tempurung Mini" }).click();
-      await page.getByRole("button", { name: "Balapan berdua" }).click({ timeout: 20_000 });
-      await expect(page.locator(".lubang img")).toHaveCount(2, { timeout: 25_000 });
+      await page.getByRole("button", { name: "Masukin koin" }).click({ timeout: 20_000 });
+      await expect(page.locator(".slotKoin.isi")).toHaveCount(2, { timeout: 25_000 });
       await page.waitForFunction(() => window.__balap, null, { timeout: 15_000 });
       await page.evaluate(() => { window.__balap!.otomatis = true; });
       await page.waitForFunction(() => window.__balap!.r.waktu > 12, null, { timeout: 30_000 });
@@ -75,7 +78,7 @@ test.describe("balapan", () => {
       expect(jauh).toBeGreaterThan(80);
       await expect(page.locator(".hasilBalap tbody tr")).toHaveCount(6, { timeout: 100_000 });
       await page.getByRole("button", { name: "Main lagi" }).click();
-      await expect(page.getByRole("button", { name: "Balapan berdua" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Masukin koin" })).toBeVisible();
       await page.getByRole("button", { name: "Kembali" }).click();
       const teks = await page.evaluate(() => (window.__kd.lobby as unknown as { skorTeks: { text: string }[] }).skorTeks.map((t) => Number(t.text)));
       expect(teks[0]! + teks[1]!).toBe(1);

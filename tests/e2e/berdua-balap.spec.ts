@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
+import { berdiriDi, lewatiCara } from "./bantu";
 
 const LAYAR = { baseURL: "http://localhost:4173", viewport: { width: 760, height: 400 }, deviceScaleFactor: 1 };
 const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
@@ -6,13 +7,14 @@ const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ234
 async function masuk(browser: Browser, room: string, nama: string, masalah: string[]): Promise<Page> {
   const page = await (await browser.newContext(LAYAR)).newPage();
   page.on("pageerror", (e) => masalah.push(`${nama}: ${e.message}`));
+  await lewatiCara(page);
   await page.goto(`/?room=${room}&lag=150`);
   await page.getByRole("button", { name: "Masuk room" }).click();
   await page.getByRole("button", { name: nama === "Ayam" ? "Cowok" : "Cewek" }).click();
   await page.getByLabel("Nama kamu").fill(nama);
   await page.getByRole("button", { name: "Masuk lobby" }).click();
   await page.waitForFunction(() => window.__kd?.lobby.aku);
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(1412, 545, "atas", false));
+  await berdiriDi(page, "balap");
   return page;
 }
 /** Dua orang masuk mesin, pilih peta, dan memasukkan koin. */
@@ -23,7 +25,7 @@ async function mulai(browser: Browser, peta: string, masalah: string[]) {
   for (const p of [a, b]) await p.getByRole("button", { name: /^Main/ }).click();
   await a.getByRole("button", { name: peta }).click();
   await expect(b.getByRole("button", { name: peta })).toHaveAttribute("aria-pressed", "true");
-  for (const p of [a, b]) await p.getByRole("button", { name: "Balapan berdua" }).click();
+  for (const p of [a, b]) await p.getByRole("button", { name: "Masukin koin" }).click();
   for (const p of [a, b]) await otomatis(p);
   return { a, b };
 }
@@ -105,10 +107,10 @@ test.describe("balapan berdua di dua browser, delay 150 ms @berat", () => {
 
     // Satu poin untuk salah satu, dan bisa main lagi.
     for (const p of [a, b]) await p.getByRole("button", { name: "Main lagi" }).click();
-    for (const p of [a, b]) await expect(p.getByRole("button", { name: "Balapan berdua" })).toBeEnabled();
+    for (const p of [a, b]) await expect(p.getByRole("button", { name: "Masukin koin" })).toBeEnabled();
     const skor = await a.evaluate(() => (window.__kd.lobby as unknown as { skorTeks: { text: string }[] }).skorTeks.map((t) => Number(t.text)));
     expect(skor[0]! + skor[1]!).toBe(1);
-    for (const p of [a, b]) { await p.evaluate(() => { delete window.__balap; }); await p.getByRole("button", { name: "Balapan berdua" }).click(); }
+    for (const p of [a, b]) { await p.evaluate(() => { delete window.__balap; }); await p.getByRole("button", { name: "Masukin koin" }).click(); }
     for (const p of [a, b]) await otomatis(p);
     await waktu(a, 2);
     // Keluar di tengah jalan tidak menggantung pasangannya.

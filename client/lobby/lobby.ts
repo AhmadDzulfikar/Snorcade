@@ -1,10 +1,12 @@
 import Phaser from "phaser";
 import type { Profile } from "../../shared/look";
 import { type Arah, type Gandengan, JARAK_GANDENG, type PemainPublik, type SlotId } from "../../shared/protocol";
-import { batasi, DUNIA, geser, nabrak, type Objek, OBJEK, PINTU } from "../../shared/world";
+import { batasi, DUNIA, geser, HIASAN, jepit, nabrak, type Objek, OBJEK, PINTU } from "../../shared/world";
+import type { Kain } from "../art/hewan";
 import { WARNA } from "../art/karakter";
 import * as P from "../art/perabot";
 import { raster } from "../art/raster";
+import { cahaya, DINDING_FOTO, HIAS, JENDELA, jendela, type Langit, langitKini, LATAR, latarLobby, PAPAN_RUANG, papanRuang, PIGURA, pigura, relTirai, TEBAL_PIGURA } from "../art/ruangan";
 import { C, type Gambar } from "../art/svg";
 import { audio } from "../audio";
 import { type NamaSuara, SUARA } from "../audio/mix";
@@ -52,6 +54,15 @@ export class Lobby extends Phaser.Scene {
   private tangan!: Phaser.GameObjects.Graphics;
   private kulit = [0, 0];
   private skorTeks: Phaser.GameObjects.Text[] = [];
+  private skorNama: Phaser.GameObjects.Text[] = [];
+  private namaRuang: Phaser.GameObjects.Text | null = null;
+  private jendela: Phaser.GameObjects.Image[] = [];
+  private langit: Langit = langitKini();
+  private debu: { o: Phaser.GameObjects.Arc; x: number; y: number; f: number }[] = [];
+  private benda: { id: string; o: Phaser.GameObjects.Image }[] = [];
+  /** Seluruh ruangan muat di layar, jadi kameranya diam. */ private penuh = false;
+  private kamera: { x: number; y: number } | null = null;
+  private umur = 0;
   private dengkur = 2;
   private mati = false;
 
@@ -66,11 +77,16 @@ export class Lobby extends Phaser.Scene {
   }
   private async muat() {
     const g: Record<string, Gambar> = {
-      ...gambarMesin(), sofa: P.sofa(), minuman: P.minuman(), cermin: P.cermin(), "papan-skor": P.papanSkor(), "dinding-foto": P.dindingFoto(),
-      keset: P.keset(), pintu: P.pintu(), karpet: P.karpet(), dinding: P.dinding(), gelas: P.gelas(), "balon-s": P.balon(96), "balon-l": P.balon(176),
+      ...gambarMesin(OBJEK.filter((o) => o.jenis === "kain").map((o) => o.id as Kain)), sofa: P.sofa(), minuman: P.minuman(), cermin: P.cermin(), "papan-skor": P.papanSkor(),
+      gelas: P.gelas(), "balon-s": P.balon(96), "balon-l": P.balon(176), "dinding-foto": pigura(), "papan-ruang": papanRuang(), "rel-tirai": relTirai(), cahaya: cahaya(),
+      ...Object.fromEntries((["pagi", "sore", "malam"] as const).map((l) => [`jendela-${l}`, jendela(l)])),
+      ...Object.fromEntries([...new Set(HIASAN.map((h) => h.jenis))].map((j) => [`hias-${j}`, HIAS[j]()])),
       ...Object.fromEntries([0, 1, 2, 3].map((n) => [`emote-${n}`, P.ikonEmote(n)])),
     };
-    await Promise.all(Object.entries(g).map(async ([k, v]) => { const c = await raster(v); if (!this.mati) this.textures.addCanvas(k, c); }));
+    // Dinding, lantai, dan karpetnya diam, jadi cukup satu gambar besar. HP kecil memakai yang lebih ringan.
+    const besar = Math.min(1.5, 4096 / LATAR.w, Math.max(1, (window.devicePixelRatio || 1) * 0.9));
+    await Promise.all([...Object.entries(g).map(async ([k, v]) => { const c = await raster(v); if (!this.mati) this.textures.addCanvas(k, c); }),
+      raster(latarLobby(), besar).then((c) => { if (!this.mati) this.textures.addCanvas("latar", c); })]);
     if (this.mati) return;
     this.gambarRuangan();
     this.tangan = this.add.graphics();
@@ -92,8 +108,6 @@ export class Lobby extends Phaser.Scene {
         this.aku = new Avatar(this, this.o.tenang);
         this.aku.onLangkah = () => audio.emit("lobby.langkah");
         this.aku.pindah(p.x, p.y, p.arah, false);
-        this.cameras.main.startFollow(this.aku.c, false, 0.16, 0.16, 0, 70);
-        this.cameras.main.centerOn(p.x, p.y - 70);
       }
       // Posisi lokal lebih baru daripada yang diingat server.
       this.kirimPosisi();
@@ -109,11 +123,25 @@ export class Lobby extends Phaser.Scene {
     this.o.net.kirim({ t: "gerak", x: Math.round(a.x), y: Math.round(a.y), arah: a.arah, jalan: false, at: Math.round(performance.now()) });
   }
 
-  profilSendiri(p: Profile) { this.kulit[0] = p.look.kulit; void this.aku?.pakai(p); }
+  profilSendiri(p: Profile) { this.kulit[0] = p.look.kulit; this.nama[0] = p.name; this.tulisNama(); void this.aku?.pakai(p); }
+
+  private nama: [string, string | null] = ["", null];
+  /** Nama kita berdua di papan ruangan dan di papan skor. */
+  private tulisNama() {
+    this.siap(() => {
+      const [a, b] = this.nama;
+      const muat = (t: Phaser.GameObjects.Text | null | undefined, isi: string, w: number) => { if (t) t.setText(isi).setScale(1).setScale(Math.min(1, w / Math.max(1, t.width))); };
+      muat(this.namaRuang, b ? `${a} & ${b}` : a, 212);
+      muat(this.skorNama[0], a, 78);
+      muat(this.skorNama[1], b ?? "...", 78);
+    });
+  }
 
   pasangan(p: PemainPublik | null) {
     this.siap(() => {
       const s: SlotId = this.slot === 0 ? 1 : 0;
+      this.nama[1] = p?.profile.name ?? null;
+      this.tulisNama();
       if (!p) { this.dia?.hancur(); this.dia = null; this.kursi[s] = null; return; }
       const baru = !this.dia;
       if (!this.dia) {
@@ -218,6 +246,8 @@ export class Lobby extends Phaser.Scene {
     dia?.perbarui(dt, jam);
     this.gambarTangan();
     this.perbaruiMesin(dt, aku, dia);
+    this.ikutiKamera(dt);
+    this.perbaruiSuasana(dt);
 
     const o = this.dekat.perbarui(aku.x, aku.y);
     if (o !== this.objek) { this.objek = o; this.o.onObjek(o); }
@@ -286,23 +316,36 @@ export class Lobby extends Phaser.Scene {
     if (this.mati) return;
     if (v) this.game.loop.sleep(); else this.game.loop.wake();
   }
-  /** Posisi papan nama mesin di layar, dalam piksel CSS. */
+  private keLayar(x: number, y: number) { const c = this.cameras.main; const k = c.zoom * this.scale.zoom; return { x: (x - c.worldView.x) * k, y: (y - c.worldView.y) * k, k }; }
+  /** Posisi tepat di atas papan nama mesin, dalam piksel CSS. */
   posisiMesin(id: string): { x: number; y: number } | null {
     const m = this.mesin.get(id);
     if (!m || this.tunggu) return null;
-    const cam = this.cameras.main;
-    const k = cam.zoom * this.scale.zoom;
-    return { x: (m.o.x - cam.worldView.x) * k, y: (m.o.y - 120 - cam.worldView.y) * k };
+    return this.keLayar(m.o.x, m.kotak().y - 62);
+  }
+  /** Pigura keberapa yang ada di titik layar ini. */
+  piguraDi(x: number, y: number): number | null {
+    if (this.tunggu) return null;
+    const nol = this.keLayar(DINDING_FOTO.x - DINDING_FOTO.w / 2, DINDING_FOTO.atas);
+    const [px, py] = [(x - nol.x) / nol.k, (y - nol.y) / nol.k];
+    const i = PIGURA.findIndex(([a, b, w, h]) => px > a - 6 && px < a + w + 6 && py > b - 8 && py < b + h + 8);
+    return i < 0 ? null : i;
+  }
+  /** Semua benda di layar dalam piksel CSS. Dipakai tes untuk memastikan tidak ada yang terpotong atau tertutup tombol. */
+  kotakBenda() {
+    const k = (id: string, x: number, y: number, w: number, h: number) => { const p = this.keLayar(x, y); return { id, x: p.x, y: p.y, w: w * p.k, h: h * p.k }; };
+    return [...this.benda.map(({ id, o }) => { const b = o.getBounds(); return k(id, b.x, b.y, b.width, b.height); }), ...[...this.mesin.values()].map((m) => { const b = m.kotak(); return k(m.o.id, b.x, b.y, b.w, b.h); })];
   }
 
-  /** Isi bingkai di dinding dengan foto dari photobooth. */
-  pajang(foto: readonly HTMLCanvasElement[]) {
+  /** Isi pigura dengan foto dari photobooth. `null` berarti piguranya masih kosong. */
+  pajang(foto: readonly (HTMLCanvasElement | null)[]) {
     this.siap(() => {
       for (const x of this.pajangan) { const k = x.texture.key; x.destroy(); this.textures.remove(k); }
-      const o = OBJEK.find((q) => q.jenis === "foto")!;
-      this.pajangan = foto.slice(0, P.BINGKAI.length).flatMap((g, i) => {
-        const [x, y, w, h, d] = P.BINGKAI[i]!;
-        const [iw, ih] = [w - 18, h - 18];
+      this.pajangan = PIGURA.flatMap(([x, y, w, h, d], i) => {
+        const g = foto[i];
+        this.kosong[i]?.setVisible(!g);
+        if (!g) return [];
+        const [iw, ih] = [w - 2 * TEBAL_PIGURA, h - 2 * TEBAL_PIGURA];
         const c = document.createElement("canvas");
         c.width = iw * 4; c.height = ih * 4;
         // Bingkainya kecil, jadi yang ditampilkan bagian atas-tengah fotonya, tempat muka biasanya berada.
@@ -312,13 +355,18 @@ export class Lobby extends Phaser.Scene {
         k.drawImage(g, (c.width - g.width * s) / 2, (c.height - g.height * s) * 0.3, g.width * s, g.height * s);
         const kunci = `pajangan-${nomorPajangan++}`;
         if (!this.textures.addCanvas(kunci, c)) return [];
-        const r = (d * Math.PI) / 180;
-        const dy = 9 + ih / 2;
-        return [this.add.image(o.x - 220 + x + w / 2 - Math.sin(r) * dy, 104 - 70 + y + Math.cos(r) * dy, kunci).setScale(0.25).setRotation(r).setDepth(-14)];
+        const p = this.diPigura(x, y, w, d, TEBAL_PIGURA + ih / 2);
+        return [this.add.image(p.x, p.y, kunci).setScale(0.25).setRotation(p.r).setDepth(-14)];
       });
     });
   }
   private pajangan: Phaser.GameObjects.Image[] = [];
+  private kosong: Phaser.GameObjects.Text[] = [];
+  /** Titik di dalam pigura yang miring, `turun` dihitung dari sisi atasnya. */
+  private diPigura(x: number, y: number, w: number, d: number, turun: number) {
+    const r = (d * Math.PI) / 180;
+    return { x: DINDING_FOTO.x - DINDING_FOTO.w / 2 + x + w / 2 - Math.sin(r) * turun, y: DINDING_FOTO.atas + y + Math.cos(r) * turun, r };
+  }
 
   private aturKamera() {
     const cam = this.cameras.main;
@@ -326,31 +374,66 @@ export class Lobby extends Phaser.Scene {
     const { width, height } = this.scale;
     const lebar = width / dpr;
     const tinggi = height / dpr;
-    // Laptop melihat kira-kira 1.600 px dunia. Di HP karakternya dijaga tetap jelas.
-    const z = Math.max(lebar / 1600, tinggi / 1100, tinggi < 500 ? 0.7 : 0.82);
-    cam.setZoom(z * dpr).setBounds(0, 0, DUNIA.w, DUNIA.h);
+    // Laptop melihat seluruh ruangan sekaligus. Di HP kameranya mengikuti, supaya karakternya tetap jelas.
+    this.penuh = lebar >= 900 && lebar / tinggi >= 1.2;
+    const z = this.penuh ? Math.min(lebar / DUNIA.w, tinggi / DUNIA.h) : Math.max(lebar / 1600, tinggi / 1100, tinggi < 500 ? 0.7 : 0.82);
+    cam.setZoom(z * dpr);
+    this.kamera = null;
+    this.ikutiKamera(1);
+  }
+  private ikutiKamera(dt: number) {
+    const cam = this.cameras.main;
+    const [w, h] = [this.scale.width / cam.zoom, this.scale.height / cam.zoom];
+    const a = this.aku;
+    // Yang lebih lebar dari ruangannya diisi terusan dinding dan lantai, sepertiga di atas dan sisanya di bawah.
+    const x = w >= DUNIA.w || !a ? DUNIA.w / 2 : jepit(a.x, w / 2, DUNIA.w - w / 2);
+    const y = h >= DUNIA.h ? h / 2 - (h - DUNIA.h) * 0.34 : a ? jepit(a.y - 70, h / 2, DUNIA.h - h / 2) : DUNIA.h / 2;
+    const k = this.kamera ? 1 - Math.exp(-dt * 10) : 1;
+    this.kamera = this.kamera ? { x: this.kamera.x + (x - this.kamera.x) * k, y: this.kamera.y + (y - this.kamera.y) * k } : { x, y };
+    cam.centerOn(this.kamera.x, this.kamera.y);
+  }
+  /** Langit mengikuti jam laptop, dan debu halus melayang di cahaya. */
+  private perbaruiSuasana(dt: number) {
+    this.umur += dt;
+    const l = langitKini();
+    if (l !== this.langit) { this.langit = l; for (const j of this.jendela) j.setTexture(`jendela-${l}`); }
+    for (const d of this.debu) d.o.setPosition(d.x + Math.sin(this.umur * 0.23 + d.f) * 46, d.y + Math.sin(this.umur * 0.17 + d.f * 2) * 26).setAlpha(0.16 + Math.sin(this.umur * 0.8 + d.f * 3) * 0.12);
   }
 
   private gambarRuangan() {
-    const { w, h, dinding } = DUNIA;
-    this.add.tileSprite(0, dinding - 4, w, h - dinding + 4, "karpet").setOrigin(0).setTileScale(0.5).setDepth(-20);
-    this.add.tileSprite(0, 0, w, 214, "dinding").setOrigin(0).setTileScale(0.5).setDepth(-19);
-    this.add.image(PINTU.x, h - 14, "pintu").setScale(S).setDepth(-17);
-    this.add.image(PINTU.x, h - 72, "keset").setScale(S).setDepth(-18);
-    this.add.text(PINTU.x, h - 71, "Berdua lebih seru", { fontFamily: '"Lilita One"', fontSize: "24px", color: C.krem, resolution: 2.5 }).setOrigin(0.5).setDepth(-16);
+    const teks = (x: number, y: number, t: string, u: number, warna: string, d: number, gaya: Phaser.Types.GameObjects.Text.TextStyle = {}) => this.add.text(x, y, t, { fontFamily: '"Lilita One"', fontSize: `${u}px`, color: warna, resolution: 2.5, ...gaya }).setOrigin(0.5).setDepth(d);
+    const benda = (id: string, x: number, y: number, kunci: string, d: number, asal = 0.5) => { const o = this.add.image(x, y, kunci).setScale(S).setOrigin(0.5, asal).setDepth(d); this.benda.push({ id, o }); return o; };
+    const latar = this.textures.get("latar").getSourceImage();
+    this.add.image(LATAR.x, LATAR.y, "latar").setOrigin(0).setScale(LATAR.w / latar.width).setDepth(-20);
+    teks(PINTU.x, PINTU.y + 3, "Berdua lebih seru", 24, C.krem, -16);
+    this.jendela = JENDELA.map((j, i) => benda(`jendela-${i}`, j.x, j.y + 65, `jendela-${this.langit}`, -15));
+    benda("papan-ruang", PAPAN_RUANG.x, PAPAN_RUANG.y, "papan-ruang", -15);
+    this.namaRuang = teks(PAPAN_RUANG.x, PAPAN_RUANG.y + 9, "", 33, C.tinta, -14);
+    benda("dinding-foto", DINDING_FOTO.x, DINDING_FOTO.atas + DINDING_FOTO.h / 2, "dinding-foto", -15);
+    this.kosong = PIGURA.map(([x, y, w, h, d]) => { const p = this.diPigura(x, y, w, d, h * 0.7); return teks(p.x, p.y, "Foto dulu\nyuk", 14.500, C.tinta, -14, { align: "center", lineSpacing: -3 }).setRotation(p.r); });
+    // Lampu baca, lampu lantai, dan lampu studio ikut menerangi lantainya.
+    const lampu = (x: number, y: number, warna: number, sx: number, sy: number, a: number) => this.add.image(x, y, "cahaya").setTint(warna).setScale(sx, sy).setAlpha(a).setDepth(-11);
+    for (const h of HIASAN) {
+      const g = HIAS[h.jenis]();
+      benda(h.jenis, h.x, h.y, `hias-${h.jenis}`, h.y, g.kaki / g.h);
+      if (h.jenis === "lampuBaca") { lampu(h.x - 40, h.y + 14, 0xffe3a1, 0.72, 0.3, 0.5); lampu(h.x - 41, h.y - 160, 0xffe3a1, 0.42, 0.42, 0.28); }
+      if (h.jenis === "lampuLantai") { lampu(h.x + 40, h.y + 22, 0xffe3a1, 1.050, 0.4, 0.5); lampu(h.x, h.y - 150, 0xffe3a1, 0.62, 0.62, 0.3); }
+    }
+    benda("rel-tirai", PAPAN_RUANG.x + 8, 211, "rel-tirai", 447, 0);
     const ALAS: Record<string, number> = { sofa: 156 / 170, minuman: 208 / 220, cermin: 178 / 190, "papan-skor": 238 / 250 };
     for (const o of OBJEK) {
       if (o.jenis === "mesin" || o.jenis === "kain") {
         this.mesin.set(o.id, new Mesin(this, o, this.o.tenang, (j) => { if (`hewan.${j}` in SUARA) audio.emit(`hewan.${j}` as NamaSuara); }));
-      } else if (o.jenis === "foto") this.add.image(o.x, 104, o.id).setScale(S).setDepth(-15);
-      else this.add.image(o.x, o.y, o.id).setScale(S).setOrigin(0.5, ALAS[o.id]!).setDepth(o.y);
+      } else if (o.jenis !== "foto") benda(o.id, o.x, o.y, o.id, o.y, ALAS[o.id]!);
       if (o.jenis === "skor") {
-        const isi = (dx: number, dy: number, t: string, u: number, warna: string) =>
-          this.add.text(o.x + dx, o.y + dy, t, { fontFamily: '"Lilita One"', fontSize: `${u}px`, color: warna, resolution: 2.5 }).setOrigin(0.5).setDepth(o.y + 1);
-        isi(-46, -98, "Aku", 15, C.mint);
-        isi(46, -98, "Kamu", 15, C.permen);
-        this.skorTeks = [isi(-46, -73, "0", 32, C.krem), isi(46, -73, "0", 32, C.krem)];
+        this.skorNama = [teks(o.x - 46, o.y - 98, "", 17, C.mint, o.y + 1), teks(o.x + 46, o.y - 98, "", 17, C.permen, o.y + 1)];
+        this.skorTeks = [teks(o.x - 46, o.y - 72, "0", 33, C.krem, o.y + 1), teks(o.x + 46, o.y - 72, "0", 33, C.krem, o.y + 1)];
       }
+    }
+    if (!this.o.tenang) for (let i = 0; i < 14; i++) {
+      const j = i % 2 ? JENDELA[(i >> 1) % 2]! : { x: 470, y: 480 };
+      const [x, y] = [j.x + (((i * 97) % 200) - 100), j.y + 90 + ((i * 61) % 220)];
+      this.debu.push({ o: this.add.circle(x, y, 2 + (i % 3) * 0.8, 0xfff4dc).setDepth(1500), x, y, f: i * 1.7 });
     }
   }
 }

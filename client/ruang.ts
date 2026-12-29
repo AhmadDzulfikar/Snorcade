@@ -11,11 +11,12 @@ import { Net } from "./net/net";
 import { idRahasia, simpanProfil } from "./simpanan";
 import { DAFTAR } from "./games/daftar";
 import { Pengelola } from "./mesin/pengelola";
-import type { OrangTunggu } from "./mesin/ruangTunggu";
+import type { OrangTunggu } from "../shared/machines";
 import type { Photobooth } from "./foto";
 import { h } from "./ui/dom";
 import { editorKarakter } from "./ui/editor";
 import { Hud, salinTeks } from "./ui/hud";
+import { galeri } from "./ui/galeri";
 import { bukaPanel } from "./ui/panel";
 
 const LABEL: Record<Objek["jenis"], string> = { mesin: "Main", kain: "Intip", sofa: "Duduk", minuman: "Minum", cermin: "Ngaca", skor: "Skor", foto: "Lihat" };
@@ -55,7 +56,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     onKeluar: () => net.berhenti(),
     onBaju: wardrobe, onAksi: aksi, onEmote: emote,
     onGandeng: (a) => net.kirim({ t: "gandeng", aksi: a }),
-    ajakan,
+    ajakan, room: o.room, link: () => `${location.origin}/?room=${o.room}`,
   });
   function ajakan() { return `Main bareng yuk di ${APP_NAME}! ${location.origin}/?room=${o.room}`; }
   const ruang = h("div", { class: "ruang" }, kanvas, kendali.el, hud.el);
@@ -69,10 +70,14 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     onDekatPasangan: (v) => { dekatPasangan = v; perbaruiGandeng(); },
   });
   const phaser = mulaiPhaser(lobby, kanvas);
-  // Foto yang dipajang dari photobooth muncul di bingkai dinding.
-  const gantungFoto = () => lobby.pajang(dinding.daftar.map((x) => x.gambar));
+  // Foto yang dipajang dari photobooth muncul di pigura dinding, dan tetap ada setelah refresh.
+  const gantungFoto = () => lobby.pajang(dinding.pigura.map((x) => x?.gambar ?? null));
   const lepasDinding = dinding.pantau(gantungFoto);
-  if (dinding.daftar.length) gantungFoto();
+  gantungFoto();
+  void dinding.muat();
+  // Pigura bisa diklik langsung, tanpa harus berjalan ke sana.
+  const piguraDi = (e: MouseEvent) => (mesin || fotoDibuka || tutupPanel || !(e.target === kanvas || kanvas.contains(e.target as Node) || kendali.el.contains(e.target as Node)) ? null : lobby.piguraDi(e.clientX, e.clientY));
+  const klikPigura = (e: MouseEvent) => { const i = piguraDi(e); if (i !== null) { audio.emit("ui.tekan"); panelDinding(i); } };
   audio.mintaMusik("musik.lobby");
 
   function perbaruiAksi() {
@@ -126,20 +131,20 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     mesin?.gambar();
   }
   // Kalau pasangan menunggu di sebuah mesin, tunjukkan arahnya.
+  ruang.addEventListener("click", klikPigura);
+  ruang.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") ruang.classList.toggle("tunjuk", piguraDi(e) !== null); });
   const penunjuk = setInterval(() => {
     const id = dia?.online && !dia.solo && !mesin && !fotoDibuka ? dia.mesin : null;
     const p = id ? lobby.posisiMesin(id) : null;
     hud.tunjuk(p && id ? `${namaDia} nunggu di ${MESIN[id]!.name}` : null, p?.x, p?.y);
   }, 120);
-  function panelDinding() {
-    const isi = h("div", { class: "dindingFoto" });
-    const gambar = () => {
-      const d = dinding.daftar;
-      isi.replaceChildren(...(d.length ? d.map((x) => { const k = h("canvas", { width: x.gambar.width, height: x.gambar.height, role: "img", "aria-label": "Foto di dinding" }); k.getContext("2d")!.drawImage(x.gambar, 0, 0); return h("figure", {}, k, h("button", { class: "tombol kecil", onclick: () => { audio.emit("ui.tekan"); dinding.turunkan(x.id); net.kirim({ t: "turun", id: x.id }); } }, "Turunin")); })
-        : [h("p", { class: "rata" }, "Belum ada foto. Bingkainya sudah siap! Foto di kuda nil, lalu tekan Pajang di dinding.")]));
-    };
-    gambar();
-    panel("Dinding foto", [isi], dinding.pantau(gambar));
+  function panelDinding(awal = Math.max(0, dinding.pigura.findIndex(Boolean))) {
+    const g = galeri({
+      awal, namaDia: () => dia && namaDia,
+      keFoto: () => { tutupPanel?.(); bukaFoto(); },
+      onHapus: (id) => { if (id.startsWith("dua-")) net.kirim({ t: "turun", id }); },
+    });
+    panel("Dinding foto", [g.el], g.lepas);
   }
   function wardrobe() {
     if (tutupPanel || fotoDibuka || mesin?.sedangMain()) return;
@@ -237,7 +242,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       debug = (await import("./ui/debug")).panelDebug(net);
       ruang.append(debug.el);
     }
-    Object.assign(window, { __kd: { net, lobby } });
+    Object.assign(window, { __kd: { net, lobby, dinding } });
   }
   function bereskan() {
     putus.abort();

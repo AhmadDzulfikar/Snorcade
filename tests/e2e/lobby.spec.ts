@@ -1,0 +1,171 @@
+import { type Browser, expect, type Page, test } from "@playwright/test";
+import { lookAcak } from "../../shared/look";
+import { berdiriDi, kodeAcak, lewatiCara } from "./bantu";
+
+const LAPTOP = [[1366, 625], [1440, 780], [1911, 907]] as const;
+test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
+
+async function buka(browser: Browser, room: string, nama: string, [width, height]: readonly [number, number], cara = true): Promise<Page> {
+  const p = await (await browser.newContext({ baseURL: "http://localhost:4173", viewport: { width, height }, deviceScaleFactor: 1 })).newPage();
+  await p.addInitScript((v) => { if (!localStorage.getItem("kd.profil")) localStorage.setItem("kd.profil", v); }, JSON.stringify({ name: nama, look: lookAcak("cowok", () => 0.3) }));
+  if (cara) await lewatiCara(p);
+  await p.goto(`/?room=${room}`);
+  await p.waitForFunction(() => window.__kd?.lobby?.aku);
+  return p;
+}
+/** Benda yang keluar dari layar atau tertutup tombol. */
+const masalahLobby = (p: Page) => p.evaluate(() => {
+  const hasil: string[] = [];
+  const benda = window.__kd.lobby.kotakBenda();
+  if (benda.length < 24) hasil.push(`cuma ${benda.length} benda`);
+  for (const b of benda) if (b.x < -1 || b.y < -1 || b.x + b.w > innerWidth + 1 || b.y + b.h > innerHeight + 1) hasil.push(`${b.id} terpotong`);
+  const tombol = [...document.querySelectorAll<HTMLElement>(".hud button, .hud .kodeLobby, .suaraPojok button")].filter((e) => e.checkVisibility({ checkVisibilityCSS: true }));
+  for (const t of tombol) {
+    const r = t.getBoundingClientRect();
+    for (const b of benda) if (r.left < b.x + b.w && b.x < r.right && r.top < b.y + b.h && b.y < r.bottom) hasil.push(`${t.getAttribute("aria-label") ?? t.textContent} menutupi ${b.id}`);
+  }
+  if (document.documentElement.scrollHeight > innerHeight || document.documentElement.scrollWidth > innerWidth) hasil.push("halamannya bisa di-scroll");
+  return hasil;
+});
+
+test.describe("laptop", () => {
+  test.skip(({ browserName, hasTouch }) => browserName !== "chromium" || !!hasTouch, "Ukuran laptop, dan WebKit di Windows tidak punya GPU");
+
+  test("seluruh lobby kelihatan, tidak ada yang terpotong atau tertutup tombol, sendirian dan berdua", async ({ browser }) => {
+    test.setTimeout(90_000);
+    for (const u of LAPTOP) {
+      const room = kodeAcak();
+      const a = await buka(browser, room, "Delf", u);
+      await expect(a.locator(".kodeLobby")).toBeVisible();
+      await expect(a.locator(".kodeLobby .kodeTeks")).toHaveText(`${room.slice(0, 5)} ${room.slice(5)}`);
+      expect(await masalahLobby(a), `sendirian ${u}`).toEqual([]);
+      const b = await buka(browser, room, "Kirana", [500, 400]);
+      await expect(a.locator(".kodeLobby")).toBeHidden();
+      // Keadaan dengan tombol paling banyak: di depan mesin, dan pasangan di sebelahnya.
+      await berdiriDi(a, "balap");
+      await b.waitForFunction(() => window.__kd.lobby.dia !== null);
+      await berdiriDi(b, "balap");
+      await b.keyboard.press("ArrowLeft");
+      await b.keyboard.down("ArrowLeft");
+      await b.waitForTimeout(260);
+      await b.keyboard.up("ArrowLeft");
+      await expect(a.getByRole("button", { name: "Gandeng" })).toBeVisible();
+      await expect(a.getByRole("button", { name: /^Main/ })).toBeVisible();
+      expect(await masalahLobby(a), `berdua ${u}`).toEqual([]);
+      // Karakter minimal 9% tinggi layar. Tinggi gambarnya 145 satuan dunia.
+      expect(await a.evaluate(() => { const [x] = window.__kd.lobby.kotakBenda().filter((k) => k.id === "sofa"); return (x!.w / 270) * 145 / innerHeight; })).toBeGreaterThan(0.09);
+      await a.context().close();
+      await b.context().close();
+    }
+  });
+
+  test("ruang tunggu tanpa scroll, warna kart terlihat pasangan dalam satu detik, dan petunjuknya untuk keyboard", async ({ browser }) => {
+    test.setTimeout(90_000);
+    for (const u of LAPTOP) {
+      const room = kodeAcak();
+      const a = await buka(browser, room, "Delf", u, false);
+      const b = await buka(browser, room, "Kirana", [1366, 625]);
+      for (const p of [a, b]) { await berdiriDi(p, "balap"); await p.getByRole("button", { name: /^Main/ }).click(); }
+      // Petunjuk muncul sekali saja, lalu pindah ke tombolnya.
+      await expect(a.locator(".panelCara")).toContainText("Space");
+      expect(await a.locator(".panelCara").textContent()).not.toMatch(/jempol|geser|sentuh/i);
+      await a.getByRole("button", { name: "Siap!" }).click();
+      await expect(a.locator(".panelCara")).toHaveCount(0);
+      for (const p of [a, b]) await p.waitForFunction(() => window.__garasi && window.__garasi.warna[1]! >= 0, null, { timeout: 20_000 });
+      const lebih = await a.evaluate(() => {
+        const s = [...document.querySelectorAll<HTMLElement>(".ruangTunggu, .kertasPapan, .isiTunggu, .papanJepit")].filter((e) => e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1).map((e) => `${e.className} ${e.scrollHeight}>${e.clientHeight}`);
+        for (const e of document.querySelectorAll<HTMLElement>(".ruangTunggu button, .namaPodium, .papanCatatan, .papanJepit, .suaraPojok button")) { const r = e.getBoundingClientRect(); if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) s.push(`${e.className || e.textContent} terpotong`); }
+        return s;
+      });
+      expect(lebih, `ruang tunggu ${u}`).toEqual([]);
+      const mau = (await b.evaluate(() => window.__garasi!.warna[1]!)) === 2 ? 5 : 2;
+      const mulai = Date.now();
+      await a.getByRole("button", { name: `Warna kart ${mau + 1}`, exact: true }).click();
+      await b.waitForFunction((n) => window.__garasi!.warna[1] === n, mau, { timeout: 5_000, polling: 30 });
+      expect(Date.now() - mulai).toBeLessThan(1_000);
+      await a.context().close();
+      await b.context().close();
+    }
+  });
+});
+
+test("di HP petunjuknya memakai jari, tanpa nama tombol keyboard", async ({ page, hasTouch }) => {
+  test.skip(!hasTouch, "Khusus layar sentuh");
+  await page.addInitScript((v) => localStorage.setItem("kd.profil", v), JSON.stringify({ name: "Jempol", look: lookAcak("cewek", () => 0.3) }));
+  await page.goto(`/?room=${kodeAcak()}`);
+  await page.waitForFunction(() => window.__kd?.lobby?.aku);
+  await berdiriDi(page, "balap");
+  await page.getByRole("button", { name: /^Main/ }).click();
+  await expect(page.locator(".panelCara")).toContainText("jempol");
+  expect(await page.locator(".panelCara").textContent()).not.toMatch(/Space|A dan D|dengan E/);
+  await page.getByRole("button", { name: "Siap!" }).click();
+  expect(await page.evaluate(() => { const e = document.querySelector(".ruangTunggu")!; return e.scrollWidth <= e.clientWidth && [...e.querySelectorAll("button")].every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; }); })).toBe(true);
+});
+
+test("foto yang dipajang tetap ada setelah refresh, bisa ditukar dan dihapus, dan tidak pernah lewat jaringan", async ({ page }) => {
+  const kirim: string[] = [];
+  page.on("request", (r) => { if (r.method() !== "GET" || r.postData()) kirim.push(r.url()); });
+  page.on("websocket", (w) => w.on("framesent", (f) => { if (String(f.payload).length > 2_000 || /data:image|base64|blob:/.test(String(f.payload))) kirim.push(String(f.payload).slice(0, 80)); }));
+  await page.addInitScript((v) => { if (!localStorage.getItem("kd.profil")) localStorage.setItem("kd.profil", v); }, JSON.stringify({ name: "Delf", look: lookAcak("cowok", () => 0.3) }));
+  await page.goto(`/?room=${kodeAcak()}`);
+  await page.waitForFunction(() => window.__kd?.lobby?.aku);
+  const pajang = (id: string, warna: string) => page.evaluate(([id, warna]) => { const k = document.createElement("canvas"); k.width = 400; k.height = 1200; const c = k.getContext("2d")!; c.fillStyle = warna!; c.fillRect(0, 0, 400, 1200); window.__kd.dinding.pajang(id!, k); }, [id, warna]);
+  const isi = () => page.evaluate(() => ({ pigura: window.__kd.dinding.pigura.map((x) => x?.id ?? null), semua: window.__kd.dinding.daftar.map((x) => x.id) }));
+  // Sepuluh foto: yang tersimpan paling banyak delapan, dan empat pigura berisi yang terbaru.
+  for (let i = 0; i < 10; i++) { await pajang(`satu-${i}`, `hsl(${i * 36} 80% 60%)`); await page.waitForTimeout(12); }
+  const tadi = await isi();
+  expect(tadi.semua).toHaveLength(8);
+  expect([...tadi.pigura].sort()).toEqual(["satu-6", "satu-7", "satu-8", "satu-9"]);
+  await page.waitForTimeout(700);
+  await page.reload();
+  await page.waitForFunction(() => window.__kd?.lobby?.aku && window.__kd.dinding.daftar.length > 0);
+  expect(await isi()).toEqual(tadi);
+  await berdiriDi(page, "dinding-foto");
+  await page.getByRole("button", { name: /^Lihat/ }).click();
+  await page.getByRole("button", { name: "Pasang foto 1", exact: true }).click();
+  const tukar = await isi();
+  expect(tukar.pigura[0]).not.toBe(tadi.pigura[0]);
+  await page.getByRole("button", { name: "Hapus foto" }).click();
+  await page.getByRole("button", { name: "Yakin, hapus" }).click();
+  await expect.poll(async () => (await isi()).semua.length).toBe(7);
+  await page.waitForTimeout(300);
+  await page.reload();
+  await page.waitForFunction(() => window.__kd?.lobby?.aku && window.__kd.dinding.daftar.length > 0);
+  expect((await isi()).semua).not.toContain(tukar.pigura[0]);
+  expect(kirim).toEqual([]);
+});
+
+test("masuk room lewat kode, link, dan kode yang salah", async ({ browser, page }) => {
+  test.setTimeout(60_000);
+  const masukan = page.getByLabel("Kode room atau link");
+  const kabar = page.locator(".kabarKode");
+  await page.addInitScript((v) => localStorage.setItem("kd.profil", v), JSON.stringify({ name: "Kirana", look: lookAcak("cewek", () => 0.3) }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Masuk room" }).click();
+  for (const [isi, pesan] of [["", "Isi kodenya"], ["ABC", "belum pas"], ["ABCDEFGHI0", "belum pas"], ["https://contoh.id/?room=ABC", "belum pas"], [kodeAcak(), "tidak ada"]] as const) {
+    await masukan.fill(isi);
+    await page.getByRole("button", { name: "Masuk", exact: true }).click();
+    await expect(kabar).toContainText(pesan);
+  }
+  // Kode yang salah tidak pernah membawa kita ke room mana pun.
+  expect(new URL(page.url()).searchParams.get("room")).toBeNull();
+  const room = kodeAcak();
+  const a = await buka(browser, room, "Delf", [500, 400]);
+  await masukan.fill(` ${room.toLowerCase().slice(0, 5)} ${room.toLowerCase().slice(5)} `);
+  await page.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(a.locator(".status")).toHaveText("Bareng Kirana", { timeout: 15_000 });
+  expect(new URL(page.url()).searchParams.get("room")).toBe(room);
+
+  // Orang ketiga diberi tahu sebelum masuk. Pemilik tempatnya tetap bisa balik lagi lewat link.
+  const c = await (await browser.newContext({ baseURL: "http://localhost:4173" })).newPage();
+  await c.goto("/");
+  await c.getByRole("button", { name: "Masuk room" }).click();
+  await c.getByLabel("Kode room atau link").fill(`Main bareng yuk di Sepermainan! http://localhost:4173/?room=${room}`);
+  await c.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(c.locator(".kabarKode")).toContainText("sudah penuh");
+  await a.goto("/");
+  await a.getByRole("button", { name: "Masuk room" }).click();
+  await a.getByLabel("Kode room atau link").fill(`http://localhost:4173/?room=${room}`);
+  await a.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(a.locator(".status")).toHaveText("Bareng Kirana", { timeout: 15_000 });
+});

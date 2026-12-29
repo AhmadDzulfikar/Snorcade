@@ -5,6 +5,9 @@
  */
 import { chromium, type Page } from "@playwright/test";
 import { lookAcak } from "../shared/look";
+import { OBJEK } from "../shared/world";
+
+const MESIN_BALAP = OBJEK.find((o) => o.id === "balap")!;
 
 /** Posisi kart (meter dari start), lalu kamera relatif terhadap jalan: mundur, geser, tinggi, dan titik lihat. */
 export const TITIK: { nama: string; bagian: string; s: number; mundur: number; geser: number; tinggi: number; depan: number; lihat: number }[] = [
@@ -21,9 +24,10 @@ export const TITIK: { nama: string; bagian: string; s: number; mundur: number; g
 ];
 
 async function potret(page: Page, folder: string, ukuran: string, hanya: string | undefined) {
+  await page.addInitScript(() => localStorage.setItem("kd.cara.balap", "1"));
   await page.goto(`http://localhost:4173/?room=${Array.from({ length: 10 }, () => "ABCDEFGHJK"[Math.floor(Math.random() * 10)]).join("")}`);
   await page.waitForFunction(() => window.__kd?.lobby.aku);
-  await page.evaluate(() => window.__kd.lobby.aku.pindah(1412, 545, "atas", false));
+  await page.evaluate(([x, y]) => window.__kd.lobby.aku.pindah(x!, y!, "atas", false), [MESIN_BALAP.x, MESIN_BALAP.y + 40]);
   await page.getByRole("button", { name: /^Main/ }).click();
   await page.getByRole("button", { name: "Pulau Tempurung" }).click();
   await page.getByRole("button", { name: "Main sendiri" }).click();

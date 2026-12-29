@@ -224,7 +224,7 @@ export class Photobooth {
       baru: () => { lanjutkan(); s.foto = []; s.diunduh = false; const { mirror } = p.orang; p.orang = { ...orangBaru(), mirror }; this.halamanRak(); },
       keluar: () => this.tutup(),
       // Satu laptop: yang ada di depan laptop ini sudah setuju semua, dan fotonya hanya tampil di sini.
-      pajang: this.o.onPajang ? async () => { this.o.onPajang!(`satu-${Date.now().toString(36)}`, await this.siapkanCetak(() => {})); return "Dipajang di dinding lobby laptop ini. Tidak dikirim ke mana-mana."; } : undefined,
+      pajang: this.o.onPajang ? async () => { this.o.onPajang!(`satu-${Date.now().toString(36)}`, await this.siapkanCetak(() => {})); return "Dipajang di lobby. Fotonya tersimpan di browser ini saja."; } : undefined,
       ajak: () => salinTeks(this.ajakan()),
     }), false);
   }
