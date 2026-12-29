@@ -1,0 +1,18 @@
+Data kata untuk Adu Kata di Sepermainan
+
+kata.txt
+  Daftar kata ENABLE, public domain. Kata kasar dikeluarkan.
+
+arti.txt
+  Lisensi: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+  https://creativecommons.org/licenses/by-sa/4.0/
+  Gabungan dari:
+  - English-Bahasa Indonesia FreeDict+WikDict dictionary, edisi 2026.12.07
+    Copyright (C) 2002-2026 Wiktionary contributors
+    Copyright (C) 2014-2026 Karl Bartel (WikDict)
+    CC BY-SA 4.0, https://freedict.org dan https://www.wikdict.com
+    Data dasarnya dari Wiktionary.org lewat DBnary (Gilles Serasset, 2015)
+  - FrequencyWords, en 2018, Hermit Dave, CC BY-SA 4.0
+    https://github.com/hermitdave/FrequencyWords
+  - Arti tambahan yang ditulis untuk Sepermainan
+  Perubahan: disaring, dipendekkan jadi paling banyak dua arti, sebagian ditulis ulang.

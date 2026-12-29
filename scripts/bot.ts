@@ -2,8 +2,16 @@
  * Pasangan palsu untuk mengetes sendirian.
  *   npm run bot                       bikin room baru di server lokal
  *   npm run bot -- KODE_ATAU_LINK     masuk ke room yang ada
- * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, dan balapan sampai finish.
+ * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, balapan sampai finish, dan bertarung di Adu Kata.
  */
+import { readFileSync } from "node:fs";
+import { TINGKAT } from "../shared/adu-kata/balance";
+import { type Pandangan, pisahPilihan } from "../shared/adu-kata/jaringan";
+import { Kamus } from "../shared/adu-kata/kamus";
+import { campur } from "../shared/adu-kata/papan";
+import type { Kiriman } from "../shared/adu-kata/pertarungan";
+import { kataBot, Pencari } from "../shared/adu-kata/solver";
+import { VERSI_KATA } from "../shared/adu-kata/versi";
 import { Balapan } from "../shared/balap/balapan";
 import { Bareng, pesertaBerdua } from "../shared/balap/bareng";
 import { bacaOpsi, DATA_PETA } from "../shared/balap/lintasan";
@@ -63,9 +71,10 @@ function terima(m: ServerMsg) {
     if (p) namaDia = p.profile.name;
     if (m.sesi) mulaiAt = m.sesi.mulaiAt;
     bareng?.sambung();
+    if (diMesin && m.sesi?.mesin === "kata") kirim({ t: "game", tipe: "minta", isi: {} });
     console.log(`Bot masuk room. Buka: ${link.origin}/?room=${room}`);
   } else if (m.t === "pemain") { Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); if (m.p) namaDia = m.p.profile.name; }
-  else if (m.t === "game") bareng?.terima(m.tipe, m.isi);
+  else if (m.t === "game") { if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi); }
   else if (m.t === "gerak") Object.assign(pasangan, { x: m.x, y: m.y });
   else if (m.t === "mesin" && m.slot !== aku) {
     diajak = m.solo ? null : m.id;
@@ -85,9 +94,42 @@ async function ikutSesi(s: Sesi) {
   if (!diMesin) return;
   if (s.status === "waiting" && !s.siap[aku]) {
     await tidur(1200);
-    if (sesi === s && diMesin) { kirim({ t: "siap", v: true, bawaan: 4 }); console.log("Koin bot masuk."); }
-  } else if (s.status === "countdown" && tadi !== "countdown") void balap(s);
-  else if (s.status === "result") console.log("Balapan selesai.");
+    if (sesi === s && diMesin) { kirim({ t: "siap", v: true, bawaan: s.mesin === "kata" ? 3 : 4 }); console.log("Koin bot masuk."); }
+  } else if (s.status === "countdown" && tadi !== "countdown") {
+    if (s.mesin === "balap") void balap(s);
+    if (s.mesin === "kata") { rondeKata = 0; console.log(`Bot bertarung kata, mode ${pisahPilihan(s.opsi).mode}!`); kirim({ t: "game", tipe: "muat", isi: { versi: VERSI_KATA } }); }
+  } else if (s.status === "result") console.log(s.mesin === "kata" ? `Pertarungan selesai. Pemenang: ${JSON.stringify((s.hasil as { pemenang?: unknown } | null)?.pemenang)}` : "Balapan selesai.");
+}
+
+/** Kamusnya baru dibaca saat dibutuhkan. */
+let kamus: { kamus: Kamus; cari: Pencari } | null = null;
+let rondeKata = 0;
+function bukaKamus() {
+  if (!kamus) { const k = new Kamus(readFileSync("public/kata/v1/kata.txt", "utf8"), readFileSync("public/kata/v1/arti.txt", "utf8")); kamus = { kamus: k, cari: new Pencari(k) }; }
+  return kamus;
+}
+/** Bermain dengan pesan yang sama persis dengan laptop pemain, dan sepintar bot tingkat Santai. */
+function terimaKata(tipe: string, isi: unknown) {
+  const main = (tipe: string, isi: unknown) => kirim({ t: "game", tipe, isi });
+  if (tipe === "buka") {
+    const x = isi as { ronde: number; kata: (Kiriman | null)[] };
+    const k = x.kata[aku === 0 ? 1 : 0];
+    main("sah", { ronde: x.ronde, v: !k || bukaKamus().kamus.ada(k.huruf.join("")) });
+  } else if (tipe === "adu") {
+    const { laporan } = isi as Pandangan;
+    console.log(`Ronde ${laporan!.ronde}: ${laporan!.kata.map((n) => (n ? `${n.kata} ${n.total}` : "-")).join(" lawan ")}, darah ${laporan!.sesudah.join(" dan ")}`);
+    setTimeout(() => main("lanjut", { ronde: laporan!.ronde }), 2_500);
+  } else if (tipe === "ronde" || (tipe === "keadaan" && (isi as Pandangan).fase === "susun" && !(isi as Pandangan).siap[aku])) {
+    const { k } = isi as Pandangan;
+    if (rondeKata === k.ronde) return;
+    rondeKata = k.ronde;
+    const acak = acakDari(campur(k.seed, k.ronde, 90 + aku));
+    const saya = k.pemain[aku]!;
+    const kata = kataBot(bukaKamus().cari, saya.papan, TINGKAT[0], saya.dipakai, acak);
+    // Kata bos dihitung laptop pemain mana pun yang lebih dulu.
+    if (k.pemain[2]) main("bos", { ronde: k.ronde, kata: kataBot(bukaKamus().cari, k.pemain[2].papan, TINGKAT[1], k.pemain[2].dipakai, acakDari(campur(k.seed, k.ronde, 17))) });
+    setTimeout(() => { if (rondeKata === k.ronde) main("kirim", { ronde: k.ronde, kata }); }, 3_000 + acak() * 7_000);
+  }
 }
 
 /** Mengemudi dengan simulasi dan jaringan yang sama persis dengan pemain, termasuk item dan giliran jadi host. */

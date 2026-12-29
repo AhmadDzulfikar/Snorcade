@@ -59,7 +59,7 @@ export function bukaBukuKata(induk: HTMLElement, saatTutup: () => void = () => {
   const tekan = (e: KeyboardEvent) => { e.stopPropagation(); if (e.key === "Escape") tutup(); };
   const lapis = h("div", { class: "lapis lapisBuku", onclick: (e) => { if (e.target === lapis) tutup(); } }, h("div", { class: "bukuTerbuka", role: "dialog", "aria-modal": true, "aria-label": "Buku Kata" },
     h("div", { class: "halamanBuku" }, h("div", { class: "kepalaBuku" }, h("h2", {}, "Buku Kata"), isian), kiri, kabar, h("div", { class: "kakiBuku" }, mundur, nomor, maju)),
-    h("div", { class: "halamanBuku" }, h("div", { class: "kepalaBuku kananBuku" }, bintang, salin, h("button", { class: "ikon", "aria-label": "Tutup Buku Kata", onclick: tutup }, h("img", { src: dataUrl({ w: 36, h: 36, isi: lin("M9 9L27 27M27 9L9 27", 4.500) }), alt: "" }))), kanan)));
+    h("div", { class: "halamanBuku" }, h("div", { class: "kepalaBuku kananBuku" }, bintang, salin, h("button", { class: "ikon", "aria-label": "Tutup Buku Kata", onclick: tutup }, h("img", { src: dataUrl({ w: 36, h: 36, isi: lin("M9 9L27 27M27 9L9 27", 4.500) }), alt: "" }))), kanan, h("a", { class: "sumberArti", href: "/kata/v1/LISENSI.txt", target: "_blank", rel: "noopener" }, "Arti dari FreeDict dan WikDict, CC BY-SA 4.0"))));
   document.addEventListener("keydown", tekan, true);
   gambar();
   induk.append(lapis);

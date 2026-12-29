@@ -1,6 +1,6 @@
 import { EFEK, WAKTU } from "../../../shared/adu-kata/balance";
 import type { HasilArti } from "../../../shared/adu-kata/arti";
-import { gabungPilihan, butuhBerdua, type Pandangan, pisahPilihan } from "../../../shared/adu-kata/jaringan";
+import { gabungPilihan, type Pandangan, pisahPilihan } from "../../../shared/adu-kata/jaringan";
 import { type Ubin, UKURAN, VOKAL } from "../../../shared/adu-kata/papan";
 import { type IdLawan, type Kiriman, type Laporan, NAMA_JIMAT, nilai, niat, penuhiTantangan, type Serangan, sisiDari, URUT_LAWAN } from "../../../shared/adu-kata/pertarungan";
 import { kotakUntuk } from "../../../shared/adu-kata/solver";
@@ -424,7 +424,7 @@ export function mount(ctx: GameContext): GameInstance {
   const dengar: Pendengar = {
     ronde(x) { antre = antre.then(() => mulaiRonde(x)); },
     papan(x) {
-      p = x;
+      if (p) p = x; else pasangArena(x);
       hapusSemua(false);
       gambarPapan(true);
       berubah();
@@ -439,11 +439,20 @@ export function mount(ctx: GameContext): GameInstance {
     beda() { pita.hidden = false; pita.replaceChildren("Versi datanya berbeda. ", h("button", { class: "tombol kecil", onclick: () => location.reload() }, "Muat ulang")); },
     emote(n) { tampilEmote(mode === "bos" ? balonKita : balonDia, n); },
   };
+  /** Nama, darah, dan nomor ronde. Dipakai juga saat baru masuk lagi di tengah adu. */
+  function pasangArena(x: Pandangan) {
+    p = x;
+    sisiKita = sisiDari(x.k, aku);
+    bars[0].nama.textContent = mode === "bos" ? `${ctx.me.name} & ${ctx.partner!.name}` : ctx.me.name;
+    bars[1].nama.textContent = namaLawan;
+    for (const s of [0, 1] as const) tulisDarah(s, x.k.sisi[s].darah, true);
+    tulisEfek();
+    rondeEl.textContent = `Ronde ${x.laporan?.ronde ?? x.k.ronde}`;
+  }
   function mulaiRonde(x: Pandangan) {
     if (mati) return;
     const pertama = p === null || p.k.ronde > x.k.ronde || ubinEl.size === 0;
-    p = x;
-    sisiKita = sisiDari(x.k, aku);
+    pasangArena(x);
     menonton = false;
     gerak.normal();
     pilih = [];
@@ -453,12 +462,7 @@ export function mount(ctx: GameContext): GameInstance {
     detakTadi = -1;
     akar.classList.remove("terkunciKata", "mengadu");
     for (const a of aduEl) a.hidden = true;
-    bars[0].nama.textContent = mode === "bos" ? `${ctx.me.name} & ${ctx.partner!.name}` : ctx.me.name;
-    bars[1].nama.textContent = namaLawan;
-    for (const s of [0, 1] as const) tulisDarah(s, x.k.sisi[s].darah, true);
-    tulisEfek();
     tulisTanda();
-    rondeEl.textContent = `Ronde ${x.k.ronde}`;
     // Habis refresh: kalau katanya sudah terkirim, papannya tetap terkunci.
     boleh = !x.siap[aku as 0 | 1];
     if (!boleh) akar.classList.add("terkunciKata");
@@ -498,7 +502,7 @@ export function mount(ctx: GameContext): GameInstance {
   async function tontonAdu(x: Pandangan) {
     if (mati || !x.laporan) return;
     // Baru masuk di tengah adu, misalnya habis refresh: cukup tampilkan keadaan akhirnya.
-    if (!p || p.k.ronde > x.laporan.ronde || p.k.ronde < x.laporan.ronde) { p = x; sisiKita = sisiDari(x.k, aku); for (const s of [0, 1] as const) tulisDarah(s, x.k.sisi[s].darah, true); kendali!.lanjut(); return; }
+    if (!p || p.k.ronde > x.laporan.ronde || p.k.ronde < x.laporan.ronde) { pasangArena(x); kendali!.lanjut(); return; }
     const r = x.laporan;
     menonton = true;
     akar.classList.add("mengadu");
@@ -640,7 +644,6 @@ export function mount(ctx: GameContext): GameInstance {
   function suaraKataLidah() { audio.emit("kata.lidah"); nanti(() => suaraKata.kirim(), 760); }
   function bukaTirai() { tirai.classList.add("terbuka"); nanti(() => tirai.remove(), 520); }
 
-  void butuhBerdua;
   return {
     pause() { jedaSendiri = true; if (!bukuTutup) kendali?.jeda(true); },
     resume() { jedaSendiri = false; if (!bukuTutup) kendali?.jeda(false); },

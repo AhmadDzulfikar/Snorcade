@@ -108,6 +108,8 @@ export function lewatServer(o: { ctx: GameContext; otak: Otak; bos: boolean; den
   const aku = ctx.me.slot;
   let p: Pandangan | null = null;
   let mati = false;
+  /** Kiriman terakhir kita. Dikirim ulang kalau hilang bersama koneksinya. */
+  let terkirim: { ronde: number; kata: Kiriman | null } | null = null;
   const lepas: (() => void)[] = [];
   const kirimBos = (x: Pandangan) => {
     // Dua laptop menghitung kata bos yang sama. Server memakai yang pertama sampai.
@@ -122,6 +124,7 @@ export function lewatServer(o: { ctx: GameContext; otak: Otak; bos: boolean; den
     // Habis refresh atau terputus: papan, darah, dan waktunya sama seperti tadi.
     const baru = p === null || p.k.ronde !== x.k.ronde || p.fase !== x.fase;
     p = x;
+    if (x.fase === "susun" && !x.siap[aku] && terkirim?.ronde === x.k.ronde) { ctx.send("kirim", terkirim); x.siap[aku] = true; }
     if (x.fase === "susun") { if (baru) dengar.ronde(x); else dengar.jeda(x); dengar.siap(x.siap); kirimBos(x); } else if (x.fase === "adu") { if (baru) dengar.adu(x); } else if (x.fase !== "muat") dengar.papan(x);
   });
   dengarkan<{ siap: [boolean, boolean] }>("siap", (x) => { if (p) p.siap = x.siap; dengar.siap(x.siap); });
@@ -132,7 +135,8 @@ export function lewatServer(o: { ctx: GameContext; otak: Otak; bos: boolean; den
   });
   dengarkan<Pandangan>("adu", (x) => { p = x; dengar.adu(x); });
   dengarkan<Pandangan>("jeda", (x) => { p = x; dengar.jeda(x); });
-  dengarkan("tolak", () => { if (p) dengar.papan(p); });
+  // Server tidak menerima katanya: papannya dibuka lagi supaya bisa menyusun ulang.
+  dengarkan("tolak", () => { terkirim = null; if (p) { p.siap[aku] = false; dengar.ronde(p); } });
   dengarkan("beda", () => dengar.beda());
   dengarkan<{ n: number }>("emote", (x) => dengar.emote(x.n));
   dengarkan("sambung", () => ctx.send("minta", {}));
@@ -140,7 +144,7 @@ export function lewatServer(o: { ctx: GameContext; otak: Otak; bos: boolean; den
   return {
     aku,
     mulai() { ctx.send("muat", { versi: VERSI_KATA }); ctx.send("minta", {}); },
-    kirim(x) { if (p) ctx.send("kirim", { ronde: p.k.ronde, kata: x }); },
+    kirim(x) { if (!p) return; terkirim = { ronde: p.k.ronde, kata: x }; ctx.send("kirim", terkirim); },
     aksi(a) { ctx.send("aksi", a); },
     lanjut() { if (p?.laporan) ctx.send("lanjut", { ronde: p.laporan.ronde }); },
     emote(n) { ctx.send("emote", { n }); },

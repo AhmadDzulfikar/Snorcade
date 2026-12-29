@@ -50,3 +50,14 @@ Semuanya dipotong ke 16:9 dan diperkecil ke 2560 x 1440. File `-kecil.jpg` adala
 | `kamera-kerudung.mjpeg` | [Woman-1439745](https://commons.wikimedia.org/wiki/File:Woman-1439745_1920.jpg), Wikimedia Commons | CC0 1.0 |
 | `kamera-tunjuk.mjpeg` | Woman Business di atas, ditambah [pointing_up.jpg](https://storage.googleapis.com/mediapipe-assets/pointing_up.jpg) dari contoh MediaPipe | CC0 1.0, dan Apache 2.0 |
 | `tangan.json` | Titik tangan yang dibaca dari contoh MediaPipe dan tiga foto CC0 di Wikimedia Commons ([Action!](https://commons.wikimedia.org/wiki/File:Action!_(Unsplash).jpg), [Podocarpus laetus2](https://commons.wikimedia.org/wiki/File:Podocarpus_laetus2_by_Peter_de_Lange.jpg), [OK Hand Gesture](https://commons.wikimedia.org/wiki/File:OK_Hand_Gesture_(cropped).jpg)). Fotonya sendiri tidak disimpan | Apache 2.0 dan CC0 1.0 |
+
+## Kata dan arti di Adu Kata
+
+| Dipakai untuk | Sumber | Pembuat | Lisensi |
+|---|---|---|---|
+| Kata yang sah | ENABLE, diunduh dari [dolph/dictionary](https://github.com/dolph/dictionary) | Mendel Cooper, Alan Beale, dan kontributornya | Public domain |
+| Arti Indonesia | [FreeDict + WikDict English-Indonesian](https://freedict.org/), edisi 2026.12.07 | Karl Bartel (WikDict), kontributor Wiktionary, lewat [DBnary](http://kaiko.getalp.org/about-dbnary/) (Gilles Sérasset) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Urutan umum tidaknya kata | [FrequencyWords](https://github.com/hermitdave/FrequencyWords), en 2018 | Hermit Dave, dari subtitle OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Arti tambahan dan perbaikan, `content/arti-tambahan.csv` | Ditulis sendiri di project ini | Sepermainan | Ikut CC BY-SA 4.0 saat digabung |
+
+Yang diubah dari aslinya: artinya disaring, dipendekkan jadi paling banyak dua, sebagian diganti dengan tulisan sendiri, dan kata kasar dikeluarkan. Hasil gabungannya, `public/kata/v1/arti.txt`, dibagikan dengan lisensi yang sama, **CC BY-SA 4.0**. Keterangan ini ikut terbit di `/kata/v1/LISENSI.txt` dan disebut di Buku Kata.

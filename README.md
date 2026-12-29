@@ -17,7 +17,8 @@ npm run dev                              # http://localhost:5173
 | `npm test` | unit test |
 | `npm run test:e2e` | tes dua pemain di browser |
 | `npm run bot` | pasangan palsu, bikin room sendiri |
-| `npm run bot -- KODE` | pasangan palsu di room kamu (bisa juga tempel linknya). Ikut masuk mesin, memasukkan koin, dan balapan |
+| `npm run bot -- KODE` | pasangan palsu di room kamu (bisa juga tempel linknya). Ikut masuk mesin, memasukkan koin, balapan, dan bertarung di Adu Kata (lawan pasangan maupun berdua lawan bos) |
+| `npm run kata:build` | menyusun ulang data kata dan arti untuk Adu Kata. Sumbernya diunduh ke `kata-source/` |
 | `npm run lembar -- FOLDER` | render semua gambar hewan dan perabot ke PNG |
 | `npm run visual -- FOLDER` | potret Pulau Tempurung dari 10 kamera tetap (butuh server mode uji) |
 | `npm run check` | typecheck dan semua tes |
@@ -43,6 +44,15 @@ Tambahkan ke alamat, hanya jalan di `npm run dev`:
 - `/dev/kart`: satu kart tanpa lawan, dengan slider untuk semua angka di `shared/balap/tuning.ts` dan tombol "Salin nilai"
 - `/dev/foto/`: semua frame, latar, dan efek photobooth tanpa kamera
 - `&rtc=mati`: photobooth dua laptop tanpa video langsung, untuk mencoba mode cadangannya
+
+## Adu Kata
+
+Hanya untuk laptop. Dibuka dari katak di lobby. Spesifikasinya di `PROMPT-ADU-KATA.md`.
+
+- Semua angka pertarungan ada di `shared/adu-kata/balance.ts`. Setelah mengubahnya, jalankan `npm test -- adu-kata`: ada simulasi yang memeriksa panjang pertarungan dan peluang menang.
+- Arti yang salah diperbaiki di `content/arti-tambahan.csv` (kata, kelas, arti), lalu `npm run kata:build`. Kelasnya `n` benda, `v` kerja, `a` sifat, `x` lainnya. Tulisan di sini selalu menang atas kamus.
+- Kata Hidup ditambah di `content/kata-hidup.ts`, dan kata yang dilarang di `content/kata-terlarang.txt`.
+- Server tidak menyimpan kamus. Laptop masing-masing yang memeriksa kata lawannya, jadi dua laptop harus memakai versi data yang sama.
 
 ## Photobooth
 

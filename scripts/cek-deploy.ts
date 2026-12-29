@@ -23,7 +23,7 @@ cek("Durable Object memakai SQLite", konfig.migrations.some((m) => m.new_sqlite_
 const berkas = semua(KLIEN).map((p) => p.replaceAll("\\", "/"));
 cek("Halaman /dev tidak ikut", !berkas.some((p) => p.includes("/dev/") || p.endsWith(".map")));
 const js = berkas.filter((p) => p.endsWith(".js")).map((p) => readFileSync(p, "utf8")).join("\n");
-cek("Tidak ada alat debug", !/__kd|__balap|__audio|__ramai|__foto/.test(js), "build harus mode production");
+cek("Tidak ada alat debug", !/__kd|__balap|__audio|__ramai|__foto|__kata|__garasi/.test(js), "build harus mode production");
 const besar = berkas.map((p) => statSync(p).size);
 cek("Ukuran file di bawah batas 25 MB", Math.max(...besar) < 25e6, `${berkas.length} file, total ${(besar.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB`);
 
@@ -54,6 +54,10 @@ try {
   for (const p of ["/dev/kart/", "/dev/suara/", "/dev/foto/", "/dev/kart/index.html", "/client/dev/kart.ts", "/PROMPT-SUARA.md"]) { const s = await buka(p); cek(`${p} tidak ada`, s === 404, `status ${s}`); }
   // Photobooth: file AI-nya ada di project sendiri, WASM-nya boleh jalan, dan relay TURN mati selama rahasianya kosong.
   for (const f of ["vision_wasm_module_internal.wasm", "selfie_multiclass_256x256.tflite", "gesture_recognizer.task"]) cek(`File AI ${f} ada`, (await buka(`/foto/m1/${f}`)) === 200);
+  // Adu Kata: datanya ikut terbit, versinya cocok, dan syarat lisensinya bisa dibaca.
+  for (const f of ["kata", "arti"]) cek(`Data kata ${f}.txt ada`, (await buka(`/kata/v1/${f}.txt`)) === 200);
+  const ada = await mf.dispatchFetch(`${UTAMA}/ada?room=ABCDEFGH23`, { headers: { "Sec-Fetch-Site": "same-origin" } });
+  cek("Pengecekan kode room menjawab", ada.status === 200, JSON.stringify(await ada.json()));
   const kepala = readFileSync(join(KLIEN, "_headers"), "utf8");
   cek("Kamera, mic, dan WASM diizinkan, dan tidak ada server luar", /camera=\(self\), microphone=\(self\)/.test(kepala) && /script-src 'self' 'wasm-unsafe-eval'/.test(kepala) && /connect-src 'self';/.test(kepala));
   const turn = (h: Record<string, string>) => mf.dispatchFetch(`${UTAMA}/turn?room=ABCDEFGH23`, { headers: h });
