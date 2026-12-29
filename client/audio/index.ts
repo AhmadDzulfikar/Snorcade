@@ -95,6 +95,7 @@ class AudioGame extends SistemAudio {
   }
   /** Siapkan satu bank penuh: rekaman diunduh, sisanya dipanggang di worker. Mengembalikan pembatal yang juga membuang memorinya. */
   siapkanBank(bank: string, urutan: NamaSuara[]): () => void {
+    if (typeof AudioBuffer === "undefined") return () => {};
     const batal = new AbortController();
     const rekaman = urutan.filter((n) => BERKAS[n]);
     for (const n of urutan) this.menunggu.add(n);

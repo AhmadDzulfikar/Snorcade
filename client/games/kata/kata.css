@@ -22,7 +22,7 @@
 .petarung::after { content: "Siap"; position: absolute; left: 50%; top: -2px; padding: 1px 12px 3px; border: 3px solid var(--tinta); border-radius: 12px; background: var(--mint); font: 400 16px/1.2 var(--judul); transform: translateX(-50%) scale(0); transition: transform 0.16s; } .petarung.sudahSiap::after { transform: translateX(-50%) scale(1); } .mengadu .petarung::after { transform: translateX(-50%) scale(0); }
 
 /* Darah */
-.barAtas { position: absolute; left: 62px; right: 68px; top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.barAtas { position: absolute; z-index: 5; left: 62px; right: 68px; top: 8px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .barDarah { max-width: 440px; width: 100%; } .barDarah.sisiKa { justify-self: end; }
 .namaDarah { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 0 6px 2px; color: var(--susu); font: 400 18px/1.15 var(--judul); text-shadow: 0 2px 0 var(--tinta), 0 0 4px var(--tinta); } .namaDarah b { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .namaDarah span { font-size: 21px; font-variant-numeric: tabular-nums; } .barDarah.sisiKa .namaDarah { flex-direction: row-reverse; }
 .relDarah { position: relative; height: 20px; border: 4px solid var(--tinta); border-radius: 12px; background: #4a3530; overflow: hidden; } .relDarah i { position: absolute; inset: 0; transform-origin: 0 50%; } .barDarah.sisiKa .relDarah i { transform-origin: 100% 50%; }
@@ -100,6 +100,10 @@
 .kananAkhir ul, .halamanBuku ul { list-style: none; margin: 0; padding: 0; } .barisKata { display: flex; align-items: center; gap: 8px; min-height: 34px; border-bottom: 2px solid rgb(22 48 61 / 0.12); } .barisKata b { font: 400 18px/1.1 var(--judul); } .barisKata span { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--abu); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .barisKata em { padding: 0 8px 1px; border-radius: 8px; background: var(--mint); font: 400 14px/1.4 var(--judul); }
 .ikonKecil { flex: none; width: 30px; height: 30px; padding: 3px; border: 0; border-radius: 9px; background: none; cursor: pointer; } .ikonKecil:hover { background: var(--susu); } .ikonKecil img { display: block; width: 100%; }
 .layarGame:has(.aduKata) .tombolHasil { z-index: 11; bottom: 22px; }
+
+/* Berdua lawan bos: dua kata kita berjajar, supaya tidak menutupi yang bertarung. */
+.mode-bos .papanAdu.sisiKi { grid-auto-flow: column; left: 24px; translate: none; } .mode-bos .papanAdu.sisiKi .kataAdu { min-width: 0; padding-inline: 12px; } .mode-bos .papanAdu.sisiKi .kataAdu b { font-size: 22px; }
+.aduKata:has(.layarAkhir) .mejaKata { visibility: hidden; }
 
 /* Buku Kata */
 .lapisBuku { z-index: 12; } .bukuTerbuka { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 1000px); height: min(100%, 560px); padding: 12px; border: 4px solid var(--tinta); border-radius: 22px; background: #7a3e33; box-shadow: 0 8px 0 var(--tinta); animation: muncul 0.2s ease-out; }

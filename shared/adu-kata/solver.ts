@@ -48,7 +48,7 @@ const URUT_JENIS = { emas: 0, tempurung: 1, es: 2, cabai: 3, madu: 4, biasa: 5, 
 export function kotakUntuk(papan: readonly Ubin[], huruf: string, terpakai: ReadonlySet<number>): number | null {
   let pilih: number | null = null;
   papan.forEach((u, i) => {
-    if (terpakai.has(i) || u.kunci || !(u.huruf === huruf || (u.huruf === "?" && huruf.length === 1))) return;
+    if (terpakai.has(i) || u.kunci || (u.huruf !== huruf && u.huruf !== "?")) return;
     if (pilih === null || URUT_JENIS[u.jenis] < URUT_JENIS[papan[pilih]!.jenis]) pilih = i;
   });
   return pilih;

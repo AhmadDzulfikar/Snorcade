@@ -59,7 +59,7 @@ export async function mainkanSerangan(o: OpsiSerangan): Promise<void> {
   const lebar = Math.abs(o.ke.x - o.dari.x);
   if (hidup) {
     const kel = hidup.kelompok;
-    const besar = 0.85 + o.tingkat * 0.14;
+    const besar = 1.1 + o.tingkat * 0.16;
     const img = h("img", { class: `hidup hidup-${kel}`, src: gambarHidup(kel, hidup.kata), alt: "" });
     img.style.setProperty("--besar", String(besar));
     const b = kanan ? 1 : -1;
@@ -102,7 +102,8 @@ export async function mainkanSerangan(o: OpsiSerangan): Promise<void> {
   const jeda = (lama * 0.62) / n;
   await Promise.all(huruf.map(async (x, i) => {
     const el = taruh(h("b", { class: `peluru t${o.tingkat}` }, x), o.dari.x, o.dari.y);
-    const naik = 40 + lebar * 0.12 + (i % 2) * 34;
+    // Lengkungannya tidak pernah sampai ke bar darah dan nomor ronde.
+    const naik = Math.min(40 + lebar * 0.12 + (i % 2) * 34, (o.dari.y + o.ke.y) / 2 - 78);
     const terbang = lama * 0.38;
     suaraKata.lempar(i);
     await gerak.main(el, [{ transform: "scale(0.2)", opacity: 0 }, { transform: `translate(${(o.ke.x - o.dari.x) * 0.45}px, ${(o.ke.y - o.dari.y) * 0.45 - naik}px) rotate(${kanan ? 140 : -140}deg) scale(1.1)`, opacity: 1, offset: 0.5 }, { transform: `translate(${o.ke.x - o.dari.x}px, ${o.ke.y - o.dari.y + ((i % 3) - 1) * 20}px) rotate(${kanan ? 340 : -340}deg)`, opacity: 1 }], terbang, { delay: i * jeda, easing: "linear" });

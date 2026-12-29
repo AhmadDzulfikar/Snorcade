@@ -172,12 +172,12 @@ export function mount(ctx: GameContext): GameInstance {
   }
   /** Pelangi yang diklik menanyakan hurufnya. Kalau diketik, hurufnya sudah jelas. */
   function pilihHurufPelangi(i: number) {
-    tanyaHuruf([..."abcdefghijklmnopqrstuvwxyz"], i, (x) => tambah(i, x));
+    tanyaHuruf([..."abcdefghijklmnopqrstuvwxyz"].map((x) => (x === "q" ? "qu" : x)), i, (x) => tambah(i, x));
   }
   let tanya: HTMLElement | null = null;
   function tanyaHuruf(d: string[], kotak: number, f: (x: string) => void) {
     tanya?.remove();
-    const el = h("div", { class: "tanyaHuruf", role: "dialog", "aria-label": "Pilih huruf" }, ...d.map((x) => h("button", { onclick: () => { el.remove(); tanya = null; f(x); } }, besar(x))));
+    const el = h("div", { class: "tanyaHuruf", role: "dialog", "aria-label": "Pilih huruf" }, ...d.map((x) => h("button", { onclick: () => { el.remove(); tanya = null; f(x); } }, x === "qu" ? "Qu" : besar(x))));
     tanya = el;
     const r = ubinEl.get(papanku()[kotak]!.id)!.getBoundingClientRect();
     const a = akar.getBoundingClientRect();
@@ -261,7 +261,7 @@ export function mount(ctx: GameContext): GameInstance {
       tadiSah = k;
     } else {
       tadiSah = "";
-      barisArti.textContent = modeJimat === "simpan" ? "Klik huruf yang mau diselipi pembatas" : modeJimat === "tipex" ? "Klik huruf yang mau diganti vokal" : k.length >= 3 && p.k.pemain[aku]!.dipakai.includes(k) ? "Sudah kamu pakai di pertarungan ini" : !pilih.length && saran && boleh ? `Bisa juga: ${besar(saran.kata)} · ${saran.arti}` : p.k.pemain[aku]!.lewat ? "Habis mengocok, ronde ini tidak menyerang" : "";
+      barisArti.textContent = modeJimat === "simpan" ? "Klik huruf yang mau diselipi pembatas" : modeJimat === "tipex" ? "Klik huruf yang mau diganti vokal" : k.length >= 3 && p.k.pemain[aku]!.dipakai.includes(k) ? "Sudah kamu pakai di pertarungan ini" : !pilih.length && saran && boleh ? `Bisa juga: ${besar(saran.kata)} · ${saran.arti}` : p.k.pemain[aku]!.lewat ? "Habis mengocok, ronde ini tidak menyerang" : !pilih.length && boleh && p.k.ronde === 1 ? "Ketik katanya, atau klik hurufnya" : "";
       kerusakanEl.textContent = "";
     }
     const saya = p.k.pemain[aku]!;
@@ -341,11 +341,13 @@ export function mount(ctx: GameContext): GameInstance {
       // Mengetik Q memilih ubin Qu. U yang menyusul sudah termasuk di situ.
       if (k === "u" && akhir?.huruf === "qu" && baruQu) { baruQu = false; return; }
       const terpakai = new Set(pilih.map((x) => x.kotak));
-      const i = kotakUntuk(papanku(), k === "q" ? "qu" : k, terpakai) ?? (k === "q" ? kotakUntuk(papanku(), "q", terpakai) : null);
+      const i = kotakUntuk(papanku(), k === "q" ? "qu" : k, terpakai);
       if (i === null) { suaraKata.salah(); void gerak.main(nampan, [{ transform: "none" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "none" }], 140); return; }
       const u = papanku()[i]!;
-      tambah(i, u.huruf === "?" ? k : u.huruf);
-      baruQu = u.huruf === "qu";
+      // Pelangi untuk Q langsung menjadi Qu, sama seperti ubinnya.
+      const jadi = u.huruf !== "?" ? u.huruf : k === "q" ? "qu" : k;
+      tambah(i, jadi);
+      baruQu = jadi === "qu";
       return;
     }
     baruQu = false;
@@ -541,7 +543,7 @@ export function mount(ctx: GameContext): GameInstance {
       const siapa = penyerang[Math.min(n, penyerang.length - 1)]!;
       gelap.classList.toggle("aktif", t >= 3);
       await siapa.maju(arah, t);
-      if (t === 4) void gerak.main(kamera, [{ transform: "none" }, { transform: `scale(1.14) translateX(${-arah * 3}%)`, offset: 0.2 }, { transform: `scale(1.14) translateX(${-arah * 3}%)`, offset: 0.8 }, { transform: "none" }], 2_100);
+      if (t === 4) void gerak.main(kamera, [{ transform: "none" }, { transform: `scale(1.1) translateX(${-arah * 1.2}%)`, offset: 0.2 }, { transform: `scale(1.1) translateX(${-arah * 1.2}%)`, offset: 0.8 }, { transform: "none" }], 2_100);
       const bagian = n === kata.length - 1 ? sisa : Math.round((total * k.total) / kata.reduce((a, b) => a + b.total, 0));
       sisa -= bagian;
       if (lindung) for (const x of korban) x.pose("tahan");

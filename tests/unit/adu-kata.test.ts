@@ -94,6 +94,17 @@ describe("papan", () => {
   });
 });
 
+describe("solver dan papan sepakat", () => {
+  it("setiap kata yang ditemukan memang bisa disusun dan diterima server, termasuk Pelangi yang jadi Qu", () => {
+    const p = papan("zdypkaatechnie??");
+    for (const u of p) if (u.huruf === "?") u.jenis = "pelangi";
+    const pemain = { ...dengan(H16).pemain[0]!, papan: p };
+    const semua = cari.bisa(p, { kosakata: 20_000 }).map((i) => cari.kata[i]!);
+    expect(semua).toContain("technique");
+    for (const k of semua) { const x = susun(k, p); expect(x, k).not.toBeNull(); expect(bacaKiriman(pemain, x!), k).toBe(k); }
+  });
+});
+
 describe("kerusakan", () => {
   it("HEAVY: 11 + 5 huruf langka, ditambah Kata Hidup 10%, jadi 18", () => {
     const k = dengan(H16);

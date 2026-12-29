@@ -75,7 +75,7 @@ export function bacaKiriman(p: Pemain, x: Kiriman): string | null {
   for (const [i, n] of x.kotak.entries()) {
     const u = p.papan[n];
     const h = x.huruf[i]!;
-    if (!u || u.kunci || !(u.jenis === "pelangi" ? /^[a-z]$/.test(h) : u.huruf === h)) return null;
+    if (!u || u.kunci || !(u.jenis === "pelangi" ? /^(qu|[a-z])$/.test(h) : u.huruf === h)) return null;
   }
   const kata = x.huruf.join("");
   return kata.length >= 3 && !p.dipakai.includes(kata) ? kata : null;
