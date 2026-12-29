@@ -7,7 +7,8 @@ export const JUMLAH_PIGURA = 4;
 export const FOTO_MAKS = 8;
 const SISI_MAKS = 1000;
 const DB = "kd-dinding";
-interface Baris { id: string; blob: Blob; waktu: number }
+/** Isinya data mentah, bukan Blob, karena Safari mode privat menolak menyimpan Blob. */
+interface Baris { id: string; data: ArrayBuffer; waktu: number }
 
 let daftar: FotoDinding[] = [];
 let isiPigura: (string | null)[] = Array.from({ length: JUMLAH_PIGURA }, () => null);
@@ -63,7 +64,7 @@ export const dinding = {
   muat() {
     return (dimuat ??= (async () => {
       const [baris, p] = [await kerja<Baris[]>("foto", "readonly", (s) => s.getAll()), await kerja<(string | null)[]>("atur", "readonly", (s) => s.get("pigura"))];
-      const lama = (await Promise.all((baris ?? []).map(async (b) => { const g = await bacaGambar(b.blob); return g && { id: b.id, gambar: g, waktu: b.waktu }; }))).filter((x): x is FotoDinding => x !== null && !daftar.some((y) => y.id === x.id));
+      const lama = (await Promise.all((baris ?? []).map(async (b) => { const g = await bacaGambar(new Blob([b.data], { type: "image/png" })); return g && { id: b.id, gambar: g, waktu: b.waktu }; }))).filter((x): x is FotoDinding => x !== null && !daftar.some((y) => y.id === x.id));
       if (!lama.length) return;
       daftar = [...daftar, ...lama].sort((a, b) => b.waktu - a.waktu);
       // Foto yang dipajang selagi ini memuat tetap di tempatnya.
@@ -86,7 +87,7 @@ export const dinding = {
       daftar = daftar.filter((x) => x !== buang);
       void lupakan(buang.id);
     }
-    f.gambar.toBlob((blob) => { if (blob && daftar.includes(f)) void kerja("foto", "readwrite", (s) => s.put({ id, blob, waktu: f.waktu } satisfies Baris)); }, "image/png");
+    f.gambar.toBlob((blob) => { void blob?.arrayBuffer().then((data) => { if (daftar.includes(f)) void kerja("foto", "readwrite", (s) => s.put({ id, data, waktu: f.waktu } satisfies Baris)); }); }, "image/png");
     void simpanPigura();
     kabari();
   },

@@ -79,10 +79,10 @@ test.describe("laptop", () => {
       });
       expect(lebih, `ruang tunggu ${u}`).toEqual([]);
       const mau = (await b.evaluate(() => window.__garasi!.warna[1]!)) === 2 ? 5 : 2;
-      const mulai = Date.now();
-      await a.getByRole("button", { name: `Warna kart ${mau + 1}`, exact: true }).click();
-      await b.waitForFunction((n) => window.__garasi!.warna[1] === n, mau, { timeout: 5_000, polling: 30 });
-      expect(Date.now() - mulai).toBeLessThan(1_000);
+      // Jamnya dicatat di dalam halaman, jadi lamanya Playwright bekerja tidak ikut terhitung.
+      const terlihat = b.evaluate((n) => new Promise<number>((ok) => { const f = () => (window.__garasi!.warna[1] === n ? ok(Date.now()) : setTimeout(f, 10)); f(); }), mau);
+      const mulai = await a.evaluate((n) => { const t = Date.now(); (document.querySelector(`[aria-label="Warna kart ${n + 1}"]`) as HTMLElement).click(); return t; }, mau);
+      expect((await terlihat) - mulai).toBeLessThan(1_000);
       await a.context().close();
       await b.context().close();
     }

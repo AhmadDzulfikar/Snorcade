@@ -27,12 +27,12 @@ export function katakColek() {
 }
 
 let lobbyBuram: Promise<string> | null = null;
-/** Kerangka semua halaman sebelum lobby: satu kartu di depan lobby yang diburamkan tipis. */
+/** Kerangka semua halaman sebelum lobby: satu kartu di depan lobby yang diburamkan tipis. "polos" untuk link photobooth, yang tidak perlu mengunduh gambar lobby. */
 export function halamanDepan(kelas: string, ...isi: (Node | null | false)[]) {
   const latar = h("div", { class: "latarDepan" });
   // Gambarnya menyusul, supaya tombolnya bisa langsung dipakai.
-  lobbyBuram ??= import("../art/ruangan").then((m) => dataUrl(m.lobbyUtuh()));
-  void lobbyBuram.then((u) => { const i = new Image(); i.onload = () => { latar.style.backgroundImage = `url("${u}")`; latar.classList.add("siap"); }; i.src = u; }).catch(() => { lobbyBuram = null; });
+  if (!kelas.includes("polos")) lobbyBuram ??= import("../art/ruangan").then((m) => dataUrl(m.lobbyUtuh()));
+  void lobbyBuram?.then((u) => { const i = new Image(); i.onload = () => { latar.style.backgroundImage = `url("${u}")`; latar.classList.add("siap"); }; i.src = u; }).catch(() => { lobbyBuram = null; });
   return h("main", { class: "depan" }, latar, h("div", { class: `kartuDepan ${kelas}` }, ...isi));
 }
 

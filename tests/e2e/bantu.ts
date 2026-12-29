@@ -8,4 +8,4 @@ export async function berdiriDi(page: Page, id: string) {
   await page.evaluate(([x, y]) => window.__kd.lobby.aku.pindah(x!, y!, "atas", false), [o.x + o.berdiri.x, o.y + o.berdiri.y]);
 }
 /** Petunjuk cara main muncul penuh pertama kali. Tes yang tidak memeriksanya melewatinya. */
-export const lewatiCara = (page: Page) => page.addInitScript(() => { for (const id of ["balap", "kata"]) localStorage.setItem(`kd.cara.${id}`, "1"); });
+export const lewatiCara = (page: Page) => page.addInitScript(() => { try { for (const id of ["balap", "kata"]) localStorage.setItem(`kd.cara.${id}`, "1"); } catch { /* about:blank tidak punya localStorage */ } });

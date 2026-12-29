@@ -4,6 +4,19 @@ Terakhir diperbarui: 29 Desember 2026.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 
+## Lobby baru (branch `lobby-adu-kata`, tag `lobby-baru`)
+
+Spesifikasinya `PROMPT-RAPIIN-LOBBY.md`, laporannya `LAPORAN-LOBBY.md`. Semua tahap selesai.
+
+- Denah di `shared/world.ts` (`OBJEK` bisa dipakai, `HIASAN` hanya bisa ditabrak). Gambarnya di `client/art/ruangan.ts`. Dinding, lantai, dan karpet jadi satu gambar besar yang dibuat sekali.
+- Di laptop kameranya diam dan seluruh ruangan terlihat. Di HP kameranya mengikuti pemain.
+- Ruang tunggu bersama ada di `client/mesin/ruangTunggu.ts`. Tiap mesin memberi isinya lewat `panggung` di `client/games/daftar.ts`. Isi garasinya di `client/games/balap/garasi.ts`.
+- Foto dinding di `client/dinding.ts` (IndexedDB `kd-dinding`). Disimpan sebagai data mentah, karena Safari privat menolak Blob.
+- `/ada?room=KODE` di server menjawab apakah room itu ada dan masih muat. Hanya untuk halaman sendiri.
+- Gambar lobby lama (`dinding`, `karpet`, `dindingFoto` di `perabot.ts`) dibiarkan, karena dipakai latar "Lobby" di photobooth.
+
+Yang diputuskan sendiri: tulisan "Belum masukin koin" ada di bawah tiap podium, jadi tidak ada baris status lagi. Rekor per peta disimpan di browser mulai sekarang.
+
 ## Rilis v1 (tag `rilis-v1`, 29 Desember 2026)
 
 Photobooth disetujui. Nama app menjadi **Sepermainan**, diatur di `shared/config.ts`. Nama Worker menjadi `main`. Belum di-deploy, Syafiq yang menjalankan `npm run deploy`.

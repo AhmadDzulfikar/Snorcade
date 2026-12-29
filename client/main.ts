@@ -55,7 +55,7 @@ const keFoto = () => new URLSearchParams(location.search).get("ke") === "foto";
 function foto(profil: Profile, room: string) {
   simpanProfil(profil);
   simpanRoom(room);
-  app.replaceChildren(halamanDepan("sebentar", h("h2", {}, "Kuda nilnya lagi mangap...")));
+  app.replaceChildren(halamanDepan("sebentar polos", h("h2", {}, "Kuda nilnya lagi mangap...")));
   void import("./foto/langsung").then((m) => m.bukaLangsung({ app, room, profil, keLobby: () => masuk(bacaProfil() ?? profil, room), onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; }, onBerhenti: (a) => (a ? berhenti(a) : (aturUrl(null), depan())) }))
     .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
 }
@@ -65,7 +65,7 @@ function namaDulu(room: string) {
   isi.addEventListener("input", () => { const r = rapikanNama(isi.value); if (r !== isi.value) isi.value = r; });
   const form = h("form", { class: "kolom" }, isi, h("button", { class: "tombol utama", type: "submit" }, "Masuk photobooth"));
   form.addEventListener("submit", (e) => { e.preventDefault(); const name = isi.value.trim(); if (!name) { isi.classList.remove("goyang"); void isi.offsetWidth; isi.classList.add("goyang"); isi.focus(); return; } foto({ name, look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") }, room); });
-  app.replaceChildren(halamanDepan("", h("h1", {}, "Photobooth"), h("p", {}, "Kamu diajak foto bareng. Isi nama dulu, ya."), form));
+  app.replaceChildren(halamanDepan("polos", h("h1", {}, "Photobooth"), h("p", {}, "Kamu diajak foto bareng. Isi nama dulu, ya."), form));
   isi.focus();
 }
 

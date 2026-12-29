@@ -31,6 +31,9 @@ test.describe("balapan", () => {
     await page.waitForFunction(() => !!window.__balap);
     await page.evaluate(() => { window.__balap!.otomatis = true; });
     await expect(page.locator(".posisiBalap")).toContainText("/ 6");
+    // Ruang tunggunya benar-benar tertutup, tidak tembus di atas balapan.
+    expect(await page.evaluate(() => { const b = document.querySelector(".tombolKoin")!.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest(".ruangTunggu") === null; })).toBe(true);
+    await expect(page.locator(".tombolKoin")).toBeHidden();
     // Wardrobe tidak boleh terbuka di tengah balapan.
     await page.keyboard.press("c");
     await expect(page.locator(".panel")).toHaveCount(0);

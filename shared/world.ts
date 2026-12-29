@@ -41,12 +41,12 @@ export const HIASAN: Hiasan[] = [
   { jenis: "softboxKanan", x: 1086, y: 545, alas: { w: 40, h: 16 } },
   { jenis: "banTumpuk", x: 1614, y: 500, alas: { w: 84, h: 28 } },
   { jenis: "banSatu", x: 1268, y: 548, alas: { w: 66, h: 22 } },
-  { jenis: "tanamanTinggi", x: 1735, y: 632, alas: { w: 56, h: 22 } },
+  { jenis: "tanamanTinggi", x: 1698, y: 632, alas: { w: 56, h: 22 } },
   { jenis: "lampuLantai", x: 470, y: 762, alas: { w: 40, h: 16 } },
   { jenis: "tanaman", x: 806, y: 742, alas: { w: 50, h: 20 } },
   { jenis: "tanaman", x: 960, y: 846, alas: { w: 50, h: 20 } },
   { jenis: "tanaman", x: 1304, y: 846, alas: { w: 50, h: 20 } },
-  { jenis: "meja", x: 868, y: 800, alas: { w: 96, h: 34 } },
+  { jenis: "meja", x: 868, y: 786, alas: { w: 96, h: 34 } },
 ];
 /** Keset di pintu masuk. Pemain muncul di atasnya. */
 export const PINTU = { x: 1132, y: 838 };

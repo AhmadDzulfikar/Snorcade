@@ -81,8 +81,8 @@ export class Garasi3D {
         }`,
     }));
     this.layar.frustumCulled = false;
-    const langit = new THREE.HemisphereLight("#FFF3DC", "#8A6A4A", 2.300);
-    const lampu = new THREE.DirectionalLight("#FFE9C4", 2.100);
+    const langit = new THREE.HemisphereLight("#FFFFFF", "#C9A988", 3.100);
+    const lampu = new THREE.DirectionalLight("#FFF1D8", 2.200);
     lampu.position.set(2.500, 8, 6);
     for (const l of [langit, lampu]) { l.layers.enableAll(); this.scene.add(l); }
     this.tempat = [0, 1].map((i) => {
