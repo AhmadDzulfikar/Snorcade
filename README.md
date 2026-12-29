@@ -46,7 +46,7 @@ Tambahkan ke alamat, hanya jalan di `npm run dev`:
 
 Hanya untuk laptop. Dibuka dari kuda nil di lobby, atau langsung lewat link ajakannya (`/?room=KODE&ke=foto`). Spesifikasinya di `PROMPT-PHOTOBOOTH.md`.
 
-- Kamera hanya jalan di `https` atau `localhost`. Dari laptop lain lewat `npm run dev:hp` kameranya ditolak browser, jadi mode dua laptop dites di alamat hasil deploy.
+- Kamera hanya jalan di `https` atau `localhost`. Dari laptop lain lewat `npm run dev:hp` kameranya ditolak browser, jadi mode dua laptop dites di alamat hasil deploy. Untuk mencobanya sendirian di satu laptop, buka link ajakannya di jendela Incognito.
 - Foto tidak pernah disimpan di server. Yang belum selesai disimpan di browser masing-masing.
 - Saat pertama dibuka, sampai 43 MB file AI (sebelum dikompres) diunduh dari alamat yang sama dengan websitenya.
 

@@ -4,7 +4,7 @@ Ketujuh tahap sudah jadi dan jalan dengan kamera palsu. **Belum pernah dicoba de
 
 ## Menjalankan
 
-- Lokal: `npm run dev`, buka http://localhost:5173, lalu jalan ke kuda nil. Mode dua laptop bisa dicoba dengan dua jendela Chrome.
+- Lokal: `npm run dev`, buka http://localhost:5173, lalu jalan ke kuda nil. Mode dua laptop bisa dicoba sendirian dengan satu jendela biasa dan satu jendela Incognito. Dua jendela biasa dianggap orang yang sama.
 - Deploy: `npx wrangler login` (sekali saja), lalu `npm run deploy` dari branch ini. Main dengan pasangan perlu deploy dulu, karena browser hanya memberi kamera ke alamat https.
 
 ## Hasilnya
