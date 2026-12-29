@@ -41,7 +41,7 @@ Ini yang membuat arcade kami beda: **setiap mesin adalah hewan besar yang sedang
 
 | Mesin | Hewan | Tingkah |
 |---|---|---|
-| Adu Tepuk | Katak gendut | Perutnya drum. Pipinya kembung saat menunggu |
+| Adu Kata | Katak gendut | Perutnya papan huruf. Pipinya kembung saat menunggu |
 | Photobooth | Kuda nil | Mulutnya terbuka jadi pintu bilik, tirainya lidah |
 | Balapan | Kura-kura berhelm | Layarnya di tempurung, matanya mengikuti kami |
 | Belum tersedia | Tertutup kain | Cuma terlihat ekor atau telinga, dan kainnya naik turun karena bernapas |
@@ -235,16 +235,11 @@ export interface GameInstance {
 
 ## 8. Game
 
-### 8.1 Adu Tepuk (katak)
+### 8.1 Adu Kata (katak)
 
-**Ditunda.**
+Pertarungan kosakata Inggris per ronde, khusus laptop: susun huruf jadi kata, makin panjang makin sakit, dan setiap kata punya arti Indonesia. Lawannya pasangan, bot, atau bos yang dikeroyok berdua.
 
-Game pertama dan paling sederhana, untuk membuktikan alur di bagian 6.
-
-- Tap perut katak secepat mungkin selama 10 detik
-- Dua bar saling dorong di tengah layar
-- Setiap beberapa detik katak **menelan lalat emas**: tap pada saat itu bernilai 3
-- Tap dikirim berkelompok tiap 100 ms. Server menghitung dan membatasi maksimal 20 tap per detik
+Aturan lengkapnya ada di `PROMPT-ADU-KATA.md`. Semua angkanya ada di `shared/adu-kata/balance.ts`.
 
 ### 8.2 Photobooth (kuda nil)
 
@@ -385,9 +380,9 @@ Karakter dan editornya, karpet, tiga hewan mesin (tidur, bangun, senang), emote,
 
 Menunggu prompt terpisah. Termasuk dinding foto di lobby.
 
-### Fase 5: Adu Tepuk
+### Fase 5: Adu Kata
 
-Ditunda sampai Balapan selesai.
+Menggantikan rencana lama di mesin katak. Tahapnya ada di `PROMPT-ADU-KATA.md`.
 
 ### Fase 6: Pengecekan akhir
 

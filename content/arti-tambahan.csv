@@ -1,0 +1,4352 @@
+kata,kelas,arti
+you,x,"kamu, kalian"
+the,x,"itu, sang"
+and,x,dan
+that,x,"itu, bahwa"
+what,x,apa
+this,x,ini
+for,x,"untuk, selama"
+have,v,"punya, memiliki"
+your,x,"milikmu, -mu"
+was,x,adalah (dulu)
+not,x,"tidak, bukan"
+are,x,adalah
+don,v,mengenakan
+know,v,"tahu, mengenal"
+can,x,"bisa, dapat"
+can,n,kaleng
+with,x,"dengan, bersama"
+but,x,tetapi
+all,x,"semua, seluruh"
+just,x,"hanya, baru saja"
+just,a,adil
+there,x,"di sana, ada"
+here,x,di sini
+they,x,mereka
+like,v,suka
+like,x,seperti
+get,v,"mendapat, mengambil"
+she,x,dia (perempuan)
+right,a,"benar, kanan"
+right,n,hak
+out,x,"keluar, di luar"
+about,x,"tentang, sekitar"
+him,x,dia (laki-laki)
+now,x,sekarang
+one,x,satu
+come,v,datang
+well,x,dengan baik
+well,n,sumur
+her,x,"dia (perempuan), miliknya"
+how,x,bagaimana
+yeah,x,ya
+will,x,akan
+will,n,kemauan
+want,v,"ingin, mau"
+think,v,"berpikir, mengira"
+see,v,"melihat, mengerti"
+good,a,"baik, bagus"
+who,x,"siapa, yang"
+why,x,mengapa
+from,x,dari
+let,v,membiarkan
+his,x,miliknya (laki-laki)
+yes,x,ya
+when,x,"kapan, ketika"
+going,n,kepergian
+time,n,"waktu, kali"
+okay,x,"baiklah, oke"
+back,n,punggung
+back,x,kembali
+look,v,"melihat, tampak"
+look,n,tatapan
+would,x,"akan, mau"
+them,x,mereka
+where,x,di mana
+take,v,"mengambil, membawa"
+then,x,"lalu, kemudian"
+our,x,"milik kita, milik kami"
+tell,v,"memberi tahu, menceritakan"
+really,x,"sungguh, benar-benar"
+man,n,"laki-laki, manusia"
+some,x,"beberapa, sedikit"
+say,v,"berkata, mengatakan"
+hey,x,hei
+could,x,"bisa, dapat"
+need,v,membutuhkan
+need,n,kebutuhan
+something,x,sesuatu
+too,x,"juga, terlalu"
+more,x,"lebih, lagi"
+way,n,"cara, jalan"
+down,x,"ke bawah, turun"
+make,v,membuat
+very,x,sangat
+never,x,tidak pernah
+only,x,hanya
+only,a,satu-satunya
+people,n,"orang-orang, rakyat"
+over,x,"di atas, selesai"
+because,x,karena
+little,a,kecil
+little,x,sedikit
+please,x,tolong
+please,v,menyenangkan
+love,n,cinta
+love,v,mencintai
+should,x,"sebaiknya, seharusnya"
+mean,v,"berarti, bermaksud"
+mean,a,jahat
+sorry,x,maaf
+sorry,a,menyesal
+give,v,memberi
+off,x,"mati (tidak menyala), lepas"
+thank,v,berterima kasih
+any,x,"apa pun, sembarang"
+two,x,dua
+even,x,bahkan
+even,a,"rata, genap"
+much,x,banyak
+doing,n,perbuatan
+sure,a,"yakin, pasti"
+thing,n,"benda, hal"
+these,x,ini
+help,v,membantu
+help,n,bantuan
+first,x,pertama
+into,x,ke dalam
+anything,x,apa saja
+still,x,masih
+still,a,diam
+find,v,menemukan
+life,n,"hidup, kehidupan"
+nothing,x,tidak ada apa-apa
+sir,n,"tuan, bapak"
+day,n,hari
+god,n,"tuhan, dewa"
+work,v,bekerja
+work,n,pekerjaan
+their,x,milik mereka
+again,x,lagi
+maybe,x,mungkin
+must,x,harus
+before,x,sebelum
+other,x,lain
+wait,v,menunggu
+stop,v,"berhenti, menghentikan"
+call,v,"memanggil, menelepon"
+call,n,panggilan
+after,x,setelah
+talk,v,berbicara
+talk,n,pembicaraan
+away,x,"pergi, jauh"
+than,x,daripada
+thought,n,pikiran
+home,n,rumah
+night,n,malam
+put,v,"menaruh, meletakkan"
+great,a,"hebat, besar"
+those,x,itu
+last,a,terakhir
+last,v,bertahan
+better,a,lebih baik
+everything,x,semuanya
+new,a,baru
+always,x,selalu
+keep,v,"menyimpan, menjaga"
+long,a,"panjang, lama"
+leave,v,"meninggalkan, pergi"
+leave,n,cuti
+money,n,uang
+around,x,di sekitar
+name,n,nama
+name,v,menamai
+place,n,tempat
+place,v,menempatkan
+ever,x,pernah
+feel,v,"merasa, merasakan"
+father,n,ayah
+guy,n,"cowok, orang"
+old,a,"tua, lama"
+which,x,yang mana
+big,a,besar
+lot,n,"banyak, undian"
+done,a,selesai
+hello,x,halo
+nice,a,"menyenangkan, ramah"
+believe,v,percaya
+girl,n,anak perempuan
+someone,x,seseorang
+fine,a,"baik, halus"
+fine,n,denda
+thanks,x,terima kasih
+kind,a,baik hati
+kind,n,jenis
+house,n,rumah
+every,x,setiap
+through,x,melalui
+being,n,makhluk
+course,n,"kursus, arah"
+stay,v,"tinggal, menetap"
+left,a,kiri
+left,x,tersisa
+dad,n,ayah
+enough,x,cukup
+may,x,"boleh, mungkin"
+mother,n,ibu
+wrong,a,salah
+world,n,dunia
+bad,a,buruk
+might,x,mungkin
+might,n,kekuatan
+three,x,tiga
+today,x,hari ini
+listen,v,mendengarkan
+another,x,"yang lain, satu lagi"
+understand,v,"mengerti, memahami"
+hear,v,mendengar
+remember,v,mengingat
+ask,v,"bertanya, meminta"
+own,a,milik sendiri
+own,v,memiliki
+same,a,sama
+show,v,menunjukkan
+show,n,pertunjukan
+else,x,lainnya
+kill,v,membunuh
+next,a,berikutnya
+care,v,"peduli, merawat"
+care,n,perawatan
+car,n,mobil
+son,n,anak laki-laki
+try,v,mencoba
+woman,n,perempuan
+dead,a,mati
+many,x,banyak
+mind,n,pikiran
+mind,v,keberatan
+friend,n,teman
+best,a,terbaik
+mom,n,ibu
+hell,n,neraka
+morning,n,pagi
+boy,n,anak laki-laki
+together,x,bersama
+yourself,x,dirimu
+job,n,pekerjaan
+saw,n,gergaji
+family,n,keluarga
+real,a,"nyata, asli"
+without,x,tanpa
+baby,n,bayi
+room,n,"ruangan, kamar"
+already,x,sudah
+move,v,"bergerak, pindah"
+most,x,"paling, kebanyakan"
+live,v,"hidup, tinggal"
+live,a,langsung
+miss,v,"merindukan, melewatkan"
+miss,n,nona
+actually,x,sebenarnya
+huh,x,hah
+both,x,keduanya
+once,x,"sekali, dulu"
+ready,a,siap
+head,n,kepala
+head,v,menuju
+used,a,bekas
+idea,n,ide
+hold,v,"memegang, menahan"
+happy,a,"senang, bahagia"
+door,n,pintu
+such,x,seperti itu
+brother,n,saudara laki-laki
+also,x,juga
+pretty,a,cantik
+pretty,x,cukup
+bit,n,"sedikit, potongan"
+haven,n,tempat aman
+yet,x,"belum, namun"
+whole,a,"seluruh, utuh"
+start,v,memulai
+start,n,awal
+use,v,"memakai, menggunakan"
+use,n,kegunaan
+while,x,"sementara, selama"
+since,x,"sejak, karena"
+wife,n,istri
+guess,v,menebak
+guess,n,tebakan
+tomorrow,x,besok
+matter,n,"masalah, materi"
+matter,v,penting
+meet,v,bertemu
+bring,v,membawa
+tonight,x,malam ini
+everyone,x,semua orang
+run,v,"berlari, menjalankan"
+hard,a,"keras, sulit"
+alone,a,sendirian
+myself,x,diriku
+school,n,sekolah
+end,n,akhir
+end,v,berakhir
+saying,n,pepatah
+phone,n,telepon
+play,v,"bermain, memainkan"
+play,n,drama
+problem,n,masalah
+few,x,"sedikit, beberapa"
+ago,x,yang lalu
+open,a,terbuka
+open,v,membuka
+anyone,x,siapa pun
+hope,n,harapan
+hope,v,berharap
+face,n,wajah
+face,v,menghadapi
+until,x,sampai
+lost,a,"hilang, tersesat"
+police,n,polisi
+excuse,n,alasan
+excuse,v,memaafkan
+turn,v,"berputar, berbelok"
+turn,n,giliran
+business,n,bisnis
+case,n,"kasus, kotak"
+true,a,benar
+die,v,"meninggal, mati"
+heart,n,"jantung, hati"
+soon,x,segera
+each,x,masing-masing
+worry,v,khawatir
+worry,n,kekhawatiran
+later,x,"nanti, kemudian"
+year,n,tahun
+watch,v,"menonton, mengamati"
+watch,n,jam tangan
+music,n,musik
+hand,n,tangan
+probably,x,mungkin
+beautiful,a,"indah, cantik"
+doctor,n,dokter
+sit,v,duduk
+eat,v,makan
+young,a,muda
+second,n,detik
+second,a,kedua
+water,n,air
+water,v,menyiram
+person,n,orang
+part,n,bagian
+part,v,berpisah
+late,a,terlambat
+stuff,n,barang-barang
+exactly,x,tepat sekali
+under,x,di bawah
+death,n,kematian
+minute,n,menit
+minute,a,sangat kecil
+pay,v,membayar
+pay,n,gaji
+crazy,a,gila
+forget,v,melupakan
+everybody,x,semua orang
+kid,n,anak
+change,v,"mengubah, berubah"
+change,n,perubahan
+happen,v,terjadi
+five,x,lima
+drink,v,minum
+drink,n,minuman
+far,a,jauh
+its,x,miliknya
+whatever,x,apa pun
+shut,v,menutup
+hit,v,"memukul, mengenai"
+easy,a,mudah
+times,x,kali
+check,v,memeriksa
+check,n,cek
+deal,n,kesepakatan
+deal,v,menangani
+different,a,berbeda
+means,n,"cara, sarana"
+point,n,"titik, poin"
+point,v,menunjuk
+inside,x,di dalam
+somebody,x,seseorang
+mine,x,milikku
+mine,n,tambang
+body,n,tubuh
+afraid,a,takut
+sleep,v,tidur
+sleep,n,tidur
+chance,n,"kesempatan, peluang"
+dear,a,tersayang
+quite,x,cukup
+four,x,empat
+anyway,x,bagaimanapun juga
+close,v,menutup
+close,a,dekat
+party,n,"pesta, partai"
+fun,n,kesenangan
+fun,a,seru
+against,x,"melawan, terhadap"
+word,n,kata
+important,a,penting
+set,n,"set, kumpulan"
+set,v,mengatur
+shall,x,akan
+story,n,cerita
+number,n,"angka, nomor"
+daughter,n,anak perempuan
+least,x,paling sedikit
+hurt,v,menyakiti
+hurt,a,terluka
+wish,n,keinginan
+wish,v,berharap
+moment,n,saat
+fight,v,"berkelahi, bertarung"
+fight,n,perkelahian
+week,n,minggu
+husband,n,suami
+rest,n,"istirahat, sisa"
+rest,v,beristirahat
+fire,n,"api, kebakaran"
+fire,v,"menembak, memecat"
+game,n,permainan
+nobody,x,tidak seorang pun
+side,n,sisi
+stand,v,berdiri
+read,v,membaca
+though,x,meskipun
+cut,v,memotong
+cut,n,potongan
+sister,n,saudara perempuan
+between,x,di antara
+child,n,anak
+speak,v,berbicara
+behind,x,di belakang
+almost,x,hampir
+truth,n,kebenaran
+blood,n,darah
+able,a,mampu
+lady,n,wanita
+anymore,x,lagi
+shot,n,tembakan
+reason,n,alasan
+trouble,n,masalah
+break,v,"memecahkan, merusak"
+break,n,istirahat
+war,n,perang
+city,n,kota
+walk,v,berjalan
+walk,n,jalan-jalan
+town,n,kota kecil
+trust,v,memercayai
+trust,n,kepercayaan
+office,n,kantor
+question,n,pertanyaan
+question,v,mempertanyakan
+welcome,x,selamat datang
+welcome,v,menyambut
+high,a,tinggi
+wow,x,wah
+couple,n,pasangan
+half,n,setengah
+cool,a,"sejuk, keren"
+free,a,"bebas, gratis"
+free,v,membebaskan
+either,x,salah satu
+power,n,"kekuatan, kekuasaan"
+bye,x,dadah
+buy,v,membeli
+honey,n,madu
+front,n,bagian depan
+team,n,tim
+answer,n,jawaban
+answer,v,menjawab
+gun,n,senapan
+line,n,"garis, antrean"
+send,v,mengirim
+news,n,berita
+stupid,a,bodoh
+bed,n,tempat tidur
+hurry,v,bergegas
+full,a,"penuh, kenyang"
+save,v,"menyelamatkan, menyimpan"
+sometimes,x,kadang-kadang
+become,v,menjadi
+along,x,sepanjang
+hate,v,membenci
+hate,n,kebencian
+food,n,makanan
+outside,x,di luar
+light,n,cahaya
+light,a,ringan
+light,v,menyalakan
+dog,n,anjing
+country,n,"negara, pedesaan"
+clear,a,"jelas, jernih"
+clear,v,membersihkan
+order,n,"perintah, pesanan"
+order,v,memesan
+fact,n,fakta
+lord,n,"tuan, bangsawan"
+captain,n,kapten
+six,x,enam
+hot,a,"panas, pedas"
+funny,a,lucu
+black,a,hitam
+alive,a,hidup
+pick,v,"memilih, memetik"
+feeling,n,perasaan
+cause,n,penyebab
+cause,v,menyebabkan
+ahead,x,di depan
+lose,v,"kehilangan, kalah"
+king,n,raja
+plan,n,rencana
+plan,v,merencanakan
+sort,n,jenis
+sort,v,menyortir
+boss,n,atasan
+alright,x,baiklah
+promise,n,janji
+promise,v,berjanji
+safe,a,aman
+safe,n,brankas
+book,n,buku
+book,v,memesan
+white,a,putih
+hour,n,jam
+small,a,kecil
+perfect,a,sempurna
+special,a,"istimewa, khusus"
+himself,x,dirinya sendiri
+perhaps,x,barangkali
+serious,a,serius
+sick,a,sakit
+company,n,perusahaan
+uncle,n,paman
+poor,a,"miskin, malang"
+red,a,merah
+past,a,lampau
+past,n,masa lalu
+earth,n,"bumi, tanah"
+possible,a,mungkin
+shoot,v,menembak
+touch,v,menyentuh
+touch,n,sentuhan
+sound,n,"suara, bunyi"
+sound,v,terdengar
+top,n,"puncak, bagian atas"
+cannot,x,tidak bisa
+win,v,"menang, memenangkan"
+glad,a,senang
+control,v,mengendalikan
+control,n,kendali
+human,n,manusia
+human,a,manusiawi
+drive,v,menyetir
+drive,n,perjalanan
+hair,n,rambut
+luck,n,keberuntungan
+murder,n,pembunuhan
+murder,v,membunuh
+air,n,udara
+ten,x,sepuluh
+daddy,n,ayah
+fast,a,cepat
+fast,v,berpuasa
+cold,a,dingin
+cold,n,pilek
+seem,v,"tampak, kelihatannya"
+hospital,n,rumah sakit
+street,n,jalan
+hang,v,menggantung
+dance,v,menari
+dance,n,tarian
+meeting,n,"rapat, pertemuan"
+till,x,sampai
+catch,v,menangkap
+follow,v,mengikuti
+sense,n,"indra, akal"
+sense,v,merasakan
+lie,v,"berbohong, berbaring"
+lie,n,kebohongan
+evening,n,"malam, petang"
+master,n,"ahli, majikan"
+master,v,menguasai
+dream,n,mimpi
+dream,v,bermimpi
+write,v,menulis
+million,n,juta
+voice,n,suara
+sweet,a,manis
+sign,n,tanda
+sign,v,menandatangani
+lucky,a,beruntung
+somewhere,x,di suatu tempat
+bet,v,bertaruh
+bet,n,taruhan
+quiet,a,"tenang, sepi"
+less,x,lebih sedikit
+pull,v,menarik
+beat,v,"mengalahkan, memukul"
+beat,n,ketukan
+careful,a,hati-hati
+coffee,n,kopi
+return,v,"kembali, mengembalikan"
+return,n,pengembalian
+secret,n,rahasia
+secret,a,rahasia
+date,n,"tanggal, kencan"
+fall,v,jatuh
+fall,n,musim gugur
+fault,n,kesalahan
+straight,a,lurus
+song,n,lagu
+future,n,masa depan
+road,n,jalan
+calm,a,tenang
+calm,v,menenangkan
+wonderful,a,"luar biasa, indah"
+mad,a,"marah, gila"
+drop,v,menjatuhkan
+drop,n,tetes
+learn,v,belajar
+step,n,langkah
+step,v,melangkah
+early,a,"awal, dini"
+explain,v,menjelaskan
+clean,a,bersih
+clean,v,membersihkan
+piece,n,"potongan, keping"
+yesterday,x,kemarin
+throw,v,melempar
+picture,n,gambar
+land,n,"tanah, daratan"
+land,v,mendarat
+wonder,v,bertanya-tanya
+wonder,n,keajaiban
+worth,a,bernilai
+darling,n,sayang
+dude,n,cowok
+president,n,presiden
+eye,n,mata
+quick,a,cepat
+figure,n,"angka, sosok"
+state,n,"keadaan, negara bagian"
+state,v,menyatakan
+strong,a,kuat
+none,x,tidak satu pun
+act,v,"bertindak, berakting"
+act,n,tindakan
+weird,a,aneh
+law,n,hukum
+worried,a,khawatir
+report,n,laporan
+report,v,melaporkan
+goodbye,x,selamat tinggal
+choice,n,pilihan
+chief,n,"kepala, pemimpin"
+wedding,n,pernikahan
+strange,a,aneh
+general,a,umum
+general,n,jenderal
+pain,n,rasa sakit
+pass,v,"melewati, lulus"
+tired,a,lelah
+class,n,kelas
+officer,n,"petugas, perwira"
+wake,v,"bangun, membangunkan"
+busy,a,sibuk
+mistake,n,kesalahan
+kiss,n,ciuman
+kiss,v,mencium
+court,n,"pengadilan, lapangan"
+building,n,"bangunan, gedung"
+finish,v,menyelesaikan
+during,x,selama
+age,n,"usia, zaman"
+ship,n,kapal
+ship,v,mengirim
+marry,v,menikah
+sell,v,menjual
+dark,a,gelap
+system,n,sistem
+suppose,v,mengira
+evidence,n,bukti
+movie,n,film
+ride,v,"menunggangi, naik"
+mouth,n,mulut
+birthday,n,ulang tahun
+forgive,v,memaafkan
+born,a,lahir
+imagine,v,membayangkan
+information,n,informasi
+instead,x,sebagai gantinya
+security,n,keamanan
+film,n,film
+month,n,bulan
+unless,x,kecuali kalau
+train,n,kereta
+train,v,melatih
+seven,x,tujuh
+wear,v,memakai
+clothes,n,pakaian
+hotel,n,hotel
+attack,v,menyerang
+attack,n,serangan
+round,a,bulat
+round,n,ronde
+expect,v,"mengharapkan, menduga"
+sing,v,bernyanyi
+terrible,a,"mengerikan, buruk sekali"
+bag,n,tas
+history,n,sejarah
+blue,a,biru
+near,x,dekat
+station,n,stasiun
+forever,x,selamanya
+frank,a,"jujur, terus terang"
+except,x,kecuali
+message,n,pesan
+entire,a,seluruh
+table,n,meja
+across,x,di seberang
+rock,n,batu
+rock,v,mengayun
+handle,n,gagang
+handle,v,menangani
+middle,n,tengah
+buddy,n,kawan
+protect,v,melindungi
+using,v,"memakai, menggunakan"
+floor,n,lantai
+swear,v,bersumpah
+spend,v,"menghabiskan, membelanjakan"
+situation,n,situasi
+ring,n,cincin
+ring,v,berdering
+anywhere,x,di mana saja
+dangerous,a,berbahaya
+bill,n,tagihan
+army,n,tentara
+lead,v,memimpin
+lead,n,timbal
+fair,a,adil
+fair,n,pameran
+sun,n,matahari
+letter,n,"surat, huruf"
+fool,n,orang bodoh
+fool,v,menipu
+attention,n,perhatian
+club,n,"klub, tongkat"
+simple,a,sederhana
+interesting,a,menarik
+space,n,"ruang, luar angkasa"
+test,n,"ujian, tes"
+test,v,menguji
+box,n,kotak
+box,v,bertinju
+group,n,kelompok
+single,a,"tunggal, lajang"
+marriage,n,pernikahan
+join,v,bergabung
+fear,n,ketakutan
+fear,v,takut
+peace,n,perdamaian
+force,n,"gaya, kekuatan"
+force,v,memaksa
+short,a,pendek
+normal,a,normal
+present,n,hadiah
+present,a,hadir
+present,v,menyajikan
+enjoy,v,menikmati
+crime,n,kejahatan
+horse,n,kuda
+ground,n,tanah
+count,v,menghitung
+count,n,hitungan
+area,n,"daerah, wilayah"
+charge,v,"mengisi daya, menagih"
+charge,n,biaya
+honor,n,kehormatan
+honor,v,menghormati
+lunch,n,makan siang
+radio,n,radio
+idiot,n,orang bodoh
+ball,n,bola
+surprise,n,kejutan
+surprise,v,mengejutkan
+paper,n,kertas
+key,n,kunci
+boat,n,perahu
+gold,n,emas
+bar,n,"batang, bar"
+fish,n,ikan
+fish,v,memancing
+mark,n,tanda
+mark,v,menandai
+accident,n,kecelakaan
+government,n,pemerintah
+eight,x,delapan
+cover,v,menutupi
+cover,n,sampul
+certain,a,"pasti, tertentu"
+interested,a,tertarik
+deep,a,dalam
+star,n,bintang
+sea,n,laut
+agree,v,setuju
+detective,n,detektif
+prison,n,penjara
+major,a,"besar, utama"
+stick,n,tongkat
+stick,v,menempel
+offer,v,menawarkan
+offer,n,tawaran
+difficult,a,sulit
+smart,a,cerdas
+personal,a,pribadi
+record,n,"catatan, rekor"
+record,v,merekam
+hide,v,"menyembunyikan, bersembunyi"
+whether,x,apakah
+bank,n,bank
+trip,n,perjalanan
+trip,v,tersandung
+relax,v,bersantai
+public,a,umum
+public,n,masyarakat
+list,n,daftar
+afternoon,n,"siang, sore"
+brain,n,otak
+fix,v,memperbaiki
+proud,a,bangga
+tea,n,teh
+service,n,layanan
+forward,x,maju
+angry,a,marah
+park,n,taman
+park,v,memarkir
+soul,n,jiwa
+rich,a,kaya
+agent,n,agen
+blow,v,meniup
+blow,n,pukulan
+dress,n,gaun
+dress,v,berpakaian
+scene,n,adegan
+respect,n,rasa hormat
+respect,v,menghormati
+killer,n,pembunuh
+ice,n,es
+mess,n,kekacauan
+tough,a,"tangguh, sulit"
+church,n,gereja
+sad,a,sedih
+cell,n,sel
+drunk,a,mabuk
+share,v,berbagi
+share,n,bagian
+camera,n,kamera
+within,x,di dalam
+card,n,kartu
+fly,v,terbang
+fly,n,lalat
+girlfriend,n,pacar perempuan
+laugh,v,tertawa
+laugh,n,tawa
+smell,n,bau
+smell,v,mencium bau
+broken,a,"rusak, patah"
+mum,n,ibu
+honest,a,jujur
+often,x,sering
+third,a,ketiga
+visit,v,mengunjungi
+visit,n,kunjungan
+mama,n,mama
+judge,n,hakim
+judge,v,menilai
+window,n,jendela
+hungry,a,lapar
+dare,v,berani
+dare,n,tantangan
+relationship,n,hubungan
+prove,v,membuktikan
+private,a,pribadi
+wall,n,"dinding, tembok"
+seat,n,"kursi, tempat duduk"
+position,n,posisi
+lieutenant,n,letnan
+realize,v,menyadari
+especially,x,terutama
+machine,n,mesin
+art,n,seni
+pleasure,n,kesenangan
+bloody,a,berdarah
+college,n,perguruan tinggi
+cry,v,menangis
+impossible,a,mustahil
+neither,x,tidak keduanya
+accept,v,menerima
+boyfriend,n,pacar laki-laki
+besides,x,selain itu
+queen,n,ratu
+teacher,n,guru
+sake,n,demi
+carry,v,membawa
+teach,v,mengajar
+apartment,n,apartemen
+upset,a,"kesal, sedih"
+green,a,hijau
+cute,a,imut
+evil,a,jahat
+evil,n,kejahatan
+professor,n,profesor
+contact,n,kontak
+contact,v,menghubungi
+joke,n,lelucon
+joke,v,bercanda
+cop,n,polisi
+huge,a,sangat besar
+holy,a,suci
+store,n,toko
+store,v,menyimpan
+jail,n,penjara
+lawyer,n,pengacara
+doubt,n,keraguan
+doubt,v,meragukan
+continue,v,melanjutkan
+appreciate,v,menghargai
+cat,n,kucing
+shop,n,toko
+shop,v,berbelanja
+congratulations,n,selamat
+village,n,desa
+quit,v,berhenti
+field,n,"lapangan, ladang"
+wine,n,anggur
+decision,n,keputusan
+south,n,selatan
+slow,a,lambat
+laughter,n,tawa
+island,n,pulau
+glass,n,"kaca, gelas"
+cash,n,uang tunai
+hundred,n,seratus
+whose,x,milik siapa
+difference,n,perbedaan
+plane,n,pesawat
+push,v,mendorong
+north,n,utara
+tree,n,pohon
+madam,n,nyonya
+gift,n,"hadiah, bakat"
+truck,n,truk
+bear,n,beruang
+bear,v,menahan
+board,n,"papan, dewan"
+grab,v,meraih
+beer,n,bir
+magic,n,"sihir, sulap"
+support,v,mendukung
+support,n,dukungan
+partner,n,"mitra, pasangan"
+reach,v,mencapai
+wind,n,angin
+wind,v,memutar
+colonel,n,kolonel
+max,n,maksimum
+thousand,n,seribu
+experience,n,pengalaman
+experience,v,mengalami
+cheers,x,bersulang
+victim,n,korban
+upon,x,di atas
+computer,n,komputer
+planet,n,planet
+bus,n,bus
+dirty,a,kotor
+search,v,mencari
+search,n,pencarian
+arrest,v,menangkap
+arrest,n,penangkapan
+suddenly,x,tiba-tiba
+jump,v,melompat
+jump,n,lompatan
+rid,v,menyingkirkan
+knock,v,mengetuk
+owe,v,berutang
+grow,v,tumbuh
+worst,a,terburuk
+river,n,sungai
+aunt,n,bibi
+patient,n,pasien
+patient,a,sabar
+kitchen,n,dapur
+fat,a,gemuk
+fat,n,lemak
+final,a,terakhir
+final,n,babak akhir
+summer,n,musim panas
+escape,v,melarikan diri
+escape,n,pelarian
+everywhere,x,di mana-mana
+moon,n,bulan
+address,n,alamat
+match,n,"pertandingan, korek api"
+match,v,cocok
+grand,a,megah
+yep,x,ya
+shh,x,ssst
+nervous,a,gugup
+choose,v,memilih
+themselves,x,diri mereka
+decide,v,memutuskan
+mate,n,kawan
+press,v,menekan
+press,n,pers
+bother,v,mengganggu
+foot,n,kaki
+blame,v,menyalahkan
+blame,n,kesalahan
+crap,n,omong kosong
+type,n,jenis
+type,v,mengetik
+mission,n,misi
+heaven,n,surga
+race,n,"lomba, ras"
+race,v,berlomba
+risk,n,risiko
+risk,v,mengambil risiko
+action,n,"tindakan, aksi"
+price,n,harga
+otherwise,x,jika tidak
+fit,v,"cocok, muat"
+fit,a,bugar
+smoke,n,asap
+smoke,v,merokok
+favor,n,bantuan
+notice,v,memperhatikan
+notice,n,pemberitahuan
+awesome,a,"keren, menakjubkan"
+smile,n,senyum
+smile,v,tersenyum
+director,n,"sutradara, direktur"
+guard,n,penjaga
+guard,v,menjaga
+begin,v,memulai
+spot,n,"titik, tempat"
+spot,v,melihat
+innocent,a,"tidak bersalah, polos"
+narrator,n,narator
+herself,x,dirinya sendiri
+enemy,n,musuh
+battle,n,pertempuran
+ourselves,x,diri kita
+allow,v,mengizinkan
+nine,x,sembilan
+department,n,departemen
+guilty,a,bersalah
+apart,x,terpisah
+duty,n,"tugas, kewajiban"
+suit,n,setelan jas
+suit,v,cocok
+bell,n,lonceng
+west,n,barat
+hero,n,pahlawan
+destroy,v,menghancurkan
+stage,n,"panggung, tahap"
+bunch,n,"ikatan, sekelompok"
+chicken,n,ayam
+low,a,rendah
+admit,v,mengakui
+witness,n,saksi
+witness,v,menyaksikan
+upstairs,x,di lantai atas
+arm,n,lengan
+steal,v,mencuri
+kick,v,menendang
+kick,n,tendangan
+twice,x,dua kali
+cross,v,menyeberang
+cross,n,salib
+sergeant,n,sersan
+indeed,x,memang
+gas,n,gas
+energy,n,energi
+pregnant,a,hamil
+waste,v,membuang-buang
+waste,n,limbah
+favorite,a,favorit
+taste,n,rasa
+taste,v,mencicipi
+writing,n,tulisan
+prince,n,pangeran
+form,n,"bentuk, formulir"
+form,v,membentuk
+silly,a,konyol
+mention,v,menyebutkan
+build,v,membangun
+throat,n,tenggorokan
+hole,n,lubang
+track,n,"jejak, lintasan"
+track,v,melacak
+lock,n,kunci
+lock,v,mengunci
+leg,n,kaki
+above,x,di atas
+breakfast,n,sarapan
+engine,n,mesin
+complete,a,lengkap
+complete,v,menyelesaikan
+applause,n,tepuk tangan
+however,x,namun
+pressure,n,tekanan
+fresh,a,segar
+weapon,n,senjata
+sky,n,langit
+study,v,belajar
+study,n,studi
+burn,v,membakar
+crowd,n,kerumunan
+treat,v,"memperlakukan, merawat"
+treat,n,suguhan
+roll,v,"menggulung, berguling"
+double,a,ganda
+spirit,n,"semangat, roh"
+danger,n,bahaya
+cost,n,biaya
+cost,v,berharga
+empty,a,kosong
+empty,v,mengosongkan
+level,n,tingkat
+memory,n,"ingatan, kenangan"
+itself,x,dirinya sendiri
+acting,n,akting
+interest,n,"minat, bunga"
+nose,n,hidung
+bathroom,n,kamar mandi
+ray,n,sinar
+band,n,"band, pita"
+flight,n,penerbangan
+nature,n,"alam, sifat"
+raise,v,"mengangkat, menaikkan"
+pop,v,meletus
+client,n,klien
+bomb,n,bom
+neck,n,leher
+suspect,n,tersangka
+suspect,v,mencurigai
+warm,a,hangat
+warm,v,menghangatkan
+extra,a,tambahan
+bottle,n,botol
+van,n,mobil van
+heavy,a,berat
+mommy,n,mama
+wild,a,liar
+ridiculous,a,konyol
+animal,n,hewan
+camp,n,kemah
+camp,v,berkemah
+medical,a,medis
+shame,n,rasa malu
+whom,x,siapa
+bird,n,burung
+majesty,n,keagungan
+famous,a,terkenal
+asleep,a,tertidur
+beauty,n,"keindahan, kecantikan"
+driver,n,pengemudi
+rain,n,hujan
+rain,v,hujan
+awful,a,buruk sekali
+large,a,besar
+local,a,setempat
+deserve,v,pantas mendapat
+stone,n,batu
+grace,n,keanggunan
+consider,v,mempertimbangkan
+weekend,n,akhir pekan
+lay,v,meletakkan
+plenty,n,banyak sekali
+pants,n,celana panjang
+sweetheart,n,kekasih
+skin,n,kulit
+excellent,a,sangat bagus
+beach,n,pantai
+faith,n,"iman, keyakinan"
+beg,v,memohon
+responsible,a,bertanggung jawab
+military,a,militer
+opportunity,n,kesempatan
+common,a,umum
+bottom,n,"bagian bawah, dasar"
+whoever,x,siapa pun
+cook,v,memasak
+cook,n,juru masak
+justice,n,keadilan
+hall,n,aula
+commander,n,komandan
+drug,n,"obat, narkoba"
+main,a,utama
+knife,n,pisau
+devil,n,iblis
+necessary,a,perlu
+although,x,meskipun
+princess,n,putri
+rose,n,mawar
+hat,n,topi
+code,n,kode
+note,n,"catatan, nada"
+due,a,jatuh tempo
+correct,a,benar
+correct,v,mengoreksi
+apologize,v,meminta maaf
+language,n,bahasa
+fellow,n,kawan
+several,x,beberapa
+grandma,n,nenek
+leader,n,pemimpin
+restaurant,n,restoran
+east,n,timur
+blind,a,buta
+ghost,n,hantu
+cup,n,cangkir
+tight,a,ketat
+conversation,n,percakapan
+nor,x,maupun
+speed,n,kecepatan
+health,n,kesehatan
+advice,n,nasihat
+beyond,x,melampaui
+rule,n,aturan
+rule,v,memerintah
+hardly,x,hampir tidak
+inspector,n,inspektur
+cousin,n,sepupu
+trial,n,"sidang, uji coba"
+emergency,n,keadaan darurat
+ought,x,seharusnya
+somehow,x,entah bagaimana
+hearing,n,pendengaran
+account,n,"akun, rekening"
+file,n,berkas
+angel,n,malaikat
+tape,n,pita
+milk,n,susu
+milk,v,memerah susu
+powerful,a,kuat
+practice,n,latihan
+practice,v,berlatih
+manager,n,manajer
+pardon,n,ampunan
+pardon,v,mengampuni
+vote,n,suara
+vote,v,memilih
+national,a,nasional
+career,n,karier
+minister,n,menteri
+super,a,hebat
+natural,a,alami
+copy,n,salinan
+copy,v,menyalin
+plus,x,ditambah
+cake,n,kue
+freedom,n,kebebasan
+among,x,di antara
+breath,n,napas
+operation,n,operasi
+crew,n,"awak, kru"
+challenge,n,tantangan
+challenge,v,menantang
+market,n,pasar
+meat,n,daging
+student,n,"murid, mahasiswa"
+strength,n,kekuatan
+size,n,ukuran
+breathe,v,bernapas
+color,n,warna
+color,v,mewarnai
+monster,n,monster
+loud,a,"keras, nyaring"
+photo,n,foto
+nearly,x,hampir
+sight,n,"penglihatan, pemandangan"
+bridge,n,jembatan
+horrible,a,mengerikan
+coach,n,pelatih
+coach,v,melatih
+fantastic,a,fantastis
+serve,v,"melayani, menyajikan"
+investigation,n,penyelidikan
+center,n,pusat
+pack,v,mengemas
+pack,n,paket
+nonsense,n,omong kosong
+doc,n,dokter
+project,n,proyek
+training,n,pelatihan
+example,n,contoh
+trick,n,tipuan
+trick,v,menipu
+prepared,a,siap
+science,n,ilmu pengetahuan
+united,a,bersatu
+travel,v,bepergian
+travel,n,perjalanan
+incredible,a,luar biasa
+grandpa,n,kakek
+character,n,"tokoh, karakter"
+criminal,n,penjahat
+truly,x,sungguh-sungguh
+bro,n,bung
+survive,v,bertahan hidup
+target,n,sasaran
+feed,v,memberi makan
+nurse,n,perawat
+nurse,v,merawat
+fake,a,palsu
+fake,v,memalsukan
+sweetie,n,sayang
+oil,n,minyak
+belong,v,menjadi milik
+remain,v,"tetap, tersisa"
+original,a,asli
+papa,n,papa
+onto,x,ke atas
+credit,n,kredit
+ugh,x,aduh
+discuss,v,membahas
+research,n,penelitian
+research,v,meneliti
+view,n,"pemandangan, pandangan"
+view,v,melihat
+chair,n,kursi
+strike,v,"memukul, menyerang"
+strike,n,pemogokan
+roger,x,dimengerti
+fill,v,mengisi
+condition,n,"kondisi, syarat"
+mountain,n,gunung
+nowhere,x,tidak di mana pun
+sheriff,n,kepala polisi
+brown,a,cokelat
+recognize,v,mengenali
+audience,n,penonton
+jealous,a,"cemburu, iri"
+pretend,v,berpura-pura
+society,n,masyarakat
+finding,n,temuan
+shirt,n,kemeja
+comfortable,a,nyaman
+meaning,n,"arti, makna"
+guest,n,tamu
+dry,a,kering
+dry,v,mengeringkan
+aye,x,ya
+female,a,perempuan
+release,v,melepaskan
+release,n,pelepasan
+pray,v,berdoa
+unfortunately,x,sayangnya
+balls,n,bola
+universe,n,alam semesta
+prepare,v,menyiapkan
+opinion,n,pendapat
+soldier,n,tentara
+wash,v,mencuci
+program,n,program
+heat,n,panas
+heat,v,memanaskan
+usual,a,biasa
+ticket,n,tiket
+prefer,v,lebih suka
+aware,a,sadar
+surely,x,pasti
+male,a,laki-laki
+base,n,"dasar, markas"
+lift,v,mengangkat
+lift,n,lift
+lab,n,laboratorium
+command,n,perintah
+command,v,memerintah
+proof,n,bukti
+cream,n,krim
+create,v,menciptakan
+afford,v,mampu membeli
+total,n,jumlah
+dumb,a,"bodoh, bisu"
+birth,n,kelahiran
+noise,n,kebisingan
+social,a,sosial
+brilliant,a,cemerlang
+tie,v,mengikat
+tie,n,dasi
+ours,x,milik kita
+mister,n,tuan
+ugly,a,jelek
+focus,n,fokus
+focus,v,memusatkan perhatian
+exist,v,ada
+draw,v,"menggambar, menarik"
+purpose,n,tujuan
+bullet,n,peluru
+lately,x,akhir-akhir ini
+season,n,musim
+suggest,v,menyarankan
+joy,n,kegembiraan
+distance,n,jarak
+responsibility,n,tanggung jawab
+whenever,x,kapan pun
+issue,n,"masalah, terbitan"
+process,n,proses
+sword,n,pedang
+shower,n,"pancuran, hujan singkat"
+shower,v,mandi
+weak,a,lemah
+happiness,n,kebahagiaan
+tiny,a,mungil
+desk,n,meja kerja
+pool,n,kolam
+property,n,"properti, sifat"
+settle,v,"menetap, menyelesaikan"
+indistinct,a,samar
+weight,n,berat
+gang,n,geng
+bite,v,menggigit
+bite,n,gigitan
+interview,n,wawancara
+interview,v,mewawancarai
+surgery,n,operasi
+mayor,n,wali kota
+babe,n,sayang
+ancient,a,kuno
+handsome,a,tampan
+staff,n,"staf, tongkat"
+unit,n,"unit, satuan"
+fan,n,"kipas, penggemar"
+gentleman,n,pria sopan
+introduce,v,memperkenalkan
+fate,n,takdir
+split,v,"membelah, membagi"
+add,v,menambahkan
+alarm,n,alarm
+member,n,anggota
+enter,v,masuk
+garden,n,"kebun, taman"
+brave,a,berani
+pig,n,babi
+model,n,model
+finger,n,jari
+medicine,n,obat
+access,n,akses
+flat,a,datar
+flat,n,rumah susun
+screw,n,sekrup
+insane,a,gila
+weather,n,cuaca
+path,n,jalan setapak
+soft,a,"lembut, lunak"
+harm,n,bahaya
+harm,v,merugikan
+style,n,gaya
+community,n,komunitas
+signal,n,sinyal
+nope,x,tidak
+spare,a,cadangan
+spare,v,menyisihkan
+speech,n,pidato
+shake,v,"mengguncang, bergetar"
+loose,a,longgar
+snow,n,salju
+lake,n,danau
+bright,a,"terang, cerdas"
+roof,n,atap
+paint,n,cat
+paint,v,"mengecat, melukis"
+remind,v,mengingatkan
+pal,n,kawan
+post,n,"tiang, pos"
+sugar,n,gula
+damage,n,kerusakan
+damage,v,merusak
+silence,n,keheningan
+success,n,keberhasilan
+wet,a,basah
+nah,x,tidak
+amount,n,jumlah
+manage,v,mengelola
+safety,n,keselamatan
+block,n,balok
+block,v,menghalangi
+fancy,a,mewah
+chef,n,koki
+contract,n,kontrak
+dig,v,menggali
+chest,n,"dada, peti"
+trade,n,perdagangan
+trade,v,bertukar
+journey,n,perjalanan
+stomach,n,perut
+divorce,n,perceraian
+funeral,n,pemakaman
+football,n,sepak bola
+reality,n,kenyataan
+theory,n,teori
+gosh,x,astaga
+gate,n,gerbang
+spread,v,menyebarkan
+sudden,a,tiba-tiba
+coat,n,mantel
+cheese,n,keju
+spring,n,"musim semi, pegas"
+page,n,halaman
+castle,n,"istana, benteng"
+storm,n,badai
+artist,n,seniman
+hill,n,bukit
+permission,n,izin
+expensive,a,mahal
+forest,n,hutan
+regret,n,penyesalan
+regret,v,menyesali
+lesson,n,pelajaran
+lover,n,kekasih
+bread,n,roti
+subject,n,"subjek, mata pelajaran"
+legal,a,sah
+ill,a,sakit
+mood,n,suasana hati
+owner,n,pemilik
+dating,n,kencan
+loss,n,"kehilangan, kerugian"
+secretary,n,sekretaris
+revenge,n,balas dendam
+rent,n,uang sewa
+rent,v,menyewa
+connection,n,"hubungan, sambungan"
+assistant,n,asisten
+painting,n,lukisan
+rush,v,bergegas
+foreign,a,asing
+rough,a,kasar
+murderer,n,pembunuh
+century,n,abad
+pair,n,pasang
+pocket,n,saku
+farm,n,"pertanian, peternakan"
+bike,n,sepeda
+obvious,a,jelas
+professional,a,profesional
+goodness,n,kebaikan
+university,n,universitas
+square,n,"persegi, alun-alun"
+grandfather,n,kakek
+genius,n,jenius
+ruin,v,merusak
+ruin,n,reruntuhan
+winter,n,musim dingin
+tongue,n,lidah
+cancer,n,kanker
+clock,n,jam
+ocean,n,samudra
+liar,n,pembohong
+tour,n,tur
+thief,n,pencuri
+including,x,termasuk
+competition,n,kompetisi
+smith,n,pandai besi
+plant,n,tanaman
+plant,v,menanam
+bless,v,memberkati
+warning,n,peringatan
+crash,v,menabrak
+crash,n,tabrakan
+bedroom,n,kamar tidur
+silver,n,perak
+defense,n,pertahanan
+toilet,n,toilet
+event,n,"peristiwa, acara"
+complicated,a,rumit
+shape,n,bentuk
+shape,v,membentuk
+priest,n,pendeta
+royal,a,kerajaan
+cheap,a,murah
+romantic,a,romantis
+downstairs,x,di lantai bawah
+invite,v,mengundang
+fortune,n,"kekayaan, nasib baik"
+avoid,v,menghindari
+familiar,a,akrab
+telephone,n,telepon
+airport,n,bandara
+giant,n,raksasa
+giant,a,raksasa
+insurance,n,asuransi
+scare,v,menakuti
+period,n,periode
+political,a,politik
+player,n,pemain
+repeat,v,mengulangi
+statement,n,pernyataan
+suck,v,mengisap
+china,n,porselen
+delicious,a,lezat
+particular,a,tertentu
+proper,a,layak
+bath,n,mandi
+site,n,"situs, lokasi"
+knowledge,n,pengetahuan
+celebrate,v,merayakan
+map,n,peta
+horn,n,"tanduk, klakson"
+eventually,x,akhirnya
+pity,n,rasa kasihan
+ashamed,a,malu
+assume,v,menganggap
+rise,v,"naik, terbit"
+request,n,permintaan
+request,v,meminta
+data,n,data
+per,x,per
+jury,n,juri
+positive,a,positif
+attorney,n,pengacara
+direction,n,arah
+location,n,lokasi
+useless,a,tidak berguna
+grant,v,mengabulkan
+grant,n,hibah
+saving,n,tabungan
+meal,n,hidangan
+deliver,v,mengantarkan
+temple,n,"kuil, candi"
+scary,a,menakutkan
+regular,a,"teratur, biasa"
+official,a,resmi
+official,n,pejabat
+jacket,n,jaket
+switch,n,sakelar
+switch,v,menukar
+grave,n,makam
+chase,v,mengejar
+role,n,peran
+odd,a,"aneh, ganjil"
+tall,a,tinggi
+affair,n,urusan
+television,n,televisi
+shock,n,kejutan
+shock,v,mengejutkan
+pizza,n,pizza
+image,n,gambar
+golden,a,keemasan
+suffer,v,menderita
+wherever,x,di mana pun
+plate,n,piring
+appear,v,"muncul, tampak"
+chocolate,n,cokelat
+clever,a,pandai
+mercy,n,belas kasihan
+trap,n,jebakan
+trap,v,menjebak
+bang,n,ledakan
+poison,n,racun
+poison,v,meracuni
+yellow,a,kuning
+soup,n,sup
+mystery,n,misteri
+wound,n,luka
+wound,v,melukai
+traffic,n,lalu lintas
+courage,n,keberanian
+hunt,v,berburu
+hunt,n,perburuan
+rat,n,tikus
+disease,n,penyakit
+winner,n,pemenang
+council,n,dewan
+appointment,n,janji temu
+crack,v,retak
+crack,n,retakan
+threat,n,ancaman
+physical,a,fisik
+nation,n,bangsa
+source,n,sumber
+healthy,a,sehat
+victory,n,kemenangan
+disgusting,a,menjijikkan
+palace,n,istana
+below,x,di bawah
+shopping,n,belanja
+neighborhood,n,lingkungan
+march,v,berbaris
+midnight,n,tengah malam
+advantage,n,keuntungan
+pure,a,murni
+aside,x,ke samping
+jerk,n,sentakan
+mail,n,surat
+dawn,n,fajar
+effect,n,"efek, akibat"
+spell,v,mengeja
+spell,n,mantra
+freak,n,orang aneh
+wood,n,kayu
+awake,a,terjaga
+vacation,n,liburan
+violence,n,kekerasan
+grandmother,n,nenek
+modern,a,modern
+firm,a,kokoh
+firm,n,perusahaan
+prime,a,utama
+talent,n,bakat
+piano,n,piano
+license,n,"izin, lisensi"
+honour,n,kehormatan
+concern,n,kekhawatiran
+concern,v,menyangkut
+available,a,tersedia
+factory,n,pabrik
+value,n,nilai
+value,v,menghargai
+central,a,pusat
+union,n,serikat
+mirror,n,cermin
+studio,n,studio
+media,n,media
+taxi,n,taksi
+iron,n,"besi, setrika"
+iron,v,menyetrika
+desire,n,hasrat
+desire,v,menginginkan
+rob,v,merampok
+monkey,n,monyet
+pride,n,kebanggaan
+miracle,n,keajaiban
+swim,v,berenang
+hook,n,kait
+protection,n,perlindungan
+treatment,n,perawatan
+ear,n,telinga
+metal,n,logam
+disappear,v,menghilang
+grateful,a,bersyukur
+treasure,n,harta karun
+rescue,v,menyelamatkan
+rescue,n,penyelamatan
+capable,a,mampu
+chatter,v,mengobrol
+result,n,hasil
+suffering,n,penderitaan
+governor,n,gubernur
+text,n,teks
+remove,v,"menghapus, memindahkan"
+performance,n,penampilan
+rate,n,"tarif, laju"
+scream,v,berteriak
+scream,n,teriakan
+desert,n,gurun
+desert,v,meninggalkan
+vehicle,n,kendaraan
+illegal,a,ilegal
+unbelievable,a,tak dapat dipercaya
+zero,n,nol
+dean,n,dekan
+curious,a,penasaran
+candy,n,permen
+bone,n,tulang
+edge,n,tepi
+load,n,muatan
+load,v,memuat
+boom,n,ledakan
+former,a,mantan
+holiday,n,hari libur
+sue,v,menggugat
+arrive,v,tiba
+decent,a,layak
+tip,n,"ujung, tip"
+fail,v,gagal
+bride,n,pengantin perempuan
+penny,n,sen
+claim,v,mengklaim
+claim,n,klaim
+friendship,n,persahabatan
+desperate,a,putus asa
+flower,n,bunga
+dramatic,a,dramatis
+refuse,v,menolak
+refuse,n,sampah
+solve,v,memecahkan
+theme,n,tema
+dragon,n,naga
+chuck,v,melempar
+surface,n,permukaan
+false,a,"salah, palsu"
+cast,v,melempar
+cast,n,para pemain
+junior,a,yunior
+silent,a,"sunyi, diam"
+egg,n,telur
+punch,v,meninju
+punch,n,tinju
+intelligence,n,kecerdasan
+borrow,v,meminjam
+popular,a,populer
+witch,n,penyihir
+warn,v,memperingatkan
+announcer,n,penyiar
+champagne,n,sampanye
+dust,n,debu
+someday,x,suatu hari nanti
+stranger,n,orang asing
+presence,n,kehadiran
+tear,n,air mata
+tear,v,merobek
+therefore,x,oleh karena itu
+technology,n,teknologi
+toast,n,roti panggang
+wise,a,bijaksana
+wolf,n,serigala
+precious,a,berharga
+coast,n,pesisir
+material,n,bahan
+uniform,n,seragam
+rice,n,"beras, nasi"
+exchange,v,menukar
+exchange,n,pertukaran
+convince,v,meyakinkan
+beast,n,binatang buas
+cow,n,sapi
+drag,v,menyeret
+cab,n,taksi
+ordinary,a,biasa
+successful,a,sukses
+eve,n,malam sebelum
+creature,n,makhluk
+fourth,a,keempat
+separate,a,terpisah
+separate,v,memisahkan
+shift,v,menggeser
+shift,n,giliran kerja
+exact,a,tepat
+goal,n,"tujuan, gol"
+expert,n,ahli
+direct,a,langsung
+direct,v,mengarahkan
+score,n,skor
+score,v,mencetak angka
+row,n,baris
+row,v,mendayung
+twenty,x,dua puluh
+receive,v,menerima
+series,n,seri
+section,n,bagian
+pilot,n,pilot
+darkness,n,kegelapan
+sale,n,"penjualan, obral"
+destiny,n,takdir
+cure,n,obat
+cure,v,menyembuhkan
+rare,a,langka
+grade,n,"nilai, kelas"
+juice,n,jus
+wide,a,lebar
+tower,n,menara
+solution,n,"solusi, larutan"
+schedule,n,jadwal
+explosion,n,ledakan
+wheel,n,roda
+cigarette,n,rokok
+fruit,n,buah
+sacrifice,n,pengorbanan
+sacrifice,v,mengorbankan
+range,n,jangkauan
+button,n,"tombol, kancing"
+prisoner,n,tahanan
+pie,n,pai
+effort,n,usaha
+youth,n,"masa muda, pemuda"
+pot,n,"panci, pot"
+garage,n,garasi
+ambulance,n,ambulans
+sin,n,dosa
+progress,n,kemajuan
+unusual,a,tidak biasa
+county,n,kabupaten
+stairs,n,tangga
+campaign,n,kampanye
+vision,n,penglihatan
+reporter,n,wartawan
+equipment,n,peralatan
+mass,n,massa
+alien,n,makhluk asing
+route,n,rute
+defend,v,membela
+trace,n,jejak
+trace,v,melacak
+nasty,a,"jahat, menjijikkan"
+magazine,n,majalah
+dump,v,membuang
+rude,a,"kasar, tidak sopan"
+clue,n,petunjuk
+amen,x,amin
+merry,a,riang
+zone,n,zona
+senior,a,senior
+freeze,v,membeku
+emperor,n,kaisar
+incident,n,insiden
+snake,n,ular
+lily,n,bunga bakung
+actor,n,aktor
+newspaper,n,koran
+sentence,n,"kalimat, hukuman"
+leading,a,terkemuka
+friendly,a,ramah
+anger,n,kemarahan
+spy,n,mata-mata
+spy,v,memata-matai
+sharp,a,tajam
+shadow,n,bayangan
+warrant,n,surat perintah
+elevator,n,lift
+kingdom,n,kerajaan
+squad,n,regu
+shoulder,n,bahu
+wave,n,"ombak, gelombang"
+wave,v,melambaikan tangan
+fishing,n,memancing
+sometime,x,suatu saat
+attitude,n,sikap
+negative,a,negatif
+screen,n,layar
+bored,a,bosan
+similar,a,mirip
+understanding,n,pemahaman
+chain,n,rantai
+bull,n,banteng
+robin,n,burung murai
+collect,v,mengumpulkan
+gorgeous,a,sangat indah
+passion,n,gairah
+writer,n,penulis
+empire,n,kekaisaran
+international,a,internasional
+curse,n,kutukan
+curse,v,mengutuk
+hire,v,mempekerjakan
+estate,n,tanah milik
+gunshot,n,suara tembakan
+device,n,"perangkat, alat"
+hug,n,pelukan
+hug,v,memeluk
+design,n,rancangan
+design,v,merancang
+movement,n,gerakan
+thunder,n,guntur
+object,n,benda
+object,v,keberatan
+loser,n,pecundang
+pen,n,pena
+politics,n,politik
+despite,x,meskipun
+alcohol,n,alkohol
+climb,v,"memanjat, mendaki"
+conference,n,konferensi
+provide,v,menyediakan
+seek,v,mencari
+earn,v,mendapatkan (uang)
+trash,n,sampah
+valley,n,lembah
+fashion,n,mode
+episode,n,episode
+prize,n,hadiah
+debt,n,utang
+wire,n,"kawat, kabel"
+circle,n,lingkaran
+approach,v,mendekati
+approach,n,pendekatan
+stock,n,"persediaan, saham"
+percent,n,persen
+tail,n,ekor
+education,n,pendidikan
+bravo,x,hebat
+library,n,perpustakaan
+tank,n,"tangki, tank"
+authority,n,wewenang
+current,a,saat ini
+current,n,arus
+failure,n,kegagalan
+nightmare,n,mimpi buruk
+glory,n,kejayaan
+agency,n,lembaga
+apple,n,apel
+border,n,perbatasan
+rope,n,tali
+duck,n,bebek
+duck,v,menunduk
+reputation,n,reputasi
+confidence,n,kepercayaan diri
+yard,n,halaman
+beloved,a,tercinta
+lack,n,kekurangan
+actual,a,sebenarnya
+mental,a,mental
+salt,n,garam
+flesh,n,daging
+secure,a,aman
+secure,v,mengamankan
+federal,a,federal
+sand,n,pasir
+emotional,a,emosional
+setting,n,"latar, pengaturan"
+senator,n,senator
+robbery,n,perampokan
+reward,n,"hadiah, imbalan"
+theater,n,teater
+commit,v,melakukan
+extraordinary,a,luar biasa
+opposite,a,berlawanan
+chat,v,mengobrol
+chat,n,obrolan
+mummy,n,mumi
+bay,n,teluk
+slip,v,tergelincir
+disappointed,a,kecewa
+alert,a,waspada
+detail,n,rincian
+pink,a,merah muda
+background,n,latar belakang
+garbage,n,sampah
+panic,n,kepanikan
+panic,v,panik
+belt,n,"ikat pinggang, sabuk"
+agreement,n,persetujuan
+ability,n,kemampuan
+tiger,n,harimau
+culture,n,budaya
+saint,n,orang suci
+task,n,tugas
+solid,a,padat
+doll,n,boneka
+intend,v,berniat
+district,n,distrik
+gee,x,wah
+custody,n,"hak asuh, tahanan"
+ignore,v,mengabaikan
+useful,a,berguna
+attempt,v,mencoba
+attempt,n,percobaan
+guarantee,v,menjamin
+guarantee,n,jaminan
+gather,v,"berkumpul, mengumpulkan"
+policy,n,kebijakan
+violent,a,"keras, brutal"
+maid,n,pembantu rumah tangga
+embarrassing,a,memalukan
+childhood,n,masa kecil
+bow,v,membungkuk
+bow,n,busur
+chick,n,anak ayam
+disaster,n,bencana
+revolution,n,revolusi
+demon,n,setan
+coincidence,n,kebetulan
+perform,v,"tampil, melakukan"
+thin,a,"tipis, kurus"
+terrific,a,hebat
+crown,n,mahkota
+identity,n,identitas
+impressive,a,mengesankan
+potential,n,potensi
+guitar,n,gitar
+committee,n,komite
+dozen,n,lusin
+delivery,n,pengiriman
+advance,v,maju
+advance,n,kemajuan
+teaching,n,pengajaran
+swing,v,mengayun
+swing,n,ayunan
+capital,n,"ibu kota, modal"
+dirt,n,"tanah, kotoran"
+whistle,v,bersiul
+whistle,n,peluit
+deny,v,menyangkal
+urgent,a,mendesak
+behavior,n,perilaku
+assure,v,meyakinkan
+explanation,n,penjelasan
+unique,a,unik
+billion,n,miliar
+duke,n,adipati
+production,n,produksi
+slave,n,budak
+carol,n,lagu natal
+cruel,a,kejam
+mask,n,"topeng, masker"
+sally,n,serangan balik
+behave,v,bersikap
+bury,v,mengubur
+massive,a,sangat besar
+pathetic,a,menyedihkan
+species,n,spesies
+loan,n,pinjaman
+struggle,v,berjuang
+struggle,n,perjuangan
+dish,n,"hidangan, piring"
+channel,n,saluran
+jean,n,kain jin
+daily,a,harian
+basement,n,ruang bawah tanah
+quarter,n,seperempat
+navy,n,angkatan laut
+article,n,artikel
+guide,n,"panduan, pemandu"
+guide,v,memandu
+transfer,v,memindahkan
+quality,n,kualitas
+couch,n,sofa
+cheer,v,menyemangati
+cheer,n,sorakan
+shoe,n,sepatu
+title,n,"judul, gelar"
+shy,a,pemalu
+punishment,n,hukuman
+closet,n,lemari pakaian
+fever,n,demam
+coward,n,pengecut
+flash,n,kilat
+flash,v,berkilat
+siren,n,sirene
+bowl,n,mangkuk
+supply,n,persediaan
+supply,v,memasok
+sensitive,a,peka
+dollar,n,dolar
+tone,n,nada
+confess,v,mengaku
+demand,v,menuntut
+demand,n,permintaan
+museum,n,museum
+unknown,a,tidak dikenal
+drama,n,drama
+suspicious,a,mencurigakan
+adult,n,orang dewasa
+adult,a,dewasa
+steady,a,stabil
+sandwich,n,roti lapis
+joint,n,sendi
+package,n,paket
+possibility,n,kemungkinan
+civil,a,sipil
+baseball,n,bisbol
+express,v,mengungkapkan
+express,a,kilat
+miserable,a,sengsara
+lion,n,singa
+shine,v,bersinar
+assault,n,serangan
+argue,v,berdebat
+trail,n,"jejak, jalan setapak"
+option,n,pilihan
+recall,v,mengingat kembali
+mighty,a,perkasa
+collection,n,koleksi
+accent,n,"logat, aksen"
+mobile,a,bergerak
+customer,n,pelanggan
+charity,n,amal
+flag,n,bendera
+balance,n,keseimbangan
+nuclear,a,nuklir
+wallet,n,dompet
+shout,v,berteriak
+shout,n,teriakan
+impression,n,kesan
+jay,n,burung jay
+favour,n,bantuan
+reaction,n,reaksi
+network,n,jaringan
+version,n,versi
+concert,n,konser
+gear,n,"gigi roda, perlengkapan"
+singer,n,penyanyi
+diamond,n,berlian
+defeat,v,mengalahkan
+defeat,n,kekalahan
+lane,n,jalur
+blast,n,ledakan
+ceremony,n,upacara
+league,n,liga
+orange,n,jeruk
+orange,a,oranye
+specific,a,spesifik
+plastic,n,plastik
+crisis,n,krisis
+fifth,a,kelima
+term,n,"istilah, semester"
+self,n,diri
+bud,n,kuncup
+rip,v,merobek
+mysterious,a,misterius
+entrance,n,pintu masuk
+tunnel,n,terowongan
+neighbor,n,tetangga
+aboard,x,di atas kapal
+sweat,n,keringat
+sweat,v,berkeringat
+teddy,n,boneka beruang
+comfort,n,kenyamanan
+comfort,v,menghibur
+mason,n,tukang batu
+surrender,v,menyerah
+gym,n,pusat kebugaran
+kitty,n,anak kucing
+crush,v,menghancurkan
+yup,x,ya
+stress,n,"stres, tekanan"
+cave,n,gua
+wing,n,sayap
+arrange,v,"menyusun, mengatur"
+comrade,n,kawan
+noble,a,mulia
+launch,v,meluncurkan
+legend,n,legenda
+mix,v,mencampur
+mix,n,campuran
+golf,n,golf
+imagination,n,imajinasi
+fox,n,rubah
+butter,n,mentega
+tax,n,pajak
+gross,a,"menjijikkan, kotor"
+insist,v,bersikeras
+classic,a,klasik
+selfish,a,egois
+skull,n,tengkorak
+bat,n,"kelelawar, tongkat pemukul"
+print,v,mencetak
+champion,n,juara
+therapy,n,terapi
+lifetime,n,seumur hidup
+throughout,x,sepanjang
+toward,x,ke arah
+sauce,n,saus
+experiment,n,percobaan
+describe,v,menggambarkan
+grass,n,rumput
+cheat,v,"curang, menipu"
+attend,v,menghadiri
+homework,n,pekerjaan rumah
+servant,n,pelayan
+cap,n,"topi, tutup"
+bible,n,kitab
+steel,n,baja
+wipe,v,menyeka
+generation,n,generasi
+cabin,n,"kabin, pondok"
+financial,a,keuangan
+industry,n,industri
+bond,n,"ikatan, obligasi"
+sheep,n,domba
+deck,n,geladak
+script,n,naskah
+brand,n,merek
+degree,n,"derajat, gelar"
+painful,a,menyakitkan
+religion,n,agama
+influence,n,pengaruh
+influence,v,memengaruhi
+fuel,n,bahan bakar
+drawing,n,gambar
+rabbit,n,kelinci
+exercise,n,"latihan, olahraga"
+exercise,v,berolahraga
+attractive,a,menarik
+virus,n,virus
+realise,v,menyadari
+torture,n,siksaan
+plain,a,"polos, sederhana"
+plain,n,dataran
+recent,a,baru-baru ini
+sacred,a,suci
+robot,n,robot
+crystal,n,kristal
+confirm,v,memastikan
+lad,n,pemuda
+mile,n,mil
+division,n,"pembagian, divisi"
+scratch,v,menggaruk
+scratch,n,goresan
+valuable,a,berharga
+distant,a,jauh
+motion,n,gerakan
+electricity,n,listrik
+centre,n,pusat
+seal,n,"anjing laut, segel"
+seal,v,menyegel
+standard,n,standar
+inform,v,memberi tahu
+gentle,a,lembut
+status,n,status
+purse,n,dompet perempuan
+buck,n,rusa jantan
+construction,n,pembangunan
+confession,n,pengakuan
+trigger,n,pelatuk
+trigger,v,memicu
+exit,n,jalan keluar
+exit,v,keluar
+response,n,tanggapan
+cancel,v,membatalkan
+argument,n,argumen
+principal,n,kepala sekolah
+principal,a,utama
+turkey,n,kalkun
+clinic,n,klinik
+vice,n,sifat buruk
+toy,n,mainan
+everyday,a,sehari-hari
+generous,a,murah hati
+gain,v,memperoleh
+gain,n,keuntungan
+jungle,n,hutan rimba
+link,n,"tautan, hubungan"
+link,v,menghubungkan
+underground,a,bawah tanah
+mistress,n,nyonya
+product,n,produk
+beef,n,daging sapi
+religious,a,religius
+identify,v,mengenali
+chip,n,"keping, keripik"
+surveillance,n,pengawasan
+vampire,n,vampir
+routine,n,rutinitas
+underneath,x,di bawah
+temperature,n,suhu
+tribe,n,suku
+deputy,n,wakil
+headquarters,n,markas besar
+equal,a,"sama, setara"
+reckon,v,memperkirakan
+chill,n,rasa dingin
+chill,v,bersantai
+spit,v,meludah
+makeup,n,riasan
+bug,n,"serangga, kutu"
+nerve,n,saraf
+divorced,a,bercerai
+stake,n,"pancang, taruhan"
+port,n,pelabuhan
+doorbell,n,bel pintu
+nephew,n,keponakan laki-laki
+proceed,v,melanjutkan
+landing,n,pendaratan
+traitor,n,pengkhianat
+outfit,n,setelan pakaian
+bail,n,uang jaminan
+patience,n,kesabaran
+recording,n,rekaman
+foolish,a,bodoh
+costume,n,kostum
+pet,n,hewan peliharaan
+cage,n,kandang
+awkward,a,canggung
+pattern,n,pola
+filthy,a,sangat kotor
+concentrate,v,berkonsentrasi
+aim,v,membidik
+aim,n,tujuan
+thick,a,"tebal, kental"
+sport,n,olahraga
+basic,a,dasar
+electric,a,listrik
+pleasant,a,menyenangkan
+cliff,n,tebing
+nail,n,"paku, kuku"
+environment,n,lingkungan
+western,a,barat
+average,n,rata-rata
+ease,n,kemudahan
+interrupt,v,menyela
+beep,n,bunyi bip
+anniversary,n,hari jadi
+election,n,pemilihan umum
+warrior,n,prajurit
+forth,x,maju
+fetch,v,mengambilkan
+complex,a,rumit
+replace,v,mengganti
+prayer,n,doa
+skip,v,"melewati, melompati"
+guilt,n,rasa bersalah
+tune,n,"lagu, nada"
+tune,v,menyetel
+woo,v,merayu
+conscience,n,hati nurani
+hail,n,hujan es
+unhappy,a,tidak bahagia
+booth,n,bilik
+pour,v,menuangkan
+wrap,v,membungkus
+behalf,n,"nama, kepentingan"
+reasonable,a,masuk akal
+trunk,n,"batang pohon, belalai"
+festival,n,festival
+tradition,n,tradisi
+beside,x,di samping
+motive,n,motif
+bishop,n,uskup
+defendant,n,terdakwa
+backup,n,cadangan
+ouch,x,aduh
+nearby,a,terdekat
+benefit,n,manfaat
+adventure,n,petualangan
+territory,n,wilayah
+apology,n,permintaan maaf
+unlike,x,tidak seperti
+thus,x,dengan demikian
+clay,n,tanah liat
+pipe,n,pipa
+gray,a,abu-abu
+goods,n,barang
+salad,n,salad
+loyal,a,setia
+atmosphere,n,"suasana, atmosfer"
+mouse,n,tikus
+downtown,n,pusat kota
+pit,n,lubang
+rotten,a,busuk
+paradise,n,surga
+meantime,n,sementara itu
+organization,n,organisasi
+exam,n,ujian
+fairy,n,peri
+earl,n,bangsawan
+comment,n,komentar
+comment,v,berkomentar
+activity,n,kegiatan
+frame,n,bingkai
+knight,n,kesatria
+habit,n,kebiasaan
+shelter,n,tempat berlindung
+flow,v,mengalir
+flow,n,aliran
+prevent,v,mencegah
+lend,v,meminjamkan
+sample,n,contoh
+strip,n,jalur tipis
+monk,n,biksu
+produce,v,menghasilkan
+judgment,n,penilaian
+laundry,n,cucian
+lousy,a,buruk
+existence,n,keberadaan
+belly,n,perut
+foster,v,mengasuh
+ward,n,bangsal
+actress,n,aktris
+chairman,n,ketua
+individual,n,individu
+individual,a,perorangan
+tattoo,n,tato
+fence,n,pagar
+sink,v,tenggelam
+sink,n,wastafel
+confident,a,percaya diri
+yay,x,hore
+limit,n,batas
+limit,v,membatasi
+uncomfortable,a,tidak nyaman
+policeman,n,polisi
+underwear,n,pakaian dalam
+reveal,v,mengungkapkan
+personality,n,kepribadian
+colour,n,warna
+worker,n,pekerja
+pope,n,paus (pemimpin)
+intelligent,a,cerdas
+impact,n,dampak
+relief,n,kelegaan
+host,n,tuan rumah
+footage,n,rekaman video
+odds,n,peluang
+patrol,n,patroli
+circus,n,sirkus
+mud,n,lumpur
+occasion,n,"kesempatan, acara"
+pulse,n,denyut nadi
+auntie,n,bibi
+cloud,n,awan
+hers,x,miliknya (perempuan)
+signature,n,tanda tangan
+complain,v,mengeluh
+monitor,n,monitor
+monitor,v,memantau
+pat,v,menepuk
+yell,v,berteriak
+smooth,a,"halus, mulus"
+resist,v,"menolak, melawan"
+fantasy,n,khayalan
+passport,n,paspor
+pitch,n,"nada, lapangan"
+pitch,v,melempar
+hammer,n,palu
+homicide,n,pembunuhan
+noon,n,tengah hari
+helicopter,n,helikopter
+spin,v,berputar
+charm,n,pesona
+charm,v,memikat
+slap,v,menampar
+slap,n,tamparan
+apply,v,"menerapkan, melamar"
+discover,v,menemukan
+previous,a,sebelumnya
+kit,n,perlengkapan
+photograph,n,foto
+photograph,v,memotret
+fifty,x,lima puluh
+beneath,x,di bawah
+farewell,n,perpisahan
+represent,v,mewakili
+deaf,a,tuli
+offense,n,pelanggaran
+citizen,n,warga negara
+clown,n,badut
+snap,v,"mematahkan, menjentikkan"
+hood,n,tudung
+twelve,x,dua belas
+humanity,n,kemanusiaan
+producer,n,produser
+extreme,a,ekstrem
+profile,n,profil
+oxygen,n,oksigen
+gene,n,gen
+shed,n,gudang kecil
+minor,a,kecil
+theatre,n,teater
+scientific,a,ilmiah
+chaos,n,kekacauan
+rocket,n,roket
+math,n,matematika
+stubborn,a,keras kepala
+august,a,agung
+intense,a,intens
+grey,a,abu-abu
+terrorist,n,teroris
+angle,n,sudut
+invitation,n,undangan
+respond,v,menanggapi
+thirty,x,tiga puluh
+procedure,n,prosedur
+absolute,a,mutlak
+investigate,v,menyelidiki
+tragedy,n,tragedi
+stable,a,stabil
+stable,n,kandang kuda
+session,n,sesi
+capture,v,menangkap
+stretch,v,meregangkan
+bush,n,semak
+unable,a,tidak mampu
+increase,v,meningkat
+increase,n,peningkatan
+meanwhile,x,sementara itu
+chop,v,mencincang
+reverend,n,pendeta
+commercial,n,iklan
+commercial,a,komersial
+escort,v,mengawal
+engagement,n,pertunangan
+corpse,n,mayat
+worthy,a,layak
+scale,n,"timbangan, skala, sisik"
+academy,n,akademi
+hop,v,melompat
+furniture,n,perabot
+engineer,n,insinyur
+shark,n,hiu
+transport,n,transportasi
+transport,v,mengangkut
+population,n,penduduk
+succeed,v,berhasil
+creepy,a,menyeramkan
+sneak,v,menyelinap
+destruction,n,kehancuran
+lightning,n,petir
+shell,n,"cangkang, kerang"
+chamber,n,ruang
+romance,n,percintaan
+instance,n,contoh
+testify,v,bersaksi
+walker,n,pejalan kaki
+pin,n,peniti
+drill,n,"bor, latihan"
+drill,v,mengebor
+necklace,n,kalung
+loyalty,n,kesetiaan
+junk,n,barang rongsokan
+cole,n,kubis
+southern,a,selatan
+liver,n,hati (organ)
+surgeon,n,dokter bedah
+jazz,n,musik jazz
+typical,a,khas
+obey,v,mematuhi
+dancer,n,penari
+remote,a,terpencil
+sandy,a,berpasir
+strategy,n,strategi
+parent,n,orang tua
+jin,n,jin
+album,n,album
+rubbish,n,sampah
+helpful,a,membantu
+powder,n,bubuk
+bum,n,gelandangan
+fort,n,benteng
+alley,n,gang
+supper,n,makan malam
+alibi,n,alibi
+pole,n,"tiang, kutub"
+coke,n,kokas
+scientist,n,ilmuwan
+fighter,n,petarung
+highway,n,jalan raya
+blade,n,mata pisau
+alpha,n,alfa
+diet,n,diet
+liquor,n,minuman keras
+jet,n,jet
+widow,n,janda
+liberty,n,kebebasan
+moral,a,moral
+award,n,penghargaan
+grief,n,duka
+thirsty,a,haus
+random,a,acak
+intention,n,niat
+active,a,aktif
+trauma,n,trauma
+headache,n,sakit kepala
+knee,n,lutut
+novel,n,novel
+invisible,a,tidak terlihat
+internal,a,dalam
+peaceful,a,damai
+aid,n,bantuan
+elephant,n,gajah
+core,n,inti
+serial,n,serial
+divine,a,ilahi
+jam,n,"selai, kemacetan"
+goat,n,kambing
+opera,n,opera
+objection,n,keberatan
+whiskey,n,wiski
+resistance,n,perlawanan
+dressing,n,saus salad
+brief,a,singkat
+punish,v,menghukum
+eternal,a,abadi
+fabulous,a,luar biasa
+naughty,a,nakal
+tend,v,"cenderung, merawat"
+tap,v,mengetuk
+tap,n,keran
+soap,n,sabun
+development,n,perkembangan
+prick,v,menusuk
+global,a,global
+string,n,"tali, senar"
+bitter,a,pahit
+corn,n,jagung
+tent,n,tenda
+propose,v,"mengusulkan, melamar"
+granny,n,nenek
+abuse,n,penyalahgunaan
+survival,n,kelangsungan hidup
+bend,v,membengkokkan
+bend,n,tikungan
+review,n,ulasan
+review,v,meninjau
+connect,v,menghubungkan
+elder,n,sesepuh
+beard,n,janggut
+admiral,n,laksamana
+salary,n,gaji
+disturb,v,mengganggu
+pro,n,profesional
+maintain,v,memelihara
+wealth,n,kekayaan
+possession,n,kepemilikan
+burnt,a,gosong
+upper,a,atas
+tale,n,dongeng
+profit,n,keuntungan
+colleague,n,rekan kerja
+warehouse,n,gudang
+hostage,n,sandera
+shore,n,pantai
+fifteen,x,lima belas
+net,n,jaring
+insult,v,menghina
+insult,n,hinaan
+lemon,n,lemon
+heal,v,menyembuhkan
+honeymoon,n,bulan madu
+appeal,n,daya tarik
+appeal,v,memohon
+marshall,v,menyusun
+critical,a,kritis
+crane,n,"derek, burung bangau"
+enormous,a,sangat besar
+testimony,n,kesaksian
+praise,v,memuji
+praise,n,pujian
+commission,n,komisi
+fraud,n,penipuan
+branch,n,cabang
+bout,n,pertandingan
+raw,a,mentah
+muscle,n,otot
+tense,a,tegang
+management,n,manajemen
+assignment,n,tugas
+blonde,a,pirang
+comedy,n,komedi
+stroke,n,"pukulan, goresan"
+stroke,v,mengelus
+facility,n,fasilitas
+appropriate,a,sesuai
+remarkable,a,luar biasa
+symbol,n,simbol
+motor,n,motor
+ambassador,n,duta besar
+pile,n,tumpukan
+soda,n,soda
+magnificent,a,megah
+steak,n,bistik
+tube,n,tabung
+superior,a,unggul
+pan,n,wajan
+expression,n,"ungkapan, ekspresi"
+throne,n,takhta
+bee,n,lebah
+tooth,n,gigi
+native,a,asli
+poetry,n,puisi
+multiple,a,banyak
+cable,n,kabel
+buzz,v,berdengung
+buzz,n,dengungan
+goddess,n,dewi
+chin,n,dagu
+anxious,a,cemas
+basketball,n,bola basket
+appearance,n,penampilan
+musical,a,musikal
+musical,n,drama musikal
+slide,v,meluncur
+slide,n,perosotan
+ultimate,a,tertinggi
+pork,n,daging babi
+communication,n,komunikasi
+payment,n,pembayaran
+structure,n,struktur
+paperwork,n,pekerjaan administrasi
+obsessed,a,terobsesi
+lazy,a,malas
+squeeze,v,memeras
+magical,a,ajaib
+admire,v,mengagumi
+madness,n,kegilaan
+entry,n,"masukan, pintu masuk"
+injury,n,cedera
+burden,n,beban
+manner,n,cara
+mount,v,menaiki
+mount,n,gunung
+battery,n,baterai
+dessert,n,hidangan penutup
+pound,n,pon
+pound,v,menumbuk
+motel,n,motel
+cinema,n,bioskop
+fond,a,gemar
+halfway,x,setengah jalan
+rifle,n,senapan
+reception,n,resepsi
+statue,n,patung
+fridge,n,kulkas
+brick,n,batu bata
+abandon,v,meninggalkan
+lap,n,"pangkuan, putaran"
+recommend,v,menyarankan
+brush,n,"sikat, kuas"
+brush,v,menyikat
+pill,n,pil
+concept,n,konsep
+delay,v,menunda
+delay,n,penundaan
+rub,v,menggosok
+mall,n,mal
+soil,n,tanah
+complaint,n,keluhan
+sail,v,berlayar
+sail,n,layar
+baker,n,tukang roti
+bucket,n,ember
+description,n,gambaran
+badge,n,lencana
+measure,v,mengukur
+measure,n,ukuran
+hip,n,pinggul
+function,n,fungsi
+function,v,berfungsi
+foundation,n,"fondasi, yayasan"
+labor,n,tenaga kerja
+waiter,n,pelayan
+homeless,a,tunawisma
+unfortunate,a,malang
+log,n,"batang kayu, catatan"
+combat,n,pertempuran
+poem,n,puisi
+polish,v,memoles
+weed,n,gulma
+satellite,n,satelit
+jersey,n,kaus olahraga
+eagle,n,elang
+privacy,n,privasi
+chapter,n,bab
+wisdom,n,kebijaksanaan
+flip,v,membalik
+barn,n,lumbung
+farmer,n,petani
+clan,n,klan
+budget,n,anggaran
+pub,n,kedai minum
+temporary,a,sementara
+effective,a,efektif
+sonny,n,nak
+lamb,n,anak domba
+plot,n,alur cerita
+proposal,n,usulan
+blessing,n,berkat
+rage,n,amarah
+basis,n,dasar
+recover,v,pulih
+twist,v,memelintir
+leak,v,bocor
+leak,n,kebocoran
+item,n,barang
+catholic,a,universal
+affect,v,memengaruhi
+forbidden,a,terlarang
+patch,n,tambalan
+humor,n,humor
+rocky,a,berbatu
+creative,a,kreatif
+betray,v,mengkhianati
+various,a,beragam
+discovery,n,penemuan
+cowboy,n,koboi
+dive,v,menyelam
+radar,n,radar
+prosecutor,n,jaksa
+amber,n,batu ambar
+vast,a,sangat luas
+cookie,n,kue kering
+pump,n,pompa
+pump,v,memompa
+valentine,n,kekasih
+counter,n,"meja kasir, penghitung"
+coin,n,koin
+marine,a,laut
+illness,n,penyakit
+sack,n,karung
+bid,v,menawar
+require,v,membutuhkan
+achieve,v,mencapai
+nest,n,sarang
+palm,n,"telapak tangan, pohon palem"
+constant,a,"tetap, terus-menerus"
+boo,x,huu
+medication,n,obat
+gravity,n,gravitasi
+booze,n,minuman keras
+abroad,x,di luar negeri
+analysis,n,analisis
+employee,n,karyawan
+vodka,n,vodka
+solar,a,surya
+height,n,tinggi
+suitcase,n,koper
+chemical,n,bahan kimia
+chemical,a,kimia
+fund,n,dana
+fund,v,mendanai
+web,n,jaring laba-laba
+phase,n,"tahap, fase"
+prom,n,pesta dansa sekolah
+fleet,n,armada
+lame,a,"pincang, payah"
+editor,n,penyunting
+whip,n,cambuk
+whip,v,mencambuk
+region,n,wilayah
+amongst,x,di antara
+discussion,n,diskusi
+operate,v,mengoperasikan
+sunshine,n,sinar matahari
+undercover,a,menyamar
+horror,n,"kengerian, horor"
+smash,v,menghancurkan
+contrary,a,berlawanan
+tragic,a,tragis
+entertainment,n,hiburan
+crossing,n,penyeberangan
+blanket,n,selimut
+nut,n,kacang
+limited,a,terbatas
+niece,n,keponakan perempuan
+tennis,n,tenis
+needle,n,jarum
+traditional,a,tradisional
+delicate,a,"halus, rapuh"
+independent,a,mandiri
+grandson,n,cucu laki-laki
+repair,v,memperbaiki
+repair,n,perbaikan
+executive,n,eksekutif
+weakness,n,kelemahan
+method,n,metode
+tool,n,alat
+permit,v,mengizinkan
+permit,n,izin
+towel,n,handuk
+daisy,n,bunga aster
+nowadays,x,zaman sekarang
+spider,n,laba-laba
+northern,a,utara
+zoo,n,kebun binatang
+con,n,penipuan
+technique,n,teknik
+bunny,n,kelinci
+gunfire,n,tembakan
+skill,n,keterampilan
+baron,n,baron
+marshal,n,marsekal
+petty,a,sepele
+massage,n,pijat
+massage,v,memijat
+menu,n,menu
+diary,n,buku harian
+wagon,n,gerobak
+audition,n,audisi
+casino,n,kasino
+bacon,n,daging asap
+promotion,n,promosi
+click,v,mengeklik
+forgiveness,n,pengampunan
+burst,v,"meledak, pecah"
+permanent,a,tetap
+interfere,v,ikut campur
+sunny,a,cerah
+superman,n,manusia super
+unfair,a,tidak adil
+polite,a,sopan
+swallow,v,menelan
+swallow,n,burung layang-layang
+conduct,v,"melakukan, memimpin"
+sheet,n,"lembar, seprai"
+avenue,n,jalan besar
+reverse,v,membalikkan
+ford,v,menyeberangi sungai
+investment,n,investasi
+absurd,a,tidak masuk akal
+potato,n,kentang
+ruby,n,batu delima
+tag,n,label
+ram,n,domba jantan
+jill,n,musang betina
+ranch,n,peternakan
+ash,n,abu
+leather,n,kulit (bahan)
+conspiracy,n,persekongkolan
+thanksgiving,n,syukuran
+guardian,n,"wali, penjaga"
+yen,n,keinginan
+terror,n,teror
+misunderstanding,n,kesalahpahaman
+tire,n,ban
+tire,v,melelahkan
+parade,n,pawai
+halt,v,berhenti
+immunity,n,kekebalan
+steam,n,uap
+pearl,n,mutiara
+soccer,n,sepak bola
+priority,n,prioritas
+root,n,akar
+boot,n,sepatu bot
+conflict,n,konflik
+cherry,n,ceri
+celebration,n,perayaan
+sore,a,"pegal, nyeri"
+unconscious,a,tidak sadar
+cattle,n,ternak sapi
+fee,n,biaya
+recognise,v,mengenali
+wade,v,mengarungi
+radiation,n,radiasi
+register,v,mendaftar
+ideal,a,ideal
+turtle,n,"kura-kura, penyu"
+spoil,v,"merusak, memanjakan"
+candidate,n,kandidat
+lance,n,tombak
+bloke,n,cowok
+explode,v,meledak
+immediate,a,segera
+hunger,n,kelaparan
+combination,n,kombinasi
+nanny,n,pengasuh anak
+develop,v,mengembangkan
+severe,a,parah
+gut,n,usus
+splendid,a,megah
+yang,n,unsur yang
+vulnerable,a,rentan
+vital,a,sangat penting
+bureau,n,biro
+drawer,n,laci
+retreat,v,mundur
+pillow,n,bantal
+ace,n,kartu as
+cart,n,gerobak
+nap,n,tidur siang
+ham,n,daging paha
+announce,v,mengumumkan
+galaxy,n,galaksi
+muffled,a,teredam
+jewelry,n,perhiasan
+luggage,n,bagasi
+groom,n,pengantin laki-laki
+oops,x,ups
+lighter,n,korek api
+alliance,n,aliansi
+clothing,n,pakaian
+drown,v,tenggelam
+alike,a,serupa
+relative,n,kerabat
+relative,a,relatif
+burger,n,burger
+dough,n,adonan
+wreck,n,bangkai kapal
+wreck,v,menghancurkan
+approve,v,menyetujui
+spiritual,a,rohani
+sire,n,baginda
+stab,v,menikam
+inch,n,inci
+unexpected,a,tak terduga
+arrival,n,kedatangan
+basket,n,keranjang
+scandal,n,skandal
+stink,v,berbau busuk
+shield,n,perisai
+shield,v,melindungi
+instant,a,seketika
+rehearsal,n,gladi
+scan,v,memindai
+electronic,a,elektronik
+republic,n,republik
+overnight,x,semalaman
+counsel,n,nasihat
+bait,n,umpan
+dignity,n,martabat
+lean,v,bersandar
+rex,n,raja
+gossip,n,gosip
+humble,a,rendah hati
+economy,n,ekonomi
+impress,v,mengesankan
+tissue,n,"tisu, jaringan"
+threaten,v,mengancam
+bump,v,menabrak
+bump,n,benjolan
+supreme,a,tertinggi
+bingo,n,bingo
+excitement,n,kegembiraan
+mankind,n,umat manusia
+document,n,dokumen
+broad,a,"luas, lebar"
+vessel,n,"kapal, bejana"
+foul,a,"busuk, kotor"
+stare,v,menatap
+hut,n,pondok
+coma,n,koma
+coffin,n,peti mati
+puppy,n,anak anjing
+announcement,n,pengumuman
+oath,n,sumpah
+mob,n,gerombolan
+cotton,n,"kapas, katun"
+deposit,n,simpanan
+deposit,v,menyimpan
+advise,v,menasihati
+gig,n,pertunjukan musik
+lecture,n,"kuliah, ceramah"
+skinny,a,kurus
+include,v,menyertakan
+assistance,n,bantuan
+solo,a,sendirian
+determine,v,menentukan
+elsewhere,x,di tempat lain
+lamp,n,lampu
+practical,a,praktis
+adorable,a,menggemaskan
+rubber,n,karet
+purple,a,ungu
+suite,n,kamar suite
+personnel,n,personel
+beam,n,"sinar, balok"
+beam,v,berseri-seri
+poet,n,penyair
+arrow,n,anak panah
+counselor,n,konselor
+carpet,n,karpet
+journalist,n,wartawan
+operator,n,operator
+rely,v,mengandalkan
+eastern,a,timur
+shave,v,mencukur
+toss,v,melempar
+lip,n,bibir
+acid,n,asam
+anonymous,a,tanpa nama
+inn,n,penginapan
+sixth,a,keenam
+error,n,kesalahan
+roommate,n,teman sekamar
+visitor,n,pengunjung
+commitment,n,komitmen
+hercules,n,orang sangat kuat
+react,v,bereaksi
+protest,n,protes
+misery,n,kesengsaraan
+theft,n,pencurian
+embrace,v,memeluk
+embrace,n,pelukan
+darn,v,menisik
+harsh,a,"kasar, keras"
+communicate,v,berkomunikasi
+faithful,a,setia
+flame,n,nyala api
+medal,n,medali
+silk,n,sutra
+photographer,n,fotografer
+cemetery,n,pemakaman
+rear,n,belakang
+banana,n,pisang
+emotion,n,emosi
+chap,n,cowok
+dated,a,kuno
+bin,n,tempat sampah
+gum,n,"gusi, permen karet"
+content,n,isi
+content,a,puas
+corporal,n,kopral
+rap,v,mengetuk
+hopeless,a,tanpa harapan
+debate,n,debat
+debate,v,berdebat
+era,n,zaman
+ton,n,ton
+liquid,n,cairan
+liquid,a,cair
+swell,v,membengkak
+feast,n,pesta makan
+application,n,"lamaran, aplikasi"
+profession,n,profesi
+bench,n,bangku
+scout,n,"pengintai, pramuka"
+keen,a,"antusias, tajam"
+aircraft,n,pesawat
+aggressive,a,agresif
+pale,a,pucat
+significant,a,penting
+visual,a,visual
+embassy,n,kedutaan
+defence,n,pertahanan
+cabinet,n,"lemari, kabinet"
+display,n,tampilan
+display,v,menampilkan
+fame,n,ketenaran
+twin,n,kembar
+sorrow,n,kesedihan
+vault,n,"ruang besi, lompatan"
+quote,n,kutipan
+quote,v,mengutip
+penalty,n,"hukuman, penalti"
+bargain,n,tawar-menawar
+bargain,v,menawar
+pepper,n,"merica, paprika"
+speaker,n,"pembicara, pengeras suara"
+compare,v,membandingkan
+helmet,n,helm
+scar,n,bekas luka
+fuss,n,keributan
+envelope,n,amplop
+oven,n,oven
+tin,n,"timah, kaleng"
+sonic,a,sonik
+collar,n,kerah
+mere,a,hanya
+romeo,n,perayu
+belief,n,kepercayaan
+storage,n,penyimpanan
+rusty,a,berkarat
+sum,n,jumlah
+ladder,n,tangga
+alternative,n,alternatif
+raid,n,penggerebekan
+raid,v,menggerebek
+corporate,a,perusahaan
+folk,n,orang-orang
+chess,n,catur
+cruise,n,pelayaran wisata
+primary,a,utama
+rhythm,n,irama
+drum,n,"drum, gendang"
+motorcycle,n,sepeda motor
+barrel,n,tong
+cargo,n,muatan
+shove,v,mendorong
+trailer,n,gandengan
+cannon,n,meriam
+ally,n,sekutu
+wee,a,kecil sekali
+dull,a,"membosankan, tumpul"
+teenage,a,remaja
+cooperate,v,bekerja sama
+worthless,a,tidak berharga
+kindness,n,kebaikan
+grip,n,genggaman
+grip,v,menggenggam
+rumor,n,kabar burung
+skirt,n,rok
+frog,n,katak
+perfume,n,parfum
+instrumental,a,instrumental
+association,n,perkumpulan
+spike,n,paku besar
+eleven,x,sebelas
+gallery,n,galeri
+ginger,n,jahe
+fist,n,kepalan tangan
+improve,v,meningkatkan
+creation,n,ciptaan
+infection,n,infeksi
+tension,n,ketegangan
+certificate,n,sertifikat
+bold,a,"berani, tebal"
+envy,n,rasa iri
+envy,v,iri
+whale,n,paus
+dial,v,memutar nomor
+martial,a,militer
+lung,n,paru-paru
+coal,n,batu bara
+imperial,a,kekaisaran
+paranoid,a,paranoid
+congress,n,kongres
+villa,n,vila
+comic,a,lucu
+comic,n,komik
+faint,v,pingsan
+faint,a,samar
+recovery,n,pemulihan
+volunteer,n,sukarelawan
+bleed,v,berdarah
+narrow,a,sempit
+forbid,v,melarang
+perspective,n,sudut pandang
+neat,a,rapi
+pierce,v,menembus
+observe,v,mengamati
+cycle,n,siklus
+cycle,v,bersepeda
+psychic,n,cenayang
+handling,n,penanganan
+goose,n,angsa
+conclusion,n,kesimpulan
+importance,n,pentingnya
+sweep,v,menyapu
+blackmail,n,pemerasan
+pacific,a,damai
+risky,a,berisiko
+glorious,a,gemilang
+hatred,n,kebencian
+cam,n,nok
+scotch,v,menggagalkan
+blank,a,kosong
+tender,a,"lembut, empuk"
+tub,n,bak
+slight,a,sedikit
+addition,n,penambahan
+campus,n,kampus
+ritual,n,upacara
+prey,n,mangsa
+graduate,v,lulus
+graduate,n,lulusan
+fry,v,menggoreng
+genuine,a,asli
+warden,n,sipir
+ceiling,n,langit-langit
+somewhat,x,agak
+zombie,n,mayat hidup
+electrical,a,listrik
+depend,v,bergantung
+institute,n,lembaga
+principle,n,prinsip
+therapist,n,terapis
+compete,v,bersaing
+compliment,n,pujian
+compliment,v,memuji
+worship,v,memuja
+residence,n,tempat tinggal
+democracy,n,demokrasi
+myth,n,mitos
+helpless,a,tidak berdaya
+execution,n,pelaksanaan
+appetite,n,nafsu makan
+formal,a,resmi
+technical,a,teknis
+rod,n,tongkat
+shepherd,n,gembala
+brutal,a,brutal
+vain,a,"sia-sia, sombong"
+chi,n,huruf Yunani chi
+deer,n,rusa
+retire,v,pensiun
+overcome,v,mengatasi
+inspiration,n,inspirasi
+tae,v,memberi
+suggestion,n,saran
+dummy,n,boneka peraga
+sailor,n,pelaut
+destination,n,tujuan perjalanan
+bass,n,suara bas
+picnic,n,piknik
+idol,n,idola
+rank,n,"pangkat, peringkat"
+strict,a,"ketat, tegas"
+formula,n,rumus
+clerk,n,juru tulis
+samurai,n,samurai
+cafe,n,kafe
+consciousness,n,kesadaran
+bare,a,"telanjang, polos"
+butcher,n,tukang daging
+arrangement,n,pengaturan
+ministry,n,kementerian
+brandy,n,brendi
+sweater,n,baju hangat
+locate,v,menemukan letak
+apologise,v,meminta maaf
+parole,n,pembebasan bersyarat
+examine,v,memeriksa
+candle,n,lilin
+prior,a,sebelumnya
+stream,n,"sungai kecil, aliran"
+passage,n,"lorong, bagian bacaan"
+organ,n,organ
+outer,a,luar
+luxury,n,kemewahan
+pistol,n,pistol
+sunset,n,matahari terbenam
+tomb,n,makam
+engineering,n,teknik
+element,n,unsur
+balloon,n,balon
+broadcast,n,siaran
+broadcast,v,menyiarkan
+spray,v,menyemprot
+ninja,n,ninja
+eternity,n,keabadian
+handy,a,praktis
+crawl,v,merangkak
+slice,n,irisan
+slice,v,mengiris
+behaviour,n,perilaku
+pace,n,laju
+stiff,a,kaku
+lick,v,menjilat
+concrete,n,beton
+concrete,a,konkret
+sausage,n,sosis
+constable,n,polisi
+genetic,a,genetik
+marvelous,a,menakjubkan
+subway,n,kereta bawah tanah
+creep,v,merayap
+scheme,n,skema
+plug,n,"steker, sumbat"
+protocol,n,protokol
+kidney,n,ginjal
+invasion,n,penyerbuan
+affection,n,kasih sayang
+woody,a,berkayu
+endless,a,tanpa akhir
+discipline,n,disiplin
+absence,n,ketidakhadiran
+philosophy,n,filsafat
+reed,n,buluh
+verdict,n,putusan
+drake,n,bebek jantan
+privilege,n,hak istimewa
+anyhow,x,bagaimanapun
+scent,n,aroma
+naive,a,"naif, polos"
+daylight,n,cahaya siang
+airplane,n,pesawat terbang
+jolly,a,riang
+consent,n,persetujuan
+puzzle,n,teka-teki
+disagree,v,tidak setuju
+wizard,n,penyihir
+ranger,n,penjaga hutan
+celebrity,n,selebritas
+aha,x,nah
+plague,n,wabah
+breeze,n,angin sepoi-sepoi
+rascal,n,anak nakal
+convenient,a,praktis
+bonus,n,bonus
+dong,n,dong
+hush,v,mendiamkan
+instinct,n,naluri
+wrist,n,pergelangan tangan
+drain,v,mengeringkan
+drain,n,saluran air
+physics,n,fisika
+phoebe,n,burung phoebe
+furious,a,sangat marah
+sector,n,sektor
+income,n,pendapatan
+laser,n,laser
+boxing,n,tinju
+accurate,a,akurat
+thumb,n,ibu jari
+bald,a,botak
+suspicion,n,kecurigaan
+lobby,n,lobi
+recipe,n,resep
+declare,v,menyatakan
+missile,n,peluru kendali
+ensure,v,memastikan
+tricky,a,rumit
+hockey,n,hoki
+bubble,n,gelembung
+maximum,n,maksimum
+carriage,n,kereta kuda
+curtain,n,tirai
+author,n,penulis
+cellar,n,ruang bawah tanah
+mortal,a,fana
+associate,v,menghubungkan
+associate,n,rekan
+honesty,n,kejujuran
+laptop,n,laptop
+rainbow,n,pelangi
+seed,n,"benih, biji"
+mature,a,"dewasa, matang"
+deed,n,perbuatan
+pirate,n,bajak laut
+retirement,n,masa pensiun
+platform,n,"peron, panggung"
+illusion,n,ilusi
+mill,n,"kincir, pabrik"
+mole,n,"tahi lalat, tikus tanah"
+fatal,a,fatal
+copper,n,tembaga
+heir,n,ahli waris
+length,n,panjang
+dentist,n,dokter gigi
+enterprise,n,perusahaan
+tournament,n,turnamen
+roast,v,memanggang
+flood,n,banjir
+flood,v,membanjiri
+harbor,n,pelabuhan
+mansion,n,rumah besar
+auction,n,lelang
+bachelor,n,bujangan
+negotiate,v,berunding
+champ,n,juara
+shotgun,n,senapan
+cocktail,n,koktail
+donkey,n,keledai
+butler,n,kepala pelayan
+dizzy,a,pusing
+reference,n,rujukan
+bully,n,perundung
+bully,v,merundung
+collapse,v,runtuh
+collapse,n,keruntuhan
+minimum,n,minimum
+patty,n,perkedel
+civilization,n,peradaban
+wealthy,a,kaya
+depression,n,depresi
+tide,n,pasang surut
+bra,n,kutang
+rot,v,membusuk
+password,n,kata sandi
+kirk,n,gereja
+spill,v,menumpahkan
+deceased,a,almarhum
+sleepy,a,mengantuk
+static,a,statis
+almighty,a,mahakuasa
+phrase,n,frasa
+disgrace,n,aib
+approval,n,persetujuan
+screech,v,menjerit
+snack,n,camilan
+fur,n,bulu
+cheek,n,pipi
+ditch,n,parit
+dime,n,sepuluh sen
+domestic,a,"rumah tangga, dalam negeri"
+chuckle,v,terkekeh
+hack,v,"meretas, membacok"
+ransom,n,uang tebusan
+bore,v,membosankan
+waitress,n,pelayan perempuan
+spite,n,dendam
+rebel,n,pemberontak
+rebel,v,memberontak
+clearing,n,tanah lapang
+fortunate,a,beruntung
+reply,v,membalas
+reply,n,balasan
+disappoint,v,mengecewakan
+orbit,n,orbit
+expose,v,memaparkan
+gin,n,minuman gin
+toe,n,jari kaki
+sympathy,n,simpati
+growth,n,pertumbuhan
+psychiatrist,n,psikiater
+encounter,v,bertemu
+encounter,n,pertemuan
+daphne,n,bunga dafne
+passenger,n,penumpang
+accompany,v,menemani
+column,n,"kolom, tiang"
+sigh,n,helaan napas
+sigh,v,menghela napas
+economic,a,ekonomi
+theirs,x,milik mereka
+brat,n,anak bandel
+hilarious,a,sangat lucu
+hallway,n,lorong
+exclusive,a,eksklusif
+greet,v,menyapa
+confusion,n,kebingungan
+thud,n,bunyi gedebuk
+dreadful,a,mengerikan
+forty,x,empat puluh
+brass,n,kuningan
+shrink,v,menyusut
+proven,a,terbukti
+tasty,a,lezat
+programme,n,program
+chemistry,n,kimia
+label,n,label
+tan,a,cokelat muda
+ego,n,ego
+phoenix,n,burung feniks
+companion,n,teman
+lottery,n,lotre
+worm,n,cacing
+publicity,n,publisitas
+butterfly,n,kupu-kupu
+dialogue,n,dialog
+tremendous,a,luar biasa
+establish,v,mendirikan
+intimate,a,akrab
+eager,a,bersemangat
+presentation,n,presentasi
+allergic,a,alergi
+den,n,sarang
+accomplished,a,terampil
+repay,v,membayar kembali
+logic,n,logika
+gratitude,n,rasa syukur
+exception,n,pengecualian
+compromise,n,kompromi
+majority,n,mayoritas
+journal,n,jurnal
+bent,a,bengkok
+dock,n,dermaga
+essential,a,penting sekali
+climate,n,iklim
+ink,n,tinta
+administration,n,administrasi
+passionate,a,penuh gairah
+precise,a,tepat
+lawn,n,halaman rumput
+via,x,melalui
+jeans,n,celana jin
+resort,n,tempat wisata
+capacity,n,kapasitas
+opponent,n,lawan
+minus,x,dikurangi
+instrument,n,"alat musik, alat"
+convention,n,konvensi
+messenger,n,pembawa pesan
+explore,v,menjelajah
+versus,x,melawan
+survivor,n,penyintas
+cough,v,batuk
+cough,n,batuk
+disguise,n,penyamaran
+disguise,v,menyamar
+archer,n,pemanah
+bicycle,n,sepeda
+pregnancy,n,kehamilan
+wooden,a,dari kayu
+innocence,n,kepolosan
+cloth,n,kain
+painter,n,pelukis
+pond,n,kolam
+runway,n,landasan pacu
+assist,v,membantu
+sickness,n,penyakit
+civilian,n,warga sipil
+customs,n,bea cukai
+shrimp,n,udang
+seventh,a,ketujuh
+championship,n,kejuaraan
+household,n,rumah tangga
+float,v,mengapung
+ballet,n,balet
+curiosity,n,rasa ingin tahu
+glove,n,sarung tangan
+greedy,a,"rakus, serakah"
+gamble,v,berjudi
+contain,v,berisi
+leaf,n,daun
+savage,a,"buas, liar"
+kidnap,v,menculik
+creek,n,sungai kecil
+engage,v,melibatkan
+violet,n,bunga violet
+lighting,n,pencahayaan
+poverty,n,kemiskinan
+bean,n,kacang
+gasp,v,terengah
+whew,x,fiuh
+font,n,huruf
+pencil,n,pensil
+chew,v,mengunyah
+medium,a,sedang
+cooperation,n,kerja sama
+earthquake,n,gempa bumi
+involve,v,melibatkan
+reliable,a,dapat diandalkan
+breach,n,pelanggaran
+swamp,n,rawa
+compound,n,senyawa
+pursue,v,mengejar
+depth,n,kedalaman
+occur,v,terjadi
+stamp,n,"perangko, cap"
+torch,n,obor
+literature,n,sastra
+sole,n,sol sepatu
+hatch,v,menetas
+cent,n,sen
+regard,v,menganggap
+fold,v,melipat
+fold,n,lipatan
+melody,n,melodi
+fluid,n,cairan
+translation,n,terjemahan
+cricket,n,jangkrik
+crab,n,kepiting
+landlord,n,pemilik rumah sewa
+hawk,n,elang
+distress,n,kesusahan
+flush,v,menyiram
+rally,n,unjuk rasa
+corporation,n,perusahaan
+oak,n,pohon ek
+starve,v,kelaparan
+straw,n,"sedotan, jerami"
+dam,n,bendungan
+accuse,v,menuduh
+sincere,a,tulus
+cue,n,isyarat
+behold,v,melihat
+loop,n,putaran
+salmon,n,ikan salmon
+wax,n,lilin
+pursuit,n,pengejaran
+invention,n,penemuan
+flee,v,melarikan diri
+attract,v,menarik
+buzzer,n,bel
+puppet,n,boneka
+embarrass,v,mempermalukan
+relevant,a,relevan
+expense,n,pengeluaran
+intact,a,utuh
+mug,n,cangkir besar
+crow,n,gagak
+sting,v,menyengat
+sting,n,sengatan
+jade,n,giok
+brake,n,rem
+brake,v,mengerem
+endure,v,bertahan
+potter,n,pembuat tembikar
+scarf,n,syal
+marsh,n,rawa
+railway,n,jalur kereta api
+custom,n,"adat, kebiasaan"
+possess,v,memiliki
+addict,n,pecandu
+ignorant,a,tidak tahu apa-apa
+whisper,v,berbisik
+whisper,n,bisikan
+variety,n,keragaman
+rogue,n,penipu
+superintendent,n,pengawas
+lobster,n,udang karang
+tick,n,"detak, kutu"
+rival,n,saingan
+wander,v,mengembara
+chart,n,bagan
+submit,v,menyerahkan
+resident,n,penghuni
+distract,v,mengalihkan perhatian
+sour,a,asam
+spark,n,percikan api
+spark,v,memercik
+adore,v,"memuja, menyukai"
+pasta,n,pasta
+preserve,v,melestarikan
+pumpkin,n,labu
+strain,n,tekanan
+heavenly,a,surgawi
+bark,v,menggonggong
+bark,n,kulit kayu
+decade,n,dekade
+pine,n,pohon pinus
+pigeon,n,merpati
+prank,n,keisengan
+violin,n,biola
+realm,n,"kerajaan, dunia"
+conviction,n,keyakinan
+thrill,n,sensasi
+lounge,n,ruang santai
+relation,n,hubungan
+accomplish,v,menyelesaikan
+swan,n,angsa
+adopt,v,mengadopsi
+frost,n,embun beku
+sock,n,kaus kaki
+blunt,a,tumpul
+barrier,n,penghalang
+meter,n,meter
+lease,n,sewa
+politician,n,politisi
+pod,n,polong
+slam,v,membanting
+satisfy,v,memuaskan
+frighten,v,menakuti
+shallow,a,dangkal
+feather,n,bulu
+organize,v,mengatur
+sniper,n,penembak jitu
+noisy,a,berisik
+ominous,a,pertanda buruk
+exhibit,v,memamerkan
+exhibit,n,pameran
+shin,n,tulang kering
+reject,v,menolak
+pinch,v,mencubit
+hurricane,n,badai besar
+heel,n,tumit
+publish,v,menerbitkan
+hose,n,selang
+boil,v,"merebus, mendidih"
+kneel,v,berlutut
+clumsy,a,canggung
+rapid,a,cepat
+setup,n,susunan
+greed,n,keserakahan
+spine,n,tulang belakang
+virtue,n,kebajikan
+asset,n,aset
+warp,v,melengkung
+swine,n,babi
+peach,n,buah persik
+crook,n,penipu
+fury,n,kemarahan
+battlefield,n,medan perang
+sticky,a,lengket
+reign,v,memerintah
+reign,n,masa pemerintahan
+stash,v,menimbun
+peculiar,a,aneh
+mint,n,daun mint
+fuse,n,"sekring, sumbu"
+jewel,n,permata
+shovel,n,sekop
+artistic,a,artistik
+delight,n,kegembiraan
+delight,v,menyenangkan
+clearance,n,izin
+sleeve,n,lengan baju
+adoption,n,adopsi
+vomit,v,muntah
+warmth,n,kehangatan
+offend,v,menyinggung
+overwhelming,a,sangat besar
+roar,v,mengaum
+roar,n,auman
+trump,n,kartu truf
+poke,v,mencolek
+blink,v,berkedip
+unite,v,"bersatu, menyatukan"
+vegetable,n,sayuran
+convict,n,narapidana
+convict,v,menghukum
+grease,n,minyak gemuk
+lone,a,sendirian
+underestimate,v,meremehkan
+void,n,kekosongan
+squirrel,n,tupai
+infinite,a,tak terbatas
+hardware,n,perangkat keras
+distraction,n,pengalih perhatian
+parrot,n,burung beo
+pause,v,berhenti sejenak
+pause,n,jeda
+dinosaur,n,dinosaurus
+acquaintance,n,kenalan
+rail,n,rel
+container,n,wadah
+temptation,n,godaan
+crop,n,hasil panen
+grunt,v,mendengus
+knot,n,simpul
+herb,n,tanaman obat
+invent,v,menciptakan
+terrace,n,teras
+weep,v,menangis
+janitor,n,petugas kebersihan
+definite,a,pasti
+ruler,n,"penggaris, penguasa"
+mold,n,"jamur, cetakan"
+graveyard,n,kuburan
+relate,v,menghubungkan
+flour,n,tepung
+discharge,v,melepaskan
+splash,v,memercik
+splash,n,percikan
+summit,n,puncak
+strawberry,n,stroberi
+swift,a,cepat
+tribute,n,penghormatan
+wilderness,n,alam liar
+vanish,v,menghilang
+blend,v,mencampur
+gorilla,n,gorila
+dwarf,n,kurcaci
+gaze,v,menatap
+nuisance,n,gangguan
+ungrateful,a,tidak tahu berterima kasih
+relieve,v,meringankan
+poppy,n,bunga popi
+dismiss,v,"membubarkan, memecat"
+hen,n,ayam betina
+hum,v,bersenandung
+rebuild,v,membangun kembali
+trumpet,n,terompet
+hamlet,n,dusun
+imaginary,a,khayalan
+zoom,v,memperbesar
+slit,n,celah
+await,v,menunggu
+babysitter,n,pengasuh anak
+penguin,n,penguin
+sew,v,menjahit
+rag,n,kain lap
+disrespect,n,rasa tidak hormat
+marble,n,"kelereng, marmer"
+confuse,v,membingungkan
+batch,n,kelompok
+wage,n,upah
+supernatural,a,gaib
+bankrupt,a,bangkrut
+duchess,n,istri adipati
+gulf,n,teluk
+invincible,a,tak terkalahkan
+kettle,n,ketel
+verify,v,memverifikasi
+sewer,n,selokan
+toad,n,kodok
+moose,n,rusa besar
+compass,n,kompas
+mercury,n,raksa
+brace,n,penyangga
+ban,n,larangan
+ban,v,melarang
+thrust,v,mendorong
+recruit,v,merekrut
+distribution,n,distribusi
+ark,n,bahtera
+eerie,a,seram
+troop,n,pasukan
+apparent,a,jelas
+flute,n,suling
+paddy,n,sawah
+kitten,n,anak kucing
+consultant,n,konsultan
+architecture,n,arsitektur
+curve,n,lengkungan
+willow,n,pohon dedalu
+mat,n,tikar
+panda,n,panda
+carrot,n,wortel
+puff,n,kepulan
+expertise,n,keahlian
+banner,n,spanduk
+suspension,n,penangguhan
+cautious,a,hati-hati
+banquet,n,jamuan
+haunt,v,menghantui
+bakery,n,toko roti
+snatch,v,merebut
+grind,v,menggiling
+sniff,v,mengendus
+dine,v,makan malam
+limb,n,anggota badan
+inspire,v,mengilhami
+ripe,a,matang
+decline,v,"menurun, menolak"
+yield,v,menghasilkan
+yield,n,hasil
+mosque,n,masjid
+chilly,a,dingin
+feedback,n,umpan balik
+bun,n,"roti bulat, sanggul"
+tickle,v,menggelitik
+greeting,n,salam
+torment,v,menyiksa
+torment,n,siksaan
+reader,n,pembaca
+extract,v,mengekstrak
+sponge,n,spons
+coop,n,kandang ayam
+calf,n,"anak sapi, betis"
+allowance,n,uang saku
+idle,a,menganggur
+resent,v,membenci
+likewise,x,demikian juga
+valve,n,katup
+falcon,n,elang
+humiliate,v,mempermalukan
+kindergarten,n,taman kanak-kanak
+frontier,n,perbatasan
+holiness,n,kesucian
+snitch,n,pengadu
+vanity,n,kesombongan
+muffin,n,kue muffin
+lime,n,jeruk nipis
+determination,n,tekad
+beaver,n,berang-berang
+testament,n,wasiat
+abort,v,membatalkan
+hog,n,babi
+plaza,n,alun-alun
+surround,v,mengelilingi
+gutter,n,"selokan, talang"
+verge,n,ambang
+disk,n,cakram
+coral,n,karang
+disgust,n,rasa jijik
+cocky,a,sombong
+bind,v,mengikat
+download,v,mengunduh
+teller,n,kasir bank
+beetle,n,kumbang
+hostess,n,nyonya rumah
+overhead,x,di atas kepala
+mist,n,kabut
+sculpture,n,patung
+stressful,a,penuh tekanan
+bikini,n,bikini
+bathe,v,mandi
+stem,n,batang
+magnet,n,magnet
+rainy,a,hujan
+buffet,n,prasmanan
+bulb,n,bohlam
+perish,v,binasa
+weasel,n,musang
+dolphin,n,lumba-lumba
+tart,n,kue tar
+lantern,n,lentera
+hump,n,punuk
+practise,v,berlatih
+misunderstand,v,salah paham
+asthma,n,asma
+cobra,n,kobra
+noodle,n,mi
+intuition,n,naluri
+groan,v,mengerang
+consequence,n,akibat
+ache,v,terasa sakit
+ache,n,nyeri
+emerge,v,muncul
+insecure,a,tidak percaya diri
+crude,a,"kasar, mentah"
+dictionary,n,kamus
+collateral,n,jaminan
+tempting,a,menggoda
+relay,v,meneruskan
+bamboo,n,bambu
+electronics,n,elektronik
+octopus,n,gurita
+dowry,n,mas kawin
+gadget,n,gawai
+caravan,n,karavan
+queue,n,antrean
+queue,v,mengantre
+cruelty,n,kekejaman
+headline,n,berita utama
+squash,n,labu
+tame,a,jinak
+tame,v,menjinakkan
+prop,n,penyangga
+curb,n,tepi trotoar
+morale,n,semangat
+trench,n,parit
+damp,a,lembap
+cologne,n,minyak wangi
+accidental,a,tidak disengaja
+fling,v,melempar
+cupcake,n,kue mangkuk
+fingerprint,n,sidik jari
+quack,n,suara bebek
+hugging,n,pelukan
+squid,n,cumi-cumi
+annoy,v,mengganggu
+idiotic,a,bodoh
+harness,n,tali kekang
+woof,x,guk guk
+dwell,v,tinggal
+squat,v,jongkok
+groove,n,alur
+scrape,v,mengikis
+solitude,n,kesendirian
+panther,n,macan kumbang
+residue,n,sisa
+existing,a,yang ada
+extinct,a,punah
+mare,n,kuda betina
+input,n,masukan
+recite,v,membacakan
+dedicate,v,mendedikasikan
+debut,n,penampilan perdana
+grumpy,a,penggerutu
+soak,v,merendam
+condemn,v,mengutuk
+wed,v,menikah
+paddle,v,mendayung
+paddle,n,dayung
+gibberish,n,omong kosong
+attach,v,"melampirkan, menempelkan"
+bruise,n,memar
+grape,n,anggur
+wrench,n,kunci inggris
+temp,n,pekerja sementara
+paw,n,cakar
+plaster,n,plester
+conceal,v,menyembunyikan
+sentiment,n,perasaan
+pea,n,kacang polong
+hare,n,terwelu
+parcel,n,paket
+scroll,v,menggulir
+scroll,n,gulungan
+revolt,v,memberontak
+revolt,n,pemberontakan
+acceptance,n,penerimaan
+hopeful,a,penuh harap
+teal,n,hijau kebiruan
+instruction,n,petunjuk
+freight,n,muatan
+uneasy,a,gelisah
+counterfeit,a,palsu
+pancake,n,panekuk
+sparrow,n,burung pipit
+windy,a,berangin
+leisure,n,waktu luang
+euro,n,euro
+bogus,a,palsu
+sow,v,menabur
+wrestle,v,bergulat
+absorb,v,menyerap
+raspberry,n,rasberi
+chant,v,melantunkan
+chant,n,nyanyian
+surname,n,nama keluarga
+subtitle,n,teks terjemahan
+ballroom,n,ruang dansa
+sweetness,n,rasa manis
+heath,n,padang semak
+jog,v,joging
+sparkling,a,berkilau
+honk,v,membunyikan klakson
+descend,v,turun
+burner,n,kompor
+fluffy,a,berbulu lembut
+cockroach,n,kecoak
+arsenal,n,gudang senjata
+blaze,n,kobaran api
+backward,x,mundur
+circumstance,n,keadaan
+heater,n,pemanas
+upgrade,v,meningkatkan
+ancestor,n,leluhur
+rim,n,tepi
+cuddle,v,berpelukan
+moth,n,ngengat
+blush,v,tersipu
+moan,v,mengerang
+pest,n,hama
+screwdriver,n,obeng
+aerial,a,udara
+superstitious,a,percaya takhayul
+velocity,n,kecepatan
+howl,v,melolong
+mango,n,mangga
+decay,v,membusuk
+mutiny,n,pemberontakan
+winding,a,berliku
+coaster,n,tatakan gelas
+urn,n,guci
+assign,v,menugaskan
+scatter,v,menyebarkan
+harp,n,harpa
+weave,v,menenun
+cling,v,berpegangan
+sneeze,v,bersin
+syringe,n,alat suntik
+exhaust,v,menguras
+exhaust,n,knalpot
+spade,n,sekop
+saucer,n,tatakan cangkir
+ratio,n,rasio
+anguish,n,penderitaan
+rhino,n,badak
+caress,v,membelai
+inhale,v,menghirup
+hedge,n,pagar tanaman
+renowned,a,terkenal
+reaper,n,pemanen
+upcoming,a,mendatang
+suspend,v,menangguhkan
+pavement,n,trotoar
+differ,v,berbeda
+forecast,n,ramalan
+retail,n,eceran
+growl,v,menggeram
+alphabet,n,alfabet
+import,v,mengimpor
+import,n,impor
+giggle,v,terkikik
+observer,n,pengamat
+obedient,a,patuh
+puddle,n,genangan air
+intrude,v,menyusup
+baton,n,tongkat
+fashionable,a,modis
+arcade,n,arena permainan
+hamster,n,hamster
+cloudy,a,berawan
+resource,n,sumber daya
+gravel,n,kerikil
+giraffe,n,jerapah
+rumble,v,bergemuruh
+boulder,n,batu besar
+snail,n,siput
+accord,n,kesepakatan
+exhale,v,mengembuskan napas
+stormy,a,berbadai
+python,n,ular piton
+chime,n,bunyi lonceng
+afterward,x,sesudahnya
+jellyfish,n,ubur-ubur
+sob,v,terisak
+symptom,n,gejala
+frosty,a,sangat dingin
+literal,a,harfiah
+pant,v,terengah-engah
+lollipop,n,permen lolipop
+blizzard,n,badai salju
+foggy,a,berkabut
+elect,v,memilih
+waffle,n,wafel
+mar,v,merusak
+din,n,kebisingan
+wail,v,meratap
+amaze,v,membuat takjub
+infect,v,menulari
+wick,n,sumbu
+excite,v,menggairahkan
+murmur,v,bergumam
+hippo,n,kuda nil
+marshmallow,n,permen marshmallow
+pretzel,n,kue pretzel
+creak,v,berderit
+pebble,n,kerikil
+dumpling,n,pangsit
+otter,n,berang-berang
+chirp,v,berkicau
+wreath,n,karangan bunga
+walrus,n,singa laut besar
+cuddly,a,menggemaskan
+ripple,n,riak
+teapot,n,teko
+injure,v,melukai
+firefly,n,kunang-kunang
+dragonfly,n,capung
+thunderbolt,n,halilintar
+koala,n,koala
+fondness,n,rasa sayang
+starfish,n,bintang laut
+putt,v,memukul pelan
+franc,n,franc
+sizzle,v,mendesis
+ladybug,n,kumbang kepik
+terrify,v,menakutkan
+whimper,v,merintih
+gust,n,embusan angin
+drizzle,n,gerimis
+drizzle,v,gerimis
+scorch,v,menghanguskan
+scoff,v,mencemooh
+ember,n,bara
+tadpole,n,kecebong
+depress,v,menekan
+steppe,n,padang rumput
+blare,v,berbunyi nyaring
+weathered,a,lapuk
+toasty,a,hangat
+fascinate,v,memikat
+icicle,n,untaian es
+whir,v,berdesing
+volt,n,volt
+whisker,n,kumis kucing
+footstep,n,langkah kaki
+sniffle,v,terisak
+app,n,aplikasi
+be,v,"menjadi, berada"
+do,v,"melakukan, mengerjakan"
+entitle,v,memberi hak
+go,v,pergi
+loudness,n,kenyaringan
+seahorse,n,kuda laut
+yours,x,milikmu
+dinner,n,makan malam
+others,n,yang lain
+rather,x,"agak, lebih suka"
+kid,v,bercanda
+totally,x,benar-benar
+lovely,a,"indah, manis"
+willing,a,bersedia
+corner,n,"sudut, pojok"
+towards,x,ke arah
+sooner,x,lebih cepat
+likely,x,mungkin
+yourselves,x,diri kalian
+mostly,x,kebanyakan
+armed,a,bersenjata
+hunter,n,pemburu
+contest,n,lomba
+afterwards,x,sesudahnya
+commissioner,n,komisaris
+timing,n,pemilihan waktu
+dealer,n,pedagang
+mistaken,a,keliru
+talented,a,berbakat
+bang,v,membanting
+wicked,a,jahat
+backwards,x,mundur
+sober,a,tidak mabuk
+temper,n,amarah
+poker,n,poker
+locker,n,loker
+inner,a,dalam
+designer,n,perancang
+thrilled,a,sangat gembira
+porter,n,kuli angkut
+trouble,v,menyusahkan
+bowling,n,boling
+harmless,a,tidak berbahaya
+vicious,a,ganas
+near,a,dekat
+gesture,n,gerak isyarat
+whatsoever,x,sama sekali
+anybody,x,siapa saja
+figure,v,menyimpulkan
+file,v,mengajukan
+execute,v,melaksanakan
+miller,n,tukang giling
+hand,v,menyerahkan
+mess,v,mengacaukan
+board,v,naik (kendaraan)
+base,v,mendasarkan
+post,v,memasang
+schedule,v,menjadwalkan
+torture,v,menyiksa
+stark,a,mencolok
+sis,n,saudari
+corps,n,korps
+blues,n,musik blues
+according,x,menurut
+barely,x,hampir tidak
+merely,x,hanya
+partly,x,sebagian
+anyways,x,bagaimanapun juga
+gotten,v,mendapat
+heading,n,judul
+training,n,pelatihan
+tornado,n,angin puting beliung
+bolt,n,"baut, kilat"
+donut,n,donat
