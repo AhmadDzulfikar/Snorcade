@@ -5,6 +5,7 @@ export interface KonteksServer {
   /** Bisa mundur selama ada yang masih memuat. */ mulaiAt: () => number;
   seed: number;
   /** Pilihan bersama dari waiting room. */ opsi: number;
+  /** Pilihan masing-masing, urut slot. */ bawaan: readonly [number, number];
   nama: (s: SlotId) => string;
   kirim: (ke: SlotId, tipe: string, isi: unknown, dari: SlotId | null) => void;
   /** Permainan selesai. `pemenang` null berarti tidak ada yang mendapat poin. */
@@ -21,6 +22,8 @@ export interface GameServer {
   masuk(s: SlotId): void;
   /** Pemain keluar dari mesin, atau tempatnya sudah dikosongkan. */
   pergi(s: SlotId): void;
+  /** Koneksinya hilang, tapi tempatnya masih disimpan. */ putus?(s: SlotId): void;
+  /** Yang tadi putus tersambung lagi. */ sambung?(s: SlotId): void;
   detak(): void;
   berikutnya(): number | null;
 }

@@ -18,7 +18,7 @@ export interface Objek {
 const mesin = { w: 200, h: 64 };
 const depan = { x: 0, y: 40 };
 export const OBJEK: Objek[] = [
-  { id: "tepuk", jenis: "mesin", x: 350, y: 505, alas: mesin, berdiri: depan },
+  { id: "kata", jenis: "mesin", x: 350, y: 505, alas: mesin, berdiri: depan },
   { id: "foto", jenis: "mesin", x: 896, y: 505, alas: mesin, berdiri: depan },
   { id: "balap", jenis: "mesin", x: 1436, y: 505, alas: mesin, berdiri: depan },
   { id: "gurita", jenis: "kain", x: 150, y: 800, alas: { w: 170, h: 56 }, berdiri: depan },

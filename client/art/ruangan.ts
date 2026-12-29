@@ -4,7 +4,7 @@ import * as P from "./perabot";
 import { bayangan, bentuk, C, type Gambar, garis, kotak, lin, oval } from "./svg";
 
 /** Isi ruangan lobby: dinding, lantai, sudut tiap mesin, dan hiasannya. Semuanya memakai satuan dunia. */
-export const WARNA_MESIN: Record<string, string> = { tepuk: C.mint, foto: C.permen, balap: "#F4A24C" };
+export const WARNA_MESIN: Record<string, string> = { kata: C.mint, foto: C.permen, balap: "#F4A24C" };
 const KAYU = "#C98A4B";
 const KAYU_TUA = "#8A5A33";
 const HANGAT = "#FFE3A1";
@@ -75,7 +75,7 @@ const cari = (id: string) => OBJEK.find((o) => o.id === id)!;
 
 /** Karpet tiap sudut, dan cahaya lampu yang jatuh ke lantai. */
 function sudut(): string {
-  const [k, n, b, s] = [cari("tepuk"), cari("foto"), cari("balap"), cari("sofa")];
+  const [k, n, b, s] = [cari("kata"), cari("foto"), cari("balap"), cari("sofa")];
   const bintang = (x: number, y: number, r: number) => geser(x, y, `<path d="M0 -10L3 -3L10 -3L5 2L7 9L0 5L-7 9L-5 2L-10 -3L-3 -3z" fill="#E98BA0"/>`, 12, r);
   return teratai(k.x - 168, k.y + 62, 78, 30, 200, "#4B8F74") + teratai(k.x + 178, k.y + 50, 70, 27, -40, "#4B8F74") + teratai(k.x, k.y + 34, 196, 74, 62, "#3C7F67") +
     geser(k.x + 196, k.y + 44, [0, 60, 120, 180, 240, 300].map((d) => `<ellipse cx="0" cy="-9" rx="6" ry="10" transform="rotate(${d})" fill="${C.permen}" ${garis.replace('"4"', '"3"')}/>`).join("") + oval(0, 0, 6, 6, C.kunyit), 0, 0.9) +
@@ -184,7 +184,7 @@ export function lobbyUtuh(): Gambar {
   const diam: { y: number; isi: string }[] = [];
   const taruh = (x: number, y: number, g: Gambar, kaki: number) => diam.push({ y, isi: `<g transform="translate(${x - g.w / 2} ${y - kaki})">${g.isi.replaceAll('id="', `id="${diam.length}-`).replaceAll("url(#", `url(#${diam.length}-`)}</g>` });
   const KAKI: Record<string, number> = { katak: 222, kudanil: 240, kura: 226 };
-  const hewan = { tepuk: "katak", foto: "kudanil", balap: "kura" } as const;
+  const hewan = { kata: "katak", foto: "kudanil", balap: "kura" } as const;
   for (const o of OBJEK) {
     if (o.id in hewan) { const n = hewan[o.id as keyof typeof hewan]; taruh(o.x, o.y, hewanUtuh(HEWAN[n], "bangun"), KAKI[n]!); }
     else if (o.jenis === "kain") taruh(o.x, o.y, kain("gurita"), 204);

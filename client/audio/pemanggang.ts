@@ -2,9 +2,10 @@
 import { aturanSuara, type NamaSuara } from "./mix";
 import { panggang } from "./olah";
 import { RESEP_BALAP } from "./resep/balap";
+import { RESEP_KATA } from "./resep/kata";
 import { RESEP_UMUM } from "./resep/umum";
 
-const semua = { ...RESEP_UMUM, ...RESEP_BALAP };
+const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_KATA };
 self.onmessage = (e: MessageEvent<NamaSuara[]>) => {
   for (const nama of e.data) {
     const a = aturanSuara(nama);

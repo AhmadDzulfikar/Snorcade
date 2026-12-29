@@ -1,7 +1,7 @@
 import type { Profile } from "./look";
 
 /** Naikkan setiap kali bentuk pesan berubah. Client lama akan diminta refresh. */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 7;
 export const MAX_PESAN = 16 * 1024;
 
 export type SlotId = 0 | 1;
@@ -14,6 +14,7 @@ export interface PemainPublik extends Posisi {
   online: boolean;
   /** Mesin yang sedang dibuka, dan apakah sedang main sendiri di sana. */ mesin: string | null;
   solo: boolean;
+  /** Sedang memakai HP. */ hp: boolean;
   /** Kursi sofa yang diduduki. */ kursi: SlotId | null;
   /** Memegang minuman sampai jam server ini. */ minumSampai: number;
 }
@@ -39,7 +40,7 @@ export interface Sesi {
 }
 
 export type ClientMsg =
-  | { t: "hello"; v: number; id: string; profile: Profile }
+  | { t: "hello"; v: number; id: string; profile: Profile; /** Memakai layar sentuh, jadi beberapa mesin tidak bisa dibuka. */ hp?: boolean }
   | { t: "profil"; profile: Profile }
   | ({ t: "gerak"; jalan: boolean; at: number } & Posisi)
   | { t: "ping"; c: number }

@@ -25,17 +25,15 @@ const katak: Hewan = {
     const kaki = bentuk("M54 188q-46 4 -42 26q2 12 26 10l44 0q14 -20 -28 -36z", tua) +
       bentuk("M186 188q46 4 42 26q-2 12 -26 10l-44 0q-14 -20 28 -36z", tua);
     const badan = bentuk("M120 58c62 0 102 36 102 92c0 50 -42 74 -102 74s-102 -24 -102 -74c0 -56 40 -92 102 -92z", hijau);
-    // Perutnya drum: selaput krem, bingkai kunyit, dan tali zigzag.
-    const drum = oval(120, 174, 62, 44, C.kunyit) + oval(120, 170, 50, 34, C.krem) +
-      lin("M66 190l12 14l14 -8l14 16l14 -10l14 10l14 -16l14 8l12 -14", 4) +
-      lin("M96 156q24 -12 48 0", 4, "#E8D6AE");
+    // Perutnya papan huruf. Hurufnya dari garis, karena SVG yang dijadikan gambar tidak bisa memakai font halaman.
+    const ubin = (x: number, d: number, huruf: string) => `<g transform="translate(${x} 176) rotate(${d})">${kotak(-14, -14, 28, 31, 7, "#C98B4F")}${kotak(-14, -17, 28, 28, 7, C.susu)}${lin(huruf, 4.500)}</g>`;
+    const [K, A, T] = ["M-5 -11V5M6 -11L-4 -2L7 5", "M-7 5L0 -11L7 5M-4 0H4", "M-7 -10H7M0 -10V5"] as const;
+    const drum = kotak(50, 146, 140, 56, 18, "#8A5A2E") + kotak(58, 153, 124, 42, 12, "#3C7657") + ubin(74, -4, K) + ubin(105, 3, A) + ubin(136, -2, T) + ubin(166, 4, A);
     const mulut = tidur ? lin("M104 112q16 9 32 0", 5) + lin("M136 113q4 12 -3 17", 4, "#7CC4E0")
       : senang ? bentuk("M84 98q36 9 72 0q-2 32 -36 32t-36 -32z", "#7A2B2B") + `<path d="M100 122q20 -14 40 0q-8 8 -20 8t-20 -8z" fill="${C.permen}"/>`
         : lin("M88 106q32 20 64 0", 5);
     const tangan = senang
-      ? lin("M18 104l30 -36", 10) + lin("M222 104l-30 -36", 10) + lin("M18 104l30 -36", 4, C.kunyit) + lin("M222 104l-30 -36", 4, C.kunyit) +
-        oval(50, 66, 10, 10, C.tomat) + oval(190, 66, 10, 10, C.tomat) +
-        lin("M42 156Q14 144 18 108", 26) + lin("M198 156Q226 144 222 108", 26) + lin("M42 156Q14 144 18 108", 18, tua) + lin("M198 156Q226 144 222 108", 18, tua)
+      ? lin("M42 156Q14 144 18 108", 26) + lin("M198 156Q226 144 222 108", 26) + lin("M42 156Q14 144 18 108", 18, tua) + lin("M198 156Q226 144 222 108", 18, tua)
       : bentuk("M36 146q-10 30 14 40q14 2 14 -10q-10 -10 -6 -28z", tua) + bentuk("M204 146q10 30 -14 40q-14 2 -14 -10q10 -10 6 -28z", tua);
     return { w: 240, h: 240, isi: bayangan(120, 222, 104, 14) + kaki + badan + mata(76) + mata(164) +
       `<path d="M72 92q48 -22 96 0v14h-96z" fill="${hijau}"/>` + pipi(48, 112) + pipi(192, 112) + drum + mulut + tangan };

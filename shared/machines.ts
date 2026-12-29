@@ -5,7 +5,7 @@ import type { Sesi, SlotId } from "./protocol";
 export interface InfoMesin { id: string; name: string; tagline: string; animal: string; siap: boolean }
 
 export const MESIN: Record<string, InfoMesin> = {
-  tepuk: { id: "tepuk", name: "Adu tepuk", tagline: "Tepuk perutnya secepat mungkin", animal: "katak", siap: false },
+  kata: { id: "kata", name: "Adu Kata", tagline: "Susun huruf jadi kata Inggris", animal: "katak", siap: true },
   foto: { id: "foto", name: "Photobooth", tagline: "Foto berdua walau jauh", animal: "kudanil", siap: true },
   balap: { id: "balap", name: "Balapan", tagline: "Go-kart tiga lap di dalam tempurung", animal: "kura", siap: true },
 };
@@ -30,7 +30,8 @@ export interface MachineDefinition extends InfoMesin {
   /** Dipanggil saat permainan selesai, misalnya untuk mencatat rekor di browser ini. */
   catat?: (hasil: unknown, o: { opsi: number; nama: (id: string) => string | null }) => void;
 }
-export interface OrangTunggu { nama: string; look: Look; online: boolean; solo: boolean }
+export interface OrangTunggu { nama: string; look: Look; online: boolean; solo: boolean; /** Sedang memakai HP. */ hp?: boolean }
+export type AksiUtama = "koin" | "sendiri" | "ajak";
 export interface KeadaanTunggu {
   kamu: SlotId;
   /** Kita selalu di kiri, pasangan di kanan. */ aku: OrangTunggu;
@@ -46,6 +47,8 @@ export interface PanggungTunggu {
   el: HTMLElement;
   /** Panel buatan sendiri, menggantikan daftar pilihan biasa. */ panel?: HTMLElement;
   tampil(s: KeadaanTunggu): void;
+  /** Tombol yang berbeda dari biasanya. `kedua` null berarti tidak ada tombol kedua. */ tombol?(s: KeadaanTunggu, ada: boolean): { utama: { teks: string; aksi: AksiUtama; mati?: boolean }; kedua: "sendiri" | "ajak" | null };
+  /** Yang berdiri di kanan kalau bukan pasangan. */ lawan?(s: KeadaanTunggu): { nama: string; status: string } | null;
   tutup(): void;
 }
 export interface KelompokOpsi { judul: string; awal: number; pilihan: readonly { nama: string; gambar?: string; ket?: string; mati?: boolean }[] }
@@ -69,7 +72,8 @@ export interface GameContext {
   /** Pesan dari pasangan atau server. Hasil akhir dari server datang sebagai "hasil". */
   on: (type: string, fn: (payload: unknown, from: SlotId | null) => void) => () => void;
   /** Dipanggil saat layar hasil sudah tampil. Tombol "Main lagi" dan "Balik ke lobby" muncul setelah ini. */
-  finish: (result: unknown) => void;
+  finish: (result: unknown, lain?: { /** Teks pengganti "Main lagi". */ lagi?: string }) => void;
+  /** Main sendiri: ganti pilihan untuk putaran berikutnya. */ aturOpsi?: (n: number) => void;
   settings: { reducedMotion: boolean; quality: "low" | "high" };
 }
 export interface GameInstance {

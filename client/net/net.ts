@@ -81,7 +81,7 @@ export class Net {
     const ws = new WebSocket(`${location.origin.replace(/^http/, "ws")}/ws?room=${this.room}`);
     this.ws = ws;
     this.kabarTerakhir = Date.now();
-    ws.onopen = () => this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id, profile: this.profile() });
+    ws.onopen = () => this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id, profile: this.profile(), ...(matchMedia("(pointer: coarse)").matches ? { hp: true } : {}) });
     ws.onmessage = (e) => this.telat(() => this.ws === ws && this.terima(String(e.data)));
     ws.onclose = (e) => { if (e.code === TUTUP.keluar) return; this.terputus(ws); };
     clearInterval(this.detak);

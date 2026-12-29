@@ -78,6 +78,9 @@ export class Mesin {
     this.pegas.tendang(this.hewan ? -7 : -5);
     this.ayun = 0.1;
   }
+  /** Menggeleng: tidak mau. */
+  geleng() { this.gelengSampai = this.umur + 0.9; }
+  private gelengSampai = 0;
   /** Kotak yang dipakai gambar dan papan namanya, dalam satuan dunia. */
   kotak() { const y = Math.min(this.gantung.y, this.o.y - this.alas); return { x: this.o.x - this.lebar / 2, y, w: this.lebar, h: this.o.y - y }; }
 
@@ -100,6 +103,7 @@ export class Mesin {
     this.c.setScale(2 - s, s);
     const lompat = senang && this.hewan && !this.tenang ? Math.abs(Math.sin(this.umur * 9)) * 13 : 0;
     this.c.y = this.o.y - lompat;
+    this.c.setRotation(this.umur < this.gelengSampai && !this.tenang ? Math.sin((this.gelengSampai - this.umur) * 21) * 0.09 : 0);
     this.ayun = Math.max(this.mood === "tidur" ? 0 : 0.016, this.ayun * Math.exp(-dt * 1.500));
     this.gantung.setRotation(this.tenang ? 0 : Math.sin(this.umur * 4.600) * this.ayun);
     if (this.cahaya) {

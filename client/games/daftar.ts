@@ -3,9 +3,28 @@ import { type MachineDefinition, MESIN } from "../../shared/machines";
 import { CARA, GAMBAR_PETA } from "./balap/gambar";
 import { garasi } from "./balap/garasi";
 import { catatRekor } from "./balap/rekor";
+import { gabungPilihan, OPSI_KATA } from "../../shared/adu-kata/jaringan";
+import { NAMA_JIMAT } from "../../shared/adu-kata/pertarungan";
+import { CARA_KATA, perpustakaan } from "./kata/tunggu";
 
 /** Mesin yang sudah bisa dimainkan. Isi gamenya baru diunduh saat mesinnya dibuka. */
 export const DAFTAR: Partial<Record<string, MachineDefinition>> = {
+  kata: {
+    ...MESIN.kata!,
+    supportsSolo: true,
+    orientation: "landscape",
+    howTo: [
+      { image: CARA_KATA[0]!, laptop: "Ketik huruf dari papanmu jadi kata Inggris, lalu tekan Enter", hp: "Susun huruf jadi kata Inggris" },
+      { image: CARA_KATA[1]!, laptop: "Makin panjang katanya, makin keras serangannya", hp: "Makin panjang, makin keras serangannya" },
+      { image: CARA_KATA[2]!, laptop: "Kata 5 huruf atau lebih memberi huruf spesial", hp: "Kata panjang memberi huruf spesial" },
+    ],
+    label: { berdua: "Masukin koin", sendiri: "Mulai" },
+    // Mode, lawan, tingkat, dan waktunya digabung jadi satu nomor. Panelnya digambar sendiri.
+    opsi: [{ judul: "Pilihan", awal: gabungPilihan({ mode: "bot", lawan: 0, tingkat: 0, tanpaWaktu: false }), pilihan: Array.from({ length: OPSI_KATA }, () => ({ nama: "" })) }],
+    bawaan: { judul: "Jimat", warna: NAMA_JIMAT },
+    load: () => import("./kata/index"),
+    panggung: perpustakaan,
+  },
   balap: {
     ...MESIN.balap!,
     supportsSolo: true,

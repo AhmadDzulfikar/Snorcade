@@ -1,4 +1,4 @@
-import { gabungOpsi, type KeadaanTunggu, type MachineDefinition, type PanggungTunggu, pisahOpsi } from "../../shared/machines";
+import { type AksiUtama, gabungOpsi, type KeadaanTunggu, type MachineDefinition, type PanggungTunggu, pisahOpsi } from "../../shared/machines";
 import { koin } from "../art/karakter";
 import { dataUrl } from "../art/svg";
 import { audio } from "../audio";
@@ -51,15 +51,19 @@ export class RuangTunggu {
   }
 
   private ada() { return this.kini?.dia?.online === true; }
-  private tekanUtama() {
-    const s = this.kini;
-    if (!s) return;
-    if (this.ada()) this.aksi.onSiap(!s.sesi.siap[s.kamu]); else this.aksi.onSendiri();
+  /** Tombol biasa: sendirian langsung main, berdua butuh dua koin. Mesin boleh punya aturannya sendiri. */
+  private tombol(): ReturnType<NonNullable<PanggungTunggu["tombol"]>> {
+    const ada = this.ada();
+    return this.panggung.tombol?.(this.kini!, ada) ?? { utama: ada ? { teks: this.def.label.berdua, aksi: "koin" } : { teks: this.def.label.sendiri, aksi: "sendiri" }, kedua: ada ? (this.def.supportsSolo ? "sendiri" : null) : "ajak" };
   }
-  private tekanKedua() {
-    if (this.ada()) return this.aksi.onSendiri();
-    void this.aksi.onAjak().then((ok) => { this.kedua.textContent = ok ? "Tersalin!" : "Gagal menyalin"; this.salinSampai = performance.now() + 1700; setTimeout(() => this.tulisTombol(), 1800); });
+  private jalankan(a: AksiUtama, b: HTMLButtonElement) {
+    const s = this.kini!;
+    if (a === "koin") return this.aksi.onSiap(!s.sesi.siap[s.kamu]);
+    if (a === "sendiri") return this.aksi.onSendiri();
+    void this.aksi.onAjak().then((ok) => { b.textContent = ok ? "Tersalin!" : "Gagal menyalin"; this.salinSampai = performance.now() + 1700; setTimeout(() => this.tulisTombol(), 1800); });
   }
+  private tekanUtama() { if (this.kini) this.jalankan(this.tombol().utama.aksi, this.utama); }
+  private tekanKedua() { const k = this.kini && this.tombol().kedua; if (k) this.jalankan(k, this.kedua); }
   /** Muncul penuh hanya pertama kali. Setelah itu lewat tombolnya. */
   private bukaCara() {
     if (this.lapisCara) return;
@@ -90,6 +94,9 @@ export class RuangTunggu {
       p.status.textContent = !o ? "Belum di sini" : !o.online ? "Lagi hilang" : o.solo ? "Main sendiri" : masuk ? "Koin masuk!" : i === 0 ? (this.ada() ? "Belum masukin koin" : "Siap berangkat") : sesi.hadir[slot[i]!] ? "Belum masukin koin" : "Masih di lobby";
       p.el.classList.toggle("siap", masuk);
       p.el.classList.toggle("redup", !o || !o.online);
+      const lain = i === 1 ? this.panggung.lawan?.(s) : null;
+      if (lain) { p.nama.textContent = lain.nama; p.status.textContent = lain.status; p.el.classList.remove("redup", "siap"); }
+      else if (i === 0 && this.panggung.lawan?.(s)) p.status.textContent = "Siap bertarung";
     });
     this.tulisTombol();
     if (!this.panggung.panel) this.pilihan(s, sesi.status === "countdown");
@@ -99,13 +106,15 @@ export class RuangTunggu {
     const s = this.kini;
     if (!s) return;
     const hitung = s.sesi.status === "countdown";
-    const ada = this.ada();
-    const siap = s.sesi.siap[s.kamu];
-    this.utama.disabled = this.kedua.disabled = hitung;
-    this.utama.replaceChildren(...(ada && !siap && !hitung ? [h("img", { src: dataUrl(koin(s.aku.look), 2), alt: "" })] : []), hitung ? "Mesinnya nyala!" : !ada ? this.def.label.sendiri : siap ? "Tarik koin" : this.def.label.berdua);
+    const t = this.tombol();
+    const siap = s.sesi.siap[s.kamu] && t.utama.aksi === "koin";
+    const menyalin = performance.now() < this.salinSampai;
+    this.utama.disabled = hitung || t.utama.mati === true;
+    this.kedua.disabled = hitung;
+    if (!(menyalin && t.utama.aksi === "ajak")) this.utama.replaceChildren(...(t.utama.aksi === "koin" && !siap && !hitung ? [h("img", { src: dataUrl(koin(s.aku.look), 2), alt: "" })] : []), hitung ? "Mesinnya nyala!" : siap ? "Tarik koin" : t.utama.teks);
     this.utama.classList.toggle("utama", !siap || hitung);
-    this.kedua.hidden = ada && !this.def.supportsSolo;
-    if (performance.now() > this.salinSampai || ada) this.kedua.textContent = ada ? this.def.label.sendiri : "Salin ajakan";
+    this.kedua.hidden = t.kedua === null;
+    if (!(menyalin && t.kedua === "ajak")) this.kedua.textContent = t.kedua === "sendiri" ? this.def.label.sendiri : "Salin ajakan";
   }
 
   private pilihan(s: KeadaanTunggu, kunci: boolean) {

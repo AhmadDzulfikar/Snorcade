@@ -193,11 +193,12 @@ export class Pengelola {
         set.add(fn);
         return () => set.delete(fn);
       },
-      finish: (hasil) => {
+      aturOpsi: mode === "sendiri" ? (n) => { this.opsi = n; this.simpan(); } : undefined,
+      finish: (hasil, lain) => {
         const orang = [p.name, d?.nama ?? "Dia"];
         if (kamu === 1) orang.reverse();
         o.def.catat?.(hasil, { opsi: mode === "berdua" ? this.sesi.opsi : this.opsi, nama: (id) => (id === "aku" ? p.name : id === "p0" ? orang[0]! : id === "p1" ? orang[1]! : null) });
-        this.hasil(mode);
+        this.hasil(mode, lain?.lagi);
       },
       settings: { reducedMotion: o.tenang, quality: matchMedia("(pointer: coarse)").matches ? "low" : "high" },
     });
@@ -205,11 +206,11 @@ export class Pengelola {
     if (mode === "berdua" && this.sesi.status === "result") { this.hasilMasuk = true; this.sebar("hasil", this.sesi.hasil, null); }
   }
 
-  private hasil(mode: "berdua" | "sendiri") {
+  private hasil(mode: "berdua" | "sendiri", lagi = "Main lagi") {
     if (this.layar !== "main") return;
     this.layar = "hasil";
     this.wadah?.append(h("div", { class: "tombolHasil" },
-      h("button", { class: "tombol utama", onclick: () => { if (mode === "sendiri") void this.mainSendiri(); else { if (this.sesi.status === "result") this.o.net.kirim({ t: "lagi" }); this.kembali(); } } }, "Main lagi"),
+      h("button", { class: "tombol utama", onclick: () => { if (mode === "sendiri") void this.mainSendiri(); else { if (this.sesi.status === "result") this.o.net.kirim({ t: "lagi" }); this.kembali(); } } }, lagi),
       h("button", { class: "tombol", onclick: () => this.tutup() }, "Balik ke lobby")));
   }
   /** Balik ke waiting room mesin yang sama. */

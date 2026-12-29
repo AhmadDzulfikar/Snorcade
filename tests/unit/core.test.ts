@@ -254,7 +254,7 @@ describe("alur mesin", () => {
     expect(akhir(a)?.opsi).toBe(1);
   });
   it("mesin yang belum jadi tidak bisa dibuka", () => {
-    const a = new Palsu().hello(ID[0]).kirim({ t: "mesin", id: "tepuk" });
+    const a = new Palsu().hello(ID[0]).kirim({ t: "mesin", id: "gurita" });
     expect(a.dapat("sesi")).toHaveLength(0);
   });
   it("finish lebih dulu mendapat 1 poin, lap tercepat tercatat, lalu bisa main lagi", () => {

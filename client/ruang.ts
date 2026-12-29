@@ -126,7 +126,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     }).catch(() => { muat.remove(); tutup(); hud.beritahu("Photobooth gagal dimuat. Coba lagi, ya."); });
   }
   function terimaDia(p: PemainPublik | null) {
-    dia = p && { nama: p.profile.name, look: p.profile.look, online: p.online, solo: p.solo, mesin: p.mesin };
+    dia = p && { nama: p.profile.name, look: p.profile.look, online: p.online, solo: p.solo, mesin: p.mesin, hp: p.hp };
     if (p) namaDia = p.profile.name;
     mesin?.gambar();
   }
@@ -158,6 +158,8 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     if (!objek || tutupPanel || mesin || fotoDibuka) return;
     switch (objek.jenis) {
       case "mesin":
+        // Katak menggeleng: mengetik di HP tidak enak.
+        if (objek.id === "kata" && matchMedia("(pointer: coarse)").matches) { lobby.mesin.get(objek.id)?.geleng(); audio.emit("hewan.katak"); return hud.beritahu("Adu Kata lebih enak di laptop, soalnya ngetik."); }
         lobby.mesin.get(objek.id)?.jingkrak();
         audio.emit(`hewan.${MESIN[objek.id]!.animal}` as NamaSuara);
         return objek.id === "foto" ? bukaFoto() : bukaMesin(objek.id);

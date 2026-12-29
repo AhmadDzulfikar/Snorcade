@@ -5,6 +5,7 @@ import isiMix from "../audio/mix.ts?raw";
 import { jedaAwal, keDb, keras, panggang, puncak, SR } from "../audio/olah";
 import { bikinRamai, jadiWav, LAMA_RAMAI, renderRamai, SEMUA_SUARA } from "../audio/ramai";
 import { RESEP_BALAP } from "../audio/resep/balap";
+import { RESEP_KATA } from "../audio/resep/kata";
 import { RESEP_UMUM } from "../audio/resep/umum";
 import { NAMA_JALUR, type Tetap } from "../audio/sistem";
 import { h } from "../ui/dom";
@@ -14,10 +15,11 @@ import "./suara.css";
 
 audio.siapkan();
 audio.daftarkan("balap", RESEP_BALAP);
+audio.daftarkan("kata", RESEP_KATA);
 pasangTombolSuara();
 Object.assign(window, { __audio: audio });
 const AWAL = { ...JALUR };
-const semua = { ...RESEP_UMUM, ...RESEP_BALAP };
+const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_KATA };
 
 const siap = h("p", { class: "info" }, "Klik di mana saja untuk menyalakan audio, lalu tunggu sebentar sampai semua suara jadi.");
 const status = h("output", {}, "0 suara");

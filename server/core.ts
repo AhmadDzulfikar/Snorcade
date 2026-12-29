@@ -8,7 +8,7 @@ import { skemaClient } from "./skema";
 /** Koneksi, tanpa bergantung ke Cloudflare supaya gampang dites. */
 export interface Conn { send(data: string): void; close(kode: number, alasan: string): void }
 
-interface Slot { id: string; profile: Profile; pos: Posisi; conn: Conn | null; hilangSejak: number; kursi: SlotId | null; minumSampai: number; mesin: string | null; solo: boolean }
+interface Slot { id: string; profile: Profile; pos: Posisi; conn: Conn | null; hilangSejak: number; kursi: SlotId | null; minumSampai: number; mesin: string | null; solo: boolean; hp: boolean }
 interface Berjalan { sesi: Sesi; game: GameServer | null; /** Paling lama menunggu yang masih memuat. */ batasMuat: number }
 interface Info { slot: SlotId | null; terakhir: number; token: number; diisi: number; pelanggaran: number }
 
@@ -78,7 +78,7 @@ export class RoomCore {
     this.aturGandengan(null, null);
     // Terputus saat menunggu atau hitung mundur: koinnya keluar lagi. Kalau sudah main, sesi tetap jalan.
     const b = this.sesi.get(slot.mesin ?? "");
-    if (b && b.sesi.status !== "playing") this.tinggalkanMesin(info.slot, slot);
+    if (b && b.sesi.status !== "playing") this.tinggalkanMesin(info.slot, slot); else b?.game?.putus?.(info.slot);
     this.kabari(info.slot);
   }
 
@@ -153,7 +153,7 @@ export class RoomCore {
   }
   private bikinGame(b: Berjalan): GameServer {
     return GAME[b.sesi.mesin]!({
-      now: this.now, mulaiAt: () => b.sesi.mulaiAt, seed: b.sesi.seed, opsi: b.sesi.opsi,
+      now: this.now, mulaiAt: () => b.sesi.mulaiAt, seed: b.sesi.seed, opsi: b.sesi.opsi, bawaan: [...b.sesi.bawaan],
       nama: (x) => this.slots[x]?.profile.name ?? "",
       kirim: (ke, tipe, isi, dari) => { const c = this.slots[ke]?.conn; if (c) this.kirim(c, { t: "game", dari, tipe, isi }); },
       lap: (x, ms) => { if (!this.skor.lapCepat || ms < this.skor.lapCepat.ms) this.skor.lapCepat = { nama: this.slots[x]?.profile.name ?? "", ms }; },
@@ -214,15 +214,18 @@ export class RoomCore {
       const lama = slot.conn;
       slot.conn = conn;
       slot.profile = msg.profile;
+      slot.hp = msg.hp === true;
       if (lama) this.tolak(lama, "tab-lain", TUTUP.tabLain);
     } else {
       s = ([0, 1] as const).find((i) => this.slots[i] === null);
       if (s === undefined) return this.tolak(conn, "penuh", TUTUP.penuh);
-      this.slots[s] = { id: msg.id, profile: msg.profile, pos: { ...MUNCUL[s], arah: "bawah" }, conn, hilangSejak: 0, kursi: null, minumSampai: 0, mesin: null, solo: false };
+      this.slots[s] = { id: msg.id, profile: msg.profile, pos: { ...MUNCUL[s], arah: "bawah" }, conn, hilangSejak: 0, kursi: null, minumSampai: 0, mesin: null, solo: false, hp: msg.hp === true };
     }
     info.slot = s;
     this.kirim(conn, { t: "halo", v: PROTOCOL_VERSION, kamu: s, now: this.now(), pemain: [this.publik(0), this.publik(1)], skor: this.skor, gandengan: this.gandengan, sesi: this.sesi.get(this.slots[s]!.mesin ?? "")?.sesi ?? null });
     this.kabari(s);
+    const g = this.sesi.get(this.slots[s]!.mesin ?? "");
+    if (g?.sesi.status === "playing") g.game?.sambung?.(s);
   }
 
   private dariPemain(conn: Conn, s: SlotId, msg: ClientMsg) {
@@ -307,7 +310,7 @@ export class RoomCore {
 
   private publik(s: SlotId): PemainPublik | null {
     const slot = this.slots[s];
-    return slot && { ...slot.pos, profile: slot.profile, online: slot.conn !== null, kursi: slot.kursi, minumSampai: slot.minumSampai, mesin: slot.mesin, solo: slot.solo };
+    return slot && { ...slot.pos, profile: slot.profile, online: slot.conn !== null, kursi: slot.kursi, minumSampai: slot.minumSampai, mesin: slot.mesin, solo: slot.solo, hp: slot.hp };
   }
   private kabari(s: SlotId) { this.kePasangan(s, { t: "pemain", slot: s, p: this.publik(s) }); }
   private kosongkan(s: SlotId) {
