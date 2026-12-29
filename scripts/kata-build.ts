@@ -60,13 +60,15 @@ for (const baris of readFileSync("content/arti-tambahan.csv", "utf8").split(/\r?
 }
 const KELAS: Record<string, Kelas> = { n: "n", v: "v", adj: "a", adv: "x", interjection: "x", preposition: "x", numeral: "x", pronoun: "x", determiner: "x", conjunction: "x" };
 /** Kamusnya disusun sukarelawan, jadi ada makian dan akar kata di dalamnya. */
-const KASAR = /\b(ngentot|kontol|memek|tempik|lonte|perek|bangsat|keparat|b?e?re?ngsek|brengsek|bajingan|bedebah|titit|peler|puki|jahanam|tetek|ngaceng|peju|crot|entot|bispak|mencret|goblok|bego|bahlul|tolol|asu|sundal|pelacur|zina|kondom|bercinta|cabul|bugil|bogel|kencing|berak|kentut|homo|lesbi|vagina|seks\w*|sialan|laknat|pantat|dada|syahwat|ganja|aborsi|merancap|anus|menggebuk|gigolo|germo|muncikari|inlander)\b/;
+const KASAR = /\b(ngentot|kontol|memek|tempik|lonte|perek|bangsat|keparat|b?e?re?ngsek|brengsek|bajingan|bedebah|titit|peler|puki|jahanam|tetek|ngaceng|peju|crot|entot|bispak|mencret|goblok|bego|bahlul|tolol|asu|sundal|pelacur|zina|kondom|bercinta|cabul|bugil|bogel|kencing|berak|kentut|homo|lesbi|vagina|seks\w*|sialan|laknat|pantat|dada|syahwat|ganja|aborsi|merancap|anus|menggebuk|gigolo|germo|muncikari|inlander|jancuk|bacot|banci|sepong|udik|kampungan|cewek|sontoloyo|pentil|babu|jablay|pecun|cabo|jalang|senggama|sanggama|mani|sperma|pelir|zakar|kemaluan|jembut|kelentit|masturbasi|onani|rancap|tdk|bandot|idiot|dungu|cina|negro)\b/;
+/** Arti di kamus aslinya menyesatkan atau kasar, dan kami tidak punya gantinya yang pasti. Katanya tetap sah, artinya dikosongkan. */
+const BUANG = new Set("willy butch dork staged chained tee buff tel coping gob featured hick mod dun hock stead moderation lewd transvestite manifest paisley anon balk trogon teaser bulbul".split(" "));
 const KERJA = /^(me|ber|ter)\w+|^(mandi|makan|minum|tidur|duduk|pergi|naik|turun|tiba|muncul|tinggal|jatuh|masuk|keluar|bangun|lupa|ingat)\b/;
 const kamus = new Map<string, [Kelas, string][]>();
 for (const [, e] of tei.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
   const k = /<orth>(.*?)<\/orth>/.exec(e!)![1]!;
   const kelas = KELAS[/<pos>(.*?)<\/pos>/.exec(e!)?.[1] ?? ""];
-  if (!/^[a-z]{3,}$/.test(k) || !kelas || sendiri.has(k) || !sahSet.has(k)) continue;
+  if (!/^[a-z]{3,}$/.test(k) || !kelas || sendiri.has(k) || BUANG.has(k) || !sahSet.has(k)) continue;
   // Kata berimbuhan yang dasarnya sudah kita tulis lebih jelas memakai arti dasarnya.
   if (calonDasar(k).some((c) => sendiri.has(c.dasar) && cariArti(k, (x) => (x === c.dasar ? sendiri.get(x) : undefined)))) continue;
   const arti = [...e!.matchAll(/<quote>([\s\S]*?)<\/quote>/g)].map((m) => m[1]!.replace(/\s+/g, " ").trim().replace(/[.!]+$/, ""))

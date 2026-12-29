@@ -341,7 +341,7 @@ kid	nanak|vbercanda
 change	vmengubah, berubah|nperubahan
 gave
 happen	vterjadi
-damn	xjancuk
+damn	vmengutuk
 five	xlima
 drink	vminum|nminuman
 far	ajauh
@@ -783,7 +783,7 @@ normal	anormal
 charlie
 present	nhadiah|ahadir|vmenyajikan
 enjoy	vmenikmati
-mike	nmik
+mike	nmikrofon
 crime	nkejahatan
 horse	nkuda
 ground	ntanah
@@ -1167,7 +1167,7 @@ breakfast	nsarapan
 engine	nmesin
 written
 complete	alengkap|vmenyelesaikan
-video	nkaset video
+video	nvideo
 applause	ntepuk tangan
 however	xnamun
 pressure	ntekanan
@@ -2547,7 +2547,7 @@ accused
 transfer	vmemindahkan
 guts
 quality	nkualitas
-fella	nbung
+fella	nkawan
 roman
 greater
 damned
@@ -3305,7 +3305,7 @@ obey	vmematuhi
 dancer	npenari
 remote	aterpencil
 daughters
-moron	nsontoloyo
+moron	norang bodoh
 teachers
 toby
 sandy	aberpasir
@@ -4258,7 +4258,7 @@ romeo	nperayu
 belief	nkepercayaan
 storage	npenyimpanan
 rusty	aberkarat
-psycho	atak waras
+psycho	npsikopat
 climbing
 fears
 sum	njumlah
@@ -4670,7 +4670,7 @@ rainbow	npelangi
 seed	nbenih, biji
 mature	adewasa, matang
 deed	nperbuatan
-kay	nka
+kay	nhuruf K
 expenses
 discussing
 pirate	nbajak laut
@@ -4860,7 +4860,7 @@ publicity	npublisitas
 butterfly	nkupu-kupu
 dialogue	ndialog
 tremendous	aluar biasa
-pervert	nmesum
+pervert	norang mesum
 establish	vmendirikan
 dearest
 intimate	aakrab
@@ -4966,7 +4966,7 @@ officials
 glove	nsarung tangan
 nearest
 begged
-withdraw	vmembatalkan
+withdraw	vmenarik kembali, mundur
 shocking
 guessed
 nightmares
@@ -4974,7 +4974,7 @@ greedy	arakus, serakah
 forehead	ndahi
 corps	nkorps
 pirates
-reservation	npesanan
+reservation	npemesanan
 hunters
 fog	nkabut
 flu	ninfluenza
@@ -4997,7 +4997,7 @@ receipt	nkuitansi
 regards
 whatsoever	xsama sekali
 homeland	ntanah air
-leap	nlompatan
+leap	vmelompat|nlompatan
 targets
 snoring
 leaf	ndaun
@@ -5011,7 +5011,7 @@ kidnap	vmenculik
 carries
 bounce
 creek	nsungai kecil
-pony	nkuda kerdil
+pony	nkuda poni
 cleaner
 businessman	npengusaha
 lunatic	norang gila
@@ -5042,12 +5042,12 @@ offensive	amenyinggung
 harvest	npanen
 qualified
 relaxed
-cape	ntanjung
+cape	njubah, tanjung
 buffalo	nkerbau
 triple
 fireworks	nkembang api
 palmer
-armor	nlapis baja
+armor	nbaju zirah
 poverty	nkemiskinan
 leadership	nkepemimpinan
 rode
@@ -5065,7 +5065,7 @@ correctly
 terrifying
 gasp	vterengah
 villain	npenjahat
-willy	nburung
+willy
 marc
 draft
 factor	nfaktor
@@ -5176,13 +5176,13 @@ congratulate
 anxiety	nkecemasan
 choking
 tolerate
-mode	nmodus
+mode	nmode, cara
 communications
 welfare	nkesejahteraan
 dice
 orphan	nanak yatim
 locks
-settlement	npenyelesaian
+settlement	npenyelesaian, permukiman
 advertising
 uniforms
 devoted
@@ -5214,7 +5214,7 @@ fiction	nfiksi
 persuade
 pastor	npendeta
 dolls
-pose	nasana
+pose	npose
 rupees
 tricked
 ruins
@@ -5226,10 +5226,10 @@ industrial
 musician	nmusikus
 labour	nkerja
 evolution	nevolusi
-salute	nhormat
+salute	vmemberi hormat|nhormat
 cent	nsen
-bartender	npramutama bar
-calendar	nagenda
+bartender	npelayan bar
+calendar	nkalender
 miracles
 balcony	nbalkon
 regard	vmenganggap
@@ -5267,7 +5267,7 @@ pulls
 landlord	npemilik rumah sewa
 hostile
 classified
-cultural	akultural
+cultural	abudaya
 measures
 update	npembaruan|vmemperbarui
 cottage
@@ -5275,7 +5275,7 @@ backyard	nhalaman belakang
 amateur	namatir
 chopper
 rash
-despair	nputus asa
+despair	nkeputusasaan
 honorable
 shiny
 hawk	nelang
@@ -5284,14 +5284,14 @@ representative	nwakil
 pouring
 distress	nkesusahan
 tanner
-telegram	nkabar kawat
+telegram	ntelegram
 dip
 trophy	ntrofi
 hallelujah	xhaleluya|vberhaleluya
 howdy
 misses
 flush	vmenyiram
-magician	ndukun
+magician	npesulap, penyihir
 dynamite
 conquer
 unpleasant
@@ -5307,7 +5307,7 @@ needing
 bloom
 corporation	nperusahaan
 buys
-disorder	ngangguan
+disorder	ngangguan, kekacauan
 interrupting
 sadness	nkesedihan
 cease
@@ -5322,7 +5322,7 @@ interrogation	ninterogasi
 prescription	nresep
 referring
 knives
-graduation	ngraduasi
+graduation	nkelulusan, wisuda
 liking
 bubbles
 grid
@@ -5348,7 +5348,7 @@ olive	nzaitun
 maniac
 psychological	apsikologis
 belle
-landscape	nlanskap
+landscape	npemandangan
 straw	nsedotan, jerami
 dam	nbendungan
 accuse	vmenuduh
@@ -5356,7 +5356,7 @@ rehab
 agenda
 glue	nlem
 salesman
-diner	nkedai makan
+diner	nrestoran kecil
 projects
 floors
 mainly
@@ -5405,7 +5405,7 @@ bombing
 springs
 kicks
 integrity	nintegritas
-dash	ntanda hubung
+dash	ntanda pisah|vmelesat
 senate	nsenat
 mentally
 flee	vmelarikan diri
@@ -5503,12 +5503,12 @@ features
 photography	nfotografi
 vengeance	nbalas dendam
 inappropriate
-vacuum	nvakum
+vacuum	nruang hampa, penyedot debu
 throws
 kane
 residents
 endure	vbertahan
-substance	nbahan
+substance	nzat, bahan
 corrupt
 potter	npembuat tembikar
 investigator	npenyelidik
@@ -5517,7 +5517,7 @@ priests
 gap
 whining
 scarf	nsyal
-institution	ninstitusi
+institution	nlembaga
 immortal	aabadi
 marsh	nrawa
 chapel	nkapel
@@ -5536,7 +5536,7 @@ possess	vmemiliki
 poster
 developing
 addict	npecandu
-feature	nciri khas
+feature	nfitur, ciri khas
 cope
 lords
 delightful
@@ -5611,9 +5611,9 @@ vet
 civilians
 lobster	nudang karang
 housing
-canal	nterusan
+canal	nterusan, kanal
 robots
-shade	nbayangan
+shade	ntempat teduh
 ambitious
 orchestra	norkestra
 succeeded
@@ -5682,7 +5682,7 @@ radical	aradikal|nradikal
 protective	aprotektif
 smiles
 stunning
-frustrated
+frustrated	afrustrasi
 suspenseful
 breed
 adore	vmemuja, menyukai
@@ -5693,7 +5693,7 @@ swallowed
 execute	vmelaksanakan
 towels
 architect	narsitek
-delta	nkuala
+delta	ndelta
 honks
 preserve	vmelestarikan
 dose
@@ -5708,7 +5708,7 @@ sharply
 habits
 villagers
 cracks
-assembly	nperakitan
+assembly	nmajelis, perakitan
 marge
 magnetic	amagnetis
 romans
@@ -5716,7 +5716,7 @@ sorted
 assets
 insulted
 outstanding
-essence	nesensi
+essence	ninti
 wardrobe	nlemari pakaian
 ling
 nam
@@ -5725,7 +5725,7 @@ disco
 flirting
 abilities
 dolly
-handful	ngenggam
+handful	nsegenggam
 mice
 pumpkin	nlabu
 sweating
@@ -5782,7 +5782,7 @@ wires
 pigeon	nmerpati
 finance	nkeuangan
 respectable
-demonstration	ndemonstrasi
+demonstration	ndemonstrasi, peragaan
 prank	nkeisengan
 appointed
 treason	npengkhianatan
@@ -5799,7 +5799,7 @@ inspection	ninspeksi
 nursing
 poop
 cardinal
-altar	nmezbah
+altar	naltar
 tourist	nwisatawan
 conviction	nkeyakinan
 jelly	njeli
@@ -5853,7 +5853,7 @@ chorus
 nana
 extend
 info
-saddle	ndaging pelana
+saddle	npelana
 pretended
 equals
 artificial
@@ -5891,13 +5891,13 @@ volunteers
 remembering
 adopt	vmengadopsi
 worms
-consideration	nkonsiderasi
+consideration	npertimbangan
 bandits
 zombies
 transplant
 crackling
 loneliness	nkesendirian
-epic	nepos
+epic	nkisah kepahlawanan
 gladly
 marcel
 mon
@@ -5927,7 +5927,7 @@ baba
 hah
 paths
 rides
-tray	nbaki
+tray	nnampan
 handcuffs	nborgol
 barrier	npenghalang
 supposedly
@@ -6022,7 +6022,7 @@ abducted
 panicked
 shallow	adangkal
 diving
-generator	npembangkit
+generator	ngenerator
 federation	nfederasi
 arresting
 techniques
@@ -6045,7 +6045,7 @@ noisy	aberisik
 framed
 horizon	ncakrawala
 twilight	nsenja kala
-reflection	nbayangan
+reflection	npantulan, bayangan
 masks
 godfather	nbapak baptis
 merchant	npedagang
@@ -6061,11 +6061,11 @@ ominous	apertanda buruk
 sunlight	nsinar matahari
 overseas
 casualties
-mattress	nmatras
+mattress	nkasur
 grill
 marketing
 accepting
-occupation	npekerjaan
+occupation	npekerjaan, pendudukan
 deadline	nbatas waktu
 freed
 exhibit	vmemamerkan|npameran
@@ -6091,7 +6091,7 @@ chatting
 mini
 heel	ntumit
 adding
-bandit	nbegal
+bandit	nperampok
 destined
 limo
 spa
@@ -6154,14 +6154,14 @@ restless
 collector
 marvellous
 physician	ndokter
-exposure	npajanan
+exposure	npaparan
 grudge
 lid	ntudung
 followers
 glow
 submarine	akapal selam|nkapal selam
 towns
-pawn	nbidak
+pawn	nbidak, pion
 includes
 proposition
 joker
@@ -6186,7 +6186,7 @@ justify
 garlic	nbawang putih
 yelled
 ammunition	namunisi
-sushi	nsusyi
+sushi	nsushi
 shaft
 definition	ndefinisi
 gardens
@@ -6279,7 +6279,6 @@ freezer
 inheritance
 villages
 jewel	npermata
-bollocks
 shells
 swept
 recognition
@@ -6414,7 +6413,7 @@ virtually
 camps
 tapping
 tequila
-inquiry	ninkuiri
+inquiry	npenyelidikan, pertanyaan
 fainted
 formation	nformasi
 shields
@@ -6483,7 +6482,7 @@ nan
 underestimate	vmeremehkan
 acres
 hacked
-barber	nbarbir
+barber	ntukang cukur
 mining	npertambangan
 aged
 designs
@@ -6524,7 +6523,7 @@ tiffany
 mentor	npembimbing
 branches
 enthusiasm
-arena	ngelanggang
+arena	narena
 listens
 hardware	nperangkat keras
 greatly
@@ -6532,7 +6531,7 @@ battalion	nbatalyon
 moustache	nkumis
 irresponsible
 audio
-initiative	nprakarsa
+initiative	ninisiatif
 sweaty	aberkeringat
 noel
 requests
@@ -6556,7 +6555,6 @@ cowards
 container	nwadah
 secured
 tossed
-stripper
 waving
 clamoring
 banker	nbankir
@@ -6618,7 +6616,7 @@ seasons
 senor
 billie
 specialty
-thirst	nhaus
+thirst	nrasa haus
 select	apilihan|vmemilih
 rendezvous
 smiled
@@ -6656,10 +6654,10 @@ flown
 mustard	nmoster
 terrace	nteras
 alter
-transportation	nperhubungan
+transportation	ntransportasi
 lens	nlensa
 alaska
-interference	ncampur tangan
+interference	ngangguan
 wont
 weep	vmenangis
 mourning
@@ -6695,7 +6693,7 @@ ruler	npenggaris, penguasa
 mold	njamur, cetakan
 contents
 bitten
-antidote	nantidot
+antidote	npenawar racun
 saves
 bunk
 republican	arepublikan|nrepubliken
@@ -6712,7 +6710,7 @@ fundamental
 successfully
 potentially
 strangely
-quantum	nkuantitas
+quantum	nkuantum
 utter
 activated
 installed
@@ -6722,11 +6720,11 @@ devastated
 substitute	npengganti
 splash	vmemercik|npercikan
 exile	npengasingan
-aspirin	nasam asetilsalisilat
+aspirin	naspirin
 authentic
 summit	npuncak
 beck
-addiction	nketergantungan
+addiction	nkecanduan
 lent
 drone	ndron
 involving
@@ -6753,7 +6751,7 @@ retrieve
 robbers
 conclusions
 disabled
-extension	nekstensi
+extension	nperpanjangan
 lining
 freeman
 scoop
@@ -6798,7 +6796,7 @@ gifted
 involvement
 affects
 summon
-solitary	nsoliter
+solitary	amenyendiri
 wilderness	nalam liar
 undo
 mechanism
@@ -6821,13 +6819,13 @@ hottest
 mild
 dom
 fourteen	xempat belas
-smuggling	npenyeludupan
+smuggling	npenyelundupan
 blend	vmencampur
 chancellor	nkanselir
 biscuits
 gorilla	ngorila
-dynasty	nwangsa
-acquired	aakuisita
+dynasty	ndinasti
+acquired	adiperoleh
 businesses
 countless
 fritz
@@ -6922,7 +6920,7 @@ detected
 grove
 coverage
 hen	nayam betina
-pyramid	nlimas
+pyramid	npiramida
 overall
 hum	vbersenandung
 specially
@@ -6951,7 +6949,7 @@ missus
 monitoring
 smashing
 shaved
-inventory	ninventaris
+inventory	npersediaan barang
 housekeeper
 tribes
 vile
@@ -7115,7 +7113,7 @@ sunk
 ignorance	nketidaktahuan
 drugged
 predicted
-creator	nkreator
+creator	npencipta
 civilized
 artery	npembuluh nadi
 dynamic
@@ -7153,12 +7151,11 @@ frustrating
 rehearse
 travelled
 preparation	npersiapan
-microwave	ngelombang mikro
+microwave	noven gelombang mikro
 denial	npenolakan
 flute	nsuling
 juvenile
 paddy	nsawah
-retarded
 memo
 canvas
 symbols
@@ -7173,7 +7170,7 @@ rifles
 heating
 rays
 architecture	narsitektur
-butch	nsentul
+butch
 warmer
 contribution	nkontribusi
 advisor	npenasihat
@@ -7211,7 +7208,7 @@ complained
 nightclub
 willow	npohon dedalu
 preliminary
-server	npeladen
+server	nserver, pelayan
 provides
 mat	ntikar
 appreciation
@@ -7222,7 +7219,7 @@ pumping
 stalker	npenguntit
 goats
 smokes
-introduction	nintroduksi
+introduction	nperkenalan, pengantar
 valid
 negotiations
 wheeler
@@ -7239,7 +7236,7 @@ discretion
 disappointing
 insect	nserangga
 prophecy	nnubuat
-absent	aabsen
+absent	atidak hadir
 machinery
 generals
 carrot	nwortel
@@ -7255,7 +7252,7 @@ layers
 scholar	ncendekiawan
 predators
 accusations
-accounting	nakunting
+accounting	nakuntansi
 expertise	nkeahlian
 strap
 butts
@@ -7270,7 +7267,7 @@ handkerchief	nsaputangan
 rubbing
 rustling
 lighten
-flora	nkarya flora
+flora	ntumbuh-tumbuhan
 polar
 translator	npenerjemah
 congrats
@@ -7328,7 +7325,7 @@ fewer
 guarding
 altered
 filing
-ecstasy	nekstase
+ecstasy	nkegembiraan luar biasa
 snatch	vmerebut
 stored
 tropical	atropis
@@ -7392,7 +7389,7 @@ vague
 partly	xsebagian
 insight	nwawasan
 stages
-screenplay	ncerita film
+screenplay	nskenario
 marquis
 ripe	amatang
 awaiting
@@ -7441,7 +7438,7 @@ reinforcements
 secondary	asekunder
 pajamas	npiyama
 roles
-asteroid	nplanetoid
+asteroid	nasteroid
 mixing
 courier	nkurir
 carrots
@@ -7449,7 +7446,7 @@ translated
 longing
 cigars
 manipulate	vmemanipulasi
-liberal	abebas
+liberal	aliberal
 investors
 bun	nroti bulat, sanggul
 sly
@@ -7461,9 +7458,9 @@ moss	nlumut
 yum
 melting
 requesting
-lava	nlahar
+lava	nlava
 kris	nkeris
-monthly	abulanan|xbulan
+monthly	abulanan|xtiap bulan
 noses
 tickle	vmenggelitik
 timothy
@@ -7485,7 +7482,7 @@ instructed
 notorious
 streak
 equivalent
-pitiful	akasihan
+pitiful	amenyedihkan
 fin	nsirip
 greeting	nsalam
 propaganda
@@ -7526,7 +7523,7 @@ sanders
 triggered
 expects
 reader	npembaca
-keyboard	nkibor
+keyboard	npapan ketik
 roam
 seventeen	xtujuh belas
 openly
@@ -7555,7 +7552,7 @@ dev
 insists
 calf	nanak sapi, betis
 allowance	nuang saku
-homosexual	ahomoseksual|nhomosex
+homosexual	ahomoseksual
 shapes
 rosemary	nrosmarin
 idle	amenganggur
@@ -7594,14 +7591,14 @@ scope
 cultures
 speakers
 superstar
-gravy	ngravi
+gravy	nsaus daging
 calculations
-vocal	alisan
+vocal	avokal
 severely
 hating
 novels
 boiled
-metaphor	nmajas
+metaphor	nmetafora
 kindergarten	ntaman kanak-kanak
 fades
 devastating
@@ -7741,7 +7738,7 @@ privately
 surround	vmengelilingi
 consolation
 gutter	nselokan, talang
-astonishing	amengesimakan
+astonishing	amengherankan
 broker	nmakelar
 seizure	nkejang
 fright
@@ -7774,7 +7771,7 @@ solving
 plasma
 scram
 regain
-conductor	ndirigen
+conductor	ndirigen, kondektur
 ministers
 gender	njender
 removing
@@ -7844,7 +7841,7 @@ richer
 secrecy	nkerahasiaan
 thighs
 rigged
-thesis	ndisertasi
+thesis	ntesis
 consumed
 ahold
 tuned
@@ -7862,7 +7859,7 @@ extensive
 beau
 urgently
 optimistic
-lotus	nbunga seroja
+lotus	nbunga teratai
 apologizing
 spooky
 skate	nsepatu luncur
@@ -7945,17 +7942,17 @@ disc
 percentage	npersentase
 bravery	nkeberanian
 edges
-diaper	nlampin
+diaper	npopok
 preserved
 champions
 partying
-morality	nkesusilaan
-crate	nkrat
+morality	nmoralitas
+crate	npeti kayu
 mina
 complications
 sausages
 smoothly
-cradle	nbuaian
+cradle	nayunan bayi
 leopard	nmacan tutul
 magnet	nmagnet
 psychotic
@@ -8057,9 +8054,9 @@ unaware
 loot
 perish	vbinasa
 processed
-clone	nklona
+clone	nklon
 whooshing
-hangover	nbasian
+hangover	npusing setelah mabuk
 flatter
 wretch	norang celaka
 weasel	nmusang
@@ -8085,7 +8082,7 @@ sinister
 christy
 dex
 judas
-assemble	vberkumpul
+assemble	vberkumpul, merakit
 shortcut	njalan pintas
 transformation	ntransformasi
 posts
@@ -8110,7 +8107,7 @@ dots
 evacuation
 earliest
 incompetent
-closure	npenyelesaian
+closure	npenutupan
 descent	nketurunan
 parachute	nparasut
 analyze	vmenelaah
@@ -8135,7 +8132,7 @@ statues
 practiced
 hazard	nbahaya
 stretched
-slug	nsiput
+slug	nsiput telanjang
 frustration	nfrustrasi
 deception
 trespassing
@@ -8155,7 +8152,7 @@ asthma	nasma
 errands
 hypocrite	nmunafik
 snorts
-advocate	nadvokat
+advocate	npendukung, advokat
 cutie
 obtained
 radioactive	aradioaktif
@@ -8197,7 +8194,7 @@ pitcher
 onboard
 amigo
 courtyard
-royalty	nroyalti
+royalty	nkeluarga kerajaan, royalti
 spontaneous
 restroom	nkamar mandi
 peep
@@ -8211,10 +8208,10 @@ darkest
 insecure	atidak percaya diri
 attendant
 sympathetic
-heroine	nsrikandi
+heroine	npahlawan wanita
 choked
 unidentified
-plumbing	nledeng
+plumbing	npipa ledeng
 darker
 ariel
 crude	akasar, mentah
@@ -8224,7 +8221,7 @@ auditions
 demo
 oppose
 fingernails
-mineral	npelikan
+mineral	nmineral
 collateral	njaminan
 venom	nbisa
 tempting	amenggoda
@@ -8265,7 +8262,7 @@ herbs
 queue	nantrean|vmengantre
 blinded
 studios
-recess	nreses
+recess	nistirahat
 countdown	nhitung mundur
 alarms
 gaining
@@ -8314,7 +8311,7 @@ exploit
 proposing
 scorpion	nkalajengking
 curb	ntepi trotoar
-opium	napiun
+opium	nopium
 athletic
 bombed
 jumper
@@ -8349,7 +8346,7 @@ diabetes
 alternate
 diversion
 effectively
-dedication	nbakti
+dedication	ndedikasi
 wager
 companions
 bailed
@@ -8359,7 +8356,7 @@ trench	nparit
 cameraman	nkameramen
 batter
 dye	npewarna
-abduction	nabduksi
+abduction	npenculikan
 prospect
 brighter
 wider
@@ -8369,7 +8366,7 @@ remedy
 damp	alembap
 thigh	npaha
 cologne	nminyak wangi
-accusation	npenuduhan
+accusation	ntuduhan
 outsider	norang luar
 serum
 whats
@@ -8441,7 +8438,7 @@ jockey	njoki
 mourn
 intercom	ninterkom
 tory
-penthouse	natap lapangan
+penthouse	napartemen di puncak gedung
 ginny
 quack	nsuara bebek
 peck
@@ -8477,7 +8474,7 @@ inconvenience
 plum
 solicitor
 amnesia
-distinct	akhas
+distinct	ajelas, berbeda
 sweeping
 arson	npembakaran disengaja
 doubted
@@ -8599,7 +8596,7 @@ sued
 goons
 milady
 abnormal
-bandage	nbarut
+bandage	nperban
 heed
 pronounced
 bullying
@@ -8683,7 +8680,7 @@ mechanics	nmekanika
 realizes
 hasty
 colorful
-ramp	nrampa
+ramp	njalur landai
 boulevard
 intriguing
 rook	nbenteng
@@ -8716,7 +8713,7 @@ infirmary	nruang kesehatan
 sermon	nkhotbah
 manipulated
 scratches
-critic	nkritik
+critic	nkritikus
 greasy
 supports
 anatomy	nanatomi
@@ -8732,7 +8729,7 @@ cinnamon	nkayu manis
 referee
 threshold	nambang
 civilisation
-sensor	npengindra
+sensor	nsensor
 tends
 savages
 torpedo
@@ -8755,7 +8752,7 @@ politically
 whoosh
 wiser
 rejection	npenolakan
-clutch	nkopling
+clutch	vmencengkeram|nkopling
 fusion	nfusi
 gloomy
 madly
@@ -8767,7 +8764,7 @@ fluids
 deleted
 sustain
 buyers
-valet	nboi
+valet	npelayan pribadi
 sank
 southeast	ntenggara
 condemn	vmengutuk
@@ -8776,7 +8773,7 @@ suicidal
 wed	vmenikah
 packages
 taped
-avatar	nawatara
+avatar	navatar
 wireless	anirkabel
 paddle	vmendayung|ndayung
 lice
@@ -8826,18 +8823,18 @@ pros
 impose
 revenue	npendapatan
 departed
-user	nkonsumen
+user	npengguna
 undoubtedly
 dent
 charmed
-spiral	npilin
+spiral	nspiral
 scans
 rumour
 touchdown
 posh
 correction	nkoreksi
 chubby
-manifest	nmanifes
+manifest
 safest
 steroids
 fleeing
@@ -8871,7 +8868,7 @@ cognac	nkonyak
 careers
 sim
 caps
-imbecile	nbodoh
+imbecile	norang bodoh
 steaks
 cove
 lair
@@ -8879,7 +8876,7 @@ directing
 stepfather	nbapak tiri
 slammed
 viral
-congregation	njemaah
+congregation	njemaat
 helicopters
 coco
 crisp
@@ -8894,7 +8891,7 @@ captive
 cee
 knuckles
 canteen	nkantin
-credibility	nketerpercayaan
+credibility	nkredibilitas
 disconnected
 flats
 controversial	akontroversial
@@ -8972,7 +8969,7 @@ harassing
 interpretation	ninterpretasi
 burying
 bree
-incomplete	ainkomplet
+incomplete	atidak lengkap
 blimey
 titan
 dilemma
@@ -8986,7 +8983,7 @@ planting
 drones
 justified
 stuffing
-dork	nudik
+dork
 stalling
 birthdays
 intimacy
@@ -9002,7 +8999,7 @@ prosecute
 mumbles
 defined
 paw	ncakar
-default	nasali
+default	nbawaan
 crawled
 doughnuts
 haunting
@@ -9022,7 +9019,7 @@ carve
 fishermen
 brink
 martian
-hybrid	nblasteran
+hybrid	ncampuran, hibrida
 knockout
 chunk
 constructed
@@ -9039,21 +9036,21 @@ hag
 skinner
 lunchtime
 imported
-transcript	nkopian
+transcript	ntranskrip
 conceal	vmenyembunyikan
 holler
 chug
 paranoia
 compelled
 styles
-airborne	alintas udara
+airborne	adi udara
 sentiment	nperasaan
 pea	nkacang polong
 improving
 hare	nterwelu
 connects
 withdrawn
-staged	asettingan
+staged
 pumps
 admirable
 vouch
@@ -9085,7 +9082,7 @@ rightful
 bombers
 southwest	nbarat daya
 marvel
-chained	aberantai
+chained
 colder
 snooping
 trunks
@@ -9167,7 +9164,7 @@ lesser
 gel
 surrendered
 welcomed
-tee	nte
+tee
 launching
 crores
 downs
@@ -9243,7 +9240,7 @@ ambitions
 terrain	nmedan
 turbo
 hae
-screening	nnobar
+screening	npemutaran film, penyaringan
 riots
 coaching
 explodes
@@ -9296,7 +9293,7 @@ derby	nbalap kuda
 goldfish	nikan mas
 capitol
 leisure	nwaktu luang
-buff	nbungalan
+buff
 illusions
 notices
 tracker
@@ -9400,7 +9397,7 @@ hooking
 screeches
 moons
 sweetness	nrasa manis
-disrespectful	akasar
+disrespectful	atidak sopan
 consulate	nkonsulat
 bounced
 parenting	npengasuhan
@@ -9426,7 +9423,7 @@ chile
 wails
 decree	ndekret
 rewrite	vmenulis ulang
-momentum	nimpuls
+momentum	nmomentum
 attorneys
 apes
 captioning
@@ -9522,7 +9519,7 @@ lupin
 postman
 senseless
 chapman
-hostel	nlosmen
+hostel	npenginapan murah
 cockroach	nkecoak
 clamp
 poets
@@ -9597,7 +9594,7 @@ nip
 scanning
 viva
 intensive
-endangered	agenting
+endangered	aterancam punah
 circling
 ave
 stashed
@@ -9663,7 +9660,7 @@ chico
 settles
 decisive
 motors
-cheesy	aberkeju
+cheesy	aberkeju, norak
 symbolic
 clink
 handicapped
@@ -9685,11 +9682,11 @@ egyptians
 bankruptcy	nbangkrut
 lever	ntuas
 shaman	ndukun
-nipple	npentil
+nipple	nputing
 weeds
 reacted
 mashed
-regent	nwali
+regent	npemangku raja
 tiles
 decoy
 crusade
@@ -9716,7 +9713,7 @@ goofy
 businessmen
 bums
 folded
-defender	nbek
+defender	npembela, bek
 alarmed
 goody
 noose	njerat
@@ -9826,7 +9823,7 @@ scholars
 limitations
 shelves
 funerals
-criticize	vmengiktirad
+criticize	vmengkritik
 continental
 bookstore
 balanced
@@ -9892,7 +9889,7 @@ memorize
 freshen
 mango	nmangga
 valued
-sonar	npemair suara
+sonar	nsonar
 decay	vmembusuk
 nightfall	nsenjakala
 olives
@@ -9972,7 +9969,7 @@ resumes
 centers
 adultery	nperselingkuhan
 scatter	vmenyebarkan
-lotion	ncalir
+lotion	nlosion
 opposing
 dominated
 unpack
@@ -10097,11 +10094,11 @@ enlisted
 deposits
 archbishop	nuskup agung
 smuggle
-climax	ngong
+climax	npuncak, klimaks
 progressive
 wheezing
 singles
-pillar	npilar
+pillar	ntiang
 fearful
 spade	nsekop
 saucer	ntatakan cangkir
@@ -10178,7 +10175,7 @@ sizzling
 mustang
 rested
 reflected
-habitat	nbiotop
+habitat	nhabitat
 molecular	amolekuler
 obnoxious
 wraith
@@ -10345,7 +10342,6 @@ allergy	nalergi
 pong
 squares
 alphabet	nalfabet
-threesome
 accordingly
 sect	nsekte
 maternity
@@ -10460,7 +10456,6 @@ baton	ntongkat
 graduating
 partially
 sensing
-kinky
 titans
 microscope	nmikroskop
 intimidating
@@ -10532,7 +10527,7 @@ disastrous
 lineup
 glamour
 coronation	npemahkotaan
-halo	nnimbus
+halo	nlingkaran cahaya
 highlight
 ponies
 errors
@@ -10548,7 +10543,7 @@ envious	airi
 twisting
 insured
 overlook
-icon	narca
+icon	nikon
 commentator
 cerebral	aberotak
 spoiling
@@ -10578,7 +10573,7 @@ calmed
 opener
 impotent
 tabs
-franchise	nkarya seri
+franchise	nwaralaba
 entity
 slimy
 hygiene	nkebersihan
@@ -10616,7 +10611,7 @@ ghastly
 whines
 corrections
 missionary	nmisionaris
-infinity	nananta
+infinity	nketakterhinggaan
 cola
 penance
 moist	alembap
@@ -10644,14 +10639,14 @@ bracelets
 tyre	nban
 rift
 wiring
-gauge	ngeji
+gauge	nalat ukur
 lifelong
 abstract	aabstrak|nabstrak
 pilgrimage	nziarah|vberziarah
 theoretically
 mythology	nmitologi
 photographers
-render	nreka citra|vmenafsirkan
+render	vmembuat, menjadikan
 rocked
 licked
 android
@@ -10665,12 +10660,12 @@ primarily
 preposterous
 drying
 unseen
-vulture	nnazar
+vulture	nburung nasar
 outlet
 git
 pictured
 functional
-nitrogen	nzat lemas
+nitrogen	nnitrogen
 lest	xjangan-jangan
 speechless	akaku lidah
 delusions
@@ -10692,7 +10687,6 @@ charitable
 attracts
 stirred
 invaders
-wench
 kittens
 heartbroken	apatah hati
 suffocating
@@ -10717,7 +10711,7 @@ brigadier
 intrusion	npenyusupan
 hedgehog	nlandak
 recipes
-tacky	areceh
+tacky	anorak
 saviour
 physicist
 yonder
@@ -10815,7 +10809,7 @@ kangaroo	nkanguru
 rite	nritus
 dialect	ndialek
 counsellor
-tsunami	nsemong
+tsunami	ntsunami
 locket
 sorcerer	ntukang sihir
 pilgrims
@@ -10841,13 +10835,13 @@ truths
 tribunal	nmahkamah
 automated
 treachery
-explorer	njelajah
+explorer	npenjelajah
 greens
 dunk
 amused
 fishes
 kappa
-goblin	nhantu
+goblin	nhantu kerdil
 appreciates
 lark
 commissioned
@@ -10865,7 +10859,7 @@ graceful
 stretcher	nbrankar
 simulation
 lasers
-groovy	aasoy
+groovy	aasyik
 discussions
 basin	ncekungan
 sacrificing
@@ -10878,7 +10872,7 @@ yearning
 gruesome
 aide
 haha	xwkwkwk
-masculine	amaskulin|ngender maskulin
+masculine	amaskulin
 extras
 hopper
 guides
@@ -10917,7 +10911,7 @@ flavour
 cursing
 erection	nereksi
 gravel	nkerikil
-artifact	nalat
+artifact	nartefak
 raccoon	nrakun
 classics
 enlighten
@@ -11009,10 +11003,10 @@ pilgrim
 squirrels
 purge
 mingle
-manufacture	nmanufaktur
+manufacture	vmemproduksi
 firemen
 casually
-handler	npencengkeram
+handler	npawang
 slain
 multiply
 confinement
@@ -11160,7 +11154,7 @@ sedan
 amir
 edible	abisa dimakan
 trifle
-delusion	nbertakhayul
+delusion	nkhayalan, delusi
 foundations
 cubes
 colon	ntitik dua
@@ -11168,7 +11162,6 @@ crotch	nkelangkang
 costing
 resisted
 snail	nsiput
-strippers
 vista
 fiend
 ultra
@@ -11177,7 +11170,7 @@ pinkie
 voluntary	arela hati
 widely
 uncommon
-infiltrate	ninfiltrat
+infiltrate	vmenyusup
 sophomore
 radios
 medallion
@@ -11273,22 +11266,22 @@ tissues
 pretentious
 dell
 jeopardize
-diversity	ndiversitas
+diversity	nkeberagaman
 shabby
 brownies
 overdo
 crunching
-tel	ntelp
+tel
 separating
 horrid
-overrated	aditerlalukan
+overrated	aterlalu dipuji
 rethink
 mastered
 reopen
 camels
 tux
 depended
-whine	nrengekan|vberderu
+whine	vmerengek
 axis	naksis
 orchard
 cherries
@@ -11303,7 +11296,7 @@ manipulating
 rewind
 burgundy
 blacked
-trillion	xbiliun
+trillion	xtriliun
 onwards
 reservoir	npenampungan
 participation	nkeikutsertaan
@@ -11378,7 +11371,7 @@ mercenary	ntentara bayaran
 perks
 outrun
 copying
-upload	nunggah|vnaik
+upload	vmengunggah
 bumping
 inland
 humbly
@@ -11585,7 +11578,7 @@ pollen	nserbuk sari
 endurance
 dialed
 virtues
-coping	ndaya tanggulang
+coping
 penitentiary	apemasyarakatan|nlembaga pemasyarakatan
 hallucinating
 combo	nkombo
@@ -11607,7 +11600,7 @@ barbarian
 brewing
 tat
 disrupt
-unanimous	amufakat
+unanimous	asepakat bulat
 implications
 scallops
 vibrations
@@ -11699,10 +11692,10 @@ forwards
 addressing
 neon
 slurping
-felon	nnarapidana
+felon	npenjahat
 inflation	ninflasi
 stallion
-blackjack	nselikuran
+blackjack	npermainan kartu
 passive
 milligrams
 irritated
@@ -11720,7 +11713,7 @@ checkpoint
 soothing
 hateful
 folding
-reduction	npenyederhanaan
+reduction	npengurangan
 loaned
 undermine
 frontal
@@ -11773,12 +11766,12 @@ formalities
 proximity	nkedekatan
 unavailable
 defenseless
-innovation	nreka baru
+innovation	ninovasi
 paradox	nparadoks
 valleys
 trooper
 infrastructure	ninfrastruktur
-barrow	nkubur prasejarah
+barrow	ngerobak
 interns
 taro	nkeladi
 bertha
@@ -11786,7 +11779,7 @@ proctor
 hovering
 feminist	nfeminis
 observations
-prone	aberisiko
+prone	arentan
 spins
 conversion
 emerging
@@ -11794,7 +11787,7 @@ ares
 crazier
 bulbs
 blindly
-rabies	nanjing gila
+rabies	nrabies
 brownie	nbronis
 formerly
 chastity	nkesucian
@@ -11825,7 +11818,7 @@ garment
 latter
 enlightened
 plight
-ogre	nbuto
+ogre	nraksasa
 warnings
 incision	ninsisi
 inquire
@@ -11864,7 +11857,7 @@ painters
 amnesty
 cot
 cosmetics	nkosmetik
-mortar	ncobek
+mortar	nlumpang, adukan semen
 friction	nfriksi
 drunks
 correspondent	nkoresponden
@@ -11900,11 +11893,11 @@ humanitarian
 gurney
 whit
 hoot
-sumo	npesumo
+sumo	nsumo
 holocaust
 servers
 sleepless
-fern	npaku
+fern	npakis
 calcium	nkalsium
 frown
 deranged
@@ -11955,7 +11948,7 @@ fetus	njanin
 lanes
 socialism	nsosialisme
 outlaws
-entrust	vmenitip
+entrust	vmempercayakan
 oversight
 reflex
 vacate
@@ -12015,13 +12008,13 @@ calamity
 nectar
 operatives
 judicial	ayudisial
-swarm	vmengagas
+swarm	nkerumunan|vmengerumuni
 drumming
 trolley
 theorists
 rowan
 bowels
-density	nmassa jenis
+density	nkepadatan
 researcher	npeneliti
 timid
 garth
@@ -12073,7 +12066,7 @@ bog
 pressures
 chills
 phrases
-gob	nbacot
+gob
 jars
 disable	vmematikan
 pickled
@@ -12081,7 +12074,7 @@ novelty
 equations
 doubtful
 sexist
-buffer	nbufer
+buffer	npenyangga
 castles
 reproduce
 blueberry	nbluberi
@@ -12102,7 +12095,7 @@ restrictions
 implied
 simplest
 traits
-implement	nalat
+implement	vmenerapkan|nalat
 supervise
 evident
 analyzing
@@ -12141,9 +12134,8 @@ joyous
 intestines
 residential
 envelopes
-tortoise	npenyu
+tortoise	nkura-kura
 unjust
-fetish
 blasts
 completion
 davenport
@@ -12166,13 +12158,13 @@ motions
 courting
 suicides
 apprehended
-prescribe	vmemerintahkan
+prescribe	vmeresepkan
 installation	ninstalasi
 likeness
 interface	nantarmuka
 metals
 blindness
-accelerator	nkatalis
+accelerator	npedal gas
 awol
 firms
 kale
@@ -12203,7 +12195,7 @@ cocking
 catfish	nlele
 charger
 disciplined
-outing	ndilela
+outing	njalan-jalan
 glitch
 grants
 porcelain	nporselen
@@ -12245,7 +12237,7 @@ maggots
 horrifying
 prosecuted
 briefed
-cider	narak apel
+cider	nsari apel
 pompous
 boomer
 waiters
@@ -12256,7 +12248,7 @@ literal	aharfiah
 scrubbing
 implies
 discouraged
-almond	nbuah badam
+almond	nalmon
 chestnut	nkastanye
 syphilis	nsifilis
 criteria
@@ -12374,14 +12366,14 @@ salami
 ports
 oval
 downfall
-ulcer	nborok
+ulcer	ntukak
 friendships
 domination
 dementia
 arthritis
 refusal	npenolakan
 journals
-volatile	aasiri
+volatile	amudah berubah
 performers
 beneficial
 seaman
@@ -12392,7 +12384,7 @@ hysteria	nhisteria
 beseech
 endings
 shea
-miscarriage	nabortus
+miscarriage	nkeguguran
 patrons
 hun
 racer
@@ -12450,7 +12442,7 @@ mortuary
 serenity	nketenteraman
 funded
 shreds
-mixer	nkoktail campur
+mixer	nalat pengaduk
 draining
 bolted
 assurance
@@ -12506,7 +12498,7 @@ delicacy
 tumble
 silva
 hospitalized
-fig	nara
+fig	nbuah ara
 speculate	vberspekulasi
 sha
 yeh
@@ -12516,7 +12508,7 @@ outs
 violations
 deuce
 significantly
-newcomer	nanak baru
+newcomer	npendatang baru
 youngster
 engineered
 sighted
@@ -12545,14 +12537,13 @@ lovebirds
 rivalry
 vial
 peeking
-talisman	nisim
+talisman	njimat
 stats
 arsenic
-intake	nbangunan sadap
+intake	nasupan
 sheikh	nsyekh
 takeover
 scanners
-foreplay
 acquaintances
 lotte
 championships
@@ -12562,7 +12553,7 @@ rewarding
 recession	nresesi
 brands
 firearm	nsenjata api
-infectious	ainfeksius
+infectious	amenular
 morrow
 yahoo
 pious	asaleh
@@ -12572,7 +12563,7 @@ societies
 sedated
 wines
 superheroes
-bribery	ngratifikasi
+bribery	npenyuapan
 pours
 geological
 valuables
@@ -12664,7 +12655,7 @@ hopping
 coconuts
 amidst	xdi tengah
 powering
-indigenous	amasyarakat adat
+indigenous	aasli, pribumi
 awakening	nkebangkitan
 bop
 hippies
@@ -12698,7 +12689,7 @@ intentional
 icing
 fore
 gorge
-hermit	nresi
+hermit	npetapa
 countrymen
 vibrant
 smuggler	npenyelundup
@@ -12746,9 +12737,9 @@ disobeyed
 firsthand
 vans
 smallpox
-accomplishment	nhasil
+accomplishment	npencapaian
 complicate
-voltage	nbeda potensial
+voltage	ntegangan listrik
 traction	ntraksi
 lifeguard
 universities
@@ -12764,7 +12755,7 @@ chipped
 limbo
 rehearsed
 lima
-marketplace	nlokapasar
+marketplace	npasar
 cleansing
 scientifically
 pepperoni
@@ -12802,7 +12793,7 @@ desserts
 concepts
 stimulating
 indicating
-sequel	nsekuel
+sequel	nlanjutan cerita
 earnest
 disposable	asekali pakai
 noir
@@ -12828,10 +12819,9 @@ blindfolded
 battleship
 presumed
 exceptionally
-topless
 scouting	nkepanduan
 alarming
-bias	nprasikap
+bias	nprasangka
 estates
 pods
 assisting
@@ -12891,7 +12881,7 @@ atlas
 volts
 evasive
 piling
-commodity	nbarang
+commodity	nkomoditas
 riverside	apinggir sungai
 dismissal	npemecatan
 dada
@@ -12981,7 +12971,7 @@ foil	nfloret|vmenggagalkan
 responses
 troublemaker
 slum	nkawasan kumuh
-floss	ngula kapas
+floss	nbenang gigi
 hap
 maw
 shushing
@@ -13013,7 +13003,7 @@ craziness
 stares
 ballistic
 fussing
-uncanny	agerun
+uncanny	aaneh, ganjil
 salaam	xsalam
 lunatics
 futures
@@ -13027,7 +13017,7 @@ monuments
 crafty
 cooled
 jingles
-chronicle	nbabad
+chronicle	ncatatan sejarah
 vested
 trademark	nmerek dagang
 trampled
@@ -13035,7 +13025,7 @@ mules
 piglet	nanak babi
 cherished
 alba
-persuasion
+persuasion	nbujukan
 genocide	ngenosida
 brilliance
 toledo
@@ -13068,7 +13058,7 @@ reincarnation
 evolving
 muster
 cramps
-characteristic	nkarakteristik
+characteristic	nciri khas
 schizophrenic
 enjoyment
 britt
@@ -13148,7 +13138,7 @@ reducing
 hurtful
 latino
 wick	nsumbu
-smoothie	nminuman lumat
+smoothie	njus kental
 traumatized
 thermometer	npengukur suhu
 vines
@@ -13221,7 +13211,7 @@ primal
 narrowed
 bidder
 dipped
-dormant	aterbengkalai
+dormant	atidak aktif
 diagnostic
 breathtaking
 saber
@@ -13264,7 +13254,7 @@ ostrich	nburung unta
 gunning
 oversee
 atrocities
-landmark	nmarkah tanah
+landmark	npenanda tempat
 holdings
 generators
 cheerio
@@ -13338,7 +13328,6 @@ predecessor	npendahulu
 canon	nkanon
 underlying
 accessed
-blowjob	nsepong
 transfusion
 blockade	nblokade
 mischievous
@@ -13363,7 +13352,7 @@ explorers
 imam
 plainly
 theaters
-inadequate	ainadekuat
+inadequate	atidak memadai
 caddy
 astounding
 highlands
@@ -13390,7 +13379,7 @@ sox
 magicians
 inquest	ninkues
 humidity	nkelembapan
-featured	aberciri
+featured
 reptile	nreptil
 mythical
 paramount
@@ -13410,7 +13399,7 @@ glide	nluncuran
 enclosed
 nameless
 electrons
-constellation	nkonstelasi
+constellation	nrasi bintang
 howe
 inhabited
 sketchy
@@ -13433,7 +13422,7 @@ goodies
 geeks
 festivities
 checkers
-migration	nhijrah
+migration	nmigrasi
 brig
 bloodstream
 distraught
@@ -13578,7 +13567,7 @@ gauntlet
 crowbar	nlinggis
 progressing
 groin
-prudence	nwiweka
+prudence	nkehati-hatian
 inseparable
 chopsticks
 saxophone	nsaksofon
@@ -13588,7 +13577,7 @@ thrusters
 visibility
 passionately
 tiresome
-complexity	nkekompleksan
+complexity	nkerumitan
 homicidal
 succeeds
 rom
@@ -13694,9 +13683,9 @@ conservation	nkonservasi
 veto	nhak veto|vmemveto
 blondes
 heartfelt
-outlook	nharapan
+outlook	npandangan, prospek
 wrinkled
-teleport	vmelipat bumi
+teleport	vberpindah seketika
 interrogating
 diabolical
 breather
@@ -13879,7 +13868,7 @@ burglars
 undertake
 stellar
 dud
-abode	nbaka
+abode	ntempat tinggal
 isles
 tiniest
 latitude
@@ -13929,7 +13918,7 @@ developer	npengembang
 deity
 jailed
 attain
-distributor	npembagi
+distributor	npenyalur
 hype
 shackles
 portions
@@ -14025,7 +14014,7 @@ reflecting
 tended
 staked
 boldly
-vocation	nvokasi
+vocation	npekerjaan
 memoirs
 infidelity
 nugget
@@ -14153,13 +14142,13 @@ campers
 directory	ndirektori
 cheered
 priestess
-entertainer	nartis
+entertainer	npenghibur
 whirl
 aspen
 pia
 devastation
 lumpy
-wrinkle	nkedut
+wrinkle	nkerutan, keriput
 podium
 evils
 guesses
@@ -14346,7 +14335,7 @@ contraption
 fester
 stairway
 bins
-flake	nmengelupas
+flake	nserpihan
 cubicle
 mans
 flashed
@@ -14451,7 +14440,7 @@ stressing
 rejoin
 cordon
 freeing
-suitor	nperayu
+suitor	npelamar
 tangible
 emir	namir
 limping
@@ -14512,7 +14501,7 @@ terminator
 rainbows
 circled
 restrained
-lodging	nindekos
+lodging	npenginapan
 rupture	nruptur
 thinker	npemikir
 variations
@@ -14579,7 +14568,7 @@ emissions
 counselors
 revolutionaries
 metre	nmeter
-conqueror	npemenang
+conqueror	npenakluk
 favorable
 tarp
 mayan
@@ -14657,7 +14646,7 @@ lingering
 reside	vtinggal
 entrances
 claustrophobic
-hick	nkampungan
+hick
 bison
 chivalry	nkepahlawanan
 bonkers	agila
@@ -14684,7 +14673,7 @@ communal
 hemorrhaging
 springtime
 puzzled
-pedestrian	abiasa|npejalan kaki
+pedestrian	npejalan kaki
 blazer
 ballpark
 plagued
@@ -14737,11 +14726,11 @@ seminary	nseminari
 bicycles
 sculpting
 condescending
-moonshine	nciu bensin
+moonshine	nminuman keras gelap
 incurable
-pamphlet	nopuscolo
+pamphlet	npamflet
 clinics
-nominate	vmenunjuk
+nominate	vmencalonkan
 wholesome
 termites
 thunderbird
@@ -14788,7 +14777,7 @@ hydraulic	ahidraulis
 trucker
 clinks
 pooped
-calculus	nbatu
+calculus	nkalkulus
 tau
 peeling
 filters
@@ -14797,7 +14786,7 @@ ell
 transforming
 cultured
 magnets
-cartridge	nkartrid tinta
+cartridge	nselongsong
 choppers
 sera
 nuggets
@@ -14846,7 +14835,7 @@ coordination
 mathematician	nmatematikawan
 smeared
 uncontrollable
-stampede	nrempuhan
+stampede	nserbuan panik
 prospective
 limestone	nbatu kapur
 conduit
@@ -14924,7 +14913,7 @@ galloping
 downloading
 lotto
 rephrase
-ventilator	npenggemar
+ventilator	nalat bantu napas
 kraut
 sanitation
 diseased	asakit
@@ -14976,7 +14965,7 @@ poaching	nperburuan liar
 immaculate
 hefty
 stocked
-monologue	nkomika
+monologue	nmonolog
 satanic
 linear	alinier
 swami
@@ -15023,7 +15012,7 @@ recycle	vmendaur ulang
 appalled
 unlawful
 birthplace	ntempat lahir
-thriller	nmencekam
+thriller	ncerita menegangkan
 hepatitis
 clutches
 publicist
@@ -15081,7 +15070,7 @@ nicknames
 kiddie
 replay
 abuses
-zee	nzet
+zee	nhuruf Z
 righto
 programmes
 snout	nmoncong
@@ -15195,7 +15184,7 @@ arraignment
 superpowers
 springer
 impenetrable
-underdog	npecundang
+underdog	npihak yang tidak diunggulkan
 gossiping
 jig
 poached
@@ -15217,7 +15206,7 @@ nylon	nnilon
 blob
 snug
 gladiators
-collaborate	vberkhianat
+collaborate	vbekerja sama
 clothed
 uproar
 avail
@@ -15245,7 +15234,6 @@ stems
 inhaler
 reinforce
 qualifies
-lube
 provoking
 continuum
 guan
@@ -15300,7 +15288,7 @@ graphics	ngrafika
 huntsmen
 ozone	nozon
 interpreted
-incomprehensible	atdk terpahamkan
+incomprehensible	atidak bisa dipahami
 lenient	alunak
 perky
 unavoidable
@@ -15329,7 +15317,7 @@ prevention
 tout	ncalo
 toenails
 imaginative
-heretic	nbida'ah
+heretic	npenganut aliran sesat
 hives
 repression	nrepresi
 arithmetic	aaritmetika|naritmetika
@@ -15339,7 +15327,7 @@ clanks
 renewal
 shocker
 spectacles	nkacamata
-interval	nlat
+interval	nselang, jeda
 quickie
 proceeded
 performs
@@ -15384,7 +15372,7 @@ textbooks
 filmmakers
 luv
 weld	vmengelas
-facade	ndepan
+facade	nbagian depan gedung
 conserve
 divulge
 gab
@@ -15472,7 +15460,7 @@ geologist
 crossbow
 aspiring
 autism	nautisme
-commandment	nfirman
+commandment	nperintah
 fateful
 rooftops
 archers
@@ -15571,7 +15559,7 @@ germ	nkuman
 excursion	nekskursi
 heartland
 spontaneously
-dun	aturangga|nturangga
+dun
 initiating
 modifications
 feces	ntinja
@@ -15707,7 +15695,7 @@ nesting
 blackberry
 fiercely
 impound
-cache	nkhazanah
+cache	nsimpanan tersembunyi
 lifeboat	nsekoci
 creme
 consequently
@@ -15842,12 +15830,12 @@ savoy
 chaste
 buttercup
 barricades
-berth	nkusyet
+berth	ntempat berlabuh
 stoner
 hitter
 anonymity
 clippings
-mod	nkoprekan
+mod
 insecurity
 contests
 incriminate
@@ -15872,7 +15860,7 @@ sideshow
 allegation	ntuduhan
 polio
 hoe
-motorway	njalan raya
+motorway	njalan tol
 sayonara
 lastly
 duped
@@ -15935,7 +15923,7 @@ venetian
 logistics	nlogistik
 dieter
 rampant
-hock	ndaging keting
+hock
 chrome
 sandman
 balancing
@@ -16028,7 +16016,7 @@ disguises
 sneaks
 installing
 betrays
-transvestite	nbanci
+transvestite
 secular	asekuler|nsekulir
 newer
 watery	aberair
@@ -16040,7 +16028,7 @@ burdens
 plums
 sulk	vmerajuk
 cleavage
-blunder	nkecerobohan
+blunder	nkesalahan besar
 panty
 detox
 thyself
@@ -16120,7 +16108,7 @@ silo
 rubs
 levy
 symmetry	nsimetri
-inflammation	ninflamasi
+inflammation	nperadangan
 unaccounted
 licorice	nakar manis
 applauds
@@ -16220,7 +16208,7 @@ reopened
 blip
 similarity
 gizmo
-swindler	npecundang
+swindler	npenipu
 indulgence
 wat
 topper
@@ -16240,7 +16228,7 @@ bayonet	nsangkur
 encoded
 ruff
 luce
-supermodel	nadiperagawan
+supermodel	nmodel terkenal
 pollock
 calmer
 chestnuts
@@ -16315,7 +16303,7 @@ bonuses
 rapture
 grate
 inconsiderate
-armchair	nkursi bersandaran
+armchair	nkursi berlengan
 floppy
 loitering
 clement
@@ -16389,8 +16377,7 @@ hyenas
 harshly
 krypton
 autobiography	nautobiografi
-humorous	akelakar
-hussy
+humorous	alucu, jenaka
 nodding
 comp
 fiscal	afiskal
@@ -16409,7 +16396,7 @@ roasting
 plaid
 rollers
 flannel
-niche	ncekung
+niche	nceruk
 census	nsensus
 braver
 hysterically
@@ -16421,7 +16408,7 @@ chalice	ncawan
 airspace	nwilayah udara
 hesitant
 aborted
-jeweler	nperhiasan
+jeweler	ntukang perhiasan
 rhetoric	nretorika
 seamstress
 feverish	ademam
@@ -16476,7 +16463,7 @@ piazza
 projectile	nproyektil
 fueled
 jitters
-crybaby	ncengeng
+crybaby	nanak cengeng
 upstream	ahulu
 notification	nnotifikasi
 fabricated
@@ -16573,7 +16560,7 @@ subdue
 fabrics
 simulate
 libraries
-arbitrary	aapa saja
+arbitrary	asembarang
 ratchet
 vascular
 coos
@@ -16595,10 +16582,10 @@ scrapbook
 fantasize
 watered
 offending
-overkill	nberlebih-lebihan
+overkill	ntindakan berlebihan
 antelope
 discord
-henna	ngelam
+henna	npacar, inai
 pigsty
 aristocrats
 downstream
@@ -16740,7 +16727,7 @@ irreplaceable
 pied
 smithers
 unofficially
-shank	nsengkel
+shank	nbetis
 alpine
 prowess
 trashy
@@ -16808,7 +16795,7 @@ untied
 bulge
 sheen
 greased
-optic	aoptis
+optic	aoptik
 ridges
 twitching
 exterminated
@@ -16820,7 +16807,7 @@ gravely
 manifestation	nmanifestasi
 moat
 prefecture	nprefektur
-noticeable	aberandang
+noticeable	aterlihat jelas
 mausoleum	nmonumen makam
 consignment
 algorithms
@@ -16935,7 +16922,7 @@ undeniable
 inadvertently
 inexplicable
 radish	nlobak
-lingo	nbahasa lingo
+lingo	nbahasa khusus
 illogical
 snows
 thefts
@@ -16991,7 +16978,7 @@ umpire
 quicksand	npasir isap
 succeeding
 bitterly
-sloth	nkemalasan
+sloth	nkungkang, kemalasan
 contraction	nkontraksi
 fondue	nfondu
 physiology	nfisiologi
@@ -17125,7 +17112,7 @@ torah
 magnifying
 coding
 hatches
-rump	ntanjung
+rump	nbokong
 pampered
 stinker
 greener
@@ -17150,7 +17137,7 @@ negligent
 pulsing
 psychopaths
 benches
-mesh	njala
+mesh	njaring
 hymns
 treasured
 musk	nkesturi
@@ -17209,7 +17196,7 @@ weeps
 commies
 indisposed
 fro
-beagle	nsiberat
+beagle	nanjing beagle
 plumb
 culprits
 momentary
@@ -17239,7 +17226,7 @@ extensions
 glimmer
 vex
 twerp
-resonance	npertalunan
+resonance	nresonansi
 garnet
 expire
 presenter
@@ -17405,7 +17392,7 @@ sacrilege	nsakrilegi
 luminous	aberkilau
 mums
 shoemaker
-vee	nve
+vee	nhuruf V
 sanitarium
 marlin	nikan layaran
 opposites
@@ -17414,7 +17401,7 @@ abracadabra
 unicorns
 observers
 microbes
-charlatan	ndukun
+charlatan	ndukun palsu
 admiralty	nkelaksamanaan
 specify
 pancreas	npankreas
@@ -17471,7 +17458,7 @@ munching
 roped
 rudeness
 jugular
-lewd	akotor
+lewd
 tramps
 nieces
 tryouts
@@ -17506,7 +17493,7 @@ farthest
 inquisitive	aasyik tanya
 tablecloth	nalas meja
 kamikaze
-milestone	ntanggal penting
+milestone	ntonggak penting
 comparable
 anointed
 looker
@@ -17561,7 +17548,7 @@ scot
 mockingbird
 tremors
 vitality	ndaya hidup
-starch	namilum
+starch	npati, kanji
 vastly
 chit
 critter
@@ -17587,8 +17574,8 @@ bureaucrats
 tinny
 rapport
 acne	njerawat
-ebony	acewek hitam|nabnus
-cordial	nsirup
+ebony	nkayu eboni
+cordial	aramah
 homophobic
 landline	ntelepon rumah
 portray
@@ -17645,7 +17632,7 @@ scruffy
 consultants
 flagship
 hasten
-stead	vmenolong
+stead
 teamed
 backfired
 autographed
@@ -17664,7 +17651,7 @@ tranquil
 flunk
 assembling
 wallow
-stapler	npengokot
+stapler	nstapler
 hep
 imbalance
 tins
@@ -17717,7 +17704,7 @@ dainty
 worshipping
 rarest
 batty
-participant	npartisipan
+participant	npeserta
 billboards
 lis
 sabre
@@ -17729,7 +17716,7 @@ migraines
 urinate	vberkemih
 downer
 dinars
-spoiler	nbeberan
+spoiler	nbocoran cerita
 foxtrot
 sous
 superstitions
@@ -17826,17 +17813,17 @@ ignited
 therein
 nationalist
 documentaries
-storyteller	npengisah
+storyteller	npencerita
 clingy
 splinters
-insulation	nisolator
+insulation	nisolasi
 outhouse
 scones
 subscribe
 swirl
 beavers
 tingle
-gymnasium	ngimnasium
+gymnasium	ngedung olahraga
 frisk
 appliance	nperanti
 reprimand	nhardik|vmenegur
@@ -17917,7 +17904,7 @@ sutra
 disliked
 dissect
 physique
-fowl	nayam
+fowl	nunggas
 showbiz
 afoot
 engagements
@@ -17930,7 +17917,7 @@ sixes
 hobbit
 offences
 stacking
-feral	ajalang
+feral	ameliar
 reportedly
 coherent
 coated
@@ -18002,7 +17989,7 @@ ascent
 flirty
 hoodlum
 destitute
-inclination	ninklanasi
+inclination	nkecenderungan
 shielding
 cited
 arf
@@ -18459,12 +18446,12 @@ oozing
 buildup
 avenging
 etched
-loon	ngila
+loon	norang gila
 paddling
 whooshes
 tenacity	nkegigihan
 wheelbarrow	ngerobak tangan
-giveaway	ntanda jelas
+giveaway	nhadiah gratis
 hazards
 clinically
 cubby
@@ -18482,7 +18469,7 @@ levin
 northwestern
 atonement
 nightstand
-armistice	npeletakan senjata
+armistice	ngencatan senjata
 clowning
 tightening
 singsong
@@ -18539,7 +18526,7 @@ disagreeable
 daunting
 consolidated
 slipstream
-moderation	nkelunakan
+moderation
 blissful
 moly
 innate
@@ -18550,7 +18537,7 @@ comical
 physiological	afisiologis
 naps
 gan
-ware	nperangkat
+ware	nbarang
 varies
 budding
 carburetor	nkarburator
@@ -18696,7 +18683,7 @@ tambourine
 jus
 venerable
 wanton
-transient	atransien
+transient	asementara
 stepdaughter
 responsive
 supermarkets
@@ -18734,7 +18721,7 @@ amin
 stinging
 rustles
 woolly
-verification	npemeriksaan
+verification	nverifikasi
 admissible
 caws
 poppa
@@ -18777,7 +18764,7 @@ shat
 raindrops
 wrought
 converge
-paisley	nkeongan
+paisley
 changer
 chipmunk
 bloc
@@ -18811,7 +18798,7 @@ sixties	ntahun enam puluhan
 drastically
 flourished
 priced
-header	nkop
+header	njudul atas
 inhaled
 considerations
 towing
@@ -18979,14 +18966,14 @@ unfairly
 unused
 evidences
 waged
-revision	npendaan
+revision	nrevisi, perbaikan
 melodies
 soulless
 amorous
 screwy
 reinvent
 pesticide	npestisida
-adulthood	ndewasa
+adulthood	nmasa dewasa
 lessen
 confines
 footballer
@@ -19051,7 +19038,7 @@ inaccurate
 forthwith
 sponges
 grapevine
-womanizer	nbandot
+womanizer	nhidung belang
 periodic
 occupants
 nae
@@ -19238,7 +19225,7 @@ leveled
 vipers
 hookup
 commonplace	alumrah
-resentful	amuak
+resentful	amenyimpan dendam
 crick
 supersonic
 exclaim
@@ -19319,7 +19306,7 @@ suave
 badminton	nbulu tangkis
 lander
 unmanned	anirawak
-stair	ntangga
+stair	nanak tangga
 idealistic	aidealistis
 disowned
 doormat
@@ -19709,7 +19696,6 @@ photocopy	nfotokopi|vmemfotokopi
 impromptu
 fable	nfabel
 alterations
-striptease
 attentions
 crunches
 printers
@@ -19791,7 +19777,7 @@ windscreen
 destinations
 iceman
 thrift
-uploading	npengunggahan
+uploading
 shoveling
 sideline
 fathered
@@ -19858,7 +19844,7 @@ lingers
 confederacy
 terrify	vmenakutkan
 inaccessible
-catwalk	npentas peraga
+catwalk	npanggung peragaan
 tater
 tots
 darkroom
@@ -19868,7 +19854,7 @@ carvings
 depict
 spaceman
 aquatic
-anvil	ntulang landasan
+anvil	nlandasan tempa
 mediation	nmediasi
 avenues
 baroque
@@ -19884,10 +19870,9 @@ saltwater
 cesspool
 salve	nsalep
 hazing	nperpeloncoan
-nudist
 melancholic	amelankolis
 futon
-bestseller	npelarap
+bestseller	nbuku terlaris
 hangout	ntongkrongan
 arbor
 thermostat	ntermostat
@@ -19926,7 +19911,7 @@ hinge	nengsel
 methinks
 pave
 grouse
-clipboard	npapan kerani
+clipboard	npapan jepit
 jot
 electrified
 mugger
@@ -19935,12 +19920,12 @@ nutcracker	nalat pemecah buah keras
 shortened
 hogging
 confound
-tundra	npadang lumut
+tundra	ntundra
 chickened
 megaphone	ncorong suara
 blindsided
 incite
-caption	ntakarir
+caption	nketerangan gambar
 tackling
 unjustly
 awkwardly
@@ -19955,7 +19940,7 @@ perchance
 illustrations
 dismembered
 laughable
-lemur	nwarik
+lemur	nlemur
 balances
 hangers
 unification
@@ -19998,11 +19983,26 @@ assorted
 tubs
 finalized
 superstars
+immaterial
+stainless
+disinfectant	ndisinfektan
+damning
+whitehead
+mope
+anchorage
+loom	nalat tenun
+kinetic
+turnips
+foothold
+chlamydia	nklamidia
+fifties
+webs
+cavities
 #
 aardwolf	nserigala bumi
 abaca	npisang manila
 aback	xmundur
-abacus	nabakus
+abacus	nsempoa
 abalone	nkerang mata tujuh
 abasement	npenghinaan
 abattoir	nrumah jagal
@@ -20081,7 +20081,7 @@ activism	naktivisme
 actuary	naktuaris
 adaptive	aadaptif
 addendum	nadendum
-adder	nsenawan
+adder	nular berbisa
 addressee	npenerima
 adduction	naduksi
 adenocarcinoma	nadenokarsinoma
@@ -20153,7 +20153,7 @@ aircrew	nkru udara
 airliner	npesawat penumpang
 airmail	npos udara
 airworthiness	nkelaikan udara
-aitch	nha
+aitch	nhuruf H
 akimbo	abercekak pinggang
 alabaster	nalbas
 alb	nalba
@@ -20262,7 +20262,6 @@ annotation	nanotasi
 annuity	nanuitas
 annulus	nanulus
 anomie	nanomi
-anon	nanonim
 anorexia	nanoreksia
 anoxia	nanoksia
 antacid	nantasid
@@ -20450,7 +20449,7 @@ avidity	naviditas
 avionics	navionika
 avulsion	navulsi
 awl	nalat pelubang
-awning	nauning
+awning	ntenda peneduh
 axil	nketiak daun
 axillary	aaksilar
 axiom	naksioma
@@ -20475,7 +20474,6 @@ bailout	npenyelamatan
 balding	amengaus
 baldness	nbotak
 baleen	nbalin
-balk	nbalok
 balneology	nbalneologi
 balsam	nbalsem
 bandeau	nbando
@@ -20520,12 +20518,12 @@ betta	ncupang
 betterment	nperbaikan
 betwixt	xantara
 bewail	vmenangisi
-bib	noto
+bib	ncelemek bayi
 bibliographic	abibliografis
 bibliography	nbibliografi
 bicameralism	nbikameralisme
 bier	nkereta mayat
-bigwig	nkakap
+bigwig	norang penting
 biliary	abilier
 bioactive	abioaktif
 bioavailability	nbioavailabilitas
@@ -20580,7 +20578,6 @@ bookmaker	nbandar
 bookmobile	nperpustakaan keliling
 bookshelf	nrak buku
 bookworm	nkutu buku
-boorish	akampungan
 bootleg	abajakan
 bootstrap	nbut
 borax	nbleng
@@ -20622,7 +20619,6 @@ browse	vmenelusuri
 brusque	ahantam kromo
 bruxism	nbruksisme
 budgeting	npenganggaran
-bulbul	ncucak
 bullion	nbatangan
 burette	nburet
 bursary	nbeasiswa
@@ -20662,7 +20658,7 @@ candela	nkandela
 candelabrum	nkandelar
 candlenut	nkemiri
 candlestick	nkandil
-candor	njujur
+candor	nkejujuran
 canker	npekung
 canonization	nkanonisasi
 cantaloupe	nblewah
@@ -20777,7 +20773,6 @@ chirality	nkekiralan
 chiropractic	nkiropraktik
 chitin	nkitin
 chive	nlokio
-chlamydia	nklamidia
 chlorophyll	nklorofil
 cholecystectomy	nkolesistektomi
 chopstick	nsumpit
@@ -20854,7 +20849,6 @@ cohesion	nkohesi
 cohesive	akohesif
 cohort	nkohor
 coir	nsabut
-coitus	nkoitus
 colander	npenapis
 colic	nkolik
 collaborative	akolaboratif
@@ -21035,7 +21029,7 @@ cutchery	nkentjoer
 cuticle	nkutikula
 cutlet	nkutlet
 cuttlefish	nsotong
-cyan	nnilangsuka
+cyan	nsian
 cyanosis	nsianosis
 cybernetics	nsibernetika
 cyberspace	ndunia maya
@@ -21098,7 +21092,7 @@ demigod	nsetengah dewa
 democratization	ndemokratisasi
 demography	ndemografi
 demonetization	ndemonetisasi
-demote	vturun pangkat
+demote	vmenurunkan pangkat
 demotion	ndemosi
 demyelination	ndemielinasi
 denaturation	ndenaturasi
@@ -21172,7 +21166,6 @@ discography	ndiskografi
 discontinuity	ndiskontinuitas
 discrepancy	nkesenjangan
 discrete	adiskret
-disinfectant	ndisinfektan
 disinfection	ndesinfeksi
 disinformation	ndisinformasi
 dislocation	ndislokasi
@@ -21187,8 +21180,8 @@ dissociate	vmemisahkan diri
 dissolution	npelarutan
 distillation	ndistilasi
 distrustful	atidak percaya
-dither	vmenggigil
-divan	ndewan
+dither	vbimbang
+divan	ndipan
 diversification	ndiversifikasi
 diverticulum	ndivertikulum
 divestment	ndivestasi
@@ -21275,7 +21268,7 @@ eczema	neksem
 edibility	nketermakanan
 edifice	nbangunan megah
 effectiveness	nefektivitas
-effeminate	abanci
+effeminate	akemayu
 effendi	nefendi
 efficacy	nampuh
 efflorescence	neflorensensi
@@ -21373,7 +21366,7 @@ erythropoiesis	neritopoiesis
 escapade	npetualangan
 eschar	neskar
 eschatology	neskatologi
-ess	nes
+ess	nhuruf S
 estuary	nestuari
 ethane	netana
 ethanol	netanol
@@ -21438,14 +21431,14 @@ factual	afaktual
 facultative	afakultatif
 falsetto	nfalseto
 falsifiability	nfalsifiabilitas
-fandom	nkepenggemaran
+fandom	nkelompok penggemar
 farsightedness	nrabun dekat
 fasciculation	nfasikulasi
 fascinate	vmemikat
 fatalism	nkepasrahan
 fatten	vmenggemukkan
 fatuous	abodoh
-fauna	nbebinatangan
+fauna	ndunia hewan
 feasibility	nfisibilitas
 fecundity	nfekunditas
 federacy	nfederasi
@@ -21460,7 +21453,7 @@ ferryman	nkapten feri
 fertilization	nfertilisasi
 fetlock	nketing
 feudalism	nfeodalisme
-fib	nbisa-bisaan|vberbohong
+fib	vberbohong|nkebohongan kecil
 fiduciary	afidusier|nfidusier
 fief	nkuripan
 filigree	nfiligran
@@ -21513,7 +21506,7 @@ foreskin	nkulup
 forester	nrimbawan
 foreword	nkata pengantar
 forgetter	norang yang lupa
-forgo	vmemasrahkan
+forgo	vmerelakan
 forklift	ntruk angkat susun
 formaldehyde	nformaldehida
 formant	nforman
@@ -21601,7 +21594,7 @@ glycogenesis	nglikogenesis
 glycogenolysis	nglikogenolisis
 gnu	nwildebes
 go	vpergi
-goad	ngancu
+goad	vmendorong, menghasut
 goalkeeper	npenjaga gawang
 goalpost	ntiang gawang
 gobbledygook	nbahasa dewa
@@ -21624,7 +21617,7 @@ gratefulness	nkebersyukuran
 gratification	ngratifikasi
 gravitation	ngravitasi
 gregarious	asuka bergaul
-groggy	agrogi
+groggy	asempoyongan
 grounding	npengetanahan
 groundwater	nair tanah
 groundwork	ndasar
@@ -21711,7 +21704,7 @@ hoarseness	nkeparauan
 holey	aberlubang
 holistic	aholistik
 holography	nholografi
-homely	arumahan
+homely	asederhana
 homeschooling	nsekolahrumah
 homiletics	nhomiletik
 homily	nhomili
@@ -21827,7 +21820,7 @@ incunabulum	ninkunabula
 indecomposable	adapat dipecahkan
 indefinite	aindefinit
 indemnity	nindemnitas
-indent	ninden
+indent	vmenjorok
 indeterminism	nindeterminisme
 indignant	ageram
 individualism	nindividualisme
@@ -21915,7 +21908,7 @@ jackhammer	npalu godam
 jackscrew	ndongkrak
 jalopy	nmobil rongsok
 jamboree	njambore
-jargon	nbahasa kacau
+jargon	nistilah khusus
 jaundice	nsakit kuning
 javelin	nlembing
 jejunum	nusus kosong
@@ -21926,12 +21919,12 @@ jinn	njin
 journalistic	ajurnalistik
 joystick	ntuas kendali
 jubilant	abangga
-juicer	npengejus
+juicer	npemeras jus
 junkman	ntukang loak
 junta	njunta militer
 jurisprudence	nyurisprudensi
 kaleidoscope	nkaleidoskop
-kanji	nhonji
+kanji	naksara kanji
 kapok	nkapuk
 karyogamy	nkariogami
 kelpie	nkelpi
@@ -21944,7 +21937,7 @@ kinematics	nkinematika
 kinetics	nkinetika
 kingfisher	nraja-udang
 kinship	nkekerabatan
-kismet	nnasib
+kismet	ntakdir
 kiwifruit	nbuah kiwi
 kneecap	ntempurung lutut
 knockoff	nsalinan
@@ -21968,10 +21961,10 @@ landform	nbentang alam
 laparoscope	nlaparoskop
 laparoscopy	nlaparoskopi
 laparotomy	nbedah perut
-larva	njentik
+larva	nlarva
 laryngoscope	nlaringoskop
 larynx	nlaring
-lathe	nbubut
+lathe	nmesin bubut
 lawmaking	nlegislasi
 lawnmower	npemotong rumput
 layover	nsinggah
@@ -21982,7 +21975,7 @@ leafy	arimbun
 leapfrog	nlompat katak
 lectionary	nleksionari
 lector	nlektor
-leek	nprei
+leek	nbawang prei
 leeway	nkeleluasaan
 legalization	nlegalisasi
 legalize	vmelegalisasi
@@ -21990,7 +21983,7 @@ legation	nlegasi
 legitimation	nlegitimasi
 lemma	nlema
 lemongrass	nserai
-lentil	nkacang
+lentil	nkacang lentil
 lesion	nlesi
 lethargy	nletargi
 letterhead	nkepala surat
@@ -22039,7 +22032,6 @@ loincloth	ncawat
 longan	nkelengkeng
 loofah	nluffa
 lookalike	nyang mirip
-loom	nalat tenun
 looter	npenjarah
 loquat	nbiwa
 loudmouthed	abermulut bising
@@ -22099,8 +22091,8 @@ materialistic	amaterialistis
 matriarch	nmatriark
 matricide	nmatrisida
 maximal	amaksimal
-median	ngaris berat
-medley	nempat renang
+median	nnilai tengah
+medley	ncampuran
 megalith	nmegalit
 megapode	ngosong
 melancholia	nmelankolia
@@ -22164,7 +22156,7 @@ mistreatment	npenganiayaan
 misuse	npenyalahgunaan|vmenyalahgunakan
 mitigation	nmitigasi
 mitochondrion	nmitokondria
-mitten	ncempal
+mitten	nsarung tangan tanpa jari
 mnemonic	njembatan keledai
 modernity	nkemodernan
 modernize	vmemodernkan
@@ -22278,7 +22270,7 @@ octahedron	nbidang delapan
 octane	noktana
 oddball	nmiring
 oesophagus	nesofagus
-offal	ndalaman
+offal	njeroan
 officeholder	npemegang jabatan
 olfactory	aolfaktori
 oligarch	nbohir
@@ -22289,7 +22281,6 @@ omnipotent	amahakuasa
 omniscient	amaha tahu
 omnivore	nomnivor
 onager	nkeledai asia
-onanism	nonani
 oncologist	nonkolog
 oncology	nonkologi
 ontology	nontologi
@@ -22307,7 +22298,7 @@ optometry	noptometri
 orangutan	norang utan
 oration	norasi
 orc	ngergasi
-orca	nseguni
+orca	npaus pembunuh
 orchitis	norkitis
 ordinate	aordinat
 ordination	npenahbisan
@@ -22404,7 +22395,7 @@ pathogen	npatogen
 patisserie	npatiseri
 patriarchal	apatriarkal
 patristics	npatristik
-paving	nteritisan
+paving	nlapisan jalan
 pawnbroker	npegadai
 payer	npembayar
 payout	npembayaran
@@ -22497,7 +22488,7 @@ pinocytosis	npinositosis
 pinwheel	nkincir angin
 pinworm	ncacing keremi
 pith	nempulur
-pivot	npangsi
+pivot	nporos
 placard	nplakat
 plagiarism	nplagiarisme
 plantigrade	aplantigrad|nplantigrad
@@ -22701,7 +22692,7 @@ reanalysis	nanalisis ulang
 reanimation	nreanimasi
 rebar	nbaja tulangan beton
 rebate	nrabat
-rebuke	vberbenturan
+rebuke	vmenegur
 rebuttal	nbidasan
 recapitulation	nikhtisar
 receptor	nreseptor
@@ -22765,7 +22756,7 @@ retrospective	akenangan kembali
 reverie	nlamunan
 revetment	nrevetmen
 revisionism	nrevisionisme
-rheum	npilek
+rheum	ningus
 rheumatic	nreumatik
 rheumatology	nrematologi
 rhizome	nrimpang
@@ -22784,7 +22775,7 @@ rosin	ngondorukem
 roti	ncapati
 rotisserie	nrotiseri
 roulade	nrolade
-router	npenghala
+router	nrouter
 rubella	nrubela
 ruble	nrubel
 rubric	nrubrik
@@ -22879,7 +22870,7 @@ shingles	ncacar api
 shirker	npembolos
 shoelace	ntali sepatu
 shortening	nlemak reroti
-shrub	nbelukar
+shrub	nsemak
 shuttlecock	nkok
 sideburns	ncambang
 sieve	nsaringan
@@ -22887,7 +22878,7 @@ signpost	nplang
 silage	nsilase
 silicosis	nsilikosis
 silkworm	nulat sutra
-silt	ndebu
+silt	nlumpur halus
 silverfish	ngegat
 simplex	asimpleks
 sine	nsinus
@@ -22895,7 +22886,7 @@ singlet	nbaju gulat
 sirloin	nhas luar
 situational	asituasional
 sixtieth	akeenampuluh
-skein	nkalut
+skein	ngulungan benang
 skepticism	nskeptisisme
 skewness	nkemencengan
 skier	natlet ski
@@ -22950,7 +22941,7 @@ sprat	njapuh
 spreadsheet	nlembar bentang
 sprocket	nroda rantai
 spurious	apalsu
-squall	nsendalu
+squall	nangin ribut
 squatter	npenghuni liar
 stabilization	npenstabilan
 stagflation	nstagflasi
@@ -22995,7 +22986,7 @@ stratum	nstrata
 streetlight	nlampu jalan
 stridulation	nstridulasi
 sturgeon	nsetur
-stye	nketimbir
+stye	nbintitan
 subcontinent	nanak benua
 subculture	nsubbudaya
 subfamily	nupafamili
@@ -23077,7 +23068,7 @@ talc	ntalk
 tamarind	nasam jawa
 tapeworm	ncacing pita
 tapioca	ntapioka
-tapir	nbabi alu
+tapir	ntapir
 tare	ntara
 tarpaulin	nterpal
 tarsier	ntarsius
@@ -23090,7 +23081,6 @@ taxonomy	ntaksonomi
 teacup	ncawan
 teahouse	nrumah teh
 teak	njati
-teaser	ncuplikan goda
 teaspoon	nsendok teh
 technocracy	nteknokrasi
 technocrat	nteknokrat
@@ -23154,10 +23144,10 @@ thrombus	ntrombus
 thumbnail	ngambar kecil
 thumbtack	npaku payung
 tightness	nkesempitan
-timbre	ncocok nada
+timbre	nwarna suara
 tincture	ntingtur
 tinnitus	ntinitus
-tinsel	ngaba-gaba
+tinsel	nhiasan berkilau
 tinsmith	npandai kaleng
 tithe	npersepuluhan
 titration	ntitrasi
@@ -23204,17 +23194,16 @@ tricycle	nroda tiga
 trigonometry	ntrigonometri
 trimester	nkuartal
 tritheism	ntriteisme
-trogon	nluntur
 tropism	ntropisme
 tropomyosin	ntropomiosin
 troposphere	ntroposfer
 troubadour	npenyair keliling
-trowel	nsekop
+trowel	nsekop kecil
 truant	npembolos
 truss	nrangka batang
 trusteeship	nperwalian
 trypanosomiasis	ntripanosomiasis
-tryst	nketemuan
+tryst	npertemuan rahasia
 tsarist	ntsaris
 tuber	numbi
 tuberose	nsedap malam
@@ -23228,7 +23217,7 @@ turnpike	njalan tol
 turpentine	nterpentin
 twaddle	nocehan
 twentieth	akeduapuluh
-typo	nkesalahan pengetikkan
+typo	nsalah ketik
 typographer	ntipografer
 typography	ntipografi
 typology	ntipologi
@@ -23265,7 +23254,7 @@ unify	vbersatu
 unisex	auniseks
 unpolitical	aapolitis
 unrelenting	atidak berampun
-unripe	ahijau
+unripe	abelum matang
 unwavering	ateguh
 uppercase	akapital
 uppermost	ateratas
@@ -23308,7 +23297,7 @@ videographer	nvideografer
 violator	npelanggar
 virology	nvirologi
 virulence	nbakteri virulen
-visage	nroman
+visage	nwajah
 viscous	akental
 vise	nragum
 vitreous	avitreus
@@ -23357,7 +23346,7 @@ worrisome	amencemaskan
 worthiness	nkelaikan
 wretchedness	nkenistaan
 wristwatch	njam tangan
-wye	nigrek
+wye	nhuruf Y
 xenophobia	nxenofobia
 xerography	nxerografi
 xylem	nxilem

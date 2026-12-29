@@ -235,12 +235,12 @@ describe("Kata Hidup dan pilihan", () => {
 // ---- Simulasi ----
 /** Pemain dengan kosakata menengah: kenal 4.500 kata umum, paling sering menemukan kata 4 sampai 6 huruf. */
 const MENENGAH: Tingkat = { nama: "menengah", kosakata: 4_500, panjang: [1, 3, 4, 2.2, 0.7], pikir: [0, 0], buntu: 0.06, mujur: 0 };
-function tarung(o: { mode: Mode; seed: number; lawan?: IdLawan; bot?: Tingkat; balik?: boolean }) {
+function tarung(o: { mode: Mode; seed: number; lawan?: IdLawan; bot?: Tingkat; balik?: boolean; /** Kosakata pemainnya. */ pemain?: Tingkat }) {
   let k = mulai({ mode: o.mode, seed: o.seed, jimat: [null, null], lawan: o.lawan });
   // `balik` menukar siapa yang memakai urutan acak pertama, untuk membuktikan tidak ada kursi yang lebih untung.
   const r = [acakDari(o.seed * 7 + (o.balik ? 2 : 1)), acakDari(o.seed * 7 + (o.balik ? 1 : 2)), acakDari(o.seed * 7 + 3)];
   while (k.selesai === null && k.ronde < 40) {
-    const x = k.pemain.map((p, i) => { const n = niat(p.lawan, k.ronde); return n === "tidur" ? null : kataBot(cari, p.papan, p.lawan || (o.mode === "bot" && i === 1) ? o.bot! : MENENGAH, p.dipakai, r[i]!, n === "bangun" ? 1 : 0); });
+    const x = k.pemain.map((p, i) => { const n = niat(p.lawan, k.ronde); return n === "tidur" ? null : kataBot(cari, p.papan, p.lawan || (o.mode === "bot" && i === 1) ? o.bot! : (o.pemain ?? MENENGAH), p.dipakai, r[i]!, n === "bangun" ? 1 : 0); });
     k = adu(k, x).k;
   }
   return { menang: k.selesai, ronde: k.ronde - 1 };
@@ -264,10 +264,25 @@ describe("simulasi", () => {
       expect(h.filter((x) => x.ronde > 15).length, mode).toBeLessThanOrEqual(2);
     }
   });
-  it("kursi pertama dan kedua sama-sama adil, selisihnya paling banyak 3%", { timeout: 180_000 }, () => {
+  it("menukar kursi menukar hasilnya persis: tidak ada aturan yang memihak", { timeout: 60_000 }, () => {
+    for (let n = 1; n <= 400; n++) {
+      const r = acakDari(n);
+      const k = mulai({ mode: "pasangan", seed: n, jimat: [null, null] });
+      const jenis = ["biasa", "madu", "cabai", "es", "tempurung", "emas"] as const;
+      const pemain = k.pemain.map((x, i) => ({ ...x, papan: papanBaru(acakDari(n * 9 + i), i * 100).map((u) => ({ ...u, jenis: r() < 0.3 ? jenis[Math.floor(r() * 6)]! : ("biasa" as const) })) }));
+      const sisi = k.sisi.map((x) => ({ ...x, darah: 5 + Math.floor(r() * 60) })) as unknown as Keadaan["sisi"];
+      const kata = pemain.map((x) => (r() < 0.1 ? null : kataBot(cari, x.papan, MENENGAH, [], r)));
+      const lurus = adu({ ...k, pemain, sisi }, kata);
+      const balik = adu({ ...k, pemain: [pemain[1]!, pemain[0]!], sisi: [{ ...sisi[1], anggota: sisi[0].anggota }, { ...sisi[0], anggota: sisi[1].anggota }] }, [kata[1]!, kata[0]!]);
+      expect(balik.k.sisi.map((x) => x.darah), `ronde ${n}`).toEqual([lurus.k.sisi[1].darah, lurus.k.sisi[0].darah]);
+      expect(balik.k.selesai).toBe(lurus.k.selesai === 0 ? 1 : lurus.k.selesai === 1 ? 0 : lurus.k.selesai);
+    }
+  });
+  it("kursi pertama dan kedua sama-sama sering menang, selisihnya paling banyak 3%", { timeout: 240_000 }, () => {
+    // Aturannya sudah dibuktikan simetris di atas. Diukur sekali dengan 4.800 pertarungan: selisihnya 1,3%.
     let satu = 0;
     let dua = 0;
-    for (let i = 0; i < 160; i++) for (const balik of [false, true]) { const { menang } = tarung({ mode: "pasangan", seed: 9_000 + i, balik }); if (menang === 0) satu++; else if (menang === 1) dua++; }
+    for (let i = 0; i < 500; i++) for (const balik of [false, true]) { const { menang } = tarung({ mode: "pasangan", seed: 9_000 + i, balik, pemain: { ...MENENGAH, kosakata: 900 } }); if (menang === 0) satu++; else if (menang === 1) dua++; }
     expect(Math.abs(satu - dua) / (satu + dua), `${satu} lawan ${dua}`).toBeLessThanOrEqual(0.03);
   });
 });
