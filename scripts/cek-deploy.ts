@@ -13,7 +13,8 @@ const cek = (nama: string, ok: boolean, ket = "") => { console.log(`${ok ? "OK  
 const semua = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? semua(p) : [p]; });
 
 const KLIEN = "dist/client";
-const WORKER = "dist/koin_dua";
+const WORKER = "dist/main";
+/** Alamat rilis. */ const UTAMA = "https://main.sepermainan.workers.dev";
 if (!existsSync(join(WORKER, "wrangler.json"))) { console.error("Belum ada hasil build. Jalankan: npm run build"); process.exit(1); }
 
 const konfig = JSON.parse(readFileSync(join(WORKER, "wrangler.json"), "utf8")) as { compatibility_date: string; migrations: { new_sqlite_classes?: string[]; new_classes?: string[] }[]; durable_objects: { bindings: { name: string; class_name: string }[] } };
@@ -34,7 +35,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
 }));
 try {
   // Bentuk alamat yang akan dipakai: workers.dev, dan domain sendiri kalau suatu saat ada.
-  for (const asal of ["https://koin-dua.contoh.workers.dev", "https://main.contoh.id"]) {
+  for (const asal of [UTAMA, "https://main.contoh.id"]) {
     const ws = (origin: string | null, room = "ABCDEFGH23") => mf.dispatchFetch(`${asal}/ws?room=${room}`, { headers: { Upgrade: "websocket", ...(origin ? { Origin: origin } : {}) } });
     const buka = await ws(asal);
     cek(`Origin ${asal} diterima`, buka.status === 101 && buka.webSocket !== null, `status ${buka.status}`);
@@ -48,15 +49,14 @@ try {
     }
     for (const [nama, o] of [["situs lain", "https://jahat.contoh"], ["domain sama tapi http", asal.replace("https", "http")], ["tanpa Origin", null]] as const) cek(`  Ditolak: ${nama}`, (await ws(o)).status === 403);
   }
-  const buka = async (p: string) => (await mf.dispatchFetch(`https://koin-dua.contoh.workers.dev${p}`, { redirect: "manual" })).status;
+  const buka = async (p: string) => (await mf.dispatchFetch(`${UTAMA}${p}`, { redirect: "manual" })).status;
   cek("Halaman depan terbuka", (await buka("/")) === 200 && (await buka("/?room=ABCDEFGH23")) === 200);
   for (const p of ["/dev/kart/", "/dev/suara/", "/dev/foto/", "/dev/kart/index.html", "/client/dev/kart.ts", "/PROMPT-SUARA.md"]) { const s = await buka(p); cek(`${p} tidak ada`, s === 404, `status ${s}`); }
   // Photobooth: file AI-nya ada di project sendiri, WASM-nya boleh jalan, dan relay TURN mati selama rahasianya kosong.
-  const A = "https://koin-dua.contoh.workers.dev";
   for (const f of ["vision_wasm_module_internal.wasm", "selfie_multiclass_256x256.tflite", "gesture_recognizer.task"]) cek(`File AI ${f} ada`, (await buka(`/foto/m1/${f}`)) === 200);
   const kepala = readFileSync(join(KLIEN, "_headers"), "utf8");
   cek("Kamera, mic, dan WASM diizinkan, dan tidak ada server luar", /camera=\(self\), microphone=\(self\)/.test(kepala) && /script-src 'self' 'wasm-unsafe-eval'/.test(kepala) && /connect-src 'self';/.test(kepala));
-  const turn = (h: Record<string, string>) => mf.dispatchFetch(`${A}/turn?room=ABCDEFGH23`, { headers: h });
+  const turn = (h: Record<string, string>) => mf.dispatchFetch(`${UTAMA}/turn?room=ABCDEFGH23`, { headers: h });
   const kosong = await turn({ "Sec-Fetch-Site": "same-origin" });
   cek("TURN mati secara default", kosong.status === 200 && JSON.stringify(await kosong.json()) === '{"iceServers":[]}');
   cek("TURN tidak bisa diminta situs lain", (await turn({ "Sec-Fetch-Site": "cross-site" })).status === 403 && (await turn({})).status === 403);

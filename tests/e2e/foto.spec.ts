@@ -63,7 +63,7 @@ test("satu laptop: dari kuda nil sampai PNG, tanpa mengunggah apa pun", async ({
   await expect(page.getByRole("button", { name: "Download PNG" })).toBeVisible();
   const ambil = async () => { const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download PNG" }).click()]); return { nama: d.suggestedFilename(), png: bacaPng(readFileSync(await d.path())) }; };
   const satu = await ambil();
-  expect(satu.nama).toMatch(/^snorcade-delf-\d{4}-\d{2}-\d{2}\.png$/);
+  expect(satu.nama).toMatch(/^sepermainan-delf-\d{4}-\d{2}-\d{2}\.png$/);
   expect(satu.png).toMatchObject({ w: 2400, h: 3000 });
   expect(satu.png.jenis.filter((j) => !["IHDR", "sRGB", "IDAT", "IEND"].includes(j))).toEqual([]);
 

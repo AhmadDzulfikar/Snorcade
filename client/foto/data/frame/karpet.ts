@@ -23,5 +23,5 @@ export default {
     { isi: "{nama}", x: 58, y: 34, w: 284, h: 52, huruf: "judul", ukuran: 42, warna: C.kunyit, warnaHati: "#FF7A61", jarak: 1 },
     { isi: "{tanggal}", x: 100, y: 1102, w: 200, h: 44, huruf: "judul", ukuran: 32, warna: C.krem, garis: { warna: C.tinta, tebal: 8 } },
   ],
-  merek: { x: 130, y: 1152, w: 140, h: 22, warna: C.mint },
+  merek: { x: 130, y: 1152, w: 140, h: 22, warna: C.mint, garis: { warna: C.karpet, tebal: 12 } },
 } satisfies DataFrame;

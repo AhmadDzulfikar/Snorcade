@@ -164,8 +164,8 @@ describe("frame, nama, dan PNG", () => {
   test("nama maksimal 14 huruf dan nama file aman", () => {
     expect(rapikanNamaFoto("  Bartholomeus Agung")).toBe("Bartholomeus A");
     expect(rapikanNamaFoto("a\u0000b♥c")).toBe("abc");
-    expect(namaBerkas(["Délf!", "Ki ra/na"], new Date(2026, 11, 29))).toBe("snorcade-de-lf-ki-ra-na-2026-12-29.png");
-    expect(namaBerkas(["", ""], new Date(2026, 0, 5))).toBe("snorcade-kita-2026-01-05.png");
+    expect(namaBerkas(["Délf!", "Ki ra/na"], new Date(2026, 11, 29))).toBe("sepermainan-de-lf-ki-ra-na-2026-12-29.png");
+    expect(namaBerkas(["", ""], new Date(2026, 0, 5))).toBe("sepermainan-kita-2026-01-05.png");
     expect(tanggalKini(new Date(2026, 11, 29))).toBe("29 Des 2026");
   });
   test("semua frame punya ukuran, jumlah foto, dan tempat nama yang benar", () => {

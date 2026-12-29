@@ -1,3 +1,4 @@
+import { APP_NAME } from "../shared/config";
 import { MESIN } from "../shared/machines";
 import type { Profile } from "../shared/look";
 import type { AlasanTolak, Gandengan, PemainPublik, Sesi, Skor, SlotId } from "../shared/protocol";
@@ -56,7 +57,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     onGandeng: (a) => net.kirim({ t: "gandeng", aksi: a }),
     ajakan,
   });
-  function ajakan() { return `Main bareng yuk! ${location.origin}/?room=${o.room}`; }
+  function ajakan() { return `Main bareng yuk di ${APP_NAME}! ${location.origin}/?room=${o.room}`; }
   const ruang = h("div", { class: "ruang" }, kanvas, kendali.el, hud.el);
   const tunggu = h("div", { class: "tungguLobby" }, h("h2", {}, "Bangunin hewannya..."));
   ruang.append(tunggu);

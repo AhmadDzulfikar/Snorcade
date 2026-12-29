@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../../shared/config";
 import { dataUrl } from "../../art/svg";
 import { audio } from "../../audio";
 import { h } from "../../ui/dom";
@@ -88,7 +89,7 @@ export function layarHasil(o: OpsiHasil): Layar & { kabari: (t: string) => void 
   const pasangGambar = () => { kanvas!.setAttribute("role", "img"); kanvas!.setAttribute("aria-label", "Hasil foto"); kanvas!.style.aspectRatio = `${u.w} / ${u.h}`; gambar.replaceChildren(kanvas!); };
   const tgl = saklar("Tanggal", s.tanggal !== null, (v) => { s.tanggal = v ? tanggalTadi : null; void susunUlang(); });
   const tanggalTadi = s.tanggal ?? new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-  const merek = saklar("Nama kecil Snorcade", s.merek, (v) => { s.merek = v; void susunUlang(); });
+  const merek = saklar(`Nama kecil ${APP_NAME}`, s.merek, (v) => { s.merek = v; void susunUlang(); });
 
   const pilihUlang = h("div", { class: "pilihUlang", hidden: true });
   const bukaUlang = () => {

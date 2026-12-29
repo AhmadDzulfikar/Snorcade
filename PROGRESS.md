@@ -4,6 +4,14 @@ Terakhir diperbarui: 29 Desember 2026.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 
+## Rilis v1 (tag `rilis-v1`, 29 Desember 2026)
+
+Photobooth disetujui. Nama app menjadi **Sepermainan**, diatur di `shared/config.ts`. Nama Worker menjadi `main`. Belum di-deploy, Syafiq yang menjalankan `npm run deploy`.
+
+Mode dua laptop **belum pernah dites lewat internet**. Yang sudah dicoba cuma dua browser di satu laptop, termasuk tiruan delay 200 ms tanpa video langsung: foto tetap jadi dan PNG-nya sama. Jalur cadangan video (TURN) masih mati, jadi di sebagian jaringan videonya tidak akan muncul.
+
+Nama lama masih ada di PROMPT dan SPEC (dokumen asli), gambar lama di `docs/visual/`, dan nama repo GitHub.
+
 ## Photobooth (branch `photobooth`, spesifikasi di PROMPT-PHOTOBOOTH.md)
 
 Tag `sebelum-photobooth` adalah keadaan sebelum mulai. Branch ini belum di-push dan belum digabung ke `main`.
@@ -14,7 +22,7 @@ Tag `sebelum-photobooth` adalah keadaan sebelum mulai. Branch ini belum di-push 
 | 2 | 4 frame, 4 latar, jepret, animasi cetak, PNG | Selesai |
 | 3 | Dua laptop: kode room, video langsung, suit, foto bersama, putus dan refresh | Selesai |
 | 4 | Petir, pistol, love, dan cium, termasuk yang mengenai pasangan | Selesai |
-| 5 | 16 frame, 4 latar Snorcade, 6 ilustrasi, 6 foto, 6 polos dan warna bebas, foto sendiri | Selesai |
+| 5 | 16 frame, 4 latar Sepermainan, 6 ilustrasi, 6 foto, 6 polos dan warna bebas, foto sendiri | Selesai |
 | 6 | Konfeti, gelembung, bintang, saranghae, hati berdua, 5 aksesori, dinding foto, 17 suara | Selesai |
 | 7 | Semua tes, performa, laporan | Selesai |
 

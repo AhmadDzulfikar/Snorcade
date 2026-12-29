@@ -1,10 +1,11 @@
+import { APP_NAME } from "../../../shared/config";
 import { raster } from "../../art/raster";
 import type { Gambar } from "../../art/svg";
 import type { CahayaLatar } from "../adegan";
 import { luma } from "../otak/potong";
 
 export type Kategori = "snorcade" | "ilustrasi" | "nyata" | "polos" | "kita";
-export const KATEGORI: Record<Kategori, string> = { snorcade: "Snorcade", ilustrasi: "Ilustrasi", nyata: "Nyata", polos: "Polos", kita: "Punya kita" };
+export const KATEGORI: Record<Kategori, string> = { snorcade: APP_NAME, ilustrasi: "Ilustrasi", nyata: "Nyata", polos: "Polos", kita: "Punya kita" };
 /** Kanvas gambar latar: 1280 x 720, dicetak dua kali lebih besar. Lantainya di sekitar y = 600. */
 export const LW = 1280;
 export const LH = 720;

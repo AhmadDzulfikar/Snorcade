@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../../shared/config";
 import { raster } from "../../art/raster";
 import { h } from "../../ui/dom";
 import { type DataFrame, FRAME, lapisFrame, UKURAN } from "../data/frame";
@@ -20,7 +21,7 @@ const kecilFrame = (f: DataFrame) => gambarKecil(`f-${f.id}`, async () => {
   c.width = Math.round(u.w * s); c.height = Math.round(u.h * s);
   const [a, b] = await Promise.all([raster(lapisFrame(f, "bawah"), s), raster(lapisFrame(f, "atas"), s)]);
   await muatHuruf();
-  susun(c.getContext("2d")!, f, s, a, b, [], { nama: ["Snorcade", ""], tanggal: null, merek: false }, (x, i, w, h2) => { x.fillStyle = ["#CFE6DC", "#F6D9C9", "#D8CDEB", "#FBE7B8"][i % 4]!; x.fillRect(0, 0, w, h2); x.fillStyle = "rgb(22 48 61 / .32)"; x.beginPath(); x.ellipse(w / 2, h2 * 0.42, h2 * 0.17, h2 * 0.2, 0, 0, 7); x.ellipse(w / 2, h2 * 1.05, h2 * 0.36, h2 * 0.4, 0, 0, 7); x.fill(); });
+  susun(c.getContext("2d")!, f, s, a, b, [], { nama: [APP_NAME, ""], tanggal: null, merek: false }, (x, i, w, h2) => { x.fillStyle = ["#CFE6DC", "#F6D9C9", "#D8CDEB", "#FBE7B8"][i % 4]!; x.fillRect(0, 0, w, h2); x.fillStyle = "rgb(22 48 61 / .32)"; x.beginPath(); x.ellipse(w / 2, h2 * 0.42, h2 * 0.17, h2 * 0.2, 0, 0, 7); x.ellipse(w / 2, h2 * 1.05, h2 * 0.36, h2 * 0.4, 0, 0, 7); x.fill(); });
   return c.toDataURL();
 });
 const kecilLatar = (l: (typeof LATAR)[number]) => gambarKecil(`l-${l.id}`, async () => {

@@ -29,7 +29,7 @@ export interface DataFrame {
   bawah: () => string;
   atas: () => string;
   teks: TeksFrame[];
-  /** Tempat nama kecil "Snorcade". */ merek: { x: number; y: number; w: number; h: number; warna: string; rata?: "kiri" | "tengah" | "kanan"; putar?: number };
+  /** Tempat nama app. */ merek: { x: number; y: number; w: number; h: number; warna: string; rata?: "kiri" | "tengah" | "kanan"; putar?: number; garis?: { warna: string; tebal: number } };
 }
 const modul = import.meta.glob<{ default: DataFrame }>("./frame/*.ts", { eager: true });
 export const FRAME: DataFrame[] = Object.values(modul).map((m) => m.default).sort((a, b) => a.urut - b.urut);

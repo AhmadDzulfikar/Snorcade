@@ -14,7 +14,7 @@ const kursi = (warna: string): Gambar => ({ w: 200, h: 210, isi: oval(100, 198, 
 
 export interface OrangRoom { nama: string; look: Look; ada: boolean }
 export interface LayarRoom extends Layar { segar: () => void }
-/** Kodenya sama dengan kode room Snorcade yang sedang aktif. Tidak ada room kedua. */
+/** Kodenya sama dengan kode room yang sedang aktif. Tidak ada room kedua. */
 export function layarRoom(o: { kode: string; orang: () => [OrangRoom | null, OrangRoom | null]; kamu: number; salin: (t: string) => Promise<boolean>; ajakan: string; nama: (n: string) => void; keluar: () => void; pindah: (kode: string) => void; lanjut: () => void }): LayarRoom {
   const salin = tombolFoto("salin", "Salin kode", () => { klik(); void o.salin(o.kode).then((ok) => kabar(ok ? "Kodenya tersalin" : "Gagal menyalin")); });
   const ket = h("small", { role: "status" }, "Kode room");

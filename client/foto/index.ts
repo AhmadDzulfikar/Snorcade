@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../shared/config";
 import type { Look, Profile } from "../../shared/look";
 import type { SlotId } from "../../shared/protocol";
 import { dataUrl } from "../art/svg";
@@ -237,7 +238,7 @@ export class Photobooth {
     lihat();
     this.ganti(() => layarRak({ p, s, milik: () => this.milik, unggah: this.bukaFoto, tombol: "Pakai ini", ket, ubah: lihat, kembali: () => this.halamanHasil(true), lanjut: () => { s.foto = s.foto.filter(Boolean); s.diunduh = false; if (s.lengkap) this.halamanHasil(true); else this.halamanStudio(); } }));
   }
-  ajakan() { return `Foto bareng yuk! ${location.origin}/?room=${this.o.room}&ke=foto`; }
+  ajakan() { return `Foto bareng yuk di ${APP_NAME}! ${location.origin}/?room=${this.o.room}&ke=foto`; }
 
   private lepasKamera() { this.efek?.tutup(); this.efek = null; buangCetak(); this.p?.tutup(); this.p = null; this.progres = { sudah: 0, total: 1, siap: false, gagal: false }; }
   tutup() {

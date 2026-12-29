@@ -18,7 +18,7 @@ export default {
   atas: () => selotip(250, 70, -5, C.permen) + selotip(600, 52, 6, C.mint) + selotip(262, 362, 6, C.kunyit) + selotip(604, 350, -7, "#9CC3EA") +
     // Coretan pulpen.
     samar(lin("M424 84q-12 16 4 26t-2 26q-10 14 4 24M762 336q-14 6 -8 18t-10 16", 4, TINTA_BIRU), 0.9) + samar(lin("M96 652q20 -8 40 0t40 0t40 0t40 0", 4, TINTA_BIRU), 0.9) + samar(lin("M738 640q-22 34 -58 30M680 670l12 -12M680 670l14 7", 4, TINTA_BIRU), 0.9) + samar(lin("M428 640l7 14l15 2l-11 11l3 15l-14 -7l-14 7l3 -15l-11 -11l15 -2z", 3.500, TINTA_BIRU), 0.9) +
-    // Stiker hewan Snorcade, dengan pinggiran putih.
+    // Stiker hewan lobby, dengan pinggiran putih.
     stiker(`<g stroke="${C.susu}" stroke-width="1">${o(0, 22, 78, 86, C.susu, C.susu, 10)}</g>` + nilKecil(0, 0, 0.98, { mata: "senang" }), 706, 700, 8, 0.72) +
     stiker(o(0, 6, 66, 60, C.susu, C.susu, 10) + o(-26, -30, 21, 21, C.mint) + o(26, -30, 21, 21, C.mint) + b("M0 -30C38 -30 56 -8 56 18C56 46 34 56 0 56S-56 46 -56 18C-56 -8 -38 -30 0 -30z", C.mint) + o(-26, -30, 11, 11, C.susu, C.tinta, 3) + o(26, -30, 11, 11, C.susu, C.tinta, 3) + o(-24, -28, 5, 6, C.tinta, "", 0) + o(28, -28, 5, 6, C.tinta, "", 0) + lin("M-20 8q20 16 40 0", 5) + o(-38, 6, 8, 6, C.permen, "", 0) + o(38, 6, 8, 6, C.permen, "", 0), 428, 348, -10, 0.62) +
     bunga(100, 348, 1.1, C.permen) + hati(768, 60, 0.75, C.tomat, 16) + bintang(422, 40, 17, C.kunyit, 10) + bintang(92, 62, 14, C.permen, -12),

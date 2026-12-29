@@ -1,4 +1,4 @@
-# Koin Dua
+# Sepermainan
 
 Arcade kecil untuk berdua. Lihat `SPEC-ARCADE.md` untuk spec lengkapnya.
 
@@ -28,7 +28,9 @@ npm run dev                              # http://localhost:5173
 
 1. Bikin akun gratis di Cloudflare dan verifikasi email.
 2. `npx wrangler login`
-3. `npm run deploy`, lalu pilih subdomain `workers.dev` kalau diminta.
+3. `npm run deploy`. Kalau diminta subdomain `workers.dev`, isi `sepermainan`.
+
+Alamatnya `https://main.sepermainan.workers.dev`: `main` dari `name` di `wrangler.jsonc`, `sepermainan` dari subdomain akun Cloudflare. Kalau akunnya sudah punya subdomain lain, ganti di dashboard bagian Workers & Pages. Server menerima alamat mana pun tempat dia dibuka, jadi tidak ada kode yang perlu diubah.
 
 Jangan deploy saat sedang main. Room ada di memori, jadi balapan yang berjalan hilang dan semua kembali ke lobby.
 

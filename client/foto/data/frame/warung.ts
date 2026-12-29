@@ -25,5 +25,5 @@ export default {
     { isi: "buka 24 jam", x: 800, y: 27, w: 250, h: 32, huruf: "judul", ukuran: 27, warna: C.tomat, jarak: 1, putar: -1.500 },
     { isi: "{hari}, {tanggal}", x: 440, y: 356, w: 320, h: 28, huruf: "tulisan", ukuran: 30, warna: "#5A3517" },
   ],
-  merek: { x: 552, y: 74, w: 96, h: 12, warna: "#FFE0D6" },
+  merek: { x: 552, y: 72, w: 96, h: 12, warna: "#FFE0D6" },
 } satisfies DataFrame;

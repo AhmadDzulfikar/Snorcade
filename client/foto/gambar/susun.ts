@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../../shared/config";
 import { raster } from "../../art/raster";
 import { dataUrl } from "../../art/svg";
 import { cariFrame, type DataFrame, lapisFrame, SKALA, type TeksFrame, UKURAN } from "../data/frame";
@@ -108,7 +109,7 @@ export function susun(c: Ctx, f: DataFrame, skala: number, bawah: CanvasImageSou
   });
   c.drawImage(atas, 0, 0, w, h);
   for (const t of f.teks) gambarTeks(c, t, isiTeks(t.isi, teks));
-  if (teks.merek) gambarTeks(c, { ...f.merek, huruf: "judul", ukuran: f.merek.h * 0.95 }, "Snorcade");
+  if (teks.merek) gambarTeks(c, { ...f.merek, huruf: "judul", ukuran: f.merek.h * 0.95 }, APP_NAME);
   c.restore();
 }
 
@@ -149,5 +150,5 @@ export async function kePng(k: HTMLCanvasElement): Promise<Blob> {
 }
 export const namaBerkas = (nama: [string, string], d = new Date()) => {
   const n = nama.map((s) => s.trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean).join("-") || "kita";
-  return `snorcade-${n}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.png`;
+  return `${APP_NAME.toLowerCase()}-${n}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.png`;
 };
