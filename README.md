@@ -39,6 +39,24 @@ Tambahkan ke alamat, hanya jalan di `npm run dev`:
 - `&debug=1`: ping, fps, pesan per detik, tombol delay 150 ms, dan tombol putus 5 detik
 - `&lag=150`: langsung mulai dengan delay 150 ms
 - `/dev/kart`: satu kart tanpa lawan, dengan slider untuk semua angka di `shared/balap/tuning.ts` dan tombol "Salin nilai"
+- `/dev/foto/`: semua frame, latar, dan efek photobooth tanpa kamera
+- `&rtc=mati`: photobooth dua laptop tanpa video langsung, untuk mencoba mode cadangannya
+
+## Photobooth
+
+Hanya untuk laptop. Dibuka dari kuda nil di lobby, atau langsung lewat link ajakannya (`/?room=KODE&ke=foto`). Spesifikasinya di `PROMPT-PHOTOBOOTH.md`.
+
+- Kamera hanya jalan di `https` atau `localhost`. Dari laptop lain lewat `npm run dev:hp` kameranya ditolak browser, jadi mode dua laptop dites di alamat hasil deploy.
+- Foto tidak pernah disimpan di server. Yang belum selesai disimpan di browser masing-masing.
+- Saat pertama dibuka, sampai 43 MB file AI (sebelum dikompres) diunduh dari alamat yang sama dengan websitenya.
+
+**TURN** (jalur cadangan video, mati secara default). Perlu dinyalakan kalau tulisan di pojok studio selalu "Tanpa video". Foto tetap jadi tanpa ini.
+
+1. Di dashboard Cloudflare buka Realtime, lalu TURN Server, dan buat satu key.
+2. `npx wrangler secret put TURN_KEY_ID`
+3. `npx wrangler secret put TURN_KEY_API_TOKEN`
+
+Menurut [docs Cloudflare](https://developers.cloudflare.com/realtime/turn/faq/), 1.000 GB pertama tiap bulan gratis, lalu $0,05 per GB. Belum dipastikan apakah akunnya harus punya kartu pembayaran.
 
 ## Perkiraan pemakaian free plan
 

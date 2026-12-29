@@ -105,3 +105,25 @@ Penjelasan singkat tiap tahap, buat dibaca pagi-pagi.
 🧑🏻‍🚀 Syafiq: Bunyi kuda nil ngunyah itu rekaman?
 
 🧛🏻‍♂ Gw: Bukan, itu dengungan dan desis yang dibentuk dari rumus, sama seperti suara balapan. Aku tidak bisa mendengar, jadi enak atau tidaknya kamu yang menilai.
+
+## Tahap 7: tes, performa, dan perbaikan
+
+🧑🏻‍🚀 Syafiq: Kamu tidak punya kamera. Terus dites pakai apa?
+
+🧛🏻‍♂ Gw: Pakai kamera palsu. Chrome bisa disuruh menganggap sebuah video sebagai kamera. Videonya kubuat dari foto CC0: satu orang, dua orang, dan tangan. Dari situ semuanya jalan seperti biasa, dari AI sampai PNG. Yang tidak bisa ditiru: kamera laptop yang gelap, buram, atau berbintik.
+
+🧑🏻‍🚀 Syafiq: Bug paling aneh yang ketemu apa?
+
+🧛🏻‍♂ Gw: Foto yang hilang padahal koneksinya bagus. Server bilang "sudah dijepret" sedikit lebih cepat daripada jam di laptop, jadi laptopnya mengira sudah lewat dan tidak jadi memotret. Sekarang jadwalnya disimpan dulu, dan foto diambil tepat di waktunya walaupun kabar dari server datang duluan.
+
+🧑🏻‍🚀 Syafiq: Terus kenapa PNG di dua laptop sempat beda 15 piksel?
+
+🧛🏻‍♂ Gw: Karena kartu grafis tiap laptop membulatkan warna sedikit berbeda. Jadi fotonya boleh lewat kartu grafis masing-masing, tapi penyusunan akhirnya dikerjakan prosesor, yang hitungannya selalu sama. Sekarang file di dua laptop sama sampai byte terakhir.
+
+🧑🏻‍🚀 Syafiq: Kalau laptopnya lambat?
+
+🧛🏻‍♂ Gw: Preview-nya pindah ke mode **irit**. AI yang ringan jalan di tiap frame, dan AI yang teliti cuma sesekali, buat menjaga supaya kursi atau lampu tidak dikira badan. Fotonya sendiri selalu pakai AI yang teliti, jadi hasil cetaknya tidak ikut turun.
+
+🧑🏻‍🚀 Syafiq: Kamu bilang semua tes sudah lolos, terus kenapa diulang lagi?
+
+🧛🏻‍♂ Gw: Untung diulang. Ada satu bug yang baru muncul waktu laptopnya lagi cepat: ganti latar setelah menekan "Lewati", eh kuda nilnya mencetak dari awal lagi. Programnya menebak "sudah pernah dicetak" dari jam. Sekarang tidak menebak, tapi mencatat.

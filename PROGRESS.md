@@ -16,9 +16,77 @@ Tag `sebelum-photobooth` adalah keadaan sebelum mulai. Branch ini belum di-push 
 | 4 | Petir, pistol, love, dan cium, termasuk yang mengenai pasangan | Selesai |
 | 5 | 16 frame, 4 latar Snorcade, 6 ilustrasi, 6 foto, 6 polos dan warna bebas, foto sendiri | Selesai |
 | 6 | Konfeti, gelembung, bintang, saranghae, hati berdua, 5 aksesori, dinding foto, 17 suara | Selesai |
-| 7 | Semua tes, performa, laporan | Sedang dikerjakan |
+| 7 | Semua tes, performa, laporan | Selesai |
 
 Kode ada di `client/foto/`: `index.ts` (alur), `panggung.ts` (kamera, AI, pelukis), `otak/` (worker AI), `gambar/` (WebGL dan penyusun frame), `data/` (frame dan latar), `layar/` (halaman).
+
+Laporan singkatnya di `LAPORAN-PAGI.md`, gambar dan penilaian tiap halaman di `docs/visual/photobooth/`.
+
+### Hasil tes wajib (bagian 14)
+
+| No | Dites | Hasil |
+|---|---|---|
+| 1, 2, 14 | Satu laptop sampai PNG, ukuran benar, tanpa metadata, zoom 0,4x sampai 2,5x | Lolos. Cetakan dan preview beda kurang dari 1 dari 255 tingkat warna |
+| 3 | Muka di semua latar, kulit terang sampai gelap, 115 gabungan | Lolos. Terang muka paling rendah 99% dari aslinya |
+| 4 | Dua browser: hitung mundur, PNG, posisi petir | Lolos. Selisih jepret 1 sampai 3 ms, PNG sama sampai byte terakhir |
+| 5 | WebRTC diblokir | Lolos, foto lewat WebSocket |
+| 6 | Putus 10 detik dan refresh | Lolos, tidak ada foto hilang |
+| 7, 10, 13 | Suit rahasia, log server tanpa data foto, orang ketiga ditolak | Lolos |
+| 8 | Buka tutup 20 kali | Lolos. Memori 8,8 ke 9,2 MB, kamera mati |
+| 9 | Lobby dan balapan tidak memuat file photobooth | Lolos |
+| 11, 12 | Dua orang di satu kamera, nama 14 + 14 huruf, nama kedua kosong | Lolos |
+| 15 | Satu jari, dua jari rapat, dua jari terbuka | Lolos dari titik tangan contoh. Yang dari foto tangan sungguhan: petir, konfeti, bintang |
+| 16 | Tes lobby dan balapan yang lama | Lolos: Chromium laptop, layar Android, dan WebKit iPhone. Satu tes balapan berdua perlu dibetulkan, lihat di bawah |
+
+Tes yang berat (tanda `@berat`: photobooth dua laptop dan balapan berdua) dijalankan satu per satu, karena dua browser sekaligus sudah memenuhi CPU laptop ini.
+
+Yang ketemu saat semua tes diulang di akhir:
+
+- **Bug photobooth, sudah dibereskan:** mengganti latar segera setelah menekan "Lewati" membuat kuda nil mencetak ulang dari awal. Sekarang foto yang sudah pernah keluar tidak dicetak lagi.
+- **Tes balapan berdua keliru, bukan balapannya:** tesnya menganggap refresh selalu lebih lama dari 1,5 detik. Kalau lebih cepat, host memang tidak pindah. Kode `main` sebelum photobooth gagal di titik yang sama. Tesnya sekarang meninggalkan halaman 2,5 detik, dan lolos 4 dari 4.
+- **Simulasi 20 balapan bot** dua kali melewati batas waktu 60 detik, karena tes photobooth berjalan bersamaan. Sendirian butuh 50 detik. Batas waktunya kunaikkan ke 180 detik, syarat lolosnya tetap.
+
+### Performa di laptop ini
+
+| | Hasil |
+|---|---|
+| Preview tanpa efek | sekitar 28 fps |
+| Dengan Love | sekitar 26 fps |
+| Dengan Love dan Petir | sekitar 20 fps |
+| Studio siap, pertama kali dibuka | 11 sampai 17 detik |
+
+Diukur di Chrome tanpa jendela, dengan OneDrive menyala. Di Chrome biasa belum diukur.
+
+### Belum dites di MacBook asli
+
+Chrome berhasil **bukan** bukti Safari aman. WebKit di Windows tidak punya kamera, audio, dan OffscreenCanvas, jadi yang terbukti di sana cuma halaman, frame, dan gambar tampil benar. Yang belum dites sama sekali:
+
+- Safari: izin kamera, potong latar, kecepatan preview, efek dari gestur, download PNG, suara, dan video ke pasangan.
+- Chrome di MacBook: semuanya.
+- Safari versi lama tanpa OffscreenCanvas mendapat pesan untuk update browser. Pesannya ada, tapi belum pernah dilihat di Safari sungguhan.
+
+### Belum dites di mana pun
+
+- Kamera asli, termasuk ruangan gelap dan kamera berbintik.
+- Dua laptop lewat internet. Baru dua browser di laptop yang sama.
+- Mic, dan apakah suaranya enak. Aku tidak bisa mendengar.
+- Pistol, saranghae, dan setengah hati dengan tangan sungguhan.
+- Kerudung baru dicoba dengan foto menghadap depan. Kulit gelap baru dengan satu foto dan warna buatan.
+
+### Kekurangan yang diketahui
+
+- Kalau berpelukan di depan tembok berwarna mencolok, bisa ada serpihan warna tembok di celah rambut.
+- Di laptop lambat, preview bisa menyisakan sedikit benda di dekat bahu. Di foto jadinya tidak.
+- Refresh di mode satu laptop mengulang dari awal.
+
+### Keputusan yang diambil sendiri
+
+- Kalau cuma frame atau cuma latar yang beda, pemenang suit mendapat yang beda itu.
+- Pembuat room selalu di kiri di dua layar, dan urutan nama di frame mengikuti posisi di foto.
+- Pistol wajib dua jari dan jempol. Satu jari dan jempol dianggap petir.
+- Pajang di mode satu laptop hanya tampil di lobby laptop itu. Mode dua laptop harus dua-duanya setuju.
+- AI yang teliti selalu dipakai untuk foto. Di laptop lambat, preview memakai AI yang lebih ringan.
+- TURN mati. Cara menyalakannya di `README.md`.
 
 ## Selesai
 
