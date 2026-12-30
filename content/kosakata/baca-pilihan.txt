@@ -1,0 +1,36 @@
+# Kata yang punya beberapa cara baca di CMU Pronouncing Dictionary. Yang dipilih harus cocok dengan arti yang kita tulis.
+# "-" berarti dikosongkan, karena yang ada di sana hanya cara baca untuk arti yang lain.
+curate -
+radiate RAY-dee-ayt
+digest DY-jest
+animate AN-uh-mayt
+decade DEK-ayd
+fluid FLOO-id
+listener LIS-ner
+incense IN-sens
+detach dee-TACH
+vanity VAN-ih-tee
+console kun-SOHL
+profit PRAH-fit
+avid AV-id
+isolated EYE-suh-lay-tid
+rarity RAIR-ih-tee
+recess REE-ses
+elitist ih-LEE-tist
+candid KAN-did
+placid PLAS-id
+tranquil TRANG-kwil
+purity PYOOR-ih-tee
+salvage SAL-vij
+coverage KUV-er-ij
+forensic faw-REN-sik
+versatile VUR-suh-tul
+elated ih-LAY-tid
+menace MEN-is
+malice MAL-is
+palate PAL-it
+enabler eh-NAY-bler
+kinetic kih-NET-ik
+additive AD-ih-tiv
+plumage PLOO-mij
+curator KYOOR-uh-ter

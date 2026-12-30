@@ -21,6 +21,7 @@
     "lembar": "tsx scripts/lembar.ts",
     "visual": "tsx scripts/visual.ts",
     "kata:build": "tsx scripts/kata-build.ts",
+    "kosakata:build": "tsx scripts/kosakata-build.ts",
     "kubah:build": "tsx scripts/kubah-build.ts",
     "puzzle:gambar": "tsx scripts/puzzle-gambar.ts",
     "audio:build": "tsx scripts/audio-build.ts",

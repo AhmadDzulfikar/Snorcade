@@ -1,0 +1,7 @@
+# Kata yang cocok dengan sifat lawan. Bot memberi tambahan nilai kecil untuk kata ini (NAIK_KELAS di balance.ts, bagian 3.4 di PROMPT-KOSAKATA).
+# Bebi: bermakna baik
+bebi: adore genuine sincere caring noble virtue tender serene glee relief faith donate modest tolerant console darling elated elation bliss flourish tranquil placid altruism commend reconcile devote marvel
+# Oyen: terdengar sombong
+oyen: smug elite elitist posh brag grand genius exalted opulent opulence virtuoso eminent eminence showy classy renown dominant pinnacle scorn disdain scoff derisive mogul magnate glitzy vanity patronize legend
+# Tapi: tidur atau lambat
+tapi: idle yawn lethargy lethargic fatigue weary linger loiter repose sedate hibernate tedious tedium inert ponderous dreamy crawl wane docile slack sedentary respite coma prolong eyelid tame ponder
