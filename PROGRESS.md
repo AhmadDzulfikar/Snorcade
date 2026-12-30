@@ -369,3 +369,25 @@ Keputusan:
 - **"Peta dunia kuno" memakai peta Hendrik Hondius 1630**, dan lembar Haeckel memakai Actiniae.
 - **Pemotongan 2.000 keping gaya Liar belum di bawah 4 detik** (4 sampai 5 detik di laptop ini). Gaya lain sudah. Tidak terasa karena disiapkan lebih dulu.
 - **Mesin yang tertutup kain dihapus dari code**, karena semua mesin sudah dibuka.
+
+# Kosakata sulit di Adu Kata (30 Desember 2026)
+
+Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-kosakata`.
+
+- [x] Tahap 1: ukur bot lama, daftar kata, dan rumus pemilihan dengan simulasinya (`scripts/kosakata-ukur.ts`).
+- [x] Tahap 2 dan 3: arti, contoh, dan cara baca untuk 1.111 kata (`content/kosakata/arti.csv`, `npm run kosakata:build`).
+- [x] Tahap 4: label level, pengulangan, Kata Curian, dan pilihan "Kata lawan".
+- [x] Tahap 5: kartu, saringan, dan latihan di Buku Kata, serta "Kata baru hari ini" di layar hasil.
+- [x] Tahap 6: screenshot dua ukuran di `docs/visual/kosakata/`, semua tes, dan `LAPORAN-KOSAKATA.md`. Tag `kosakata`.
+
+Keputusan:
+
+- **Rentang kerusakan digeser** jadi 4 sampai 10, 4 sampai 11, dan 5 sampai 12, sesuai bagian 3.3 spek. Rentang aslinya membuat peluang menang kita di Santai turun dari 87% ke 25%. Jatah levelnya tidak disentuh.
+- **Kata biasa untuk sasaran B1** diambil dari 4.029 kata yang artinya sudah kita tulis sendiri di `arti-tambahan.csv`, karena kata B1 di daftar cuma tiga. Kata-kata itu tidak diberi label level.
+- **Empat kata dibuang**: lust, deviant, damn, retard. Jadi C1 ada 344, bukan 345.
+- **Tidak ada kata yang akhirnya ditandai `cek`.** Kolomnya tetap ada: isi apa saja di situ, jalankan `npm run kosakata:build`, dan kata itu tidak dipakai bot lagi.
+- **Pilihan "Kata lawan" juga ada di Petualangan dan Lawan bos.** Melawan pasangan tidak berubah sama sekali.
+- **Kata Curian dan papan titipan hanya ada saat main sendirian.** Di mode bos, kerusakannya dihitung server, sedangkan catatan belajar tidak boleh dikirim ke sana.
+- **Kata yang dipakai bot di pertarungan yang sama juga bisa dicuri**, bukan hanya yang sebelumnya.
+- **"Akhir-akhir ini" berarti 12 pertarungan terakhir.** Dengan angka yang lebih kecil, kata bedanya kurang dari 100 dalam 20 pertarungan.
+- **Batas nomor pilihan ruang tunggu di server dinaikkan** dari 256 ke 512, karena pilihannya bertambah satu.

@@ -110,6 +110,9 @@ test("Naik Kelas dari awal sampai layar hasil, lalu yang Biasa berjalan seperti 
   const nama = (await satu.first().locator("b").textContent())!;
   await expect(satu.first().locator("small").first()).toHaveText(kos.cari(nama)!.contoh);
   expect(await p.locator(".kartuAkhir").evaluate((e) => { const a = e.getBoundingClientRect(); const t = document.querySelector(".tombolHasil")!.getBoundingClientRect(); return a.top >= 0 && a.bottom <= t.top + 2 && e.scrollHeight <= e.clientHeight + 1; })).toBe(true);
+  // Daftar katanya boleh panjang: yang di-scroll cuma daftarnya, baris kata barunya tetap kelihatan utuh.
+  const utuh = await p.evaluate(() => { const ul = document.querySelector(".kananAkhir ul")!; for (let i = 0; i < 25; i++) ul.append(ul.firstElementChild!.cloneNode(true)); const [k, b] = [document.querySelector(".kartuAkhir")!.getBoundingClientRect(), document.querySelector(".kataBaru")!.getBoundingClientRect()]; return b.bottom <= k.bottom && b.height > 60 && k.bottom <= innerHeight - 60; });
+  expect(utuh).toBe(true);
   const catatan = await p.evaluate(() => localStorage.getItem("kd.kata.belajar"));
   expect(Object.keys((JSON.parse(catatan!) as { kata: object }).kata).sort()).toEqual(baru.map((x) => x.kata).filter((x) => x !== "...").sort());
   // Catatan belajar tidak pernah dikirim ke server.

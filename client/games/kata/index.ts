@@ -579,10 +579,8 @@ export function mount(ctx: GameContext): GameInstance {
     if (!kitaMenyerang) celetuk("serang", 0.35);
     if (kitaMenyerang && kata.some((x) => x.curian)) {
       kanan.pose("kena", 900);
-      const t = titik(kanan, 0);
-      const el = h("b", { class: "angkaPukul kompak" }, `Kata Curian! +${EFEK.curian * 100}%`);
-      el.style.left = `${t.x - 40}px`;
-      el.style.top = `${t.y + 20}px`;
+      // Di tengah arena, supaya tidak tertutup papan kata lawannya.
+      const el = h("b", { class: "angkaPukul kompak curi" }, `Kata Curian! +${EFEK.curian * 100}%`);
       lapisEfek.append(el);
       bicara(KAGET[p!.k.ronde % KAGET.length]!);
       await gerak.main(el, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.25 }, { opacity: 1, transform: "none", offset: 0.75 }, { opacity: 0, transform: "translateY(-24px)" }], 1_000);
