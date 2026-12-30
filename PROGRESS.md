@@ -351,7 +351,16 @@ Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-puzzle`.
 - [x] Tahap 5: lima orang, lengkap dengan bot.
 - [x] Tahap 6: 16 gambar bawaan, 4 di antaranya ilustrasi sendiri, dan unggah.
 - [x] Tahap 7: gajah, ruang tunggu, Loteng Gajah, dan buku rekor.
-- [x] Tahap 8: pemeriksaan tampilan 2 putaran, tes, dan `LAPORAN-PUZZLE.md`.
+- [ ] Tahap 8: pemeriksaan tampilan, tes, dan `LAPORAN-PUZZLE.md`. **Berhenti di sini, 30 Desember 2026 sore, karena Syafiq pulang.**
+
+**Lanjut dari sini (Tahap 8):**
+
+1. Build mode uji, nyalakan server di 4173, lalu lihat yang baru ditambahkan dan belum pernah kulihat di layar: kotak yang dimiringkan saat tumpah, emote sendiri di samping kursor, dan jarak di ruang tunggu 1911x907. Halaman `/dev/puzzle/` juga belum pernah dibuka di browser.
+2. Potret akhir di tiga ukuran: `npx tsx scripts/potret-puzzle.ts docs/visual/puzzle UKURAN` untuk `1366x625`, `1440x780`, dan `1911x907`, lalu tulis nilainya di `docs/visual/puzzle/README.md`. Dua putaran perbaikan sudah dikerjakan, tapi potret dan nilainya belum disimpan ke `docs/`.
+3. Tes yang belum jalan sejak puzzle masuk: kelompok `@berat` di laptop (11 tes, baru mulai lalu dihentikan), semua tes `iphone`, dan `npm run cek:deploy`. Jalankan `npm test` sekali lagi, karena ada perubahan kecil setelah putaran terakhirnya.
+4. Tulis `LAPORAN-PUZZLE.md`, commit, lalu beri tag `puzzle`.
+
+**Hasil tes sejauh ini:** 343 tes unit lolos. Browser laptop dan Android selain `@berat`: 59 lolos dan 3 gagal saat laptopnya sempat tidur, lalu ketiganya lolos saat diulang. Tes puzzle: 5 tes biasa dan 1 tes HP lolos. Dua tes berat puzzle (60 fps di 1.000 keping, dan buka tutup 20 kali) lolos sebelum perubahan terakhir.
 
 Keputusan:
 
