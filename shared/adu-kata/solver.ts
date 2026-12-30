@@ -36,6 +36,24 @@ export class Pencari {
     }
     return hasil;
   }
+  private khusus: { isi: Uint8Array; topeng: number; kata: string }[] = [];
+  /** Kata yang artinya sudah diperiksa: daftar kosakata sulit, ditambah kata biasa yang artinya ditulis sendiri. */
+  aturDiperiksa(kata: Iterable<string>) {
+    this.khusus = [...new Set(kata)].map((k) => { const isi = new Uint8Array(26); let topeng = 0; for (const h of uraikan(k)) { const n = nomor(h); isi[n]!++; topeng |= 1 << n; } return { isi, topeng, kata: k }; });
+  }
+  diperiksa(papan: readonly Ubin[], tanpa: readonly string[]): string[] {
+    const punya = new Uint8Array(26);
+    let bebas = 0;
+    let ada = 0;
+    for (const u of papan) if (!u.kunci) { if (u.huruf === "?") bebas++; else { const n = nomor(u.huruf); punya[n]!++; ada |= 1 << n; } }
+    const pakai = new Set(tanpa);
+    return this.khusus.filter((x) => {
+      if ((!bebas && (x.topeng & ~ada) !== 0) || pakai.has(x.kata)) return false;
+      let kurang = 0;
+      for (let h = 0; h < 26 && kurang <= bebas; h++) kurang += Math.max(0, x.isi[h]! - punya[h]!);
+      return kurang <= bebas;
+    }).map((x) => x.kata);
+  }
   /** Kata umum terbaik di papan ini, untuk baris "Bisa juga". */
   terbaik(papan: readonly Ubin[], tanpa: readonly string[] = [], kosakata = 8_000): string | null {
     let hasil: string | null = null;

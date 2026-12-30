@@ -28,5 +28,19 @@ export const TINGKAT: readonly [Tingkat, Tingkat, Tingkat] = [
   { nama: "Seru", kosakata: 6_000, panjang: [0, 4, 5, 2.4], pikir: [11, 24], buntu: 0.16, mujur: 0.02 },
   { nama: "Jago", kosakata: 20_000, panjang: [0, 0, 5, 4, 1, 0.3], pikir: [8, 19], buntu: 0.31, mujur: 0 },
 ];
+/**
+ * Bot "Naik Kelas". `rusak`: kerusakan yang dicari. `jatah`: sasaran undian level B1, B2, C1, C2 dalam persen.
+ * Rentang di spek (4-13, 8-20, 13-34) membuat bot jauh lebih kuat: di simulasi, peluang kita menang di Santai turun dari 87% ke 25%. Yang ini diukur supaya sama sulitnya dengan bot biasa.
+ * `habisi`: seberapa sering dia mengambil kata yang mengakhiri pertarungan. Kalau bot jadi terlalu kuat atau lemah, geser `rusak`, bukan `jatah`.
+ */
+export const NAIK_KELAS = {
+  tingkat: [
+    { rusak: [4, 10], jatah: [15, 40, 28, 17], habisi: 0.2, mujur: 0.16 },
+    { rusak: [4, 11], jatah: [5, 30, 38, 27], habisi: 0.5, mujur: 0 },
+    { rusak: [5, 12], jatah: [0, 20, 42, 38], habisi: 0.8, mujur: 0 },
+  ],
+  /** Tapi yang baru bangun mencari kata yang sedikit lebih kuat, seperti sebelumnya. */ bangun: 1.35,
+} as const satisfies { tingkat: readonly [TingkatNaik, TingkatNaik, TingkatNaik]; bangun: number };
+interface TingkatNaik { rusak: readonly [number, number]; jatah: readonly [number, number, number, number]; habisi: number; /** Peluang menemukan kata sedikit lebih kuat dari biasanya. */ mujur: number }
 /** Bobot kemunculan huruf. */
 export const BOBOT: Record<string, number> = { e: 12, a: 9, i: 8, o: 8, u: 4, t: 7, s: 6, r: 7, n: 6, l: 5, d: 4, g: 3, h: 3, c: 3, m: 3, p: 3, b: 2, f: 2, y: 2, w: 2, k: 2, v: 1.2, x: 0.5, z: 0.5, j: 0.5, qu: 0.6 };
