@@ -30,6 +30,12 @@ export const RESEP_UMUM: Partial<Record<NamaSuara, Resep>> = {
   "lobby.lepas": urut([523, 392], 0.1, { lama: 0.16 }),
   "tunggu.koin": susun(0.7, { f: 1400, ke: 700, lama: 0.08, vol: 0.4 }, { f: 988, t: 0.16, lama: 0.09 }, { f: 1319, t: 0.24, lama: 0.4 }),
   "tunggu.nyala": urut([523, 659, 784, 1047], 0.11, { lama: 0.3 }),
+  "barang.terima": urut([659, 784, 988], 0.07, { lama: 0.24 }),
+  "barang.buket": urut([523, 659, 784, 1047, 1319], 0.08, { lama: 0.3 }),
+  // Dua tepukan di kain, lalu kilau kecil.
+  "barang.simpan": (_v, r) => new Kanvas(0.7, r).desis({ f: 420, lama: 0.09, vol: 0.9, q: 0.7, mode: "lp" }).desis({ f: 460, t: 0.17, lama: 0.09, vol: 0.9, q: 0.7, mode: "lp" }).lonceng(0.34, 1568, 0.3, 0.3),
+  // Gumaman lebah: dengung pendek yang naik turun, seperti berbicara sendiri.
+  "hewan.lebah": (v, r) => { const k = new Kanvas(0.62, r); [0, 0.2, 0.36].forEach((t, i) => k.nada({ f: 176 + v * 14 + i * 12, ke: 200 + v * 10 - i * 18, t, lama: 0.17 + (i === 2 ? 0.07 : 0), tipe: "sawtooth", vol: 0.35, serang: 0.012 })); return k; },
   "hewan.katak": susun(0.36, { f: 150, ke: 120, lama: 0.12, tipe: "sawtooth" }, { f: 210, ke: 330, t: 0.14, lama: 0.2, tipe: "sawtooth" }),
   "hewan.kudanil": susun(0.7, { f: 92, ke: 60, lama: 0.4, tipe: "sawtooth" }, { f: 70, ke: 110, t: 0.42, lama: 0.25, tipe: "sawtooth" }),
   "hewan.kura": susun(0.72, { f: 90, ke: 260, lama: 0.45, tipe: "square", vol: 0.25 }, { f: 700, ke: 900, t: 0.45, lama: 0.09 }, { f: 700, ke: 900, t: 0.57, lama: 0.12 }),

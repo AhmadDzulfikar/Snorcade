@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { BARANG } from "../shared/barang";
 import { type Look, lookSah, NAMA_MAKS } from "../shared/look";
 import { type ClientMsg, JUMLAH_EMOTE, type Pid, SEMUA_PID } from "../shared/protocol";
 import { DUNIA } from "../shared/world";
@@ -16,6 +17,11 @@ const gandeng = z.discriminatedUnion("aksi", [
   z.strictObject({ t: z.literal("gandeng"), aksi: z.literal("ajak"), ke: pid }),
   z.strictObject({ t: z.literal("gandeng"), aksi: z.enum(["mau", "nanti", "lepas"]) }),
 ]);
+const barang = z.discriminatedUnion("aksi", [
+  z.strictObject({ t: z.literal("barang"), aksi: z.literal("ambil"), jenis: z.enum(BARANG) }),
+  z.strictObject({ t: z.literal("barang"), aksi: z.literal("kasih"), ke: pid }),
+  z.strictObject({ t: z.literal("barang"), aksi: z.enum(["terima", "simpan"]) }),
+]);
 const lain = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("hello"), v: z.int(), id: z.string().regex(/^[0-9a-f]{32}$/), profile, hp: z.boolean().optional() }),
   z.strictObject({ t: z.literal("profil"), profile }),
@@ -26,7 +32,6 @@ const lain = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("ping"), c: waktu }),
   z.strictObject({ t: z.literal("emote"), n: pilih(JUMLAH_EMOTE) }),
   z.strictObject({ t: z.literal("duduk"), kursi: z.union([z.literal(0), z.literal(1), z.null()]) }),
-  z.strictObject({ t: z.literal("minum") }),
   z.strictObject({ t: z.literal("mesin"), id: z.string().max(16).nullable() }),
   z.strictObject({ t: z.literal("solo"), v: z.boolean() }),
   z.strictObject({ t: z.literal("siap"), v: z.boolean(), bawaan: pilih(64) }),
@@ -36,4 +41,4 @@ const lain = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("turun"), id: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
   z.strictObject({ t: z.literal("keluar") }),
 ]);
-export const skemaClient: z.ZodType<ClientMsg> = z.union([lain, gandeng]);
+export const skemaClient: z.ZodType<ClientMsg> = z.union([lain, gandeng, barang]);

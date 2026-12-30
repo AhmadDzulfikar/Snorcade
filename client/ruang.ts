@@ -1,3 +1,4 @@
+import { barangKosong } from "../shared/barang";
 import { APP_NAME } from "../shared/config";
 import { MESIN } from "../shared/machines";
 import type { Profile } from "../shared/look";
@@ -15,11 +16,12 @@ import { sebutkan, Warga } from "./warga";
 import type { Photobooth } from "./foto";
 import { h } from "./ui/dom";
 import { editorKarakter } from "./ui/editor";
+import { bukaGerobak } from "./ui/gerobak";
 import { Hud, salinTeks } from "./ui/hud";
 import { galeri } from "./ui/galeri";
 import { bukaPanel } from "./ui/panel";
 
-const LABEL: Record<Objek["jenis"], string> = { mesin: "Main", kain: "Intip", sofa: "Duduk", minuman: "Minum", cermin: "Ngaca", skor: "Skor", foto: "Lihat" };
+const LABEL: Record<Objek["jenis"], string> = { mesin: "Main", kain: "Intip", sofa: "Duduk", minuman: "Ambil", gerobak: "Ambil", cermin: "Ngaca", skor: "Skor", foto: "Lihat" };
 const INTIP = ["Ssst, masih tidur", "Kainnya gerak-gerak!", "Kayaknya dia mimpi"];
 
 const bunyiEmote = (n: number) => { if (n >= 0 && n < 6) audio.emit(`emote.${n + 1}` as NamaSuara); };
@@ -35,6 +37,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   let foto: Photobooth | null = null;
   let fotoDibuka = false;
   let gandengan: Gandengan[] = [];
+  let barang = barangKosong();
   /** Orang terdekat yang bisa diajak. */ let dekat: Pid | null = null;
   let objek: Objek | null = null;
   let tutupPanel: (() => void) | null = null;
@@ -54,7 +57,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     onKeluar: () => net.berhenti(),
     onBaju: wardrobe, onAksi: aksi, onEmote: emote,
     onGandeng: (a) => net.kirim({ t: "gandeng", ...a }),
-    ajakan, room: o.room, link: () => `${location.origin}/?room=${o.room}`,
+    onBarang: urusBarang, ajakan, room: o.room, link: () => `${location.origin}/?room=${o.room}`,
   });
   function ajakan() { return `Main bareng yuk di ${APP_NAME}! ${location.origin}/?room=${o.room}`; }
   const ruang = h("div", { class: "ruang" }, kanvas, kendali.el, hud.el);
@@ -65,7 +68,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     net, kendali, tenang,
     onSiap: () => tunggu.remove(),
     onObjek: (x) => { objek = x; perbaruiAksi(); },
-    onDekat: (p) => { dekat = p; perbaruiGandeng(); },
+    onDekat: (p) => { dekat = p; perbaruiGandeng(); perbaruiBarang(); },
   });
   const phaser = mulaiPhaser(lobby, kanvas);
   // Foto yang dipajang dari photobooth muncul di pigura dinding, dan tetap ada setelah refresh.
@@ -90,12 +93,35 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     hud.setDiajak(diajak ? warga.nama(diajak.dari) : null);
     hud.setGandeng(pasang ? "lepas" : gandengan.some((g) => g.dari === kamu) ? "menunggu" : dekat !== null && !diajak && !terikat ? "ajak" : null, dekat ?? 0, warga.lain().length > 1 && dekat !== null ? warga.nama(dekat) : "");
   }
+  /** Orang yang akan menerima kalau kita menekan Kasih. */
+  const penerima = () => (dekat !== null && warga.di(dekat)?.mesin === null ? dekat : null);
+  function perbaruiBarang() {
+    const { kamu } = warga;
+    const milik = barang.pegang[kamu] ?? null;
+    const t = barang.tawaran.find((x) => x.ke === kamu);
+    const diulurkan = barang.tawaran.find((x) => x.dari === kamu);
+    const ke = penerima();
+    const datang = t ? barang.pegang[t.dari] : null;
+    hud.setBarang(milik, ke === null ? null : warga.lain().length > 1 ? warga.nama(ke) : "", t && datang ? { barang: datang, dari: warga.nama(t.dari) } : null, diulurkan !== undefined);
+    lobby.tandai(milik && !t ? (diulurkan?.ke ?? ke) : null);
+  }
+  function urusBarang(a: "kasih" | "terima" | "simpan") {
+    if (a !== "kasih") return net.kirim({ t: "barang", aksi: a });
+    const ke = penerima();
+    if (ke !== null) net.kirim({ t: "barang", aksi: "kasih", ke });
+  }
+  /** F: menerima kalau sedang ditawari, memberi kalau membawa barang. */
+  function tekanF() {
+    if (barang.tawaran.some((t) => t.ke === warga.kamu)) urusBarang("terima");
+    else if (barang.pegang[warga.kamu]) urusBarang("kasih");
+  }
   /** Ada yang masuk, pergi, atau berubah. */
   function perbaruiOrang() {
     hud.setOrang(warga.lain().map((p) => ({ nama: p.profile.name, online: p.online })));
     mesin?.gambar();
     perbaruiAksi();
     perbaruiGandeng();
+    perbaruiBarang();
   }
   function panel(judul: string, isi: Node[], saatTutup?: () => void) {
     kendali.aktif = false;
@@ -182,7 +208,13 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       }
       case "minuman":
         audio.emit("lobby.minum");
-        return net.kirim({ t: "minum" });
+        return net.kirim({ t: "barang", aksi: "ambil", jenis: "minuman" });
+      case "gerobak":
+        kendali.aktif = false;
+        kendali.lepas();
+        audio.emit("hewan.lebah");
+        tutupPanel = bukaGerobak(ruang, (b) => net.kirim({ t: "barang", aksi: "ambil", jenis: b }), () => { kendali.aktif = mesin === null && !fotoDibuka; tutupPanel = null; });
+        return;
       case "skor":
         return panel("Papan skor", [isiSkor(),
         h("p", { class: "rata" }, `Main bareng: ${skor.main} kali`),
@@ -205,6 +237,8 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     if (mesin) { if (e.code === "KeyC") wardrobe(); return; }
     if (e.code === "KeyE" || (e.key === "Enter" && !(e.target instanceof HTMLButtonElement))) { e.preventDefault(); aksi(); }
     if (e.code === "KeyC") { e.preventDefault(); wardrobe(); }
+    if (e.code === "KeyF") tekanF();
+    if (e.code === "KeyX" && barang.pegang[warga.kamu]) urusBarang("simpan");
     const n = "123456".indexOf(e.key);
     if (e.key.length === 1 && n >= 0) emote(n);
   }, { signal: putus.signal });
@@ -214,6 +248,8 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     gandengan = m.gandengan;
     lobby.sinkron(m.kamu, m.pemain, m.gandengan);
     lobby.aturSkor(skor.menang);
+    barang = m.barang;
+    lobby.barang(barang);
     perbaruiOrang();
     const tadi = m.pemain[m.kamu]!.mesin;
     const sesi = m.sesi.find((s) => s.mesin === tadi) ?? null;
@@ -235,7 +271,9 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   net.on("gerak", (m) => lobby.gerakOrang(m));
   net.on("turun", (m) => dinding.turunkan(m.id));
   net.on("emote", (m) => { lobby.avatar(m.dari)?.emote(m.n); bunyiEmote(m.n); });
-  net.on("minum", (m) => { const a = lobby.avatar(m.slot); if (a) a.minumSampai = m.sampai; });
+  net.on("barang", (m) => { barang = { pegang: m.pegang, tawaran: m.tawaran }; lobby.barang(barang); perbaruiBarang(); });
+  net.on("beri", (m) => lobby.beri(m));
+  net.on("simpan", (m) => lobby.simpan(m.slot, m.barang));
   net.on("duduk", (m) => { lobby.aturKursi(m.slot, m.kursi); perbaruiAksi(); });
   net.on("gandengan", (m) => {
     const { kamu } = warga;

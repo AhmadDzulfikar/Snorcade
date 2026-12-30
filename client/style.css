@@ -129,6 +129,25 @@ button, input { font: inherit; color: inherit; }
 .aksi:active { transform: translateY(6px) scale(1.05, 0.94); box-shadow: none; }
 .gandeng { background: var(--permen); min-height: 48px; padding: 4px 20px; }
 .pojok > .ikon { width: 56px; height: 56px; border-radius: 50%; } .pojok > .ikon img { width: 36px; height: 36px; }
+/* Barang di tangan: satu bar kecil di lantai kosong di bawah sofa */
+.peganganku { position: absolute; left: 36.5%; bottom: 7px; transform: translateX(-50%); display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 6px 0 4px; border: 3px solid var(--tinta); border-radius: 22px; background: var(--susu); animation: munculBar 0.2s ease-out; } @keyframes munculBar { from { opacity: 0; } }
+.peganganku img { height: 38px; width: auto; } .ketBarang { font-weight: 800; font-size: 15px; white-space: nowrap; padding-right: 4px; }
+.tombolBarang { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px 0 5px; border: 0; border-radius: 16px; background: #eadfc6; font: 400 17px/1 var(--judul); white-space: nowrap; cursor: pointer; touch-action: manipulation; } .tombolBarang.penting { background: var(--permen); } .tombolBarang:hover { filter: brightness(1.04); }
+.tombolBarang kbd { display: grid; place-items: center; width: 24px; height: 24px; border: 2.5px solid var(--tinta); border-radius: 8px; background: var(--susu); font: 400 15px/1 var(--judul); }
+@media (pointer: coarse) { .tombolBarang kbd { display: none; } .tombolBarang { height: 44px; padding: 0 16px; } .peganganku { height: 58px; bottom: calc(18px + var(--aman-b)); border-radius: 29px; } .peganganku img { height: 48px; } }
+@media (max-width: 699px) { .peganganku { left: 12px; transform: none; bottom: calc(150px + var(--aman-b)); } .hud:has(.peganganku:not([hidden])) .tengah { margin-bottom: 320px; } }
+/* Gerobak Bunga yang membesar */
+.gerobakBesar { width: min(100%, 940px); animation: muncul 0.28s ease-out; }
+.atapGerobak { height: 46px; margin: 0 -10px; border: 4px solid var(--tinta); border-radius: 18px 18px 4px 4px; background: repeating-linear-gradient(90deg, var(--permen) 0 52px, var(--susu) 52px 104px); box-shadow: inset 0 9px 0 #d9607f; }
+.rakBunga { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 14px 12px 12px; border: solid var(--tinta); border-width: 0 4px; background: #fbe9c4; }
+.pilihBunga { position: relative; display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 8px 4px 10px; border: 3px solid transparent; border-radius: 18px; background: none; cursor: pointer; touch-action: manipulation; text-align: center; }
+.pilihBunga img { height: 116px; transition: transform 0.14s; transform-origin: 50% 90%; } .pilihBunga:hover img, .pilihBunga:focus-visible img { transform: scale(1.1) rotate(-3deg); }
+.pilihBunga:hover, .pilihBunga:focus-visible { background: var(--susu); border-color: var(--tinta); outline: none; }
+.pilihBunga i { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; display: grid; place-items: center; border: 2.5px solid var(--tinta); border-radius: 8px; background: var(--susu); font: 400 15px/1 var(--judul); }
+.pilihBunga b { font: 400 16px/1.1 var(--judul); } .pilihBunga span { font-size: 14px; line-height: 1.2; font-weight: 700; color: var(--abu); }
+.bakGerobak { height: 50px; display: grid; place-items: center; border: 4px solid var(--tinta); border-radius: 6px 6px 26px 26px; background: linear-gradient(#8a5a33 0 10px, #c98a4b 10px); } .bakGerobak span { padding: 3px 16px; border: 3px solid var(--tinta); border-radius: 9px; background: #2f5d50; color: var(--krem); font: 400 16px/1.2 var(--judul); }
+@media (max-width: 759px) { .gerobakBesar { max-height: 100%; overflow-y: auto; touch-action: pan-y; } .rakBunga { grid-template-columns: repeat(2, 1fr); } .pilihBunga img { height: 84px; } .pilihBunga i { display: none; } .atapGerobak { margin: 0; } }
+@media (max-height: 480px) { .pilihBunga img { height: 78px; } .pilihBunga span { font-size: 14px; } .atapGerobak { height: 26px; } .bakGerobak { height: 34px; } }
 .laci { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; border-radius: 22px; background: var(--susu); border: 4px solid var(--tinta); animation: muncul 0.2s ease-out; }
 .emote { min-width: 82px; min-height: 56px; padding: 2px 8px; border: 3px solid var(--tinta); border-radius: 14px; background: var(--krem); font-family: var(--judul); font-size: 16px; line-height: 1.05; cursor: pointer; touch-action: manipulation; }
 .emote img { display: block; height: 46px; margin: auto; }

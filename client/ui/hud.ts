@@ -1,6 +1,8 @@
+import { gambarBarang } from "../art/barang";
 import { EMOTE, ikonEmote } from "../art/perabot";
 import { dataUrl } from "../art/svg";
 import type { Pid } from "../../shared/protocol";
+import { type Barang, NAMA_BARANG } from "../../shared/barang";
 import { tampilKode } from "../../shared/room";
 import type { StatusNet } from "../net/net";
 import { h } from "./dom";
@@ -12,6 +14,7 @@ export interface OpsiHud {
   onAksi: () => void;
   onEmote: (n: number) => void;
   onGandeng: (a: { aksi: "ajak"; ke: Pid } | { aksi: "mau" | "nanti" | "lepas" }) => void;
+  onBarang: (a: "kasih" | "terima" | "simpan") => void;
   ajakan: () => string;
   room: string;
   link: () => string;
@@ -27,6 +30,7 @@ export class Hud {
   private aksi: HTMLButtonElement;
   private laci: HTMLElement;
   private gandeng: HTMLButtonElement;
+  private barang = h("div", { class: "peganganku", hidden: true });
   private tanya = h("div", { class: "kartu", hidden: true });
   private kabar = h("div", { class: "kabar", role: "status", hidden: true });
   private penunjuk = h("div", { class: "penunjuk", hidden: true }, h("i", {}), h("span", {}));
@@ -60,6 +64,7 @@ export class Hud {
       h("div", { class: "atas" }, h("div", { class: "kiriAtas" }, this.chip, this.kode, this.ajakan), h("div", { class: "kanan" }, tombolIkon("baju", "Ganti baju", o.onBaju), tombolIkon("keluar", "Keluar room", o.onKeluar))),
       h("div", { class: "tengah" }, this.kabar, this.tanya),
       this.penunjuk,
+      this.barang,
       h("div", { class: "pojok" }, this.laci, this.gandeng, tombolEmote, this.aksi));
     // Setelah diklik mouse, fokus dilepas supaya Enter tidak menekan tombol yang sama lagi.
     this.el.addEventListener("click", (e) => e.detail > 0 && (document.activeElement as HTMLElement | null)?.blur());
@@ -89,6 +94,18 @@ export class Hud {
     this.tanya.replaceChildren(h("p", {}, `${nama} ngajak gandengan`), h("div", { class: "baris" },
       h("button", { class: "tombol utama", onclick: () => this.o.onGandeng({ aksi: "mau" }) }, "Mau!"),
       h("button", { class: "tombol", onclick: () => this.o.onGandeng({ aksi: "nanti" }) }, "Nanti")));
+  }
+  private barangTadi = "";
+  /** Barang di tangan. `kasih` nama orang yang bisa diberi, `ditawari` barang yang sedang ditawarkan ke kita. */
+  setBarang(b: Barang | null, kasih: string | null, ditawari: { barang: Barang; dari: string } | null, menunggu: boolean) {
+    const kunci = JSON.stringify([b, kasih, ditawari, menunggu]);
+    if (kunci === this.barangTadi) return;
+    this.barangTadi = kunci;
+    this.barang.hidden = !b && !ditawari;
+    const tombol = (huruf: string, teks: string, aksi: "kasih" | "terima" | "simpan", kelas = "") => h("button", { class: `tombolBarang ${kelas}`, onclick: () => this.o.onBarang(aksi) }, h("kbd", {}, huruf), h("span", {}, teks));
+    const gambar = (x: Barang) => h("img", { src: dataUrl(gambarBarang(x)), alt: NAMA_BARANG[x] });
+    this.barang.replaceChildren(...(ditawari ? [gambar(ditawari.barang), h("span", { class: "ketBarang" }, `dari ${ditawari.dari}`), tombol("F", b ? "Tukar" : "Terima", "terima", "penting")]
+      : b ? [gambar(b), ...(menunggu ? [h("span", { class: "ketBarang" }, "Diulurkan...")] : kasih !== null ? [tombol("F", `Kasih${kasih && ` ${kasih}`}`, "kasih", "penting")] : [])] : []), ...(b ? [tombol("X", "Simpan", "simpan")] : []));
   }
   beritahu(t: string) {
     this.kabar.textContent = t;

@@ -4,12 +4,13 @@ import { type Arah, type Pid, TINTA_PEMAIN, WARNA_PEMAIN } from "../../shared/pr
 import { KOLOM, lembarKarakter, NAMA_FRAME, SEL } from "../art/karakter";
 import { raster } from "../art/raster";
 import { C } from "../art/svg";
+import { Pegangan } from "./pegangan";
 import { Pegas } from "./pegas";
 
 const SKALA = 2;
 const LANGKAH = 30;
 const TEKS_EMOTE: Record<number, string> = { 4: "Sini dong!", 5: "Main ini yuk!" };
-type Pose = "lambai" | "senang" | "ngambek";
+type Pose = "lambai" | "senang" | "ngambek" | "senyum";
 const POSE_EMOTE: Pose[] = ["lambai", "senang", "senang", "ngambek", "lambai", "senang"];
 let nomor = 0;
 
@@ -21,8 +22,8 @@ export class Avatar {
   jalan = false;
   onLangkah: (() => void) | null = null;
   readonly pegas = new Pegas();
-  /** Jam server saat minuman habis. */
-  minumSampai = 0;
+  readonly tangan: Pegangan;
+  private putarSampai = 0;
   duduk = false;
   /** Nomor warna kulit, untuk tangan yang bergandengan. */ kulit = 0;
   /** Sedang masuk ruangan lain, jadi tidak kelihatan di sini. */ tampak = true;
@@ -40,13 +41,13 @@ export class Avatar {
   private pose: { jenis: Pose; sampai: number } | null = null;
   private balon: Phaser.GameObjects.Container | null = null;
   private balonUmur = 0;
-  private gelas: Phaser.GameObjects.Image | null = null;
 
   constructor(private scene: Phaser.Scene, private tenang: boolean, skala = 1) {
     const bayang = scene.add.ellipse(0, 0, 62, 17, 0x16303d, 0.3);
     this.nama = scene.add.text(0, -160, "", { fontFamily: '"Lilita One", sans-serif', fontSize: "18px", color: C.susu, resolution: 2.5 }).setOrigin(0.5);
     this.label = scene.add.graphics();
     this.c = scene.add.container(0, 0, [bayang, this.label, this.nama]).setScale(skala);
+    this.tangan = new Pegangan(scene, this, tenang);
   }
 
   /** Label nama memakai warna pemainnya, sama di semua tempat. */
@@ -90,6 +91,11 @@ export class Avatar {
     this.pose = { jenis: POSE_EMOTE[n] ?? "lambai", sampai: this.umur + 2 };
     this.pegas.tendang(-4);
   }
+  /** Urutan gambar badannya di dalam container. */
+  urutBadan() { return this.sprite ? this.c.getIndex(this.sprite) : -1; }
+  /** Berputar sekali di tempat. */
+  putar() { if (!this.tenang) this.putarSampai = this.umur + 0.7; this.jingkrak(); }
+  senyum() { this.pose = { jenis: "senyum", sampai: this.umur + 1.3 }; }
   jingkrak() { this.pose = { jenis: "senang", sampai: this.umur + 1.6 }; }
 
   online(v: boolean) { this.c.setAlpha(v ? 1 : 0.45); }
@@ -103,7 +109,7 @@ export class Avatar {
     this.jalan = jalan;
   }
 
-  perbarui(dt: number, jamServer = 0) {
+  perbarui(dt: number) {
     this.umur += dt;
     if (this.tadiJalan && !this.jalan) this.pegas.tendang(-4.5);
     if (!this.tadiJalan && this.jalan) this.pegas.tendang(2.5);
@@ -132,18 +138,17 @@ export class Avatar {
       const f = this.umur * 9;
       if (this.pose.jenis === "lambai" && !this.duduk) frame = Math.floor(f / 1.6) % 2 ? "lambai-a" : "lambai-b";
       if (this.pose.jenis === "senang" && !this.duduk) { frame = "lompat"; naik = this.tenang ? 0 : Math.abs(Math.sin(f * 0.75)) * 24; }
+      if (this.pose.jenis === "senyum" && !this.duduk) frame = "lambai-a";
       if (this.pose.jenis === "ngambek" && !this.duduk) { frame = "kedip"; miring = this.tenang ? 0 : Math.sin(f * 3) * 4; }
     }
-    this.sprite.setFrame(frame).setFlipX(this.arah === "kiri" && frame.startsWith("samping")).setPosition(miring, -naik);
+    const putar = this.umur < this.putarSampai ? (["samping-diam", "atas-diam", "samping-diam", "bawah-diam"] as const)[Math.floor((this.putarSampai - this.umur) / 0.175) % 4]! : null;
+    if (putar) frame = putar;
+    this.sprite.setFrame(frame).setFlipX((putar ? Math.floor((this.putarSampai - this.umur) / 0.175) % 4 === 0 : this.arah === "kiri") && frame.startsWith("samping")).setPosition(miring, -naik);
     const napas = this.tenang || this.jalan ? 0 : Math.sin(this.umur * 2.6) * 0.012;
     const s = (this.tenang ? 1 : this.pegas.perbarui(dt)) + napas;
     this.sprite.setScale((2 - s) / SKALA, s / SKALA);
 
-    if (jamServer < this.minumSampai) {
-      if (!this.gelas) { this.gelas = this.scene.add.image(0, 0, "gelas").setScale(0.5); this.c.addAt(this.gelas, 2); }
-      const kiri = this.arah === "kiri";
-      this.gelas.setVisible(this.arah !== "atas").setPosition(this.arah === "bawah" ? 33 : kiri ? -26 : 26, -44 - naik);
-    } else if (this.gelas) { this.gelas.destroy(); this.gelas = null; }
+    this.tangan.perbarui(dt, naik);
 
     if (this.balon) {
       this.balonUmur += dt;

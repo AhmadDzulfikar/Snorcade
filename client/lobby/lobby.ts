@@ -2,6 +2,8 @@ import Phaser from "phaser";
 import type { Profile } from "../../shared/look";
 import { type Gandengan, JARAK_GANDENG, type PemainPublik, type Pid, SEMUA_PID, type ServerMsg, type SlotId, WARNA_PEMAIN } from "../../shared/protocol";
 import { batasi, DUNIA, geser, HIASAN, jepit, nabrak, type Objek, OBJEK, PINTU } from "../../shared/world";
+import type { Barang, KeadaanBarang, Pemberian } from "../../shared/barang";
+import { GEROBAK, gerobak, lebah, teksturBarang } from "../art/barang";
 import type { Kain } from "../art/hewan";
 import * as P from "../art/perabot";
 import { raster } from "../art/raster";
@@ -28,6 +30,7 @@ export interface OpsiLobby {
   tenang: boolean;
   onSiap: () => void;
   /** Objek yang bisa dipakai berubah. */ onObjek: (o: Objek | null) => void;
+  /** Tiap frame, sesudah semua orang berpindah. */ onLangkah?: () => void;
   /** Orang terdekat yang bisa diajak berubah. */ onDekat: (siapa: Pid | null) => void;
 }
 
@@ -67,7 +70,7 @@ export class Lobby extends Phaser.Scene {
   private async muat() {
     const g: Record<string, Gambar> = {
       ...gambarMesin(OBJEK.filter((o) => o.jenis === "kain").map((o) => o.id as Kain)), sofa: P.sofa(), minuman: P.minuman(), cermin: P.cermin(), "papan-skor": P.papanSkor(),
-      gelas: P.gelas(), "balon-s": P.balon(96), "balon-l": P.balon(176), "dinding-foto": pigura(), "papan-ruang": papanRuang(), "rel-tirai": relTirai(), cahaya: cahaya(),
+      ...teksturBarang(), gerobak: gerobak(), "lebah-tidur": lebah("tidur"), "lebah-bangun": lebah("bangun"), "lebah-kerja": lebah("kerja"), "balon-s": P.balon(96), "balon-l": P.balon(176), "dinding-foto": pigura(), "papan-ruang": papanRuang(), "rel-tirai": relTirai(), cahaya: cahaya(),
       ...Object.fromEntries((["pagi", "sore", "malam"] as const).map((l) => [`jendela-${l}`, jendela(l)])),
       ...Object.fromEntries([...new Set(HIASAN.map((h) => h.jenis))].map((j) => [`hias-${j}`, HIAS[j]()])),
       ...Object.fromEntries([0, 1, 2, 3].map((n) => [`emote-${n}`, P.ikonEmote(n)])),
@@ -154,6 +157,26 @@ export class Lobby extends Phaser.Scene {
   tempat(_s: Pid, _mesin: string | null) {}
   gerakOrang(m: Extract<ServerMsg, { t: "gerak" }>) { this.siap(() => this.r.gerak(m)); }
   avatar(s: Pid) { return this.r?.avatar(s) ?? null; }
+  /** Lebah gerobak: tidur, bangun saat didekati, lalu bergumam sambil merapikan bunga. */
+  private penjaga: { o: Phaser.GameObjects.Image; x: number; y: number; mood: "tidur" | "bangun" | "kerja"; kerja: number; gumam: number } | null = null;
+  private perbaruiLebah(dt: number, aku: Avatar) {
+    const p = this.penjaga;
+    if (!p) return;
+    const jarak = Math.min(...[aku, ...[...this.r.lain.values()].map((x) => x.a)].filter((a) => a.tampak).map((a) => Math.hypot(a.x - p.x, a.y - p.y)));
+    const dekat = jarak < (p.mood === "tidur" ? 170 : 220);
+    p.kerja = dekat ? p.kerja + dt : 0;
+    const mood = !dekat ? "tidur" : p.kerja < 0.9 || p.kerja % 5 > 3.4 ? "bangun" : "kerja";
+    if (mood !== p.mood) { p.mood = mood; p.o.setTexture(`lebah-${mood}`); if (mood === "bangun" && p.kerja < 0.9) audio.emit("hewan.lebah"); }
+    p.gumam -= dt;
+    if (mood === "kerja" && p.gumam < 0) { p.gumam = 2.6 + Math.random() * 2; audio.emit("hewan.lebah", { vol: -9 }); }
+    const t = this.o.tenang ? 0 : this.umur;
+    p.o.setRotation(mood === "kerja" ? Math.sin(t * 7) * 0.08 : 0).setScale(S * 0.74, S * 0.74 * (1 + Math.sin(t * (mood === "tidur" ? 1.800 : 4)) * 0.03));
+  }
+  barang(k: KeadaanBarang) { this.siap(() => this.r.aturBarang(k)); }
+  beri(m: Pemberian) { this.siap(() => this.r.beri(m)); }
+  simpan(p: Pid, b: Barang) { this.siap(() => this.r.simpan(p, b)); }
+  /** Lingkari kaki orang yang akan diberi. */
+  tandai(p: Pid | null) { this.siap(() => this.r.tandai(p)); }
   gandengan(g: readonly Gandengan[]) { this.siap(() => this.r.gandengan(g)); }
 
   aturKursi(s: Pid, k: SlotId | null) {
@@ -181,6 +204,7 @@ export class Lobby extends Phaser.Scene {
     const dt = Math.min(delta, 60) / 1000;
     this.r.perbarui(dt);
     this.perbaruiMesin(dt, aku);
+    this.perbaruiLebah(dt, aku);
     this.ikutiKamera(dt);
     this.perbaruiSuasana(dt);
 
@@ -190,6 +214,7 @@ export class Lobby extends Phaser.Scene {
     const s = aku.duduk ? null : this.r.terdekat(JARAK_GANDENG * (this.orangDekat !== null ? 1.35 : 1));
     const dekat = s !== null && this.avatar(s)?.duduk ? null : s;
     if (dekat !== this.orangDekat) { this.orangDekat = dekat; this.o.onDekat(dekat); }
+    this.o.onLangkah?.();
   }
 
   private perbaruiMesin(dt: number, aku: Avatar) {
@@ -317,11 +342,16 @@ export class Lobby extends Phaser.Scene {
       if (h.jenis === "lampuLantai") { lampu(h.x + 40, h.y + 22, 0xffe3a1, 1.050, 0.4, 0.5); lampu(h.x, h.y - 150, 0xffe3a1, 0.62, 0.62, 0.3); }
     }
     benda("rel-tirai", PAPAN_RUANG.x + 8, 211, "rel-tirai", 447, 0);
-    const ALAS: Record<string, number> = { sofa: 156 / 170, minuman: 208 / 220, cermin: 178 / 190, "papan-skor": 238 / 250 };
+    const ALAS: Record<string, number> = { sofa: 156 / 170, minuman: 208 / 220, gerobak: GEROBAK.kaki / GEROBAK.h, cermin: 178 / 190, "papan-skor": 238 / 250 };
     for (const o of OBJEK) {
       if (o.jenis === "mesin" || o.jenis === "kain") {
         this.mesin.set(o.id, new Mesin(this, o, this.o.tenang, (j) => { if (`hewan.${j}` in SUARA) audio.emit(`hewan.${j}` as NamaSuara); }));
       } else if (o.jenis !== "foto") benda(o.id, o.x, o.y, o.id, o.y, ALAS[o.id]!);
+      if (o.jenis === "gerobak") {
+        const [kiri, atas] = [o.x - GEROBAK.w / 2, o.y - GEROBAK.kaki];
+        teks(kiri + GEROBAK.papan.x, atas + GEROBAK.papan.y, "Ambil aja", 13, C.krem, o.y + 1);
+        this.penjaga = { o: this.add.image(kiri + GEROBAK.lebah.x, atas + GEROBAK.lebah.y, "lebah-tidur").setScale(S * 0.74).setOrigin(0.5, 0.74).setDepth(o.y + 1), x: o.x, y: o.y, mood: "tidur", kerja: 0, gumam: 0 };
+      }
       if (o.jenis === "skor") {
         this.skorNama = [teks(o.x - 46, o.y - 98, "", 17, C.mint, o.y + 1), teks(o.x + 46, o.y - 98, "", 17, C.permen, o.y + 1)];
         this.skorTeks = [teks(o.x - 46, o.y - 72, "0", 33, C.krem, o.y + 1), teks(o.x + 46, o.y - 72, "0", 33, C.krem, o.y + 1)];

@@ -43,6 +43,9 @@ test.describe("laptop", () => {
       const b = await buka(browser, room, "Kirana", [500, 400]);
       await expect(a.locator(".kodeLobby")).toBeVisible();
       // Keadaan dengan tombol paling banyak: di depan mesin, dan pasangan di sebelahnya.
+      await berdiriDi(a, "gerobak");
+      await a.getByRole("button", { name: /^Ambil/ }).click();
+      await a.getByRole("button", { name: /^Buket campur/ }).click();
       await berdiriDi(a, "balap");
       await b.waitForFunction(() => window.__kd.lobby.dia !== null);
       await berdiriDi(b, "balap");
@@ -52,6 +55,8 @@ test.describe("laptop", () => {
       await b.keyboard.up("ArrowLeft");
       await expect(a.getByRole("button", { name: "Gandeng" })).toBeVisible();
       await expect(a.getByRole("button", { name: /^Main/ })).toBeVisible();
+      await expect(a.getByRole("button", { name: /Kasih/ })).toBeVisible();
+      await expect(a.getByRole("button", { name: /Simpan/ })).toBeVisible();
       expect(await masalahLobby(a), `berdua ${u}`).toEqual([]);
       // Karakter minimal 9% tinggi layar. Tinggi gambarnya 145 satuan dunia.
       expect(await a.evaluate(() => { const [x] = window.__kd.lobby.kotakBenda().filter((k) => k.id === "sofa"); return (x!.w / 270) * 145 / innerHeight; })).toBeGreaterThan(0.09);
@@ -187,6 +192,38 @@ test("masuk room lewat enam ubin: diketik, ditempel, salah, penuh, dan terlalu s
   // Menebak terus: ditahan sebentar.
   for (let i = 0; i < 14 && !(await c.locator(".kabarKode").textContent())!.includes("Pelan-pelan"); i++) { await tempel(c, kodeAcak()); await expect(c.locator(".nampanKode")).toHaveAttribute("data-keadaan", "salah"); }
   await expect(c.locator(".kabarKode")).toContainText("Pelan-pelan");
+});
+
+test("bunga: diambil dengan angka, dikasih dengan F, bertukar, lalu disimpan, dan semua layar sepakat", async ({ browser }) => {
+  const room = kodeAcak();
+  const a = await buka(browser, room, "Delf", [1366, 625]);
+  const b = await buka(browser, room, "Kirana", [500, 400]);
+  const c = await Tamu.baru(room, "Oyen");
+  await a.waitForFunction(() => window.__kd.lobby.dia !== null);
+  await berdiriDi(a, "gerobak");
+  await a.keyboard.press("e");
+  await expect(a.getByRole("dialog", { name: "Gerobak Bunga" })).toBeVisible();
+  await a.keyboard.press("ArrowRight");
+  await expect(a.getByRole("button", { name: /^Tulip/ })).toBeFocused();
+  await a.keyboard.press("3");
+  await expect(a.getByRole("dialog")).toHaveCount(0);
+  const pegang = () => c.dapat("barang").at(-1)?.pegang.slice(0, 3);
+  await expect.poll(pegang).toEqual(["matahari", null, null]);
+  // Berdiri bersebelahan, jauh dari orang ketiga.
+  await a.evaluate(() => window.__kd.lobby.aku.pindah(500, 640, "kanan", false));
+  await b.evaluate(() => window.__kd.lobby.aku.pindah(590, 640, "kiri", false));
+  for (const p of [a, b]) { await p.keyboard.press("ArrowUp"); }
+  await a.waitForTimeout(400);
+  await a.keyboard.press("f");
+  await expect(b.getByRole("button", { name: /Terima/ })).toBeVisible();
+  await b.keyboard.press("f");
+  await expect.poll(pegang).toEqual([null, "matahari", null]);
+  await b.keyboard.press("x");
+  await expect.poll(pegang).toEqual([null, null, null]);
+  expect(c.dapat("simpan")).toHaveLength(1);
+  // Kata "buang" tidak pernah muncul di layar.
+  for (const p of [a, b]) { await expect(p.getByRole("button", { name: /Simpan/ })).toHaveCount(0); expect(await p.locator("body").textContent()).not.toMatch(/buang/i); }
+  c.pergi();
 });
 
 test("tiga orang: papan skor per baris, mesin yang penuh menyebut pemakainya, dan nama ruangan ikut berubah", async ({ browser }) => {

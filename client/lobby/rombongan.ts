@@ -1,6 +1,8 @@
 import type Phaser from "phaser";
+import { type Barang, barangKosong, type KeadaanBarang, type Pemberian } from "../../shared/barang";
 import type { Profile } from "../../shared/look";
-import { type Arah, type Gandengan, JARAK_GANDENG, type PemainPublik, type Pid, type Posisi } from "../../shared/protocol";
+import { type Arah, type Gandengan, JARAK_GANDENG, type PemainPublik, type Pid, type Posisi, SEMUA_PID } from "../../shared/protocol";
+import { kunciBarang } from "../art/barang";
 import { WARNA } from "../art/karakter";
 import { audio } from "../audio";
 import { PengirimGerak, Penghalus } from "../net/haluskan";
@@ -50,8 +52,8 @@ export class Rombongan {
       this.aku.onLangkah = () => audio.emit("lobby.langkah");
       this.aku.pindah(p.x, p.y, p.arah, false);
     }
-    this.aku.minumSampai = p.minumSampai;
     this.pakai(p.profile);
+    this.pasangBarang();
   }
   pakai(p: Profile) { this.profil = p; void this.aku?.pakai(p, this.pid); }
   kirimPosisi() {
@@ -74,8 +76,8 @@ export class Rombongan {
     x.online = p.online;
     x.profil = p.profile;
     x.a.online(p.online);
-    x.a.minumSampai = p.minumSampai;
     void x.a.pakai(p.profile, pid);
+    this.pasangBarang();
   }
   gerak(m: { dari: Pid; at: number; jalan: boolean } & Posisi) { this.lain.get(m.dari)?.halus.tambah(m, performance.now()); }
   avatar(pid: Pid) { return pid === this.pid ? this.aku : (this.lain.get(pid)?.a ?? null); }
@@ -156,6 +158,44 @@ export class Rombongan {
     return { pid: t, sisi: a && b && b.x < a.x ? -1 : 1 };
   }
 
+  // ---- Barang di tangan ----
+  private barang: KeadaanBarang = barangKosong();
+  aturBarang(k: KeadaanBarang) { this.barang = k; this.pasangBarang(); }
+  private pasangBarang() { for (const p of SEMUA_PID) { const a = this.avatar(p); if (!a) continue; a.tangan.pegang(this.barang.pegang[p] ?? null); const t = this.barang.tawaran.find((x) => x.ke === p); a.tangan.tawari(t ? (this.barang.pegang[t.dari] ?? null) : null); } }
+  /** Yang menawari mengulurkan tangan ke arah penerimanya. */
+  private perbaruiTawaran() {
+    for (const p of [this.pid, ...this.lain.keys()]) {
+      const t = this.barang.tawaran.find((x) => x.dari === p);
+      const [a, b] = [this.avatar(p)!, t ? this.avatar(t.ke) : null];
+      if (!b) { a.tangan.ulurkan(null); continue; }
+      const j = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      a.tangan.ulurkan({ x: (b.x - a.x) / j, y: (b.y - a.y) / j });
+    }
+  }
+  /** Barangnya melayang dari tangan ke tangan, lalu penerimanya bereaksi. */
+  beri(m: Pemberian) {
+    const [a, b] = [this.avatar(m.dari), this.avatar(m.ke)];
+    if (!a || !b) return;
+    const terbang = (barang: Barang, dari: Avatar, ke: Avatar, tiba: () => void) => {
+      const [p, q] = [dari.tangan.titik(), ke.tangan.titik()];
+      const o = this.scene.add.image(p.x, p.y, kunciBarang(barang)).setScale(0.4 * this.skala).setDepth(5000);
+      ke.tangan.tungguMendarat(0.42);
+      const jalan = { t: 0 };
+      this.scene.tweens.add({ targets: jalan, t: 1, duration: this.o.tenang ? 60 : 420, ease: "Sine.inOut", onUpdate: () => o.setPosition(p.x + (q.x - p.x) * jalan.t, p.y + (q.y - p.y) * jalan.t - Math.sin(jalan.t * Math.PI) * 60).setRotation(Math.sin(jalan.t * Math.PI) * 0.5), onComplete: () => { o.destroy(); if (ke.c.scene) tiba(); } });
+    };
+    terbang(m.barang, a, b, () => { b.tangan.terima(m.barang); audio.emit(m.barang === "minuman" ? "lobby.minum" : m.barang === "buket" ? "barang.buket" : "barang.terima"); });
+    if (m.tukar) { const { tukar } = m; terbang(tukar, b, a, () => a.tangan.terima(tukar)); }
+  }
+  simpan(pid: Pid, b: Barang) { this.avatar(pid)?.tangan.simpan(b); audio.emit("barang.simpan"); }
+  /** Lingkaran tipis di kaki orang yang akan diberi. */
+  private lingkaran: Phaser.GameObjects.Ellipse | null = null;
+  tandai(pid: Pid | null) {
+    const a = pid === null ? null : this.avatar(pid);
+    this.lingkaran ??= this.scene.add.ellipse(0, 0, 84 * this.skala, 28 * this.skala).setStrokeStyle(4, 0xf6b73c);
+    this.lingkaran.setVisible(a !== null);
+    if (a) this.lingkaran.setPosition(a.x, a.y + 1).setDepth(a.y - 1);
+  }
+
   /** Orang lain yang paling cocok diajak: dekat, dan searah hadapan kita. */
   terdekat(batas = JARAK_GANDENG * this.skala): Pid | null {
     const { aku } = this;
@@ -196,9 +236,10 @@ export class Rombongan {
       if (p) a.pindah(p.x, p.y, p.arah, p.jalan);
     }
     this.tuntun(dt);
-    const jam = this.o.net.serverNow();
-    aku.perbarui(dt, jam);
-    for (const { a } of this.lain.values()) a.perbarui(dt, jam);
+    for (const pid of [this.pid, ...this.lain.keys()]) { const a = this.avatar(pid)!; a.tangan.sisiTeman = this.teman(pid)?.sisi ?? 0; }
+    this.perbaruiTawaran();
+    aku.perbarui(dt);
+    for (const { a } of this.lain.values()) a.perbarui(dt);
     this.gambarTangan();
   }
   hancur() { this.aku?.hancur(); for (const { a } of this.lain.values()) a.hancur(); this.lain.clear(); this.tangan.destroy(); }

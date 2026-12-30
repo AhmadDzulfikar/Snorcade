@@ -1,3 +1,4 @@
+import type { Barang, KeadaanBarang, Pemberian } from "./barang";
 import type { Profile } from "./look";
 
 /** Naikkan setiap kali bentuk pesan berubah. Client lama akan diminta refresh. */
@@ -26,7 +27,6 @@ export interface PemainPublik extends Posisi {
   solo: boolean;
   /** Sedang memakai HP. */ hp: boolean;
   /** Kursi sofa yang diduduki. */ kursi: SlotId | null;
-  /** Memegang minuman sampai jam server ini. */ minumSampai: number;
 }
 /** `dari` mengajak `ke`. Setelah `jadi`, `dari` yang menuntun. */
 export interface Gandengan { dari: Pid; ke: Pid; jadi: boolean }
@@ -60,7 +60,9 @@ export type ClientMsg =
   | { t: "gandeng"; aksi: "ajak"; ke: Pid }
   | { t: "gandeng"; aksi: "mau" | "nanti" | "lepas" }
   | { t: "duduk"; kursi: SlotId | null }
-  | { t: "minum" }
+  | { t: "barang"; aksi: "ambil"; jenis: Barang }
+  | { t: "barang"; aksi: "kasih"; ke: Pid }
+  | { t: "barang"; aksi: "terima" | "simpan" }
   | { t: "mesin"; id: string | null }
   | { t: "solo"; v: boolean }
   | { t: "siap"; v: boolean; bawaan: number }
@@ -73,13 +75,15 @@ export type ClientMsg =
 
 export type AlasanTolak = "penuh" | "tab-lain" | "versi";
 export type ServerMsg =
-  | { t: "halo"; v: number; kamu: Pid; now: number; /** Urut nomor pemain. */ pemain: (PemainPublik | null)[]; skor: Skor; gandengan: Gandengan[]; /** Semua mesin yang sedang dipakai. */ sesi: Sesi[] }
+  | { t: "halo"; v: number; kamu: Pid; now: number; /** Urut nomor pemain. */ pemain: (PemainPublik | null)[]; skor: Skor; gandengan: Gandengan[]; barang: KeadaanBarang; /** Semua mesin yang sedang dipakai. */ sesi: Sesi[] }
   | { t: "pemain"; slot: Pid; p: PemainPublik | null }
   | ({ t: "gerak"; dari: Pid; jalan: boolean; at: number } & Posisi)
   | { t: "emote"; dari: Pid; n: number }
   | { t: "gandengan"; daftar: Gandengan[] }
   | { t: "duduk"; slot: Pid; kursi: SlotId | null }
-  | { t: "minum"; slot: Pid; sampai: number }
+  /** Siapa memegang apa, dan siapa sedang menawari siapa. Selalu lengkap, bukan selisih. */ | ({ t: "barang" } & KeadaanBarang)
+  /** Barang berpindah tangan. Datang sebelum "barang", supaya animasinya sempat mulai. */ | ({ t: "beri" } & Pemberian)
+  | { t: "simpan"; slot: Pid; barang: Barang }
   | { t: "mesin"; slot: Pid; id: string | null; solo: boolean }
   /** Kursinya habis. `nama` adalah yang sedang memakainya. */ | { t: "mesinPenuh"; id: string; nama: string[] }
   | { t: "sesi"; sesi: Sesi }
@@ -93,7 +97,6 @@ export type ServerMsg =
 export const TUTUP = { tabLain: 4001, penuh: 4002, versi: 4003, basi: 4004, keluar: 4005, bandel: 4008, terlaluBesar: 1009 } as const;
 
 export const JUMLAH_EMOTE = 6;
-export const LAMA_MINUM = 30_000;
 /** Jarak untuk bisa mengajak gandengan. */
 export const JARAK_GANDENG = 120;
 /** Jeda antara koin kedua masuk dan permainan mulai: koin jatuh, game dimuat, lampu 3 2 1. */

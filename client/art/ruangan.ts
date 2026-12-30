@@ -1,4 +1,5 @@
 import { DUNIA, HIASAN, type JenisHiasan, OBJEK, PINTU } from "../../shared/world";
+import { GEROBAK, gerobak, lebah } from "./barang";
 import { HEWAN, hewanUtuh, kain } from "./hewan";
 import * as P from "./perabot";
 import { bayangan, bentuk, C, type Gambar, garis, kotak, lin, oval } from "./svg";
@@ -75,13 +76,15 @@ const cari = (id: string) => OBJEK.find((o) => o.id === id)!;
 
 /** Karpet tiap sudut, dan cahaya lampu yang jatuh ke lantai. */
 function sudut(): string {
-  const [k, n, b, s] = [cari("kata"), cari("foto"), cari("balap"), cari("sofa")];
+  const [k, n, b, s, m] = [cari("kata"), cari("foto"), cari("balap"), cari("sofa"), cari("minuman")];
   const bintang = (x: number, y: number, r: number) => geser(x, y, `<path d="M0 -10L3 -3L10 -3L5 2L7 9L0 5L-7 9L-5 2L-10 -3L-3 -3z" fill="#E98BA0"/>`, 12, r);
   return teratai(k.x - 168, k.y + 62, 78, 30, 200, "#4B8F74") + teratai(k.x + 178, k.y + 50, 70, 27, -40, "#4B8F74") + teratai(k.x, k.y + 34, 196, 74, 62, "#3C7F67") +
     geser(k.x + 196, k.y + 44, [0, 60, 120, 180, 240, 300].map((d) => `<ellipse cx="0" cy="-9" rx="6" ry="10" transform="rotate(${d})" fill="${C.permen}" ${garis.replace('"4"', '"3"')}/>`).join("") + oval(0, 0, 6, 6, C.kunyit), 0, 0.9) +
     oval(n.x, n.y + 36, 206, 78, "#8E2F4E") + `<ellipse cx="${n.x}" cy="${n.y + 36}" rx="186" ry="66" fill="none" stroke="#C2476B" stroke-width="7"/>` + [[-150, 26, 1], [-104, 76, 1.2], [104, 78, 1.1], [152, 30, 1]].map(([x, y, r]) => bintang(n.x + x!, n.y + y!, r!)).join("") +
     kotakKotak(b.x, b.y + 32, 430, 158) +
-    oval(s.x + 20, s.y + 28, 316, 66, "#3E6B7C") + `<ellipse cx="${s.x + 20}" cy="${s.y + 28}" rx="292" ry="54" fill="none" stroke="${C.krem}" stroke-width="4" stroke-dasharray="14 10" opacity=".7"/>`;
+    oval(s.x + 20, s.y + 28, 316, 66, "#3E6B7C") + `<ellipse cx="${s.x + 20}" cy="${s.y + 28}" rx="292" ry="54" fill="none" stroke="${C.krem}" stroke-width="4" stroke-dasharray="14 10" opacity=".7"/>` +
+    // Pojok jajan
+    oval(m.x + 92, m.y + 20, 214, 50, "#4B8F74") + `<ellipse cx="${m.x + 92}" cy="${m.y + 20}" rx="194" ry="40" fill="none" stroke="${C.susu}" stroke-width="5" stroke-dasharray="4 16" stroke-linecap="round" opacity=".8"/>`;
 }
 /** Lingkaran cahaya lembut untuk ditaruh di lantai. Warnanya diatur Phaser. */
 export const cahaya = (): Gambar => ({ w: 256, h: 256, isi: `<radialGradient id="c"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".25" stop-color="#fff" stop-opacity=".74"/><stop offset=".5" stop-color="#fff" stop-opacity=".34"/><stop offset=".75" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><circle cx="128" cy="128" r="128" fill="url(#c)"/>` });
@@ -190,6 +193,7 @@ export function lobbyUtuh(): Gambar {
     else if (o.jenis === "kain") taruh(o.x, o.y, kain("gurita"), 204);
     else if (o.jenis === "sofa") taruh(o.x, o.y, P.sofa(), 156);
     else if (o.jenis === "minuman") taruh(o.x, o.y, P.minuman(), 208);
+    else if (o.jenis === "gerobak") { const g = gerobak(); taruh(o.x, o.y, { ...g, isi: g.isi + `<g transform="translate(${GEROBAK.lebah.x - 34} ${GEROBAK.lebah.y - 58}) scale(.74)">${lebah("tidur").isi}</g>` }, GEROBAK.kaki); }
     else if (o.jenis === "cermin") taruh(o.x, o.y, P.cermin(), 178);
     else if (o.jenis === "skor") taruh(o.x, o.y, P.papanSkor(), 238);
   }

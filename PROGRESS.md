@@ -319,6 +319,7 @@ Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-ruang-rahasia`.
 
 - [x] Tahap 1: room 5 orang. `Pid` adalah nomor pemain di room (0 sampai 4). `SlotId` sekarang berarti nomor kursi di mesin berdua (0 atau 1). Server menerjemahkan keduanya, jadi aturan Balapan, Adu Kata, dan Photobooth tidak disentuh.
 - [x] Tahap 2: kode 6 huruf, pembatas percobaan, dan enam ubin di halaman depan.
+- [x] Tahap 3: barang di tangan (`shared/barang.ts`), Gerobak Bunga, dan pojok jajan di kanan bawah.
 
 Keputusan:
 
@@ -326,3 +327,6 @@ Keputusan:
 - **Kursi yang sedang dipakai main tetap disimpan** untuk orangnya kalau dia keluar sebentar. Di photobooth berlaku sejak masuk studio, supaya foto tidak terkirim ke orang lain.
 - **Poin dicatat per orang**, jadi yang keluar lalu balik tetap punya poinnya.
 - **Menyambung ke room juga dibatasi** (60 kali per menit per IP), karena tanpa itu orang bisa menebak kode lewat koneksi langsung.
+- **Tombol barang:** `F` untuk Kasih dan Terima, `X` untuk Simpan. Dua-duanya kosong di lobby, jadi tidak ada yang bentrok.
+- **Kalau kita membawa barang dan sedang ditawari**, tombolnya bertuliskan "Tukar".
+- **Tombol barang ada di bar kecil di bawah sofa**, karena di kanan bawah sudah penuh.

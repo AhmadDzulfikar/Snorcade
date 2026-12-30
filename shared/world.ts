@@ -4,7 +4,7 @@ export const TILE = 64;
 export const DUNIA = { w: 28 * TILE, h: 880, dinding: 250 };
 
 export interface Kotak { x: number; y: number; w: number; h: number }
-export type JenisObjek = "mesin" | "kain" | "sofa" | "minuman" | "cermin" | "skor" | "foto";
+export type JenisObjek = "mesin" | "kain" | "sofa" | "minuman" | "gerobak" | "cermin" | "skor" | "foto";
 export interface Objek {
   id: string;
   jenis: JenisObjek;
@@ -26,7 +26,9 @@ export const OBJEK: Objek[] = [
   { id: "cermin", jenis: "cermin", x: 92, y: 335, alas: { w: 96, h: 34 }, berdiri: depan },
   { id: "dinding-foto", jenis: "foto", x: 560, y: 250, berdiri: { x: 0, y: 48 } },
   { id: "papan-skor", jenis: "skor", x: 1184, y: 338, alas: { w: 200, h: 44 }, berdiri: depan },
-  { id: "minuman", jenis: "minuman", x: 1692, y: 350, alas: { w: 120, h: 44 }, berdiri: depan },
+  // Pojok jajan: mesin minuman dan gerobak bunga bersebelahan di satu karpet.
+  { id: "minuman", jenis: "minuman", x: 1385, y: 755, alas: { w: 120, h: 44 }, berdiri: depan },
+  { id: "gerobak", jenis: "gerobak", x: 1570, y: 752, alas: { w: 190, h: 44 }, berdiri: depan },
 ];
 
 /** Hiasan yang berdiri di lantai. Tidak bisa dipakai, tapi bisa ditabrak. */

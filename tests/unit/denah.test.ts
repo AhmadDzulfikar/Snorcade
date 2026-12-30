@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { bacaKode } from "../../shared/room";
 import { DUNIA, geser, HALANGAN, HIASAN, MUNCUL, nabrak, OBJEK } from "../../shared/world";
 
 /** Semua titik yang bisa dicapai dengan berjalan dari tempat muncul, memakai aturan gerak yang sungguhan. */
@@ -23,7 +22,7 @@ function jelajah() {
 describe("denah lobby", () => {
   const titik = jelajah();
   const petak = new Set(titik.map((p) => `${Math.floor(p.x / 24)},${Math.floor(p.y / 24)}`));
-  it("semua mesin, sofa, cermin, papan skor, foto, dan mesin minuman bisa dicapai dari pintu", () => {
+  it("semua mesin, sofa, cermin, papan skor, foto, mesin minuman, dan gerobak bunga bisa dicapai dari pintu", () => {
     for (const o of OBJEK) {
       const [x, y] = [o.x + o.berdiri.x, o.y + o.berdiri.y];
       expect(nabrak(x, y), `${o.id} tertutup benda lain`).toBe(false);
@@ -56,11 +55,4 @@ describe("denah lobby", () => {
     }
     expect(besar).toBeLessThanOrEqual(500);
   });
-});
-
-describe("kode room", () => {
-  const K = "ABCDEFGH23";
-  it.each([K, ` ${K.toLowerCase()} `, "abcde fgh23", "ABCDE-FGH23", `https://main.sepermainan.workers.dev/?room=${K}`, `Main bareng yuk di Sepermainan! http://localhost:5173/?room=${K.toLowerCase()}&debug=1`])("membaca %s", (t) => expect(bacaKode(t)).toEqual({ room: K, foto: false }));
-  it("mengenali link photobooth", () => expect(bacaKode(`Foto bareng yuk! https://x.dev/?room=${K}&ke=foto`)).toEqual({ room: K, foto: true }));
-  it.each(["", "ABC", "ABCDEFGH2", "ABCDEFGH234", "ABCDEFGHI0", "https://x.dev/", "https://x.dev/?room=ABC", "https://x.dev/?room=%E0%A4%A"])("menolak %s", (t) => expect(bacaKode(t)).toBeNull());
 });

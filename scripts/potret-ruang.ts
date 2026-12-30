@@ -32,7 +32,7 @@ if (mau("depan")) {
 if (mau("lobby")) {
   const room = kodeBaru();
   await p.goto(`/?room=${room}`);
-  await p.waitForFunction(() => (window as unknown as { __kd?: { lobby: { aku: unknown } } }).__kd?.lobby?.aku);
+  await p.waitForFunction(() => window.__kd?.lobby?.aku);
   await p.waitForTimeout(900);
   await foto("lobby-sendiri");
   const t = [await Tamu.baru(room, "Kirana"), await Tamu.baru(room, "Oyen"), await Tamu.baru(room, "Mbak Sari"), await Tamu.baru(room, "Bagas")];
@@ -44,5 +44,31 @@ if (mau("lobby")) {
   await foto("lobby-penuh");
   for (const x of t) x.pergi();
   console.log(tampilKode(room));
+}
+if (mau("barang")) {
+  const room = kodeBaru();
+  await p.goto(`/?room=${room}`);
+  await p.waitForFunction(() => window.__kd?.lobby?.aku);
+  const t = await Promise.all(["Kirana", "Oyen", "Mbak Sari", "Bagas"].map((n) => Tamu.baru(room, n)));
+  const bunga = ["mawar", "tulip", "matahari", "lavender"] as const;
+  t.forEach((x, i) => { x.kirim({ t: "barang", aksi: "ambil", jenis: bunga[i]! }); x.kirim({ t: "gerak", x: 1200 - i * 90, y: 690, arah: (["bawah", "atas", "kiri", "kanan"] as const)[i]!, jalan: false, at: 9_000_000 }); });
+  await berdiriDi(p, "gerobak");
+  await p.keyboard.press("e");
+  await p.waitForTimeout(500);
+  await foto("gerobak-panel");
+  await p.keyboard.press("7");
+  await p.waitForTimeout(700);
+  await foto("barang-dekat-gerobak");
+  await p.evaluate(() => window.__kd.lobby.aku.pindah(1284, 690, "kiri", false));
+  t[3]!.kirim({ t: "barang", aksi: "ambil", jenis: "melati" });
+  t[2]!.kirim({ t: "barang", aksi: "ambil", jenis: "daisy" });
+  await p.waitForTimeout(900);
+  await p.keyboard.press("f");
+  await p.waitForTimeout(500);
+  await foto("barang-kasih");
+  t.find((x) => x.nama === "Kirana")!.kirim({ t: "barang", aksi: "terima" });
+  await p.waitForTimeout(1100);
+  await foto("barang-terima");
+  for (const x of t) x.pergi();
 }
 await b.close();
