@@ -27,12 +27,12 @@ function aturUrl(room: string | null) {
   history.replaceState(null, "", u);
 }
 
-function masuk(profil: Profile, room: string) {
+function masuk(profil: Profile, room: string, kabar?: string) {
   simpanProfil(profil);
   simpanRoom(room);
   aturUrl(room);
   app.replaceChildren(halamanDepan("sebentar", h("h2", {}, "Bangunin hewannya...")));
-  void import("./ruang").then((m) => m.bukaRuang({ app, room, profil, onSelesai: (alasan) => (alasan ? berhenti(alasan) : (aturUrl(null), depan())) }))
+  void import("./ruang").then((m) => m.bukaRuang({ app, room, profil, kabar, onSelesai: (alasan) => (alasan ? berhenti(alasan) : (aturUrl(null), depan())) }))
     .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
 }
 
@@ -56,7 +56,7 @@ function foto(profil: Profile, room: string) {
   simpanProfil(profil);
   simpanRoom(room);
   app.replaceChildren(halamanDepan("sebentar polos", h("h2", {}, "Kuda nilnya lagi mangap...")));
-  void import("./foto/langsung").then((m) => m.bukaLangsung({ app, room, profil, keLobby: () => masuk(bacaProfil() ?? profil, room), onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; }, onBerhenti: (a) => (a ? berhenti(a) : (aturUrl(null), depan())) }))
+  void import("./foto/langsung").then((m) => m.bukaLangsung({ app, room, profil, keLobby: (kabar) => masuk(bacaProfil() ?? profil, room, kabar), onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; }, onBerhenti: (a) => (a ? berhenti(a) : (aturUrl(null), depan())) }))
     .catch(() => pesan("Gagal memuat", "Cek koneksimu, lalu coba lagi.", "Coba lagi", () => location.reload()));
 }
 /** Belum punya karakter: cukup isi nama. Karakternya dipilihkan, dan bisa diganti nanti di lobby. */

@@ -201,6 +201,7 @@ test("bunga: diambil dengan angka, dikasih dengan F, bertukar, lalu disimpan, da
   const c = await Tamu.baru(room, "Oyen");
   await a.waitForFunction(() => window.__kd.lobby.dia !== null);
   await berdiriDi(a, "gerobak");
+  await expect(a.getByRole("button", { name: /^Ambil/ })).toBeVisible();
   await a.keyboard.press("e");
   await expect(a.getByRole("dialog", { name: "Gerobak Bunga" })).toBeVisible();
   await a.keyboard.press("ArrowRight");
@@ -212,8 +213,11 @@ test("bunga: diambil dengan angka, dikasih dengan F, bertukar, lalu disimpan, da
   // Berdiri bersebelahan, jauh dari orang ketiga.
   await a.evaluate(() => window.__kd.lobby.aku.pindah(500, 640, "kanan", false));
   await b.evaluate(() => window.__kd.lobby.aku.pindah(590, 640, "kiri", false));
-  for (const p of [a, b]) { await p.keyboard.press("ArrowUp"); }
-  await a.waitForTimeout(400);
+  // Ditahan sebentar, karena tekanan yang lebih singkat dari satu frame tidak pernah menjadi langkah.
+  for (const p of [a, b]) await p.keyboard.press("ArrowUp", { delay: 160 });
+  await expect(a.getByRole("button", { name: /Kasih Kirana/ })).toBeVisible();
+  // Server menilai jaraknya dari posisi yang sudah sampai ke sana.
+  await expect.poll(() => [[0, 500], [1, 590]].every(([s, x]) => c.dapat("gerak").some((m) => m.dari === s && Math.abs(m.x - x!) < 40))).toBe(true);
   await a.keyboard.press("f");
   await expect(b.getByRole("button", { name: /Terima/ })).toBeVisible();
   await b.keyboard.press("f");

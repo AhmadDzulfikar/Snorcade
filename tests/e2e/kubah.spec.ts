@@ -16,7 +16,8 @@ async function masuk(p: Page) {
   await berdiriDi(p, "kubah");
   await expect(p.getByRole("button", { name: /^Masuk/ })).toBeVisible();
   await p.keyboard.press("e");
-  await p.waitForFunction(() => window.__kubah?.panggung.r?.aku, null, { timeout: 25_000 });
+  // Harus boolean: kalau yang dikembalikan objeknya, Playwright menahannya di memori dan tes kebocoran jadi salah.
+  await p.waitForFunction(() => Boolean(window.__kubah?.panggung.r?.aku), null, { timeout: 25_000 });
 }
 const aksi = (p: Page, isi: object) => p.evaluate((isi) => window.__kd.net.kirim({ t: "game", tipe: "aksi", isi }), isi);
 const kunci = (t: Tamu, isi: object) => t.kirim({ t: "game", tipe: "aksi", isi });
@@ -164,7 +165,7 @@ test.describe("Kubah Laut di laptop", () => {
     test.setTimeout(170_000);
     const p = await buka(browser, kodeAcak(), "Delf", [900, 420]);
     const cdp = await p.context().newCDPSession(p);
-    const ukur = async () => { await cdp.send("HeapProfiler.collectGarbage"); const m = (await cdp.send("Performance.getMetrics")).metrics; const n = (x: string) => m.find((y) => y.name === x)!.value; return { heap: n("JSHeapUsedSize") / 1e6, simpul: n("Nodes"), pendengar: n("JSEventListeners"), tekstur: await p.evaluate(() => Object.keys((window.__kd.lobby as unknown as { textures: { list: object } }).textures.list).length) }; };
+    const ukur = async () => { await p.waitForTimeout(1_500); for (let i = 0; i < 3; i++) await cdp.send("HeapProfiler.collectGarbage"); const m = (await cdp.send("Performance.getMetrics")).metrics; const n = (x: string) => m.find((y) => y.name === x)!.value; return { heap: n("JSHeapUsedSize") / 1e6, simpul: n("Nodes"), pendengar: n("JSEventListeners"), tekstur: await p.evaluate(() => Object.keys((window.__kd.lobby as unknown as { textures: { list: object } }).textures.list).length) }; };
     await cdp.send("Performance.enable");
     const putaran = async () => {
       await masuk(p);

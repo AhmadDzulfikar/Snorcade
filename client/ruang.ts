@@ -28,7 +28,7 @@ const INTIP = ["Ssst, masih tidur", "Kainnya gerak-gerak!", "Kayaknya dia mimpi"
 const bunyiEmote = (n: number) => { if (n >= 0 && n < 6) audio.emit(`emote.${n + 1}` as NamaSuara); };
 
 /** Satu kunjungan ke room: jaringan, lobby, dan HUD. */
-export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Profile; onSelesai: (alasan?: AlasanTolak) => void }) {
+export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Profile; /** Ditampilkan sekali begitu lobby siap. */ kabar?: string; onSelesai: (alasan?: AlasanTolak) => void }) {
   const { Lobby, mulaiPhaser } = await import("./lobby/lobby");
   await Promise.all([document.fonts.load('20px "Lilita One"'), document.fonts.load('16px "Nunito"')]).catch(() => {});
 
@@ -72,7 +72,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   o.app.replaceChildren(ruang);
   const lobby = new Lobby({
     net, kendali, tenang,
-    onSiap: () => tunggu.remove(),
+    onSiap: () => { tunggu.remove(); if (o.kabar) hud.beritahu(o.kabar); },
     onObjek: (x) => { objek = x; perbaruiAksi(); },
     onDekat: (p) => { if (!kubah) aturDekat(p); },
   });

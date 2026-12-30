@@ -322,7 +322,7 @@ Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-ruang-rahasia`.
 - [x] Tahap 3: barang di tangan (`shared/barang.ts`), Gerobak Bunga, dan pojok jajan di kanan bawah.
 - [x] Tahap 4: pintu palka, Guri, tiket masuk, dan `/rahasia/*`.
 - [x] Tahap 5 sampai 7: ruangan, makan malam, kuartet, dansa, kartu, botol, harapan, bangku, dan foto. Aturannya di `shared/kubah/`.
-- [ ] Tahap 8: pemeriksaan tampilan, tes penuh, dan laporan.
+- [x] Tahap 8: Puncak Malam, pemeriksaan tampilan 3 putaran, tes penuh, dan `LAPORAN-RUANG-RAHASIA.md`. Tag `ruang-rahasia`.
 
 Keputusan:
 

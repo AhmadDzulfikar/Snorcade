@@ -48,7 +48,7 @@ const mf = new Miniflare(convertV4MiniflareOptions({
   modules: [{ type: "ESModule", path: resolve(WORKER, "index.js") }],
   compatibilityDate: konfig.compatibility_date,
   durableObjects: { ROOM: { className: "Room", useSQLite: true } },
-  assets: { directory: resolve(KLIEN), binding: "ASSETS", routerConfig: { has_user_worker: true, static_routing: { user_worker: konfig.assets.run_worker_first } } },
+  assets: { directory: resolve(KLIEN), binding: "ASSETS", run_worker_first: konfig.assets.run_worker_first, routerConfig: { has_user_worker: true } },
   ratelimits: { BATAS_KODE: { namespace_id: "1", simple: { limit: 10, period: 60 } }, BATAS_SAMBUNG: { namespace_id: "2", simple: { limit: 60, period: 60 } } },
 }));
 try {
