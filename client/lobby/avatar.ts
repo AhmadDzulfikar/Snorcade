@@ -101,6 +101,7 @@ export class Avatar {
   online(v: boolean) { this.c.setAlpha(v ? 1 : 0.45); }
   /** Warna cahaya yang jatuh ke badannya. */ sinari(w: number) { this.sprite?.setTint(w); }
   /** Tambahan geser tampilan, misalnya saat diangkat. Tidak mengubah posisi aslinya. */ angkat = 0;
+  lihatNama(v: boolean) { this.nama.setVisible(v); this.label.setVisible(v); }
   lihat(v: boolean) { this.tampak = v; this.c.setVisible(v); }
 
   pindah(x: number, y: number, arah: Arah, jalan: boolean) {

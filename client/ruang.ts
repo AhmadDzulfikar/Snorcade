@@ -159,7 +159,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       kendali.aktif = true;
       kubah = new m.KubahLaut({
         phaser: phaser.game, induk: ruang, net, kendali, warga, hud, room: o.room, tenang, lewatPintu, barang: () => barang.pegang[warga.kamu] ?? null, onDekat: aturDekat, onPajang: (id, g) => dinding.pajang(id, g),
-        onTutup: () => { kubah = null; diKubah = false; muat.remove(); if (putus.signal.aborted) return; lobby.pergi(false); kendali.aktif = true; audio.mintaMusik("musik.lobby"); aturDekat(null); perbaruiOrang(); perbaruiAksi(); },
+        onTutup: () => { kubah = null; diKubah = false; muat.remove(); if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __kubah: null }); if (putus.signal.aborted) return; lobby.pergi(false); kendali.aktif = true; audio.mintaMusik("musik.lobby"); aturDekat(null); perbaruiOrang(); perbaruiAksi(); },
       });
       if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __kubah: kubah });
       void kubah.siap.then(() => { muat.classList.add("selesai"); setTimeout(() => muat.remove(), 500); if (kubah) ruangan()?.aturBarang(barang); });

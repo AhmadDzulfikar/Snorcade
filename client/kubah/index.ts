@@ -56,6 +56,7 @@ export class KubahLaut {
   private bar = h("div", { class: "barMeja", hidden: true });
   private kartuEl = h("div", { class: "kartuNgobrol", hidden: true });
   private tanya = h("div", { class: "tanyaKubah", hidden: true });
+  private panah = h("div", { class: "panahDansa", hidden: true }, ...(["l", "b", "a", "r"] as const).map((g, i) => { const b = h("button", { "aria-label": ["Kiri", "Bawah", "Atas", "Kanan"][i]!, onpointerdown: (e: Event) => { e.preventDefault(); this.tekanPanah(i); } }, "←↓↑→"[i]!); b.style.gridArea = g; return b; }));
   private dialog: { el: HTMLElement; id: string; tutup: () => void } | null = null;
   private lepas: (() => void)[] = [];
   private batal = new AbortController();
@@ -74,7 +75,7 @@ export class KubahLaut {
       net: o.net, kendali: o.kendali, tenang: o.tenang, orkestra: this.orkestra, aku: o.warga.kamu, onDekat: o.onDekat,
       onBenda: (b) => { this.benda = b; this.tampilAksi(); }, onBerdiri: () => { if (!this.k?.dansa) this.aksi({ j: "duduk", di: null }); },
     });
-    this.lapis.append(this.bar, this.kartuEl, this.tanya);
+    this.lapis.append(this.bar, this.kartuEl, this.tanya, this.panah);
     o.induk.append(this.lapis);
     o.induk.classList.add("diKubah");
     const s = { signal: this.batal.signal };
@@ -341,6 +342,7 @@ export class KubahLaut {
     this.bar.replaceChildren(...ada);
     if (diMeja && k.meja.datang !== null && !buka) setTimeout(() => { if (!this.mati) this.tampil(); }, k.meja.datang - this.o.net.serverNow() + 60);
     this.tampilKartu(k);
+    this.panah.hidden = !k.dansa || k.dansa.santai;
     // Ajakan dansa
     const ajak = k.ajakDansa;
     this.tanya.hidden = ajak?.dari !== this.dia;

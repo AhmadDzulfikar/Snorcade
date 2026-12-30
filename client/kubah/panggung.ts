@@ -64,6 +64,7 @@ export class PanggungKubah extends Phaser.Scene {
   private sinar: { o: Img; a: number }[] = [];
   private lilin: Img[] = [];
   private lilinNyala = 0;
+  private redup: Img | null = null;
   private terang = 0;
   private mekarSampai = 0;
   private pijar: Img[] = [];
@@ -77,7 +78,7 @@ export class PanggungKubah extends Phaser.Scene {
 
   async muat() {
     const g: Record<string, Gambar> = {
-      meja: R.mejaMakan(), kursi: R.kursi(), cangkang: R.cangkang(), panggung: R.lantaiPanggung(), bangku: R.bangkuKaca(), tong: R.tongBotol(), baskom: R.baskomUbur(), periskop: R.periskop(), kamera: R.kameraTua(), vas: R.vas(), "lilin-0": R.lilin(false), "lilin-1": R.lilin(true), tudung: R.tudung(), botol: R.gambarBotol(), jejak: R.jejak(), sendok: sendok(),
+      redup: R.pinggirGelap(), meja: R.mejaMakan(), kursi: R.kursi(), cangkang: R.cangkang(), panggung: R.lantaiPanggung(), bangku: R.bangkuKaca(), tong: R.tongBotol(), baskom: R.baskomUbur(), periskop: R.periskop(), kamera: R.kameraTua(), vas: R.vas(), "lilin-0": R.lilin(false), "lilin-1": R.lilin(true), tudung: R.tudung(), botol: R.gambarBotol(), jejak: R.jejak(), sendok: sendok(),
       "ikan-0": L.ikan(L.W.koral, C.susu), "ikan-1": L.ikan("#F6B73C", "#E8674F"), "ikan-2": L.ikan("#7FB6E8", "#35607A"), penyu: L.penyu(), pari: L.pari(), paus: L.paus(), gelembung: L.gelembung(), "gelembung-besar": L.gelembungBesar(),
       ...Object.fromEntries([L.W.biolum, L.W.koral, "#C9A7E8"].flatMap((w, i) => [false, true].map((k, j) => [`ubur-${i}-${j}`, L.uburUbur(w, k)]))),
       ...Object.fromEntries((["biasa", "menu", "saji"] as const).map((m) => [`buntal-${m}`, buntal(m)])),
@@ -110,7 +111,9 @@ export class PanggungKubah extends Phaser.Scene {
     // Dua sumber cahaya: lilin yang hangat di tengah, dan biolum yang dingin dari luar kaca.
     const cahaya = (x: number, y: number, w: number, sx: number, sy: number, a: number, d: number, tambah = true) => { const o = this.add.image(x, y, "cahaya").setTint(w).setScale(sx, sy).setAlpha(a).setDepth(d); if (tambah) o.setBlendMode(Phaser.BlendModes.ADD); return o; };
     for (const x of [-40, 330, 750, 1130, 1500]) cahaya(x, 332, 0x7fe3e0, 1.9, 0.3, 0.12, -18);
-    this.sinar = [{ o: cahaya(750, 524, 0xffc060, 3.4, 1.15, 0.2, -17), a: 0.2 }, { o: cahaya(750, 372, 0xffb040, 1.15, 0.95, 0.16, 900), a: 0.16 }, { o: cahaya(750, 150, 0xffc060, 1.5, 1.1, 0.2, -19), a: 0.2 }];
+    this.sinar = [{ o: cahaya(750, 524, 0xffc060, 3.7, 1.3, 0.3, -17), a: 0.3 }, { o: cahaya(750, 372, 0xffb040, 1.5, 1.15, 0.2, 900), a: 0.2 }, { o: cahaya(750, 150, 0xffc060, 1.6, 1.15, 0.24, -19), a: 0.24 }];
+    // Pinggir ruangan sedikit lebih gelap, supaya mata jatuh ke meja yang diterangi lilin.
+    this.redup = this.gambar("redup", 750, 430, 2500, 1).setDisplaySize(2700, 1750);
     for (let i = 0; i < 9; i++) this.pijar.push(cahaya(-120 + i * 218, 236, i % 2 ? 0xff8c7a : 0x7fe3e0, 1.5, 0.95, 0, -30));
     // Dinding: foto kami di tengah, tiga lukisan di sekelilingnya.
     this.pasangFoto(foto);
@@ -460,6 +463,9 @@ export class PanggungKubah extends Phaser.Scene {
     for (const p of [this.r.pid, ...this.r.lain.keys()]) { const a = this.r.avatar(p)!; a.sinari(campur(0xa8c9da, 0xfff3e0, jepit(1.25 - Math.hypot(a.x - 750, (a.y - 470) * 1.4) / 420, 0, 1))); }
     if (this.botolan) { this.botolan.t += dt; const { o, t } = this.botolan; o.setAngle(Math.sin(t * 2.4) * 9).setScale(S * 0.9 * (1 + Math.sin(t * 5) * 0.04)); }
     this.ikutiKamera(dt);
+    this.redup?.setAlpha(this.redup.alpha + ((this.menyender ? 0.3 : 1) - this.redup.alpha) * Math.min(1, dt * 2));
+    // Menyender: nama di atas kepala pun ikut hilang.
+    for (const p of [this.r.pid, ...this.r.lain.keys()]) this.r.avatar(p)!.lihatNama(!this.menyender);
     this.sekitar(aku);
   }
   private sekitar(aku: Avatar) {
@@ -536,7 +542,7 @@ export class PanggungKubah extends Phaser.Scene {
     const duduk = this.k && aku ? this.k.orang[this.pid.indexOf(this.o.aku) as SlotId]?.duduk : null;
     let t = { x: KUBAH.w / 2, y: KUBAH.h / 2, z: dasar };
     const [w, h] = [lebar / dasar, tinggi / dasar];
-    if (duduk?.startsWith("meja")) { const z = Math.min(lebar / 860, tinggi / 440); t = { x: 750, y: 470 - (tinggi / z) * (this.k?.kartu ? 0.24 : 0.12), z: Math.max(dasar, z) }; }
+    if (duduk?.startsWith("meja")) { const z = Math.min(lebar / 860, tinggi / 440); t = { x: 750, y: 470 - (tinggi / z) * (this.k?.kartu ? 0.3 : 0.12), z: Math.max(dasar, z) }; }
     else if (this.menyender) t = { x: jepit(1140, L.LATAR.x + w / 2, L.LATAR.x + L.LATAR.w - w / 2), y: Math.max(L.LATAR.y + h / 2, 476 - h * 0.4), z: dasar };
     else if (!penuh && aku) t = { x: w >= KUBAH.w ? KUBAH.w / 2 : jepit(aku.x, w / 2, KUBAH.w - w / 2), y: h >= KUBAH.h ? KUBAH.h / 2 : jepit(aku.y - 90, h / 2, KUBAH.h - h / 2), z: dasar };
     else t.y = h / 2 - (h - KUBAH.h) * 0.4;
@@ -561,6 +567,7 @@ export class PanggungKubah extends Phaser.Scene {
   }
   /** Semua benda di layar dalam piksel CSS, untuk tes tata letak. */
   kotakBenda(): { id: IdBenda | string; x: number; y: number; w: number; h: number }[] {
+    if (!this.jadi) return [];
     const k = (id: string, x: number, y: number, w: number, h: number) => { const p = this.keLayar(x, y); return { id, x: p.x, y: p.y, w: w * p.k, h: h * p.k }; };
     return [k("panggung", 30, 210, 420, 265), k("meja", 605, 380, 290, 125), k("bangku", 1168, 322, 250, 122), k("botol", 85, 502, 130, 140), k("harapan", 265, 564, 130, 130), k("periskop", 1310, 466, 120, 200), k("kamera", 1035, 304, 110, 180), k("dansa", DANSA.x - 244, DANSA.y - 81, 488, 162), k("palka", 1084, 675, 132, 50), ...(this.foto ? [k("kami", this.foto.b.x, this.foto.b.y, this.foto.b.w, this.foto.b.h)] : []), ...this.lukisanB.map((b, i) => k(`lukisan${i}`, b.x, b.y, b.w, b.h))];
   }

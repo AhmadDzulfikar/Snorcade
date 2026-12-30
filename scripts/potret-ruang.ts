@@ -14,7 +14,7 @@ const b = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "-
 const c = await b.newContext({ baseURL: "http://localhost:4173", viewport: { width, height } });
 const p = await c.newPage();
 p.on("pageerror", (e) => console.log("ERROR", e.message));
-const foto = (n: string) => p.screenshot({ path: `${folder}/${width}-${n}.png` });
+const foto = (n: string) => p.screenshot({ path: `${folder}/${width}-${n}.jpg`, type: "jpeg", quality: 82 });
 const mau = (n: string) => bagian === "semua" || bagian === n;
 await p.addInitScript((v) => localStorage.setItem("kd.profil", v), JSON.stringify({ name: "Delf", look: lookAcak("cowok", () => 0.3) }));
 if (mau("depan")) {
