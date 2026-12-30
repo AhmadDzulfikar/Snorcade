@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
-import { berdiriDi, kodeAcak, lewatiCara } from "./bantu";
+import { tampilKode } from "../../shared/room";
+import { berdiriDi, kodeAcak, lewatiCara, Tamu } from "./bantu";
 
 const LAPTOP = [[1366, 625], [1440, 780], [1911, 907]] as const;
 test.afterEach(async ({ browser }) => { for (const c of browser.contexts()) await c.close(); });
@@ -37,10 +38,10 @@ test.describe("laptop", () => {
       const room = kodeAcak();
       const a = await buka(browser, room, "Delf", u);
       await expect(a.locator(".kodeLobby")).toBeVisible();
-      await expect(a.locator(".kodeLobby .kodeTeks")).toHaveText(`${room.slice(0, 5)} ${room.slice(5)}`);
+      await expect(a.locator(".kodeLobby .kodeTeks")).toHaveText(tampilKode(room));
       expect(await masalahLobby(a), `sendirian ${u}`).toEqual([]);
       const b = await buka(browser, room, "Kirana", [500, 400]);
-      await expect(a.locator(".kodeLobby")).toBeHidden();
+      await expect(a.locator(".kodeLobby")).toBeVisible();
       // Keadaan dengan tombol paling banyak: di depan mesin, dan pasangan di sebelahnya.
       await berdiriDi(a, "balap");
       await b.waitForFunction(() => window.__kd.lobby.dia !== null);
@@ -135,37 +136,75 @@ test("foto yang dipajang tetap ada setelah refresh, bisa ditukar dan dihapus, da
   expect(kirim).toEqual([]);
 });
 
-test("masuk room lewat kode, link, dan kode yang salah", async ({ browser, page }) => {
+test("masuk room lewat enam ubin: diketik, ditempel, salah, penuh, dan terlalu sering", async ({ browser, page }) => {
   test.setTimeout(60_000);
-  const masukan = page.getByLabel("Kode room atau link");
+  const kolom = page.getByLabel("Kode room");
   const kabar = page.locator(".kabarKode");
+  const ubin = page.locator(".nampanKode i.isi");
   await page.addInitScript((v) => localStorage.setItem("kd.profil", v), JSON.stringify({ name: "Kirana", look: lookAcak("cewek", () => 0.3) }));
+  await page.addInitScript(() => localStorage.setItem("kd.room", "ABCDEFGH23"));
   await page.goto("/");
-  await page.getByRole("button", { name: "Masuk room" }).click();
-  for (const [isi, pesan] of [["", "Isi kodenya"], ["ABC", "belum pas"], ["ABCDEFGHI0", "belum pas"], ["https://contoh.id/?room=ABC", "belum pas"], [kodeAcak(), "tidak ada"]] as const) {
-    await masukan.fill(isi);
-    await page.getByRole("button", { name: "Masuk", exact: true }).click();
-    await expect(kabar).toContainText(pesan);
-  }
-  // Kode yang salah tidak pernah membawa kita ke room mana pun.
+  // Room terakhir dengan kode lama dilupakan.
+  await expect(page.getByRole("button", { name: "Balik ke room terakhir" })).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("kd.room"))).toBeNull();
+  await page.getByRole("button", { name: "Masuk pakai kode" }).click();
+  await expect(page.getByRole("button", { name: "Colek katak" })).toHaveAttribute("data-mood", "bangun");
+  await page.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(kabar).toContainText("Isi kodenya");
+  // Huruf kecil jadi besar, huruf yang gampang tertukar tidak masuk, dan backspace mundur satu.
+  await kolom.pressSequentially("km05oi", { delay: 15 });
+  await expect(ubin).toHaveText(["K", "M", "5"]);
+  await page.keyboard.press("Backspace");
+  await expect(ubin).toHaveText(["K", "M"]);
+  await page.getByRole("button", { name: "Masuk", exact: true }).click();
+  await expect(kabar).toContainText("6 huruf");
+  const tempel = async (p: Page, t: string) => { await p.getByLabel("Kode room").evaluate((e, t) => { (e as HTMLInputElement).value = ""; e.dispatchEvent(new Event("input")); const d = new DataTransfer(); d.setData("text", t); e.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); }, t); };
+  // Ubin keenam terisi: langsung dicek tanpa menekan tombol. Kode yang salah tidak membawa kita ke mana pun, dan tidak membuat room.
+  const asing = kodeAcak();
+  for (let i = 0; i < 2; i++) { await tempel(page, asing); await expect(kabar).toContainText("nggak ketemu"); }
   expect(new URL(page.url()).searchParams.get("room")).toBeNull();
+
   const room = kodeAcak();
   const a = await buka(browser, room, "Delf", [500, 400]);
-  await masukan.fill(` ${room.toLowerCase().slice(0, 5)} ${room.toLowerCase().slice(5)} `);
-  await page.getByRole("button", { name: "Masuk", exact: true }).click();
-  await expect(a.locator(".status")).toHaveText("Bareng Kirana", { timeout: 15_000 });
+  await kolom.evaluate((e) => { (e as HTMLInputElement).value = ""; e.dispatchEvent(new Event("input")); });
+  await kolom.pressSequentially(room.toLowerCase(), { delay: 15 });
+  await expect(page.locator(".nampanKode")).toHaveAttribute("data-keadaan", "benar");
+  await expect(a.locator(".status")).toHaveText("Berdua", { timeout: 15_000 });
   expect(new URL(page.url()).searchParams.get("room")).toBe(room);
 
-  // Orang ketiga diberi tahu sebelum masuk. Pemilik tempatnya tetap bisa balik lagi lewat link.
+  // Orang keenam diberi tahu sebelum masuk. Yang sudah punya tempat tetap bisa balik lagi.
+  const tamu = await Promise.all(["Cicak", "Domba", "Elang"].map((n) => Tamu.baru(room, n)));
   const c = await (await browser.newContext({ baseURL: "http://localhost:4173" })).newPage();
   await c.goto("/");
-  await c.getByRole("button", { name: "Masuk room" }).click();
-  await c.getByLabel("Kode room atau link").fill(`Main bareng yuk di Sepermainan! http://localhost:4173/?room=${room}`);
-  await c.getByRole("button", { name: "Masuk", exact: true }).click();
-  await expect(c.locator(".kabarKode")).toContainText("sudah penuh");
+  await c.getByRole("button", { name: "Masuk pakai kode" }).click();
+  await tempel(c, `Main bareng yuk di Sepermainan! http://localhost:4173/?room=${room}`);
+  await expect(c.locator(".kabarKode")).toContainText("sudah penuh, isinya 5 orang");
   await a.goto("/");
-  await a.getByRole("button", { name: "Masuk room" }).click();
-  await a.getByLabel("Kode room atau link").fill(`http://localhost:4173/?room=${room}`);
-  await a.getByRole("button", { name: "Masuk", exact: true }).click();
-  await expect(a.locator(".status")).toHaveText("Bareng Kirana", { timeout: 15_000 });
+  await a.getByRole("button", { name: "Masuk pakai kode" }).click();
+  await tempel(a, ` ${tampilKode(room).toLowerCase()} `);
+  await expect(a.locator(".status")).toHaveText("Berlima", { timeout: 15_000 });
+  for (const t of tamu) t.pergi();
+  // Menebak terus: ditahan sebentar.
+  for (let i = 0; i < 14 && !(await c.locator(".kabarKode").textContent())!.includes("Pelan-pelan"); i++) { await tempel(c, kodeAcak()); await expect(c.locator(".nampanKode")).toHaveAttribute("data-keadaan", "salah"); }
+  await expect(c.locator(".kabarKode")).toContainText("Pelan-pelan");
+});
+
+test("tiga orang: papan skor per baris, mesin yang penuh menyebut pemakainya, dan nama ruangan ikut berubah", async ({ browser }) => {
+  const room = kodeAcak();
+  const a = await buka(browser, room, "Delf", [1366, 625]);
+  const [b, c] = [await Tamu.baru(room, "Kirana"), await Tamu.baru(room, "Oyen")];
+  await expect(a.locator(".status")).toHaveText("Bertiga");
+  await berdiriDi(a, "papan-skor");
+  await a.getByRole("button", { name: /^Skor/ }).click();
+  await expect(a.locator(".skorRamai li")).toHaveCount(3);
+  await a.keyboard.press("Escape");
+  for (const x of [b, c]) x.kirim({ t: "mesin", id: "balap" });
+  await berdiriDi(a, "balap");
+  await expect(a.locator(".penunjuk")).toHaveText("Lagi dipakai Kirana dan Oyen");
+  await a.keyboard.press("e");
+  await expect(a.locator(".kabar")).toHaveText("Lagi dipakai Kirana dan Oyen");
+  await expect(a.locator(".ruangTunggu")).toHaveCount(0);
+  c.kirim({ t: "mesin", id: null });
+  await expect(a.getByRole("button", { name: /^Main/ })).toBeVisible();
+  for (const x of [b, c]) x.pergi();
 });

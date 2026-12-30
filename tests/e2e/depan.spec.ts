@@ -21,7 +21,7 @@ test("halaman depan hidup, CSP aktif, dan tidak ada error", async ({ page }) => 
   await page.getByRole("button", { name: "Masuk lobby" }).click();
   await expect(page.locator(".status")).toHaveText("Sendirian dulu", { timeout: 20_000 });
   await expect(page.locator(".kanvas canvas")).toBeVisible();
-  expect(new URL(page.url()).searchParams.get("room")).toMatch(/^[A-HJ-NP-Z2-9]{10}$/);
+  expect(new URL(page.url()).searchParams.get("room")).toMatch(/^[A-HJKMNP-Z2-9]{6}$/);
   // Emote lewat laci, lalu keluar room mengembalikan ke halaman depan.
   await page.getByRole("button", { name: "Emote", exact: true }).click();
   await page.getByRole("button", { name: "Hati" }).click();

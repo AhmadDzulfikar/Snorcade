@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { berdiriDi, lewatiCara } from "./bantu";
+import { berdiriDi, lewatiCara, kodeAcak as kode } from "./bantu";
 
-const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 async function kePasangMesin(page: Page) {
   await lewatiCara(page);
   await page.goto(`/?room=${kode()}`);

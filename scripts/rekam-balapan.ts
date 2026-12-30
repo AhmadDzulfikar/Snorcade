@@ -12,7 +12,7 @@ page.on("pageerror", (e) => console.log("ERROR", e.message));
 // tsx menyisipkan pemanggilan __name ke dalam fungsi yang dikirim ke halaman.
 await page.addInitScript("window.__name = (f) => f");
 await page.addInitScript(() => localStorage.setItem("kd.cara.balap", "1"));
-await page.goto(`http://localhost:4173/?room=${Array.from({ length: 10 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ"[Math.floor(Math.random() * 23)]).join("")}`);
+await page.goto(`http://localhost:4173/?room=${Array.from({ length: 6 }, () => "ABCDEFGHJKMNPQRSTUVWXYZ"[Math.floor(Math.random() * 23)]).join("")}`);
 await page.getByRole("button", { name: "Masuk room" }).click();
 await page.getByRole("button", { name: "Cowok" }).click();
 await page.getByLabel("Nama kamu").fill("Kuping");

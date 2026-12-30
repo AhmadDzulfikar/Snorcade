@@ -141,6 +141,8 @@ export const foto: BikinGame = (k) => {
       return true;
     },
     siap: () => true,
+    // Setelah ada foto, orang lain tidak bisa menduduki kursi yang ditinggal, supaya fotonya tidak ikut terkirim ke dia.
+    terkunci: () => langkah === "studio" || langkah === "hasil",
     masuk(s) { ada[s] = true; if (!namaKita[s]) namaKita[s] = k.nama(s); kabari(); },
     pergi(s) {
       ada[s] = false;

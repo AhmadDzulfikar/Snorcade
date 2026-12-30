@@ -1,5 +1,7 @@
 import { EMOTE, ikonEmote } from "../art/perabot";
 import { dataUrl } from "../art/svg";
+import type { Pid } from "../../shared/protocol";
+import { tampilKode } from "../../shared/room";
 import type { StatusNet } from "../net/net";
 import { h } from "./dom";
 import { tombolIkon } from "./ikon";
@@ -9,7 +11,7 @@ export interface OpsiHud {
   onBaju: () => void;
   onAksi: () => void;
   onEmote: (n: number) => void;
-  onGandeng: (aksi: "ajak" | "mau" | "nanti" | "lepas") => void;
+  onGandeng: (a: { aksi: "ajak"; ke: Pid } | { aksi: "mau" | "nanti" | "lepas" }) => void;
   ajakan: () => string;
   room: string;
   link: () => string;
@@ -30,18 +32,23 @@ export class Hud {
   private penunjuk = h("div", { class: "penunjuk", hidden: true }, h("i", {}), h("span", {}));
   private kabarTimer = 0;
   private status: StatusNet = "menyambung";
-  private pasangan: { nama: string; online: boolean } | null = null;
+  private orang: readonly { nama: string; online: boolean }[] = [];
 
   constructor(private o: OpsiHud) {
     const tombolSalin = (nama: string, isi: () => string, kelas: string) => {
       const b = h("button", { class: kelas, onclick: () => void salinTeks(isi()).then((ok) => { b.textContent = ok ? "Tersalin!" : "Gagal menyalin"; setTimeout(() => (b.textContent = nama), 1800); }) }, nama);
       return b;
     };
-    const kode = () => h("b", { class: "kodeTeks" }, `${o.room.slice(0, 5)} ${o.room.slice(5)}`);
-    this.ajakan = h("div", { class: "ajakan", hidden: true }, h("p", {}, "Pasanganmu belum di sini"), kode(), tombolSalin("Salin ajakan", o.ajakan, "tombol utama"));
-    // Selama pasangan belum masuk, kodenya kelihatan terus di laptop. Di HP kodenya ada di balik chip status.
+    // Kodenya sendiri bisa diklik untuk menyalin kode. Tombol di sebelahnya menyalin link.
+    const kode = () => {
+      const teks = tampilKode(o.room);
+      const b = h("button", { class: "kodeTeks", "aria-label": `Salin kode ${teks}`, title: "Klik untuk menyalin kodenya", onclick: () => void salinTeks(o.room).then((ok) => { b.textContent = ok ? "Tersalin!" : "Gagal"; setTimeout(() => (b.textContent = teks), 1400); }) }, teks);
+      return b;
+    };
+    this.ajakan = h("div", { class: "ajakan", hidden: true }, h("p", {}, "Ajak yang lain ke sini"), kode(), tombolSalin("Salin ajakan", o.ajakan, "tombol utama"));
+    // Di laptop kodenya kelihatan terus. Di HP kodenya ada di balik chip status.
     this.kode = h("div", { class: "kodeLobby", hidden: true }, h("span", {}, "Kode room"), kode(), tombolSalin("Salin link", o.link, "salinLink"));
-    // Chip kecil ini sekaligus status. Selama sendirian, menyentuhnya membuka tombol ajakan.
+    // Chip kecil ini sekaligus status. Menyentuhnya di HP membuka kode dan tombol ajakan.
     this.chip = h("button", { class: "status", "aria-live": "polite", onclick: () => { this.ajakan.hidden = !this.ajakan.hidden; this.chip.setAttribute("aria-expanded", String(!this.ajakan.hidden)); } }, this.titik, this.teks, h("i", { class: "panah" }));
     this.aksi = h("button", { class: "aksi", hidden: true, onclick: o.onAksi });
     this.gandeng = h("button", { class: "tombol gandeng", hidden: true });
@@ -60,7 +67,8 @@ export class Hud {
   }
 
   setStatus(s: StatusNet) { this.status = s; this.tampil(); }
-  setPasangan(p: { nama: string; online: boolean } | null) { this.pasangan = p; this.tampil(); }
+  /** Orang lain di room, tanpa kita. */
+  setOrang(o: readonly { nama: string; online: boolean }[]) { this.orang = o; this.tampil(); }
   setAksi(label: string | null) {
     this.aksi.hidden = label === null;
     if (label !== null && this.aksi.textContent !== label) {
@@ -69,18 +77,18 @@ export class Hud {
       this.aksi.classList.toggle("segera", label === "Segera buka");
     }
   }
-  setGandeng(mode: "ajak" | "menunggu" | "lepas" | null) {
+  setGandeng(mode: "ajak" | "menunggu" | "lepas" | null, ke: Pid = 0, nama = "") {
     this.gandeng.hidden = mode === null;
     this.gandeng.disabled = mode === "menunggu";
-    this.gandeng.textContent = mode === "lepas" ? "Lepas" : mode === "menunggu" ? "Menunggu..." : "Gandeng";
-    this.gandeng.onclick = () => this.o.onGandeng(mode === "lepas" ? "lepas" : "ajak");
+    this.gandeng.textContent = mode === "lepas" ? "Lepas" : mode === "menunggu" ? "Menunggu..." : `Gandeng${nama && ` ${nama}`}`;
+    this.gandeng.onclick = () => this.o.onGandeng(mode === "lepas" ? { aksi: "lepas" } : { aksi: "ajak", ke });
   }
   setDiajak(nama: string | null) {
     this.tanya.hidden = nama === null;
     if (nama === null) return;
     this.tanya.replaceChildren(h("p", {}, `${nama} ngajak gandengan`), h("div", { class: "baris" },
-      h("button", { class: "tombol utama", onclick: () => this.o.onGandeng("mau") }, "Mau!"),
-      h("button", { class: "tombol", onclick: () => this.o.onGandeng("nanti") }, "Nanti")));
+      h("button", { class: "tombol utama", onclick: () => this.o.onGandeng({ aksi: "mau" }) }, "Mau!"),
+      h("button", { class: "tombol", onclick: () => this.o.onGandeng({ aksi: "nanti" }) }, "Nanti")));
   }
   beritahu(t: string) {
     this.kabar.textContent = t;
@@ -104,15 +112,15 @@ export class Hud {
   private bukaLaci(v: boolean) { this.laci.hidden = !v; }
 
   private tampil() {
-    const p = this.pasangan;
     const ok = this.status === "tersambung";
-    this.titik.dataset.warna = !ok ? "tomat" : p?.online ? "mint" : "kunyit";
-    this.teks.classList.toggle("bareng", ok && p?.online === true);
+    const hilang = this.orang.filter((p) => !p.online);
+    const n = this.orang.length - hilang.length;
+    this.titik.dataset.warna = !ok ? "tomat" : n ? "mint" : "kunyit";
     this.teks.textContent = !ok ? (this.status === "menyambung" ? "Menyambung..." : "Putus, nyambung lagi...")
-      : !p ? "Sendirian dulu" : p.online ? p.nama : `${p.nama} lagi hilang`;
-    if (this.teks.classList.contains("bareng")) this.teks.prepend(h("span", { class: "kata" }, "Bareng "));
-    this.chip.disabled = !ok || p !== null;
-    this.kode.hidden = this.chip.disabled;
+      : hilang.length ? `${hilang[0]!.nama} lagi hilang` : ["Sendirian dulu", "Berdua", "Bertiga", "Berempat", "Berlima"][n]!;
+    this.chip.title = n ? `Bareng ${this.orang.filter((p) => p.online).map((p) => p.nama).join(", ")}` : "";
+    this.chip.disabled = !ok;
+    this.kode.hidden = !ok;
     if (this.chip.disabled) this.ajakan.hidden = true;
   }
 }

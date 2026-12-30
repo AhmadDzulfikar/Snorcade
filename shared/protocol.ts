@@ -1,14 +1,24 @@
 import type { Profile } from "./look";
 
 /** Naikkan setiap kali bentuk pesan berubah. Client lama akan diminta refresh. */
-export const PROTOCOL_VERSION = 7;
+export const PROTOCOL_VERSION = 8;
 export const MAX_PESAN = 16 * 1024;
 
+/** Nomor pemain di room. Sama selama dia ada di room, juga setelah refresh. */
+export type Pid = 0 | 1 | 2 | 3 | 4;
+export const SEMUA_PID: readonly Pid[] = [0, 1, 2, 3, 4];
+export const MAKS_PEMAIN = 5;
+/** Warna nama tiap pemain. Sama di semua tempat: lobby, papan skor, dan tangan di puzzle. */
+export const WARNA_PEMAIN = ["#C93A24", "#F6B73C", "#2E7D5B", "#2B6CB0", "#7A4E9E"] as const;
+/** Tulisan yang terbaca di atas warna itu. */
+export const TINTA_PEMAIN = ["#FFFDF6", "#16303D", "#FFFDF6", "#FFFDF6", "#FFFDF6"] as const;
+
+/** Kursi di mesin berdua. Bukan nomor pemain: dua orang mana pun duduk di kursi 0 dan 1. */
 export type SlotId = 0 | 1;
 export type Arah = "bawah" | "atas" | "kiri" | "kanan";
 export interface Posisi { x: number; y: number; arah: Arah }
 
-/** Data pemain yang boleh dilihat pasangan. ID rahasia tidak pernah ada di sini. */
+/** Data pemain yang boleh dilihat orang lain di room. ID rahasia tidak pernah ada di sini. */
 export interface PemainPublik extends Posisi {
   profile: Profile;
   online: boolean;
@@ -18,18 +28,20 @@ export interface PemainPublik extends Posisi {
   /** Kursi sofa yang diduduki. */ kursi: SlotId | null;
   /** Memegang minuman sampai jam server ini. */ minumSampai: number;
 }
-/** Status gandengan. `ajakan` adalah pengajak yang belum dijawab. */
-export interface Gandengan { ajakan: SlotId | null; penuntun: SlotId | null }
+/** `dari` mengajak `ke`. Setelah `jadi`, `dari` yang menuntun. */
+export interface Gandengan { dari: Pid; ke: Pid; jadi: boolean }
 export interface Skor {
-  menang: [number, number];
+  /** Urut nomor pemain. */ menang: number[];
   main: number;
   /** Lap balapan tercepat di sesi ini. */ lapCepat: { nama: string; ms: number } | null;
 }
 export type StatusSesi = "waiting" | "countdown" | "playing" | "result";
-/** Keadaan satu mesin untuk mode berdua. Server yang menentukan. */
+/** Keadaan satu mesin. Server yang menentukan. */
 export interface Sesi {
   mesin: string;
+  /** Siapa yang duduk di kursi mana. Panjangnya sama dengan kapasitas mesin. */ pemain: (Pid | null)[];
   status: StatusSesi;
+  /** Tiga berikut ini urut kursi, dan hanya dipakai mesin berdua. */
   hadir: [boolean, boolean];
   siap: [boolean, boolean];
   /** Pilihan bersama, misalnya tingkat bot. */ opsi: number;
@@ -45,7 +57,8 @@ export type ClientMsg =
   | ({ t: "gerak"; jalan: boolean; at: number } & Posisi)
   | { t: "ping"; c: number }
   | { t: "emote"; n: number }
-  | { t: "gandeng"; aksi: "ajak" | "mau" | "nanti" | "lepas" }
+  | { t: "gandeng"; aksi: "ajak"; ke: Pid }
+  | { t: "gandeng"; aksi: "mau" | "nanti" | "lepas" }
   | { t: "duduk"; kursi: SlotId | null }
   | { t: "minum" }
   | { t: "mesin"; id: string | null }
@@ -60,17 +73,18 @@ export type ClientMsg =
 
 export type AlasanTolak = "penuh" | "tab-lain" | "versi";
 export type ServerMsg =
-  | { t: "halo"; v: number; kamu: SlotId; now: number; pemain: [PemainPublik | null, PemainPublik | null]; skor: Skor; gandengan: Gandengan; sesi: Sesi | null }
-  | { t: "pemain"; slot: SlotId; p: PemainPublik | null }
-  | ({ t: "gerak"; dari: SlotId; jalan: boolean; at: number } & Posisi)
-  | { t: "emote"; dari: SlotId; n: number }
-  | ({ t: "gandengan" } & Gandengan)
-  | { t: "duduk"; slot: SlotId; kursi: SlotId | null }
-  | { t: "minum"; slot: SlotId; sampai: number }
-  | { t: "mesin"; slot: SlotId; id: string | null; solo: boolean }
+  | { t: "halo"; v: number; kamu: Pid; now: number; /** Urut nomor pemain. */ pemain: (PemainPublik | null)[]; skor: Skor; gandengan: Gandengan[]; /** Semua mesin yang sedang dipakai. */ sesi: Sesi[] }
+  | { t: "pemain"; slot: Pid; p: PemainPublik | null }
+  | ({ t: "gerak"; dari: Pid; jalan: boolean; at: number } & Posisi)
+  | { t: "emote"; dari: Pid; n: number }
+  | { t: "gandengan"; daftar: Gandengan[] }
+  | { t: "duduk"; slot: Pid; kursi: SlotId | null }
+  | { t: "minum"; slot: Pid; sampai: number }
+  | { t: "mesin"; slot: Pid; id: string | null; solo: boolean }
+  /** Kursinya habis. `nama` adalah yang sedang memakainya. */ | { t: "mesinPenuh"; id: string; nama: string[] }
   | { t: "sesi"; sesi: Sesi }
   | { t: "skor"; skor: Skor }
-  | { t: "game"; dari: SlotId | null; tipe: string; isi: unknown }
+  /** `dari` adalah nomor kursi. */ | { t: "game"; dari: number | null; tipe: string; isi: unknown }
   | { t: "turun"; id: string }
   | { t: "pong"; c: number; s: number }
   | { t: "tolak"; alasan: AlasanTolak }

@@ -1,4 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
+import { kodeAcak as kode, Tamu } from "./bantu";
 
 // Layar kecil, karena GPU di browser tes hanya simulasi CPU.
 const KECIL = { baseURL: "http://localhost:4173", viewport: { width: 480, height: 400 }, deviceScaleFactor: 1 };
@@ -14,14 +15,13 @@ async function buka(browser: Browser, room: string, nama: string, ekstra = ""): 
   await expect(page.locator(".status")).not.toContainText("Menyambung", { timeout: 20_000 });
   return page;
 }
-const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 
 test("dua browser bergerak halus dengan delay 150 ms", async ({ browser }) => {
   const room = kode();
   const a = await buka(browser, room, "Ayam", "&lag=150");
   const b = await buka(browser, room, "Bebek", "&lag=150");
-  await expect(a.locator(".status")).toHaveText("Bareng Bebek");
-  await expect(b.locator(".status")).toHaveText("Bareng Ayam");
+  await expect(a.locator(".status")).toHaveText("Berdua");
+  await expect(b.locator(".status")).toHaveText("Berdua");
   await b.waitForFunction(() => window.__kd.lobby.dia !== null);
 
   const rekam = b.evaluate(() => new Promise<{ t: number; x: number }[]>((ok) => {
@@ -48,25 +48,29 @@ test("dua browser bergerak halus dengan delay 150 ms", async ({ browser }) => {
   await expect.poll(() => b.evaluate(() => window.__kd.lobby.dia!.x)).toBeCloseTo(akhirA, 0);
 });
 
-test("orang ketiga ditolak, refresh kembali ke room, tab lama berhenti", async ({ browser }) => {
+test("orang keenam ditolak, refresh kembali ke room, tab lama berhenti", async ({ browser }) => {
   const room = kode();
   const a = await buka(browser, room, "Ayam");
   const b = await buka(browser, room, "Bebek");
+  const tamu = await Promise.all(["Cicak", "Domba", "Elang"].map((n) => Tamu.baru(room, n)));
+  await expect(a.locator(".status")).toHaveText("Berlima");
+  await expect(a.locator(".status")).toHaveAttribute("title", /Bebek.*Cicak|Cicak.*Bebek/);
   const c = await (await browser.newContext(KECIL)).newPage();
   await c.goto(`/?room=${room}`);
   await c.getByRole("button", { name: "Masuk room" }).click();
   await c.getByRole("button", { name: "Cowok" }).click();
-  await c.getByLabel("Nama kamu").fill("Cicak");
+  await c.getByLabel("Nama kamu").fill("Kucing");
   await c.getByRole("button", { name: "Masuk lobby" }).click();
   await expect(c.getByText("Room-nya sudah penuh")).toBeVisible();
+  for (const t of tamu) t.pergi();
 
   await a.reload();
-  await expect(a.locator(".status")).toHaveText("Bareng Bebek");
+  await expect(a.locator(".status")).toHaveText("Berdua");
   const a2 = await a.context().newPage();
   await a2.goto(`/?room=${room}`);
-  await expect(a2.locator(".status")).toHaveText("Bareng Bebek");
+  await expect(a2.locator(".status")).toHaveText("Berdua");
   await expect(a.getByText("Pindah ke tab lain")).toBeVisible();
-  await expect(b.locator(".status")).toHaveText("Bareng Ayam");
+  await expect(b.locator(".status")).toHaveText("Berdua");
 });
 
 test("sambung lagi sendiri setelah koneksi putus", async ({ browser }) => {
@@ -75,8 +79,8 @@ test("sambung lagi sendiri setelah koneksi putus", async ({ browser }) => {
   const b = await buka(browser, room, "Bebek");
   await a.evaluate(() => window.__kd.net.putusSebentar(2000));
   await expect(b.locator(".status")).toHaveText("Ayam lagi hilang");
-  await expect(a.locator(".status")).toHaveText("Bareng Bebek", { timeout: 12_000 });
-  await expect(b.locator(".status")).toHaveText("Bareng Ayam");
+  await expect(a.locator(".status")).toHaveText("Berdua", { timeout: 12_000 });
+  await expect(b.locator(".status")).toHaveText("Berdua");
 });
 
 test("Origin asing dan kode ngawur ditolak", async ({ request }) => {
@@ -134,7 +138,7 @@ test("wardrobe: dari berkerudung ke cowok, pasangan langsung melihat, dan tetap 
   await a.getByRole("button", { name: "Kerudung", exact: true }).click();
   await a.getByRole("button", { name: "Masuk lobby" }).click();
   const b = await buka(browser, room, "Bebek");
-  await expect(a.locator(".status")).toHaveText("Bareng Bebek");
+  await expect(a.locator(".status")).toHaveText("Berdua");
   const terlihat = b.evaluate(() => new Promise<string>((ok) => window.__kd.net.on("pemain", (m) => m.p && ok(m.p.profile.look.jenis))));
 
   const posisi = await a.evaluate(() => [window.__kd.lobby.aku.x, window.__kd.lobby.aku.y]);
@@ -150,7 +154,7 @@ test("wardrobe: dari berkerudung ke cowok, pasangan langsung melihat, dan tetap 
   expect(await a.evaluate(() => [window.__kd.lobby.aku.x, window.__kd.lobby.aku.y])).toEqual(posisi);
 
   await a.reload();
-  await expect(a.locator(".status")).toHaveText("Bareng Bebek");
+  await expect(a.locator(".status")).toHaveText("Berdua");
   await a.keyboard.press("c");
   await expect(a.locator(".panel").getByRole("button", { name: "Cowok" })).toHaveAttribute("aria-pressed", "true");
 });

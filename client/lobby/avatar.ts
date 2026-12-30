@@ -1,6 +1,6 @@
 import type Phaser from "phaser";
 import type { Profile } from "../../shared/look";
-import type { Arah } from "../../shared/protocol";
+import { type Arah, type Pid, TINTA_PEMAIN, WARNA_PEMAIN } from "../../shared/protocol";
 import { KOLOM, lembarKarakter, NAMA_FRAME, SEL } from "../art/karakter";
 import { raster } from "../art/raster";
 import { C } from "../art/svg";
@@ -24,9 +24,12 @@ export class Avatar {
   /** Jam server saat minuman habis. */
   minumSampai = 0;
   duduk = false;
+  /** Nomor warna kulit, untuk tangan yang bergandengan. */ kulit = 0;
+  /** Sedang masuk ruangan lain, jadi tidak kelihatan di sini. */ tampak = true;
 
   private sprite: Phaser.GameObjects.Sprite | null = null;
   private nama: Phaser.GameObjects.Text;
+  private label: Phaser.GameObjects.Graphics;
   private tekstur = "";
   private jarak = 0;
   private fase = -1;
@@ -39,16 +42,24 @@ export class Avatar {
   private balonUmur = 0;
   private gelas: Phaser.GameObjects.Image | null = null;
 
-  constructor(private scene: Phaser.Scene, private tenang: boolean) {
+  constructor(private scene: Phaser.Scene, private tenang: boolean, skala = 1) {
     const bayang = scene.add.ellipse(0, 0, 62, 17, 0x16303d, 0.3);
-    this.nama = scene.add.text(0, -146, "", {
-      fontFamily: '"Lilita One", sans-serif', fontSize: "19px", color: C.susu, stroke: C.tinta, strokeThickness: 6, resolution: 2.5,
-    }).setOrigin(0.5, 1);
-    this.c = scene.add.container(0, 0, [bayang, this.nama]);
+    this.nama = scene.add.text(0, -160, "", { fontFamily: '"Lilita One", sans-serif', fontSize: "18px", color: C.susu, resolution: 2.5 }).setOrigin(0.5);
+    this.label = scene.add.graphics();
+    this.c = scene.add.container(0, 0, [bayang, this.label, this.nama]).setScale(skala);
   }
 
-  async pakai(p: Profile) {
-    this.nama.setText(p.name);
+  /** Label nama memakai warna pemainnya, sama di semua tempat. */
+  private tulisNama(nama: string, pid: Pid) {
+    this.nama.setText(nama).setColor(TINTA_PEMAIN[pid]!);
+    const w = this.nama.width + 20;
+    const warna = Number.parseInt(WARNA_PEMAIN[pid]!.slice(1), 16);
+    this.label.clear().fillStyle(0x16303d).fillRoundedRect(-w / 2 - 3, -175, w + 6, 30, 13).fillStyle(warna).fillRoundedRect(-w / 2, -172, w, 24, 10);
+  }
+
+  async pakai(p: Profile, pid: Pid) {
+    this.tulisNama(p.name, pid);
+    this.kulit = p.look.kulit;
     const giliran = ++this.antrean;
     const canvas = await raster(lembarKarakter(p.look), SKALA);
     if (giliran !== this.antrean || !this.c.scene) return;
@@ -73,7 +84,7 @@ export class Avatar {
       ? this.scene.add.text(0, -56, teks, { fontFamily: '"Lilita One"', fontSize: "23px", color: C.tinta, resolution: 2.5 }).setOrigin(0.5)
       : this.scene.add.image(0, -56, `emote-${n}`).setScale(0.5);
     this.balon?.destroy();
-    this.balon = this.scene.add.container(0, -166, [dasar, isi]);
+    this.balon = this.scene.add.container(0, -178, [dasar, isi]);
     this.c.add(this.balon);
     this.balonUmur = 0;
     this.pose = { jenis: POSE_EMOTE[n] ?? "lambai", sampai: this.umur + 2 };
@@ -82,6 +93,7 @@ export class Avatar {
   jingkrak() { this.pose = { jenis: "senang", sampai: this.umur + 1.6 }; }
 
   online(v: boolean) { this.c.setAlpha(v ? 1 : 0.45); }
+  lihat(v: boolean) { this.tampak = v; this.c.setVisible(v); }
 
   pindah(x: number, y: number, arah: Arah, jalan: boolean) {
     if (jalan) this.jarak += Math.hypot(x - this.x, y - this.y);

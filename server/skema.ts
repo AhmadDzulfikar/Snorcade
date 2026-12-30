@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type Look, lookSah, NAMA_MAKS } from "../shared/look";
-import { type ClientMsg, JUMLAH_EMOTE } from "../shared/protocol";
+import { type ClientMsg, JUMLAH_EMOTE, type Pid, SEMUA_PID } from "../shared/protocol";
 import { DUNIA } from "../shared/world";
 
 const pilih = (n: number) => z.int().min(0).max(n - 1);
@@ -8,10 +8,15 @@ const look = z.custom<Look>(lookSah);
 const nama = z.string().trim().min(1).max(NAMA_MAKS * 8)
   .refine((s) => [...s].length <= NAMA_MAKS && !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(s));
 const profile = z.strictObject({ name: nama, look });
+const pid = z.custom<Pid>((v) => (SEMUA_PID as unknown[]).includes(v));
 const waktu = z.number().min(0).max(1e15);
 
 /** strictObject menolak field asing, termasuk "dari" untuk mengaku sebagai pemain lain. */
-export const skemaClient: z.ZodType<ClientMsg> = z.discriminatedUnion("t", [
+const gandeng = z.discriminatedUnion("aksi", [
+  z.strictObject({ t: z.literal("gandeng"), aksi: z.literal("ajak"), ke: pid }),
+  z.strictObject({ t: z.literal("gandeng"), aksi: z.enum(["mau", "nanti", "lepas"]) }),
+]);
+const lain = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("hello"), v: z.int(), id: z.string().regex(/^[0-9a-f]{32}$/), profile, hp: z.boolean().optional() }),
   z.strictObject({ t: z.literal("profil"), profile }),
   z.strictObject({
@@ -20,7 +25,6 @@ export const skemaClient: z.ZodType<ClientMsg> = z.discriminatedUnion("t", [
   }),
   z.strictObject({ t: z.literal("ping"), c: waktu }),
   z.strictObject({ t: z.literal("emote"), n: pilih(JUMLAH_EMOTE) }),
-  z.strictObject({ t: z.literal("gandeng"), aksi: z.enum(["ajak", "mau", "nanti", "lepas"]) }),
   z.strictObject({ t: z.literal("duduk"), kursi: z.union([z.literal(0), z.literal(1), z.null()]) }),
   z.strictObject({ t: z.literal("minum") }),
   z.strictObject({ t: z.literal("mesin"), id: z.string().max(16).nullable() }),
@@ -32,3 +36,4 @@ export const skemaClient: z.ZodType<ClientMsg> = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("turun"), id: z.string().regex(/^[a-z0-9-]{1,40}$/) }),
   z.strictObject({ t: z.literal("keluar") }),
 ]);
+export const skemaClient: z.ZodType<ClientMsg> = z.union([lain, gandeng]);

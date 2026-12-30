@@ -1,8 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
-import { berdiriDi } from "./bantu";
+import { berdiriDi, kodeAcak as kode } from "./bantu";
 
-const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ browserName }) => browserName !== "chromium", "Kamera palsu hanya ada di Chromium");
 test.use({ launchOptions: { args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${process.cwd().replaceAll("\\", "/")}/tests/bahan/kamera-satu.mjpeg`] } });
 // Laptop dari tes sebelumnya ditutup. Kalau tidak, AI-nya terus berjalan dan membebani tes berikutnya.

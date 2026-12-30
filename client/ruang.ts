@@ -1,7 +1,7 @@
 import { APP_NAME } from "../shared/config";
 import { MESIN } from "../shared/machines";
 import type { Profile } from "../shared/look";
-import type { AlasanTolak, Gandengan, PemainPublik, Sesi, Skor, SlotId } from "../shared/protocol";
+import { type AlasanTolak, type Gandengan, type Pid, type Sesi, type Skor, WARNA_PEMAIN } from "../shared/protocol";
 import type { Objek } from "../shared/world";
 import { audio } from "./audio";
 import { dinding } from "./dinding";
@@ -11,7 +11,7 @@ import { Net } from "./net/net";
 import { idRahasia, simpanProfil } from "./simpanan";
 import { DAFTAR } from "./games/daftar";
 import { Pengelola } from "./mesin/pengelola";
-import type { OrangTunggu } from "../shared/machines";
+import { sebutkan, Warga } from "./warga";
 import type { Photobooth } from "./foto";
 import { h } from "./ui/dom";
 import { editorKarakter } from "./ui/editor";
@@ -30,15 +30,12 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   await Promise.all([document.fonts.load('20px "Lilita One"'), document.fonts.load('16px "Nunito"')]).catch(() => {});
 
   let profil = o.profil;
-  let kamu: SlotId = 0;
-  let namaDia = "Dia";
-  let skor: Skor = { menang: [0, 0], main: 0, lapCepat: null };
-  let dia: (OrangTunggu & { mesin: string | null }) | null = null;
+  let skor: Skor = { menang: [], main: 0, lapCepat: null };
   let mesin: Pengelola | null = null;
   let foto: Photobooth | null = null;
   let fotoDibuka = false;
-  let gandengan: Gandengan = { ajakan: null, penuntun: null };
-  let dekatPasangan = false;
+  let gandengan: Gandengan[] = [];
+  /** Orang terdekat yang bisa diajak. */ let dekat: Pid | null = null;
   let objek: Objek | null = null;
   let tutupPanel: (() => void) | null = null;
   const putus = new AbortController();
@@ -51,11 +48,12 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     if (s === "putus") mesin?.koneksi("putus");
     if (s === "berhenti") { bereskan(); o.onSelesai(alasan); }
   });
+  const warga = new Warga(net);
   const emote = (n: number) => { lobby.aku?.emote(n); bunyiEmote(n); net.kirim({ t: "emote", n }); };
   const hud = new Hud({
     onKeluar: () => net.berhenti(),
     onBaju: wardrobe, onAksi: aksi, onEmote: emote,
-    onGandeng: (a) => net.kirim({ t: "gandeng", aksi: a }),
+    onGandeng: (a) => net.kirim({ t: "gandeng", ...a }),
     ajakan, room: o.room, link: () => `${location.origin}/?room=${o.room}`,
   });
   function ajakan() { return `Main bareng yuk di ${APP_NAME}! ${location.origin}/?room=${o.room}`; }
@@ -67,7 +65,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     net, kendali, tenang,
     onSiap: () => tunggu.remove(),
     onObjek: (x) => { objek = x; perbaruiAksi(); },
-    onDekatPasangan: (v) => { dekatPasangan = v; perbaruiGandeng(); },
+    onDekat: (p) => { dekat = p; perbaruiGandeng(); },
   });
   const phaser = mulaiPhaser(lobby, kanvas);
   // Foto yang dipajang dari photobooth muncul di pigura dinding, dan tetap ada setelah refresh.
@@ -81,13 +79,23 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   audio.mintaMusik("musik.lobby");
 
   function perbaruiAksi() {
-    const duduk = objek?.jenis === "sofa" && lobby.kursi[kamu] !== null;
-    hud.setAksi(objek && (duduk ? "Berdiri" : MESIN[objek.id]?.siap === false ? "Segera buka" : objek.id === "foto" ? "Foto" : LABEL[objek.jenis]));
+    const duduk = objek?.jenis === "sofa" && lobby.kursi[warga.kamu] !== null;
+    hud.setAksi(objek && (duduk ? "Berdiri" : MESIN[objek.id]?.siap === false ? "Segera buka" : warga.dipakai(objek.id) ? "Dipakai" : objek.id === "foto" ? "Foto" : LABEL[objek.jenis]));
   }
   function perbaruiGandeng() {
-    const { ajakan, penuntun } = gandengan;
-    hud.setDiajak(ajakan !== null && ajakan !== kamu ? namaDia : null);
-    hud.setGandeng(penuntun !== null ? "lepas" : ajakan === kamu ? "menunggu" : dekatPasangan && ajakan === null ? "ajak" : null);
+    const { kamu } = warga;
+    const pasang = gandengan.find((g) => g.jadi && (g.dari === kamu || g.ke === kamu));
+    const diajak = pasang ? undefined : gandengan.find((g) => g.ke === kamu);
+    const terikat = dekat !== null && gandengan.some((g) => g.jadi && (g.dari === dekat || g.ke === dekat));
+    hud.setDiajak(diajak ? warga.nama(diajak.dari) : null);
+    hud.setGandeng(pasang ? "lepas" : gandengan.some((g) => g.dari === kamu) ? "menunggu" : dekat !== null && !diajak && !terikat ? "ajak" : null, dekat ?? 0, warga.lain().length > 1 && dekat !== null ? warga.nama(dekat) : "");
+  }
+  /** Ada yang masuk, pergi, atau berubah. */
+  function perbaruiOrang() {
+    hud.setOrang(warga.lain().map((p) => ({ nama: p.profile.name, online: p.online })));
+    mesin?.gambar();
+    perbaruiAksi();
+    perbaruiGandeng();
   }
   function panel(judul: string, isi: Node[], saatTutup?: () => void) {
     kendali.aktif = false;
@@ -101,7 +109,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     kendali.lepas();
     ruang.classList.add("diMesin");
     mesin = new Pengelola({
-      induk: ruang, net, def, tenang, sesi, kamu: () => kamu, profil: () => profil, dia: () => dia, ajak: () => salinTeks(ajakan()),
+      induk: ruang, net, def, tenang, sesi, aku: () => warga.kamu, kamu: () => warga.kursi(id), profil: () => profil, dia: () => warga.lawan(id), ajak: () => salinTeks(ajakan()),
       onBaju: wardrobe,
       onMain: (v) => { lobby.tidur(v); audio.mintaMusik(v ? null : "musik.lobby"); },
       onTutup: () => { mesin = null; ruang.classList.remove("diMesin"); kendali.aktif = true; },
@@ -122,25 +130,23 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       ruang.classList.add("diMesin");
       lobby.tidur(true);
       audio.mintaMusik(null);
-      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => kamu, profil: () => profil, dia: () => dia, tenang, dua, onPajang: (id, g) => dinding.pajang(id, g), onTutup: tutup, onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; } });
+      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => warga.kursi("foto"), profil: () => profil, dia: () => warga.lawan("foto"), tenang, dua, onPajang: (id, g) => dinding.pajang(id, g), onTutup: tutup, onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; } });
     }).catch(() => { muat.remove(); tutup(); hud.beritahu("Photobooth gagal dimuat. Coba lagi, ya."); });
   }
-  function terimaDia(p: PemainPublik | null) {
-    dia = p && { nama: p.profile.name, look: p.profile.look, online: p.online, solo: p.solo, mesin: p.mesin, hp: p.hp };
-    if (p) namaDia = p.profile.name;
-    mesin?.gambar();
-  }
-  // Kalau pasangan menunggu di sebuah mesin, tunjukkan arahnya.
+  // Kalau ada yang menunggu di sebuah mesin, tunjukkan arahnya. Mesin yang penuh menyebut siapa pemakainya.
   ruang.addEventListener("click", klikPigura);
   ruang.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") ruang.classList.toggle("tunjuk", piguraDi(e) !== null); });
   const penunjuk = setInterval(() => {
-    const id = dia?.online && !dia.solo && !mesin && !fotoDibuka ? dia.mesin : null;
+    if (mesin || fotoDibuka) return hud.tunjuk(null);
+    const penuh = objek && warga.dipakai(objek.id);
+    const nunggu = penuh ? undefined : warga.lain().find((p) => p.online && !p.solo && p.mesin && MESIN[p.mesin] && !warga.dipakai(p.mesin));
+    const id = penuh ? objek!.id : nunggu?.mesin;
     const p = id ? lobby.posisiMesin(id) : null;
-    hud.tunjuk(p && id ? `${namaDia} nunggu di ${MESIN[id]!.name}` : null, p?.x, p?.y);
+    hud.tunjuk(p && id ? (penuh ? `Lagi dipakai ${sebutkan(penuh)}` : `${nunggu!.profile.name} nunggu di ${MESIN[id]!.name}`) : null, p?.x, p?.y);
   }, 120);
   function panelDinding(awal = Math.max(0, dinding.pigura.findIndex(Boolean))) {
     const g = galeri({
-      awal, namaDia: () => dia && namaDia,
+      awal, namaDia: () => warga.lain()[0]?.profile.name ?? null,
       keFoto: () => { tutupPanel?.(); bukaFoto(); },
       onHapus: (id) => { if (id.startsWith("dua-")) net.kirim({ t: "turun", id }); },
     });
@@ -157,27 +163,28 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   function aksi() {
     if (!objek || tutupPanel || mesin || fotoDibuka) return;
     switch (objek.jenis) {
-      case "mesin":
+      case "mesin": {
+        const penuh = warga.dipakai(objek.id);
+        if (penuh) { lobby.mesin.get(objek.id)?.geleng(); return hud.beritahu(`Lagi dipakai ${sebutkan(penuh)}`); }
         // Katak menggeleng: mengetik di HP tidak enak.
         if (objek.id === "kata" && matchMedia("(pointer: coarse)").matches) { lobby.mesin.get(objek.id)?.geleng(); audio.emit("hewan.katak"); return hud.beritahu("Adu Kata lebih enak di laptop, soalnya ngetik."); }
         lobby.mesin.get(objek.id)?.jingkrak();
         audio.emit(`hewan.${MESIN[objek.id]!.animal}` as NamaSuara);
         return objek.id === "foto" ? bukaFoto() : bukaMesin(objek.id);
+      }
       case "kain":
         lobby.mesin.get(objek.id)?.jingkrak();
         audio.emit("lobby.boing");
         return hud.beritahu(INTIP[Math.floor(Math.random() * INTIP.length)]!);
       case "sofa": {
-        const k = lobby.kursi[kamu] === null ? lobby.kursiKosong() : null;
+        const k = lobby.kursi[warga.kamu] === null ? lobby.kursiKosong() : null;
         return net.kirim({ t: "duduk", kursi: k });
       }
       case "minuman":
         audio.emit("lobby.minum");
         return net.kirim({ t: "minum" });
       case "skor":
-        return panel("Papan skor", [h("div", { class: "skor" },
-          h("div", {}, h("b", {}, String(skor.menang[kamu])), `${profil.name} menang`),
-          h("div", {}, h("b", {}, String(skor.menang[kamu === 0 ? 1 : 0])), `${namaDia} menang`)),
+        return panel("Papan skor", [isiSkor(),
         h("p", { class: "rata" }, `Main bareng: ${skor.main} kali`),
         h("p", { class: "rata" }, skor.lapCepat ? `Lap tercepat: ${(skor.lapCepat.ms / 1000).toFixed(2).replace(".", ",")} detik, ${skor.lapCepat.nama}` : "Lap tercepat: belum ada")]);
       case "foto":
@@ -185,6 +192,12 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       case "cermin":
         return wardrobe();
     }
+  }
+  /** Berdua: dua angka besar. Lebih dari itu: satu baris per orang, dari poin tertinggi. */
+  function isiSkor() {
+    const baris = [{ pid: warga.kamu, nama: profil.name }, ...warga.lain().map((p) => ({ pid: p.pid, nama: p.profile.name }))].map((x) => ({ ...x, poin: skor.menang[x.pid] ?? 0 }));
+    if (baris.length <= 2) return h("div", { class: "skor" }, ...[baris[0]!, baris[1] ?? { nama: "Dia", poin: 0 }].map((x) => h("div", {}, h("b", {}, String(x.poin)), `${x.nama} menang`)));
+    return h("ol", { class: "skorRamai" }, ...baris.sort((a, b) => b.poin - a.poin).map((x) => { const i = h("i", {}); i.style.background = WARNA_PEMAIN[x.pid]; return h("li", {}, i, h("span", {}, x.nama), h("b", {}, String(x.poin))); }));
   }
   addEventListener("keydown", (e) => {
     if (e.repeat || tutupPanel || e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
@@ -197,41 +210,41 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   }, { signal: putus.signal });
 
   net.on("halo", (m) => {
-    kamu = m.kamu;
     skor = m.skor;
     gandengan = m.gandengan;
-    const lawan = m.pemain[kamu === 0 ? 1 : 0];
-    terimaDia(lawan);
     lobby.sinkron(m.kamu, m.pemain, m.gandengan);
     lobby.aturSkor(skor.menang);
-    hud.setPasangan(lawan && { nama: lawan.profile.name, online: lawan.online });
-    perbaruiGandeng();
-    const tadi = m.pemain[kamu]!.mesin;
+    perbaruiOrang();
+    const tadi = m.pemain[m.kamu]!.mesin;
+    const sesi = m.sesi.find((s) => s.mesin === tadi) ?? null;
     // Refresh kembali ke tempat yang sama: waiting room, atau langsung ke tengah balapan.
     if (tadi === "foto") bukaFoto(true);
-    else if (!mesin && tadi !== null) bukaMesin(tadi, m.sesi);
+    else if (!mesin && tadi !== null) bukaMesin(tadi, sesi);
     else if (tadi === null) mesin?.masuk();
-    if (tadi !== null && m.sesi) mesin?.terima(m.sesi);
+    if (sesi) mesin?.terima(sesi);
     mesin?.koneksi("sambung");
   });
-  net.on("mesin", (m) => { if (m.slot !== kamu && dia) { dia.mesin = m.id; dia.solo = m.solo; mesin?.gambar(); } });
-  net.on("skor", (m) => { skor = m.skor; lobby.aturSkor(skor.menang); });
-  net.on("pemain", (m) => {
-    terimaDia(m.p);
-    lobby.pasangan(m.p);
-    hud.setPasangan(m.p && { nama: m.p.profile.name, online: m.p.online });
+  net.on("mesin", (m) => { if (m.slot !== warga.kamu) { mesin?.gambar(); lobby.tempat(m.slot, m.id); perbaruiAksi(); } });
+  net.on("sesi", () => { mesin?.gambar(); perbaruiAksi(); });
+  net.on("mesinPenuh", (m) => {
+    if (m.id === "foto") foto?.tutup(); else if (mesin) mesin.tutup();
+    hud.beritahu(`Lagi dipakai ${sebutkan(m.nama)}`);
   });
-  net.on("gerak", (m) => lobby.gerakPasangan(m));
+  net.on("skor", (m) => { skor = m.skor; lobby.aturSkor(skor.menang); });
+  net.on("pemain", (m) => { lobby.orang(m.slot, m.p); perbaruiOrang(); });
+  net.on("gerak", (m) => lobby.gerakOrang(m));
   net.on("turun", (m) => dinding.turunkan(m.id));
-  net.on("emote", (m) => { lobby.dia?.emote(m.n); bunyiEmote(m.n); });
+  net.on("emote", (m) => { lobby.avatar(m.dari)?.emote(m.n); bunyiEmote(m.n); });
   net.on("minum", (m) => { const a = lobby.avatar(m.slot); if (a) a.minumSampai = m.sampai; });
   net.on("duduk", (m) => { lobby.aturKursi(m.slot, m.kursi); perbaruiAksi(); });
   net.on("gandengan", (m) => {
-    const ditolak = gandengan.ajakan === kamu && m.ajakan === null && m.penuntun === null;
-    gandengan = { ajakan: m.ajakan, penuntun: m.penuntun };
+    const { kamu } = warga;
+    const ditolak = gandengan.some((g) => g.dari === kamu && !g.jadi) && !m.daftar.some((g) => g.dari === kamu || g.ke === kamu);
+    const diajak = m.daftar.some((g) => g.ke === kamu && !g.jadi) && !gandengan.some((g) => g.ke === kamu && !g.jadi);
+    gandengan = m.daftar;
     lobby.gandengan(gandengan);
     if (ditolak) hud.beritahu("Nanti dulu, katanya");
-    if (m.ajakan !== null && m.ajakan !== kamu) audio.emit("ui.tekan");
+    if (diajak) audio.emit("ui.tekan");
     perbaruiGandeng();
   });
 

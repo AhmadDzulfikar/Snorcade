@@ -7,7 +7,7 @@ import { DT, type Setir } from "../../shared/balap/kart";
 import { bacaOpsi, DATA_PETA } from "../../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../../shared/balap/supir";
 import { lookAcak } from "../../shared/look";
-import { type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../../shared/protocol";
+import { type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type Pid, type SlotId } from "../../shared/protocol";
 
 /** Server asli, dua pemain, dan jaringan buatan. Jamnya palsu, jadi balapan 3 menit selesai dalam beberapa detik. */
 export class Dunia {
@@ -46,7 +46,8 @@ export class Dunia {
 
 export interface CatatanGerak { w: number; id: string; x: number; z: number; y: number; loncat: number }
 export class Klien {
-  slot: SlotId = 0;
+  /** Kursi di mesinnya. */ slot: SlotId = 0;
+  private pid: Pid = 0;
   sesi: Sesi | null = null;
   bareng: Bareng | null = null;
   r: Balapan | null = null;
@@ -102,8 +103,8 @@ export class Klien {
   private terima(m: ServerMsg) {
     if (m.t === "error") this.galat.push(m.kode);
     if (m.t === "halo") {
-      this.slot = m.kamu;
-      if (m.sesi) this.terimaSesi(m.sesi);
+      this.pid = m.kamu;
+      for (const s of m.sesi) this.terimaSesi(s);
       this.bareng?.sambung();
     } else if (m.t === "sesi") this.terimaSesi(m.sesi);
     else if (m.t === "game") { if (m.tipe === "host") this.host.push((m.isi as { slot: SlotId }).slot); this.bareng?.terima(m.tipe, m.isi); }
@@ -111,6 +112,7 @@ export class Klien {
   private terimaSesi(s: Sesi) {
     const tadi = this.sesi?.status;
     this.sesi = s;
+    if (s.pemain.includes(this.pid)) this.slot = s.pemain.indexOf(this.pid) as SlotId;
     this.mulaiAt = s.mulaiAt;
     if (s.status === "result") this.hasil = s.hasil as HasilBalap;
     if ((s.status === "countdown" && tadi !== "countdown") || (s.status === "playing" && !this.bareng)) this.d.nanti(this.o.muat ?? 900, () => this.mulai());

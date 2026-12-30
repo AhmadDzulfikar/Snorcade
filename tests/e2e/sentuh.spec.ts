@@ -28,7 +28,7 @@ test("joystick muncul di jempol dan bot jalan-jalan", async ({ page, baseURL }) 
   const room = new URL(page.url()).searchParams.get("room");
   const bot = spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/bot.ts", `${baseURL}/?room=${room}`]);
   try {
-    await expect(page.locator(".status")).toHaveText("Bareng Bot Tahu", { timeout: 10_000 });
+    await expect(page.locator(".status")).toHaveText("Berdua", { timeout: 10_000 });
     const awal = await page.evaluate(() => ({ x: window.__kd.lobby.dia!.x, y: window.__kd.lobby.dia!.y }));
     await expect.poll(() => page.evaluate((a) => Math.hypot(window.__kd.lobby.dia!.x - a.x, window.__kd.lobby.dia!.y - a.y), awal), { timeout: 10_000 }).toBeGreaterThan(40);
   } finally { bot.kill(); }

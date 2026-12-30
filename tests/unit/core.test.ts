@@ -4,7 +4,7 @@ import { botBerdua } from "../../shared/balap/bareng";
 import { lookAcak } from "../../shared/look";
 import { MAX_PESAN, PROTOCOL_VERSION, type ServerMsg, TUTUP } from "../../shared/protocol";
 
-const ID = ["a", "b", "c"].map((x) => x.repeat(32)) as [string, string, string];
+const ID = ["a", "b", "c", "d", "e", "f"].map((x) => x.repeat(32)) as [string, string, string, string, string, string];
 const look = lookAcak("cewek", () => 0.5);
 
 let now = 0;
@@ -24,13 +24,14 @@ const gerak = { t: "gerak", x: 500, y: 600, arah: "kiri", jalan: true, at: 1 };
 beforeEach(() => { now = 1_000_000; core = new RoomCore(() => now); });
 
 describe("masuk room", () => {
-  it("menerima dua orang dan menolak orang ketiga", () => {
+  it("menerima lima orang dan menolak orang keenam", () => {
     const a = new Palsu().hello(ID[0], "Ayam");
     const b = new Palsu().hello(ID[1], "Bebek");
-    const c = new Palsu().hello(ID[2]);
+    for (const i of [2, 3, 4] as const) new Palsu().hello(ID[i]);
+    const c = new Palsu().hello(ID[5]);
     expect(a.dapat("halo")[0]?.kamu).toBe(0);
     expect(b.dapat("halo")[0]?.pemain[0]?.profile.name).toBe("Ayam");
-    expect(a.dapat("pemain").at(-1)?.p?.profile.name).toBe("Bebek");
+    expect(a.dapat("pemain")[0]?.p?.profile.name).toBe("Bebek");
     expect(c.dapat("tolak")[0]?.alasan).toBe("penuh");
     expect(c.kode).toBe(TUTUP.penuh);
     expect(c.dapat("halo")).toHaveLength(0);
@@ -51,7 +52,7 @@ describe("masuk room", () => {
     now += 60_000;
     b.kirim({ t: "ping", c: 1 });
     const lagi = new Palsu().hello(ID[0]);
-    expect(lagi.dapat("halo")[0]).toMatchObject({ kamu: 0, pemain: [{ x: 500, y: 600, online: true }, {}] });
+    expect(lagi.dapat("halo")[0]).toMatchObject({ kamu: 0, pemain: [{ x: 500, y: 600, online: true }, {}, null, null, null] });
   });
   it("tab lama berhenti saat tab baru dibuka", () => {
     const lama = new Palsu().hello(ID[0]);
@@ -65,12 +66,12 @@ describe("masuk room", () => {
   });
   it("tempat kosong lagi setelah 2 menit", () => {
     const a = new Palsu().hello(ID[0]);
-    new Palsu().hello(ID[1]);
+    for (const i of [1, 2, 3, 4] as const) new Palsu().hello(ID[i]);
     core.tutup(a);
     now += BATAS.kosongkan - 1;
-    expect(new Palsu().hello(ID[2]).kode).toBe(TUTUP.penuh);
+    expect(new Palsu().hello(ID[5]).kode).toBe(TUTUP.penuh);
     now += 1;
-    expect(new Palsu().hello(ID[2]).dapat("halo")[0]?.kamu).toBe(0);
+    expect(new Palsu().hello(ID[5]).dapat("halo")[0]?.kamu).toBe(0);
   });
   it("tombol keluar langsung mengosongkan tempat", () => {
     const a = new Palsu().hello(ID[0]);
@@ -87,13 +88,23 @@ describe("masuk room", () => {
 
 describe("cek kode sebelum masuk", () => {
   it("tahu room kosong, terisi, dan penuh, tanpa membuat pemain baru", () => {
-    expect(core.isi(ID[2])).toEqual({ ada: false, penuh: false });
+    expect(core.cek(ID[2])).toBe("tidak ada");
+    // Bertanya tidak membuat room: tetap kosong dan tidak ada yang dijadwalkan.
+    expect(core.cek(ID[2])).toBe("tidak ada");
+    expect(core.berikutnya()).toBeNull();
     new Palsu().hello(ID[0]);
-    expect(core.isi(ID[2])).toEqual({ ada: true, penuh: false });
-    new Palsu().hello(ID[1]);
-    expect(core.isi(ID[2])).toEqual({ ada: true, penuh: true });
+    expect(core.cek(ID[2])).toBe("ada");
+    for (const i of [1, 2, 3, 4] as const) new Palsu().hello(ID[i]);
+    expect(core.cek(ID[5])).toBe("penuh");
     // Pemilik tempatnya boleh balik lagi.
-    expect(core.isi(ID[1])).toEqual({ ada: true, penuh: false });
+    expect(core.cek(ID[1])).toBe("ada");
+  });
+  it("menebak terus-terusan ditahan sebentar", () => {
+    new Palsu().hello(ID[0]);
+    for (let i = 0; i < BATAS.tanyaPerMenit; i++) expect(core.cek(ID[2])).toBe("ada");
+    expect(core.cek(ID[2])).toBe("sering");
+    now += 60_000;
+    expect(core.cek(ID[2])).toBe("ada");
   });
   it("warna kart terlihat pasangan walau koinnya belum masuk", () => {
     const a = new Palsu().hello(ID[0]);
@@ -164,35 +175,35 @@ describe("batas waktu", () => {
 
 describe("berdua di lobby", () => {
   const berdua = () => [new Palsu().hello(ID[0]), new Palsu().hello(ID[1])] as const;
-  const akhir = (p: Palsu) => p.dapat("gandengan").at(-1);
+  const akhir = (p: Palsu) => p.dapat("gandengan").at(-1)?.daftar;
   it("gandeng hanya jadi kalau diajak dan disetujui, dan siapa pun bisa melepas", () => {
     const [a, b] = berdua();
     b.kirim({ t: "gandeng", aksi: "mau" });
     expect(akhir(a)).toBeUndefined();
-    a.kirim({ t: "gandeng", aksi: "ajak" }).kirim({ t: "gandeng", aksi: "mau" });
-    expect(akhir(b)).toMatchObject({ ajakan: 0, penuntun: null });
+    a.kirim({ t: "gandeng", aksi: "ajak", ke: 1 }).kirim({ t: "gandeng", aksi: "mau" });
+    expect(akhir(b)).toEqual([{ dari: 0, ke: 1, jadi: false }]);
     b.kirim({ t: "gandeng", aksi: "mau" });
-    expect(akhir(a)).toMatchObject({ ajakan: null, penuntun: 0 });
+    expect(akhir(a)).toEqual([{ dari: 0, ke: 1, jadi: true }]);
     b.kirim({ t: "gandeng", aksi: "lepas" });
-    expect(akhir(a)).toMatchObject({ ajakan: null, penuntun: null });
+    expect(akhir(a)).toEqual([]);
   });
   it("tidak bisa mengajak dari jauh, dan ajakan habis sendiri", () => {
     const [a, b] = berdua();
-    a.kirim({ ...gerak, x: 100, y: 700 }).kirim({ t: "gandeng", aksi: "ajak" });
+    a.kirim({ ...gerak, x: 100, y: 700 }).kirim({ t: "gandeng", aksi: "ajak", ke: 1 });
     expect(akhir(b)).toBeUndefined();
-    a.kirim({ ...gerak, x: 1100, y: 800 }).kirim({ t: "gandeng", aksi: "ajak" });
-    expect(akhir(b)).toMatchObject({ ajakan: 0 });
+    a.kirim({ ...gerak, x: 1100, y: 800 }).kirim({ t: "gandeng", aksi: "ajak", ke: 1 });
+    expect(akhir(b)).toMatchObject([{ dari: 0, jadi: false }]);
     now += BATAS.ajakan;
     core.detak();
-    expect(akhir(b)).toMatchObject({ ajakan: null, penuntun: null });
+    expect(akhir(b)).toEqual([]);
   });
   it("gandengan lepas kalau salah satu putus", () => {
     const [a, b] = berdua();
-    a.kirim({ t: "gandeng", aksi: "ajak" });
-    b.kirim({ t: "gandeng", aksi: "ajak" });
-    expect(akhir(a)?.penuntun).toBe(0);
+    a.kirim({ t: "gandeng", aksi: "ajak", ke: 1 });
+    b.kirim({ t: "gandeng", aksi: "ajak", ke: 0 });
+    expect(akhir(a)).toMatchObject([{ dari: 0, jadi: true }]);
     core.tutup(a);
-    expect(akhir(b)?.penuntun).toBeNull();
+    expect(akhir(b)).toEqual([]);
   });
   it("satu kursi sofa cuma untuk satu orang", () => {
     const [a, b] = berdua();
@@ -265,7 +276,7 @@ describe("alur mesin", () => {
     detak(2000, a, b);
     a.kirim({ t: "game", tipe: "lap", isi: { id: "p0", lap: [24_000, 26_000, 27_000] } });
     expect(akhir(a)).toMatchObject({ status: "result", hasil: { urutan: [{ id: "p1", total: 75_000, perkiraan: false }, { id: "p0", total: 77_000 }, ...Array(4).fill({ perkiraan: true })] } });
-    expect(a.dapat("skor").at(-1)?.skor).toEqual({ menang: [0, 1], main: 1, lapCepat: { nama: "Ayam", ms: 24_000 } });
+    expect(a.dapat("skor").at(-1)?.skor).toEqual({ menang: [0, 1, 0, 0, 0], main: 1, lapCepat: { nama: "Ayam", ms: 24_000 } });
     a.kirim({ t: "lagi" });
     expect(akhir(b)).toMatchObject({ status: "waiting", siap: [false, false] });
   });

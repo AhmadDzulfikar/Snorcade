@@ -1,9 +1,8 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { expect, type Page, test } from "@playwright/test";
 import { OBJEK } from "../../shared/world";
-import { berdiriDi, lewatiCara } from "./bantu";
+import { berdiriDi, lewatiCara, kodeAcak as kode } from "./bantu";
 
-const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 async function kePasangMesin(page: Page, room: string) {
   await lewatiCara(page);
   await page.goto(`/?room=${room}`);

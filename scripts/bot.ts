@@ -17,14 +17,14 @@ import { Bareng, pesertaBerdua } from "../shared/balap/bareng";
 import { bacaOpsi, DATA_PETA } from "../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../shared/balap/supir";
 import { lookAcak } from "../shared/look";
-import { type Arah, type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../shared/protocol";
+import { type Arah, type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../shared/protocol";
 import { idRahasiaBaru, kodeBaru, POLA_KODE } from "../shared/room";
 import { geser, MUNCUL, OBJEK } from "../shared/world";
 
 const arg = process.argv.slice(2).find((a) => !a.startsWith("-")) ?? "";
 const link = /^https?:/.test(arg) ? new URL(arg) : new URL(`http://localhost:5173/?room=${arg.toUpperCase() || kodeBaru()}`);
 const room = link.searchParams.get("room") ?? "";
-if (!POLA_KODE.test(room)) { console.error("Kode room tidak sah. Contoh: npm run bot -- ABCDEFGH23"); process.exit(1); }
+if (!POLA_KODE.test(room)) { console.error("Kode room tidak sah. Contoh: npm run bot -- KM5Y7T"); process.exit(1); }
 
 const LAJU = 200;
 const id = idRahasiaBaru();
@@ -34,6 +34,10 @@ let ws: WebSocket;
 let siap = false;
 let pos: { x: number; y: number } = { ...MUNCUL[1] };
 const pasangan = { x: 0, y: 0, ada: false };
+let pid: Pid = 1;
+/** Orang yang diikuti bot. */
+let teman: Pid | null = null;
+/** Kursi di mesin yang sedang dipakai. */
 let aku: SlotId = 1;
 let offset = 0;
 let sesi: Sesi | null = null;
@@ -61,27 +65,31 @@ function sambung() {
 function terima(m: ServerMsg) {
   if (m.t === "halo") {
     siap = true;
-    aku = m.kamu;
-    pos = { x: m.pemain[aku]!.x, y: m.pemain[aku]!.y };
-    const p = m.pemain[aku === 0 ? 1 : 0];
+    pid = m.kamu;
+    pos = { x: m.pemain[pid]!.x, y: m.pemain[pid]!.y };
+    const i = m.pemain.findIndex((x, n) => x && n !== pid);
+    teman = i < 0 ? null : (i as Pid);
+    const p = teman === null ? null : m.pemain[teman];
     Object.assign(pasangan, p ? { x: p.x, y: p.y, ada: true } : { ada: false });
     offset = m.now - Date.now();
-    diMesin = m.pemain[aku]!.mesin !== null;
+    diMesin = m.pemain[pid]!.mesin !== null;
     diajak = p && !p.solo ? p.mesin : null;
     if (p) namaDia = p.profile.name;
-    if (m.sesi) mulaiAt = m.sesi.mulaiAt;
+    const milik = m.sesi.find((s) => s.pemain.includes(pid));
+    if (milik) { mulaiAt = milik.mulaiAt; aku = milik.pemain.indexOf(pid) as SlotId; }
     bareng?.sambung();
-    if (diMesin && m.sesi?.mesin === "kata") kirim({ t: "game", tipe: "minta", isi: {} });
+    if (diMesin && milik?.mesin === "kata") kirim({ t: "game", tipe: "minta", isi: {} });
     console.log(`Bot masuk room. Buka: ${link.origin}/?room=${room}`);
-  } else if (m.t === "pemain") { Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); if (m.p) namaDia = m.p.profile.name; }
+  } else if (m.t === "pemain") { teman ??= m.slot; if (m.slot !== teman) return; if (!m.p) teman = null; Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); if (m.p) namaDia = m.p.profile.name; }
   else if (m.t === "game") { if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi); }
-  else if (m.t === "gerak") Object.assign(pasangan, { x: m.x, y: m.y });
-  else if (m.t === "mesin" && m.slot !== aku) {
+  else if (m.t === "gerak") { if (m.dari === teman) Object.assign(pasangan, { x: m.x, y: m.y }); }
+  else if (m.t === "mesin" && m.slot === teman) {
     diajak = m.solo ? null : m.id;
     // Ditinggal pasangan: ikut keluar, kecuali sedang balapan.
     if (m.id === null && diMesin && sesi?.status !== "playing") keluarMesin();
-  } else if (m.t === "sesi") void ikutSesi(m.sesi);
-  else if (m.t === "gandengan" && m.ajakan !== null && m.ajakan !== aku) setTimeout(() => kirim({ t: "gandeng", aksi: "mau" }), 900);
+  } else if (m.t === "sesi") { if (m.sesi.pemain.includes(pid)) { aku = m.sesi.pemain.indexOf(pid) as SlotId; void ikutSesi(m.sesi); } }
+  else if (m.t === "mesinPenuh") diMesin = false;
+  else if (m.t === "gandengan" && m.daftar.some((g) => g.ke === pid && !g.jadi)) setTimeout(() => kirim({ t: "gandeng", aksi: "mau" }), 900);
   else if (m.t === "tolak") { console.log(`Ditolak: ${m.alasan}`); process.exit(1); }
 }
 

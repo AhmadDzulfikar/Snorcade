@@ -1,10 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
-import { POLA_KODE } from "../shared/room";
+import { type JawabanKode, POLA_KODE } from "../shared/room";
 import { type Conn, RoomCore } from "./core";
 
 export interface Env {
   ASSETS: Fetcher;
   ROOM: DurableObjectNamespace<Room>;
+  /** Percobaan menebak kode, per alamat IP. Hitungan Cloudflare ini per lokasi dan tidak persis, jadi room juga menghitung sendiri. */
+  BATAS_KODE: RateLimit;
+  BATAS_SAMBUNG: RateLimit;
   /** Relay WebRTC untuk photobooth. Mati selama dua rahasia ini kosong. */
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
@@ -25,7 +28,7 @@ export class Room extends DurableObject<Env> {
   override async fetch(request: Request): Promise<Response> {
     const jalur = new URL(request.url).pathname;
     if (jalur === "/turn") return this.turn(request.headers.get("X-Kd-Id") ?? "");
-    if (jalur === "/ada") return Response.json(this.core.isi(request.headers.get("X-Kd-Id") ?? ""), { headers: { "Cache-Control": "no-store" } });
+    if (jalur === "/ada") return jawab(this.core.cek(request.headers.get("X-Kd-Id") ?? ""));
     const { 0: client, 1: server } = new WebSocketPair();
     server.accept();
     const conn: Conn = server;
@@ -64,6 +67,10 @@ export class Room extends DurableObject<Env> {
   }
 }
 
+/** Jawabannya hanya satu kata: ada, penuh, tidak ada, atau sering. */
+const jawab = (status: JawabanKode) => Response.json({ status }, { status: status === "sering" ? 429 : 200, headers: { "Cache-Control": "no-store" } });
+/** Di mode tes semua browser memakai IP yang sama, jadi dihitung per pemain. */
+const asal = (r: Request) => (import.meta.env.MODE === "uji" ? r.headers.get("X-Kd-Id") ?? new URL(r.url).searchParams.get("room") : r.headers.get("CF-Connecting-IP")) ?? "lokal";
 const polos = (status: number, teks: string) => new Response(teks, { status, headers: { "Cache-Control": "no-store" } });
 
 export default {
@@ -73,6 +80,7 @@ export default {
       const kode = url.searchParams.get("room") ?? "";
       // Permintaan dari halaman sendiri: browser mengisi Sec-Fetch-Site, dan situs lain tidak bisa memalsukannya.
       if (request.method !== "GET" || request.headers.get("Sec-Fetch-Site") !== "same-origin" || !POLA_KODE.test(kode)) return polos(403, "Tidak boleh");
+      if (url.pathname === "/ada" && !(await env.BATAS_KODE.limit({ key: asal(request) })).success) return jawab("sering");
       return env.ROOM.getByName(kode, { locationHint: "apac-se" }).fetch(request);
     }
     if (url.pathname !== "/ws") return env.ASSETS.fetch(request);
@@ -80,6 +88,8 @@ export default {
     if (request.headers.get("Origin") !== url.origin) return polos(403, "Origin tidak cocok");
     const kode = url.searchParams.get("room") ?? "";
     if (!POLA_KODE.test(kode)) return polos(400, "Kode room tidak sah");
+    // Menyambung langsung juga membocorkan ada tidaknya room, jadi ikut dibatasi. Lebih longgar, karena koneksi yang putus mencoba berkali-kali.
+    if (!(await env.BATAS_SAMBUNG.limit({ key: asal(request) })).success) return polos(429, "Terlalu sering");
     return env.ROOM.getByName(kode, { locationHint: "apac-se" }).fetch(request);
   },
 } satisfies ExportedHandler<Env>;

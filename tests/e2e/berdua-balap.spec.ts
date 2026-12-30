@@ -1,8 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { berdiriDi, lewatiCara } from "./bantu";
+import { berdiriDi, lewatiCara, kodeAcak as kode } from "./bantu";
 
 const LAYAR = { baseURL: "http://localhost:4173", viewport: { width: 760, height: 400 }, deviceScaleFactor: 1 };
-const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 
 async function masuk(browser: Browser, room: string, nama: string, masalah: string[]): Promise<Page> {
   const page = await (await browser.newContext(LAYAR)).newPage();

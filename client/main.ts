@@ -81,7 +81,7 @@ function pesan(judul: string, isi: string, tombol: string, aksi: () => void) {
   app.replaceChildren(halamanDepan("", h("h2", {}, judul), h("p", {}, isi), h("button", { class: "tombol utama", onclick: aksi }, tombol)));
 }
 function berhenti(alasan: AlasanTolak) {
-  if (alasan === "penuh") pesan("Room-nya sudah penuh", "Room ini cuma muat berdua.", "Ke halaman depan", () => { aturUrl(null); depan(); });
+  if (alasan === "penuh") pesan("Room-nya sudah penuh", "Isinya paling banyak 5 orang.", "Ke halaman depan", () => { aturUrl(null); depan(); });
   else if (alasan === "tab-lain") pesan("Pindah ke tab lain", "Kamu membuka room ini di tab lain.", "Main di sini saja", () => location.reload());
   else pesan("Ada versi baru", "Muat ulang sebentar, ya.", "Muat ulang", () => location.reload());
 }

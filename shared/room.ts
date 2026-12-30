@@ -1,9 +1,15 @@
-/** Kode room: 10 karakter, tanpa 0/O dan 1/I. 32 huruf = 50 bit acak. */
-export const HURUF = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-export const POLA_KODE = /^[A-HJ-NP-Z2-9]{10}$/;
-export function kodeBaru(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => HURUF[b % 32]).join("");
+/** Kode room: 6 karakter dari 31 huruf dan angka, tanpa 0, O, 1, I, dan L yang gampang tertukar. */
+export const HURUF = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const PANJANG_KODE = 6;
+export const POLA_KODE = /^[A-HJKMNP-Z2-9]{6}$/;
+/** Undian yang adil: byte di atas kelipatan 31 terbesar diulang, supaya tidak ada huruf yang lebih sering keluar. */
+export function kodeBaru(acak: () => number = () => crypto.getRandomValues(new Uint8Array(1))[0]!): string {
+  let k = "";
+  while (k.length < PANJANG_KODE) { const b = acak(); if (b < 248) k += HURUF[b % 31]; }
+  return k;
 }
+/** "KM5Y7T" ditulis "KM5 Y7T". */
+export const tampilKode = (k: string) => `${k.slice(0, 3)} ${k.slice(3)}`;
 export function idRahasiaBaru(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -16,3 +22,5 @@ export function bacaKode(teks: string): { room: string; foto: boolean } | null {
   kode = kode.replace(/[\s\u00a0-]+/g, "").toUpperCase();
   return POLA_KODE.test(kode) ? { room: kode, foto: link !== null && /[?&]ke=foto\b/i.test(teks) } : null;
 }
+/** Jawaban pengecekan kode. "sering" berarti terlalu banyak mencoba. */
+export type JawabanKode = "ada" | "penuh" | "tidak ada" | "sering";

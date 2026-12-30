@@ -312,3 +312,17 @@ Batas draw call dan segitiga **belum tercapai**. Ini dikerjakan di Tahap 7, dan 
 - **Pemain yang tidak finish tertulis "Belum finish"**, sedangkan bot diberi waktu perkiraan.
 - **Yang keluar di tengah balapan bisa masuk lagi** lewat mesinnya, selama balapannya masih jalan.
 - **Cilok bisa dihindari** dengan drift sekitar 1 detik sebelum kena.
+
+# Ruang rahasia dan puzzle (mulai 30 Desember 2026)
+
+Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-ruang-rahasia`.
+
+- [x] Tahap 1: room 5 orang. `Pid` adalah nomor pemain di room (0 sampai 4). `SlotId` sekarang berarti nomor kursi di mesin berdua (0 atau 1). Server menerjemahkan keduanya, jadi aturan Balapan, Adu Kata, dan Photobooth tidak disentuh.
+- [x] Tahap 2: kode 6 huruf, pembatas percobaan, dan enam ubin di halaman depan.
+
+Keputusan:
+
+- **Kursi mesin berdua milik dua orang pertama yang membuka mesinnya**, bukan yang memasukkan koin. Lebih sederhana, dan orang ketiga langsung tahu.
+- **Kursi yang sedang dipakai main tetap disimpan** untuk orangnya kalau dia keluar sebentar. Di photobooth berlaku sejak masuk studio, supaya foto tidak terkirim ke orang lain.
+- **Poin dicatat per orang**, jadi yang keluar lalu balik tetap punya poinnya.
+- **Menyambung ke room juga dibatasi** (60 kali per menit per IP), karena tanpa itu orang bisa menebak kode lewat koneksi langsung.

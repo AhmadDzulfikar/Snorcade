@@ -144,7 +144,7 @@ describe("photobooth dua laptop di server", () => {
     b.mentah = [];
     b.sambung().game("minta");
     expect(b.status).toMatchObject({ langkah: "studio", foto: [1] });
-    expect(b.pesan.find((m) => m.t === "halo")).toMatchObject({ sesi: { mesin: "foto", status: "playing" } });
+    expect(b.pesan.find((m) => m.t === "halo")).toMatchObject({ sesi: [{ mesin: "foto", status: "playing" }] });
   });
   test("potongan foto hanya diteruskan, dan tidak pernah tersisa di server", () => {
     keStudio();

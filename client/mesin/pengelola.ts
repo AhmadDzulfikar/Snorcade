@@ -1,6 +1,6 @@
 import { gabungOpsi, type GameInstance, type MachineDefinition, type OrangTunggu, pisahOpsi, type Player } from "../../shared/machines";
 import { lookAcak, type Profile } from "../../shared/look";
-import type { Sesi, SlotId } from "../../shared/protocol";
+import type { Pid, Sesi, SlotId } from "../../shared/protocol";
 import { audio } from "../audio";
 import type { Net } from "../net/net";
 import { h } from "../ui/dom";
@@ -12,7 +12,8 @@ export interface OpsiPengelola {
   induk: HTMLElement;
   net: Net;
   def: MachineDefinition;
-  kamu: () => SlotId;
+  /** Nomor pemain di room. */ aku: () => Pid;
+  /** Kursi kita di mesin ini. */ kamu: () => SlotId;
   profil: () => Profile;
   dia: () => (OrangTunggu & { online: boolean }) | null;
   ajak: () => Promise<boolean>;
@@ -49,7 +50,7 @@ export class Pengelola {
     const awal = gabungOpsi(def.opsi, []);
     this.opsi = p.opsi !== undefined && p.opsi < def.opsi.reduce((n, g) => n * g.pilihan.length, 1) && pisahOpsi(def.opsi, p.opsi).every((i, k) => !def.opsi[k]!.pilihan[i]!.mati) ? p.opsi : awal;
     this.bawaan = Math.min(p.bawaan ?? Math.floor(Math.random() * (def.bawaan?.warna.length ?? 1)), (def.bawaan?.warna.length ?? 1) - 1);
-    this.sesi = { mesin: def.id, status: "waiting", hadir: [false, false], siap: [false, false], opsi: this.opsi, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null };
+    this.sesi = { mesin: def.id, pemain: [null, null], status: "waiting", hadir: [false, false], siap: [false, false], opsi: this.opsi, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null };
     if (o.sesi?.mesin === def.id) { this.sesi = o.sesi; this.opsi = o.sesi.opsi; }
     // Unduh gamenya selagi pemain membaca cara main.
     this.muatan = def.load();
@@ -70,7 +71,7 @@ export class Pengelola {
       onAjak: o.ajak,
     }, o.tenang);
     this.lepas.push(net.on("sesi", (m) => { if (m.sesi.mesin === def.id) this.terima(m.sesi); }));
-    this.lepas.push(net.on("game", (m) => this.sebar(m.tipe, m.isi, m.dari)));
+    this.lepas.push(net.on("game", (m) => this.sebar(m.tipe, m.isi, m.dari as SlotId | null)));
     const terlihat = () => { if (this.solo) { if (document.hidden) this.game?.pause(); else this.game?.resume(); } };
     document.addEventListener("visibilitychange", terlihat);
     this.lepas.push(() => document.removeEventListener("visibilitychange", terlihat));
@@ -103,6 +104,8 @@ export class Pengelola {
   tarikKoin() { if (this.sesi.siap[this.o.kamu()] && this.sesi.status === "waiting") this.kirimSiap(false); }
 
   terima(s: Sesi) {
+    // Permainan dua orang lain di mesin ini bukan urusan kita.
+    if (!s.pemain.includes(this.o.aku()) && s.status !== "waiting") return;
     const { status: tadi, mulaiAt } = this.sesi;
     this.sesi = s;
     if (this.solo) return;

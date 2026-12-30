@@ -261,7 +261,7 @@ test("dari HP kataknya menggeleng, dan pasangannya diberi tahu sebelum memasukka
   await expect(page.locator(".ruangTunggu")).toHaveCount(0);
   if (browserName !== "chromium") return;
   const a = await buka(browser, room, "Delf", LAPTOP[0], { mode: "pasangan" });
-  await expect(a.locator(".status")).toHaveText("Bareng Jempol");
+  await expect(a.locator(".status")).toHaveText("Berdua");
   await keMesin(a);
   await expect(a.locator(".ketMode")).toContainText("lagi pakai HP");
   await expect(a.locator(".tombolKoin")).toBeDisabled();

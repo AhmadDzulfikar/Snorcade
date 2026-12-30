@@ -45,7 +45,14 @@ export function bacaSuara(): PilihanSuara {
   return { bisu: p.bisu ?? baca(K.muted) === "1", silent: p.silent === true, volume: { musik: v("musik", baca(K.musik) === "0" ? 0 : 100), mesin: v("mesin"), efek: v("efek"), karakter: v("karakter"), suasana: v("suasana") } };
 }
 export const simpanSuara = (p: PilihanSuara) => tulis(K.suara, JSON.stringify(p));
-export const roomTerakhir = () => { const r = baca(K.room) ?? ""; return POLA_KODE.test(r) ? r : null; };
+/** Kode lama yang 10 huruf sudah tidak berlaku, jadi sekalian dihapus. */
+export function roomTerakhir() {
+  const r = baca(K.room);
+  if (r === null || POLA_KODE.test(r)) return r;
+  cadangan.delete(K.room);
+  try { localStorage.removeItem(K.room); } catch { /* mode privat */ }
+  return null;
+}
 export const simpanRoom = (r: string) => tulis(K.room, r);
 
 /** Pilihan terakhir per mesin, misalnya tingkat bot dan warna kart. */

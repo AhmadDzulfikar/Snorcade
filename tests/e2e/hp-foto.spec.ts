@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
-import { berdiriDi } from "./bantu";
+import { berdiriDi, kodeAcak as kode } from "./bantu";
 
-const kode = () => Array.from({ length: 10 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 32)]).join("");
 test.skip(({ isMobile }) => !isMobile, "Khusus HP");
 
 test("di HP, photobooth menjelaskan kenapa tidak bisa dibuka, dan lobby tetap jalan", async ({ page }) => {

@@ -9,6 +9,11 @@
   },
   // Backend SQLite cuma syarat free plan. Room tidak pernah menulis ke storage.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // Hanya menghitung percobaan masuk per IP. Tidak menyimpan apa pun.
+  "ratelimits": [
+    { "name": "BATAS_KODE", "namespace_id": "2601", "simple": { "limit": 10, "period": 60 } },
+    { "name": "BATAS_SAMBUNG", "namespace_id": "2602", "simple": { "limit": 60, "period": 60 } }
+  ],
   // Kode room ada di URL WebSocket, jadi log dimatikan.
   "observability": { "enabled": false }
 }

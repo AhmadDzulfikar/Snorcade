@@ -1,9 +1,8 @@
 import Phaser from "phaser";
 import type { Profile } from "../../shared/look";
-import { type Arah, type Gandengan, JARAK_GANDENG, type PemainPublik, type SlotId } from "../../shared/protocol";
+import { type Gandengan, JARAK_GANDENG, type PemainPublik, type Pid, SEMUA_PID, type ServerMsg, type SlotId, WARNA_PEMAIN } from "../../shared/protocol";
 import { batasi, DUNIA, geser, HIASAN, jepit, nabrak, type Objek, OBJEK, PINTU } from "../../shared/world";
 import type { Kain } from "../art/hewan";
-import { WARNA } from "../art/karakter";
 import * as P from "../art/perabot";
 import { raster } from "../art/raster";
 import { cahaya, DINDING_FOTO, HIAS, JENDELA, jendela, type Langit, langitKini, LATAR, latarLobby, PAPAN_RUANG, papanRuang, PIGURA, pigura, relTirai, TEBAL_PIGURA } from "../art/ruangan";
@@ -11,16 +10,14 @@ import { C, type Gambar } from "../art/svg";
 import { audio } from "../audio";
 import { type NamaSuara, SUARA } from "../audio/mix";
 import { keDb } from "../audio/olah";
-import { PengirimGerak, Penghalus } from "../net/haluskan";
 import type { Net } from "../net/net";
-import { Avatar } from "./avatar";
+import type { Avatar } from "./avatar";
 import { Dekat } from "./dekat";
 import type { Kendali } from "./kendali";
 import { gambarMesin, Mesin, S } from "./mesin";
+import { Rombongan } from "./rombongan";
 
 const LAJU = 235;
-/** Jarak dua karakter saat gandengan. */
-const JARAK_TANGAN = 78;
 let nomorPajangan = 0;
 const SOFA = OBJEK.find((o) => o.jenis === "sofa")!;
 const kursiX = (k: SlotId) => SOFA.x + (k === 0 ? -50 : 50);
@@ -31,30 +28,22 @@ export interface OpsiLobby {
   tenang: boolean;
   onSiap: () => void;
   /** Objek yang bisa dipakai berubah. */ onObjek: (o: Objek | null) => void;
-  /** Pasangan masuk atau keluar jarak gandeng. */ onDekatPasangan: (dekat: boolean) => void;
+  /** Orang terdekat yang bisa diajak berubah. */ onDekat: (siapa: Pid | null) => void;
 }
 
 /** Lobby hanya tahu denah dan pemain. Isi game tidak pernah disentuh dari sini. */
 export class Lobby extends Phaser.Scene {
-  aku: Avatar | null = null;
-  dia: Avatar | null = null;
   readonly mesin = new Map<string, Mesin>();
-  kursi: [SlotId | null, SlotId | null] = [null, null];
-  private slot: SlotId = 0;
-  private diaOnline = false;
-  private halus = new Penghalus();
-  private pengirim: PengirimGerak;
+  /** Kursi sofa yang diduduki, urut nomor pemain. */ kursi: (SlotId | null)[] = SEMUA_PID.map(() => null);
+  private r!: Rombongan;
+  private menang: number[] = [];
   private tunggu: (() => void)[] | null = [];
   private dekat = new Dekat(OBJEK);
   private objek: Objek | null = null;
-  private dekatPasangan = false;
-  private penuntun: SlotId | null = null;
-  private sisi = 1;
-  private penuntunTadi = { x: 0, y: 0 };
-  private tangan!: Phaser.GameObjects.Graphics;
-  private kulit = [0, 0];
+  private orangDekat: Pid | null = null;
   private skorTeks: Phaser.GameObjects.Text[] = [];
   private skorNama: Phaser.GameObjects.Text[] = [];
+  /** Papan untuk tiga orang ke atas: satu baris per orang. */ private skorRamai: Phaser.GameObjects.Container | null = null;
   private namaRuang: Phaser.GameObjects.Text | null = null;
   private jendela: Phaser.GameObjects.Image[] = [];
   private langit: Langit = langitKini();
@@ -66,10 +55,10 @@ export class Lobby extends Phaser.Scene {
   private dengkur = 2;
   private mati = false;
 
-  constructor(private o: OpsiLobby) {
-    super("lobby");
-    this.pengirim = new PengirimGerak((t) => o.net.kirim({ t: "gerak", ...t }));
-  }
+  constructor(private o: OpsiLobby) { super("lobby"); }
+  get aku(): Avatar | null { return this.r?.aku ?? null; }
+  /** Orang lain pertama di room. */
+  get dia(): Avatar | null { return this.r ? ([...this.r.lain.values()][0]?.a ?? null) : null; }
 
   create() {
     this.events.once("destroy", () => { this.mati = true; });
@@ -89,7 +78,7 @@ export class Lobby extends Phaser.Scene {
       raster(latarLobby(), besar).then((c) => { if (!this.mati) this.textures.addCanvas("latar", c); })]);
     if (this.mati) return;
     this.gambarRuangan();
-    this.tangan = this.add.graphics();
+    this.r = new Rombongan(this, { net: this.o.net, kendali: this.o.kendali, denah: { geser, batasi, nabrak }, laju: LAJU, tenang: this.o.tenang, onBerdiri: () => { this.aturKursi(this.r.pid, null); this.o.net.kirim({ t: "duduk", kursi: null }); } });
     this.aturKamera();
     this.scale.on("resize", this.aturKamera, this);
     const antre = this.tunggu ?? [];
@@ -100,83 +89,82 @@ export class Lobby extends Phaser.Scene {
   private siap(fn: () => void) { if (this.tunggu) this.tunggu.push(fn); else fn(); }
 
   /** Dipanggil tiap kali tersambung, termasuk setelah reconnect. */
-  sinkron(slot: SlotId, pemain: [PemainPublik | null, PemainPublik | null], g: Gandengan) {
+  sinkron(pid: Pid, pemain: readonly (PemainPublik | null)[], g: readonly Gandengan[]) {
     this.siap(() => {
-      this.slot = slot;
-      const p = pemain[slot]!;
-      if (!this.aku) {
-        this.aku = new Avatar(this, this.o.tenang);
-        this.aku.onLangkah = () => audio.emit("lobby.langkah");
-        this.aku.pindah(p.x, p.y, p.arah, false);
-      }
+      const p = pemain[pid]!;
+      this.r.masuk(pid, p);
       // Posisi lokal lebih baru daripada yang diingat server.
-      this.kirimPosisi();
-      this.profilSendiri(p.profile);
-      this.aturKursi(slot, p.kursi);
-      this.aku.minumSampai = p.minumSampai;
-      this.pasangan(pemain[slot === 0 ? 1 : 0]);
-      this.gandengan(g);
+      this.r.kirimPosisi();
+      this.aturKursi(pid, p.kursi);
+      for (const s of SEMUA_PID) if (s !== pid) this.orang(s, pemain[s] ?? null);
+      this.r.gandengan(g);
+      this.tulisNama();
     });
   }
-  private kirimPosisi() {
-    const a = this.aku!;
-    this.o.net.kirim({ t: "gerak", x: Math.round(a.x), y: Math.round(a.y), arah: a.arah, jalan: false, at: Math.round(performance.now()) });
+
+  profilSendiri(p: Profile) { this.siap(() => { this.r.pakai(p); this.tulisNama(); }); }
+
+  /** Semua yang ada di room: kita dulu, lalu urut nomor pemain. */
+  private warga() {
+    const aku = this.r.profil ? [{ pid: this.r.pid, nama: this.r.profil.name }] : [];
+    return [...aku, ...[...this.r.lain].sort(([a], [b]) => a - b).map(([pid, x]) => ({ pid, nama: x.profil.name }))];
   }
-
-  profilSendiri(p: Profile) { this.kulit[0] = p.look.kulit; this.nama[0] = p.name; this.tulisNama(); void this.aku?.pakai(p); }
-
-  private nama: [string, string | null] = ["", null];
-  /** Nama kita berdua di papan ruangan dan di papan skor. */
+  /** Nama semua orang di papan ruangan dan di papan skor. */
   private tulisNama() {
     this.siap(() => {
-      const [a, b] = this.nama;
-      const muat = (t: Phaser.GameObjects.Text | null | undefined, isi: string, w: number) => { if (t) t.setText(isi).setScale(1).setScale(Math.min(1, w / Math.max(1, t.width))); };
-      muat(this.namaRuang, b ? `${a} & ${b}` : a, 212);
-      muat(this.skorNama[0], a, 78);
-      muat(this.skorNama[1], b ?? "...", 78);
+      const w = this.warga();
+      const [a, b] = w;
+      const muat = (t: Phaser.GameObjects.Text | null | undefined, isi: string, l: number) => { if (t) t.setText(isi).setScale(1).setScale(Math.min(1, l / Math.max(1, t.width))); };
+      muat(this.namaRuang, !a ? "" : !b ? a.nama : w.length === 2 ? `${a.nama} & ${b.nama}` : `${a.nama}, ${b.nama}, +${w.length - 2}`, 212);
+      // Berdua: dua angka besar. Lebih dari itu: satu baris per orang, dari poin tertinggi.
+      const ramai = w.length > 2;
+      const poin = (pid?: Pid) => (pid === undefined ? 0 : (this.menang[pid] ?? 0));
+      muat(this.skorNama[0], a?.nama ?? "", 78);
+      muat(this.skorNama[1], b?.nama ?? "...", 78);
+      this.skorTeks.forEach((t, i) => t.setText(String(poin(w[i]?.pid))));
+      for (const t of [...this.skorNama, ...this.skorTeks]) t.setVisible(!ramai);
+      this.skorRamai?.destroy();
+      this.skorRamai = ramai ? this.papanRamai(w.map((x) => ({ ...x, poin: poin(x.pid) })).sort((x, y) => y.poin - x.poin)) : null;
     });
   }
+  private papanRamai(baris: { pid: Pid; nama: string; poin: number }[]) {
+    const o = OBJEK.find((x) => x.jenis === "skor")!;
+    const t = Math.min(27, 104 / baris.length);
+    const c = this.add.container(o.x, o.y - 118).setDepth(o.y + 1);
+    c.add(this.add.graphics().fillStyle(0x16303d).fillRoundedRect(-96, -2, 192, 116, 14).fillStyle(0x274c5e).fillRoundedRect(-92, 2, 184, 108, 11));
+    baris.forEach((b, i) => {
+      const y = 56 + (i - (baris.length - 1) / 2) * t;
+      const gaya = { fontFamily: '"Lilita One"', fontSize: `${Math.round(t * 0.72)}px`, color: C.krem, resolution: 3 };
+      const nama = this.add.text(-66, y, b.nama, gaya).setOrigin(0, 0.5);
+      nama.setScale(Math.min(1, 108 / Math.max(1, nama.width)));
+      c.add([this.add.circle(-78, y, t * 0.22, Number.parseInt(WARNA_PEMAIN[b.pid]!.slice(1), 16)).setStrokeStyle(2, 0xfff4dc), nama, this.add.text(80, y, String(b.poin), gaya).setOrigin(1, 0.5)]);
+    });
+    return c;
+  }
 
-  pasangan(p: PemainPublik | null) {
+  /** Orang lain masuk, berubah, atau pergi. */
+  orang(s: Pid, p: PemainPublik | null) {
     this.siap(() => {
-      const s: SlotId = this.slot === 0 ? 1 : 0;
-      this.nama[1] = p?.profile.name ?? null;
+      this.r.atur(s, p);
+      if (!p) this.kursi[s] = null; else { this.aturKursi(s, p.kursi); this.tempat(s, p.mesin); }
       this.tulisNama();
-      if (!p) { this.dia?.hancur(); this.dia = null; this.kursi[s] = null; return; }
-      const baru = !this.dia;
-      if (!this.dia) {
-        this.dia = new Avatar(this, this.o.tenang);
-        this.dia.pindah(p.x, p.y, p.arah, false);
-        audio.emit("ui.tekan");
-      }
-      if (baru || this.diaOnline !== p.online) this.halus.reset(p);
-      this.diaOnline = p.online;
-      this.dia.online(p.online);
-      this.dia.minumSampai = p.minumSampai;
-      this.kulit[1] = p.profile.look.kulit;
-      this.aturKursi(s, p.kursi);
-      void this.dia.pakai(p.profile);
     });
   }
+  /** Yang masuk ruangan lain tidak kelihatan di lobby. */
+  tempat(_s: Pid, _mesin: string | null) {}
+  gerakOrang(m: Extract<ServerMsg, { t: "gerak" }>) { this.siap(() => this.r.gerak(m)); }
+  avatar(s: Pid) { return this.r?.avatar(s) ?? null; }
+  gandengan(g: readonly Gandengan[]) { this.siap(() => this.r.gandengan(g)); }
 
-  gerakPasangan(m: { x: number; y: number; arah: Arah; jalan: boolean; at: number; dari: SlotId }) {
-    if (m.dari !== this.slot) this.halus.tambah(m, performance.now());
-  }
-  avatar(s: SlotId) { return s === this.slot ? this.aku : this.dia; }
-
-  aturKursi(s: SlotId, k: SlotId | null) {
-    const a = this.avatar(s);
-    const tadi = this.kursi[s];
-    this.kursi[s] = k;
-    if (!a || tadi === k) return;
-    a.duduk = k !== null;
-    a.pegas.tendang(-6);
-    audio.emit("lobby.duduk");
-    if (k !== null) a.pindah(kursiX(k), SOFA.y - 6, "bawah", false);
-    else {
-      a.pindah(kursiX(tadi!), SOFA.y + SOFA.berdiri.y, "bawah", false);
-      if (s === this.slot) this.kirimPosisi(); else this.halus.reset(a);
-    }
+  aturKursi(s: Pid, k: SlotId | null) {
+    this.siap(() => {
+      const tadi = this.kursi[s] ?? null;
+      this.kursi[s] = k;
+      if (!this.avatar(s) || tadi === k) return;
+      audio.emit("lobby.duduk");
+      if (k !== null) this.r.taruh(s, kursiX(k), SOFA.y - 6, "bawah", true);
+      else this.r.taruh(s, kursiX(tadi!), SOFA.y + SOFA.berdiri.y, "bawah", false);
+    });
   }
   /** Kursi kosong yang paling dekat. */
   kursiKosong(): SlotId | null {
@@ -185,124 +173,33 @@ export class Lobby extends Phaser.Scene {
     return urut.find((k) => !this.kursi.includes(k)) ?? null;
   }
 
-  gandengan(g: Gandengan) {
-    this.siap(() => {
-      if (g.penuntun === this.penuntun) return;
-      const dulu = this.penuntun;
-      this.penuntun = g.penuntun;
-      if (!this.aku) return;
-      if (g.penuntun !== null && this.dia) {
-        const [a, b] = this.pasanganGandeng()!;
-        this.sisi = b.x < a.x ? -1 : 1;
-        this.penuntunTadi = { x: a.x, y: a.y };
-        this.aku.jingkrak();
-        this.dia.jingkrak();
-        audio.emit("lobby.gandeng");
-      } else if (dulu !== null) {
-        audio.emit("lobby.lepas");
-        // Yang tadi diajak baru sekarang mengabarkan posisinya.
-        if (dulu === this.slot) { if (this.dia) this.halus.reset(this.dia); } else this.kirimPosisi();
-      }
-    });
-  }
-  /** [penuntun, yang diajak] */
-  private pasanganGandeng(): [Avatar, Avatar] | null {
-    if (this.penuntun === null || !this.aku || !this.dia) return null;
-    return this.penuntun === this.slot ? [this.aku, this.dia] : [this.dia, this.aku];
-  }
-
-  aturSkor(menang: readonly [number, number]) {
-    this.siap(() => [menang[this.slot], menang[this.slot === 0 ? 1 : 0]].forEach((v, i) => this.skorTeks[i]?.setText(String(v))));
-  }
+  aturSkor(menang: readonly number[]) { this.menang = [...menang]; this.tulisNama(); }
 
   override update(_t: number, delta: number) {
-    const aku = this.aku;
+    const { aku } = this;
     if (this.tunggu || !aku) return;
     const dt = Math.min(delta, 60) / 1000;
-    const jam = this.o.net.serverNow();
-    const v = this.o.kendali.vektor();
-    const mauJalan = Math.hypot(v.x, v.y) > 0.05;
-    const dituntun = this.penuntun !== null && this.penuntun !== this.slot && this.dia !== null;
-
-    if (mauJalan && aku.duduk) {
-      this.aturKursi(this.slot, null);
-      this.o.net.kirim({ t: "duduk", kursi: null });
-    }
-    if (!dituntun && !aku.duduk) {
-      let arah = aku.arah;
-      if (mauJalan) arah = Math.abs(v.x) > Math.abs(v.y) * 0.9 ? (v.x < 0 ? "kiri" : "kanan") : v.y < 0 ? "atas" : "bawah";
-      // Titik awal dikirim sebelum bergeser, supaya gerakan di layar pasangan mulai dari tempat yang benar.
-      this.pengirim.perbarui({ x: aku.x, y: aku.y, arah }, mauJalan, performance.now());
-      const p = mauJalan ? geser(aku.x, aku.y, v.x * LAJU * dt, v.y * LAJU * dt) : aku;
-      aku.pindah(p.x, p.y, arah, mauJalan);
-    }
-    const dia = this.dia;
-    if (dia && !dia.duduk && this.penuntun !== this.slot) {
-      const p = this.halus.ambil(performance.now());
-      if (p) dia.pindah(p.x, p.y, p.arah, p.jalan);
-    }
-    this.tuntun(dt);
-    aku.perbarui(dt, jam);
-    dia?.perbarui(dt, jam);
-    this.gambarTangan();
-    this.perbaruiMesin(dt, aku, dia);
+    this.r.perbarui(dt);
+    this.perbaruiMesin(dt, aku);
     this.ikutiKamera(dt);
     this.perbaruiSuasana(dt);
 
     const o = this.dekat.perbarui(aku.x, aku.y);
     if (o !== this.objek) { this.objek = o; this.o.onObjek(o); }
-    const j = dia && this.diaOnline ? Math.hypot(dia.x - aku.x, dia.y - aku.y) : Infinity;
-    const dekat = j < JARAK_GANDENG * (this.dekatPasangan ? 1.35 : 1) && !aku.duduk && !dia?.duduk;
-    if (dekat !== this.dekatPasangan) { this.dekatPasangan = dekat; this.o.onDekatPasangan(dekat); }
+    // Sedikit lebih longgar untuk yang sudah terpilih, supaya tombolnya tidak berkedip.
+    const s = aku.duduk ? null : this.r.terdekat(JARAK_GANDENG * (this.orangDekat !== null ? 1.35 : 1));
+    const dekat = s !== null && this.avatar(s)?.duduk ? null : s;
+    if (dekat !== this.orangDekat) { this.orangDekat = dekat; this.o.onDekat(dekat); }
   }
 
-  /** Yang diajak selalu dihitung dari posisi penuntun di layar ini, jadi tangannya tidak pernah lepas karena delay. */
-  private tuntun(dt: number) {
-    const g = this.pasanganGandeng();
-    if (!g) return;
-    const [a, b] = g;
-    if (nabrak(a.x + this.sisi * JARAK_TANGAN, a.y) || batasi(a.x + this.sisi * JARAK_TANGAN, a.y).x !== a.x + this.sisi * JARAK_TANGAN) {
-      if (!nabrak(a.x - this.sisi * JARAK_TANGAN, a.y)) this.sisi *= -1;
-    }
-    const k = Math.min(1, dt * 11);
-    const tx = a.x + this.sisi * JARAK_TANGAN;
-    // Ikut bergeser persis sebanyak penuntun, baru sisanya dihaluskan. Jadi fps rendah tidak membuat tangannya molor.
-    const ikut = geser(b.x, b.y, a.x - this.penuntunTadi.x, a.y - this.penuntunTadi.y);
-    this.penuntunTadi = { x: a.x, y: a.y };
-    const p = geser(ikut.x, ikut.y, (tx - ikut.x) * k, (a.y + 1 - ikut.y) * k);
-    const jauh = Math.hypot(tx - p.x, a.y - p.y);
-    if (jauh > 150) Object.assign(p, batasi(a.x + this.sisi * 40, a.y));
-    b.pindah(p.x, p.y, a.jalan ? a.arah : b.arah, a.jalan || jauh > 14);
-  }
-
-  private gambarTangan() {
-    const g = this.pasanganGandeng();
-    this.tangan.clear();
-    if (!g) return;
-    const [a, b] = g[0].x < g[1].x ? g : [g[1], g[0]];
-    const w = (x: Avatar) => Number.parseInt(WARNA.kulit[x === this.aku ? this.kulit[0]! : this.kulit[1]!]!.slice(1), 16);
-    const x1 = a.x + 24;
-    const x2 = b.x - 24;
-    const y1 = a.y - 38;
-    const y2 = b.y - 38;
-    const mx = (x1 + x2) / 2;
-    const my = (y1 + y2) / 2 + 9;
-    this.tangan.setDepth(Math.max(a.y, b.y) + 0.5);
-    for (const [tebal, tinta] of [[17, true], [9, false]] as const) {
-      this.tangan.lineStyle(tebal, tinta ? 0x16303d : w(a)).lineBetween(x1, y1, mx, my);
-      this.tangan.lineStyle(tebal, tinta ? 0x16303d : w(b)).lineBetween(x2, y2, mx, my);
-      this.tangan.fillStyle(tinta ? 0x16303d : w(a)).fillCircle(mx, my, tebal * 0.62).fillCircle(x1, y1, tebal / 2).fillStyle(tinta ? 0x16303d : w(b)).fillCircle(x2, y2, tebal / 2);
-    }
-  }
-
-  private perbaruiMesin(dt: number, aku: Avatar, dia: Avatar | null) {
+  private perbaruiMesin(dt: number, aku: Avatar) {
     let terdekat = Infinity;
+    const semua = [aku, ...[...this.r.lain.values()].filter((x) => x.online && x.a.tampak).map((x) => x.a)];
     for (const m of this.mesin.values()) {
-      const jarak = (a: Avatar | null) => (a ? Math.hypot(a.x - m.o.x, (a.y - m.o.y) * 1.25) : Infinity);
-      const [ja, jd] = [jarak(aku), jarak(this.diaOnline ? dia : null)];
-      const batas = m.mood === "tidur" ? 190 : 235;
-      m.perbarui(dt, Math.min(ja, jd) < batas ? (ja <= jd ? aku : dia) : null);
-      if (m.mood === "tidur") terdekat = Math.min(terdekat, ja);
+      const jarak = (a: Avatar) => Math.hypot(a.x - m.o.x, (a.y - m.o.y) * 1.25);
+      const a = semua.reduce((x, y) => (jarak(y) < jarak(x) ? y : x));
+      m.perbarui(dt, jarak(a) < (m.mood === "tidur" ? 190 : 235) ? a : null);
+      if (m.mood === "tidur") terdekat = Math.min(terdekat, jarak(aku));
     }
     this.dengkur -= dt;
     if (this.dengkur < 0) {
