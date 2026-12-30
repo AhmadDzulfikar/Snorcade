@@ -6,7 +6,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import sharp from "sharp";
 import { GAMBAR } from "../client/puzzle/gambar";
-import { ILUSTRASI } from "./ilustrasi";
+import { ilustrasi } from "./ilustrasi";
 
 const SIMPAN = "kata-source/puzzle";
 const HASIL = "public/puzzle/v1";
@@ -26,7 +26,7 @@ const COMMONS: Record<string, { nama: string; potong?: (w: number, h: number) =>
   haeckel: { nama: "Haeckel Actiniae.jpg" },
   kastil: { nama: "Castle unsplash.jpg" },
   "kota-laut": { nama: "Ciprian Boiciuc 2017-01-20 (Unsplash).jpg" },
-  bromo: { nama: "Mt. Bromo Peak Point, Probolinggo, Indonesia (Unsplash).jpg", potong: (w, h) => { const l = Math.round(h * 1.6); return { left: Math.round((w - l) * 0.5), top: 0, width: l, height: h }; } },
+  bromo: { nama: "Mt. Bromo Peak Point, Probolinggo, Indonesia (Unsplash).jpg", potong: (w, h) => { const l = Math.min(w, 3000); return { left: Math.round((w - l) * 0.5), top: 0, width: l, height: h }; } },
   "pasar-lampu": { nama: "Lanterns at a bazaar (Unsplash).jpg" },
 };
 const ambil = (u: string) => fetch(u, { headers: { "User-Agent": "image-downloader/1.0" }, signal: AbortSignal.timeout(120_000) });
@@ -50,7 +50,7 @@ for (const g of GAMBAR) {
     if (c) {
       s = sharp(await unduh(g.id, c.nama), { limitInputPixels: false });
       if (c.potong) { const m = await s.metadata(); s = s.extract(c.potong(m.width, m.height)); }
-    } else s = sharp(Buffer.from(ILUSTRASI[g.id]!()), { limitInputPixels: false, density: 96 });
+    } else s = sharp(await ilustrasi(g.id));
     const besar = await s.rotate().resize(SISI, SISI, { fit: "inside", withoutEnlargement: c !== undefined }).toColourspace("srgb").png({ compressionLevel: 1 }).toBuffer({ resolveWithObject: true });
     // Kualitas setinggi mungkin selama filenya di bawah 2,5 MB.
     let mutu = 88;

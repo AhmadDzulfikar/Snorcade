@@ -8,6 +8,7 @@ import { join, resolve } from "node:path";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { PROTOCOL_VERSION } from "../shared/protocol";
 import { lookAcak } from "../shared/look";
+import { alamatBesar, alamatKecil, GAMBAR } from "../client/puzzle/gambar";
 
 let gagal = 0;
 const cek = (nama: string, ok: boolean, ket = "") => { console.log(`${ok ? "OK   " : "GAGAL"} ${nama}${ket ? ` (${ket})` : ""}`); if (!ok) gagal++; };
@@ -24,7 +25,7 @@ cek("Durable Object memakai SQLite", konfig.migrations.some((m) => m.new_sqlite_
 const berkas = semua(KLIEN).map((p) => p.replaceAll("\\", "/"));
 cek("Halaman /dev tidak ikut", !berkas.some((p) => p.includes("/dev/") || p.endsWith(".map")));
 const js = berkas.filter((p) => p.endsWith(".js")).map((p) => readFileSync(p, "utf8")).join("\n");
-cek("Tidak ada alat debug", !/__kd|__balap|__audio|__ramai|__foto|__kata|__garasi|__kubah/.test(js), "build harus mode production");
+cek("Tidak ada alat debug", !/__kd|__balap|__audio|__ramai|__foto|__kata|__garasi|__kubah|__puzzle/.test(js), "build harus mode production");
 const besar = berkas.map((p) => statSync(p).size);
 cek("Ukuran file di bawah batas 25 MB", Math.max(...besar) < 25e6, `${berkas.length} file, total ${(besar.reduce((a, b) => a + b, 0) / 1e6).toFixed(1)} MB`);
 
@@ -69,7 +70,7 @@ try {
   }
   const buka = async (p: string) => (await mf.dispatchFetch(`${UTAMA}${p}`, { redirect: "manual" })).status;
   cek("Halaman depan terbuka", (await buka("/")) === 200 && (await buka("/?room=KM5Y7T")) === 200);
-  for (const p of ["/dev/kart/", "/dev/suara/", "/dev/foto/", "/dev/kart/index.html", "/client/dev/kart.ts", "/PROMPT-SUARA.md"]) { const s = await buka(p); cek(`${p} tidak ada`, s === 404, `status ${s}`); }
+  for (const p of ["/dev/kart/", "/dev/suara/", "/dev/foto/", "/dev/kart/index.html", "/client/dev/kart.ts", "/dev/puzzle/", "/client/dev/puzzle.ts", "/PROMPT-SUARA.md", "/docs/acuan/acuan-potongan.py", "/acuan-potongan.py", "/scripts/ilustrasi/toko.ts"]) { const s = await buka(p); cek(`${p} tidak ada`, s === 404, `status ${s}`); }
   // Photobooth: file AI-nya ada di project sendiri, WASM-nya boleh jalan, dan relay TURN mati selama rahasianya kosong.
   for (const f of ["vision_wasm_module_internal.wasm", "selfie_multiclass_256x256.tflite", "gesture_recognizer.task"]) cek(`File AI ${f} ada`, (await buka(`/foto/m1/${f}`)) === 200);
   // Adu Kata: datanya ikut terbit, versinya cocok, dan syarat lisensinya bisa dibaca.
@@ -82,6 +83,9 @@ try {
   cek("Menebak kode terus-terusan ditahan", sering > 0, `${sering} dari 14 ditolak`);
   cek("Tidak ada secret yang wajib dipasang", !/env\.(?!ASSETS|ROOM|BATAS_KODE|BATAS_SAMBUNG|TURN_KEY)[A-Z_]{4,}/.test(isiServer));
   for (const f of ["alat.bin", "lagu.json", "rhone.webp", "ombak.webp", "ciuman.webp"]) cek(`Bahan Kubah Laut ${f} ada`, (await buka(`/kubah/v1/${f}`)) === 200);
+  // Puzzle: semua gambar bawaan ikut terbit, dan tidak ada file Python atau foto pribadi yang terbawa.
+  for (const g of GAMBAR) cek(`Gambar puzzle ${g.id} ada`, (await buka(alamatBesar(g.id))) === 200 && (await buka(alamatKecil(g.id))) === 200);
+  cek("Tidak ada file Python di hasil build", !berkas.some((f) => f.endsWith(".py")));
   const kepala = readFileSync(join(KLIEN, "_headers"), "utf8");
   cek("Kamera, mic, dan WASM diizinkan, dan tidak ada server luar", /camera=\(self\), microphone=\(self\)/.test(kepala) && /script-src 'self' 'wasm-unsafe-eval'/.test(kepala) && /connect-src 'self';/.test(kepala));
   const turn = (h: Record<string, string>) => mf.dispatchFetch(`${UTAMA}/turn?room=KM5Y7T`, { headers: h });

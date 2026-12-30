@@ -18,7 +18,7 @@ export const GAMBAR: readonly GambarPuzzle[] = [
   { id: "haeckel", judul: "Anemon laut", pembuat: "Ernst Haeckel, 1904", kategori: "Lukisan", rasio: 0.7127, gaya: "beling", warna: "#7A4E9E" },
   { id: "kastil", judul: "Kastil di pegunungan", pembuat: "Neuschwanstein, Jerman", kategori: "Tempat", rasio: 1.4998, gaya: "klasik", warna: "#3C7657" },
   { id: "kota-laut", judul: "Kota tepi laut", pembuat: "Amalfi waktu petang", kategori: "Tempat", rasio: 1.5, gaya: "liar", warna: "#A84A66" },
-  { id: "bromo", judul: "Gunung Bromo", pembuat: "Pagi di Probolinggo", kategori: "Tempat", rasio: 1.6, gaya: "ombak", warna: "#8A5512" },
+  { id: "bromo", judul: "Gunung Bromo", pembuat: "Pagi di Probolinggo", kategori: "Tempat", rasio: 1.7241, gaya: "ombak", warna: "#8A5512" },
   { id: "pasar-lampu", judul: "Pasar lampu", pembuat: "Lampu kaca warna-warni", kategori: "Tempat", rasio: 1.5098, gaya: "beling", warna: "#C93A24" },
   { id: "toko-mainan", judul: "Toko Mainan Gajah", pembuat: "Sepermainan", kategori: "Sepermainan", rasio: 1.5, gaya: "klasik", kejutan: true, warna: "#C97B9A" },
   { id: "pulau-tempurung", judul: "Peta Pulau Tempurung", pembuat: "Sepermainan", kategori: "Sepermainan", rasio: 1.5, gaya: "liar", kejutan: true, warna: "#2E7D5B" },

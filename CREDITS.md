@@ -40,6 +40,26 @@ Semua foto di bawah ini berlisensi [CC0 1.0](https://creativecommons.org/publicd
 
 Semuanya dipotong ke 16:9 dan diperkecil ke 2560 x 1440. File `-kecil.jpg` adalah versi kecilnya untuk rak.
 
+### Gambar puzzle (`public/puzzle/v1/`)
+
+Dua belas gambar dari Wikimedia Commons. Status dan pembuatnya dibaca dari halaman filenya pada 30 Desember 2026. Diperkecil ke 3.000 piksel di sisi terpanjang, dan versi raknya ada di `kecil/`. `bromo.webp` dipotong bagian tengahnya, 3.000 x 1.740 piksel.
+
+| File | Judul | Pembuat | Tahun | Lisensi |
+|---|---|---|---|---|
+| `starry-night.webp` | [The Starry Night](https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg) | Vincent van Gogh | 1889 | Domain publik |
+| `cafe-terrace.webp` | [Café Terrace at Night](https://commons.wikimedia.org/wiki/File:Vincent_Willem_van_Gogh_-_Cafe_Terrace_at_Night_%28Yorck%29.jpg) | Vincent van Gogh | 1888 | Domain publik |
+| `almond-blossom.webp` | [Almond Blossom](https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Almond_blossom_-_Google_Art_Project.jpg) | Vincent van Gogh | 1890 | Domain publik |
+| `great-wave.webp` | [The Great Wave off Kanagawa](https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg) | Katsushika Hokusai | sekitar 1831 | Domain publik |
+| `the-kiss.webp` | [The Kiss](https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg) | Gustav Klimt | 1907 sampai 1908 | Domain publik |
+| `childrens-games.webp` | [Children's Games](https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg) | Pieter Bruegel the Elder | 1560 | Domain publik |
+| `peta-dunia.webp` | [Nova totius Terrarum Orbis geographica ac hydrographica tabula](https://commons.wikimedia.org/wiki/File:Nova_totius_Terrarum_Orbis_geographica_ac_hydrographica_tabula_%28Hendrik_Hondius%29_balanced.jpg) | Henricus Hondius II | 1630 | Domain publik |
+| `haeckel.webp` | [Actiniae, dari Kunstformen der Natur](https://commons.wikimedia.org/wiki/File:Haeckel_Actiniae.jpg) | Ernst Haeckel | 1904 | Domain publik |
+| `kastil.webp` | [Castle](https://commons.wikimedia.org/wiki/File:Castle_unsplash.jpg) | Ashley Knedler | 2016 | CC0 1.0 |
+| `kota-laut.webp` | [Foto tepi laut, 20 Januari 2017](https://commons.wikimedia.org/wiki/File:Ciprian_Boiciuc_2017-01-20_%28Unsplash%29.jpg) | Ciprian Boiciuc | 2017 | CC0 1.0 |
+| `bromo.webp` | [Mt. Bromo Peak Point, Probolinggo, Indonesia](https://commons.wikimedia.org/wiki/File:Mt._Bromo_Peak_Point%2C_Probolinggo%2C_Indonesia_%28Unsplash%29.jpg) | Harman Abiwardani | 2014 | CC0 1.0 |
+| `pasar-lampu.webp` | [Lanterns at a bazaar](https://commons.wikimedia.org/wiki/File:Lanterns_at_a_bazaar_%28Unsplash%29.jpg) | Wei Pan | 2016 | CC0 1.0 |
+| `toko-mainan.webp`, `pulau-tempurung.webp`, `pesta-lobby.webp`, `pasar-malam.webp` | Toko Mainan Gajah, Pulau Tempurung, Pesta di Lobby, Pasar Malam Sepermainan | Digambar sendiri di `scripts/ilustrasi/` | 2026 | Milik project |
+
 ### Contoh kamera untuk tes (`tests/bahan/`), tidak ikut ter-deploy
 
 | File | Foto asli | Lisensi |
