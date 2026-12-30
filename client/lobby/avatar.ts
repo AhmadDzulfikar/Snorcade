@@ -99,6 +99,8 @@ export class Avatar {
   jingkrak() { this.pose = { jenis: "senang", sampai: this.umur + 1.6 }; }
 
   online(v: boolean) { this.c.setAlpha(v ? 1 : 0.45); }
+  /** Warna cahaya yang jatuh ke badannya. */ sinari(w: number) { this.sprite?.setTint(w); }
+  /** Tambahan geser tampilan, misalnya saat diangkat. Tidak mengubah posisi aslinya. */ angkat = 0;
   lihat(v: boolean) { this.tampak = v; this.c.setVisible(v); }
 
   pindah(x: number, y: number, arah: Arah, jalan: boolean) {
@@ -114,7 +116,7 @@ export class Avatar {
     if (this.tadiJalan && !this.jalan) this.pegas.tendang(-4.5);
     if (!this.tadiJalan && this.jalan) this.pegas.tendang(2.5);
     this.tadiJalan = this.jalan;
-    this.c.setPosition(this.x, this.y).setDepth(this.duduk ? this.y + 14 : this.y);
+    this.c.setPosition(this.x, this.y - this.angkat).setDepth(this.duduk ? this.y + 14 : this.y);
     if (!this.sprite) return;
 
     const samping = this.arah === "kiri" || this.arah === "kanan";

@@ -37,6 +37,7 @@ export class Rombongan {
   private pengirim: PengirimGerak;
   private tangan: Phaser.GameObjects.Graphics;
   /** Kita dilarang berjalan, misalnya sedang naik gelembung. */ beku = false;
+  /** Semua posisi ditentukan ruangannya, misalnya saat berdansa. */ diatur = false;
 
   constructor(private scene: Phaser.Scene, private o: OpsiRombongan) {
     this.pengirim = new PengirimGerak((t) => o.net.kirim({ t: "gerak", ...t }));
@@ -61,7 +62,7 @@ export class Rombongan {
     if (a) this.o.net.kirim({ t: "gerak", x: Math.round(a.x), y: Math.round(a.y), arah: a.arah, jalan: false, at: Math.round(performance.now()) });
   }
   /** Orang lain masuk, berubah, atau pergi. */
-  atur(pid: Pid, p: PemainPublik | null) {
+  atur(pid: Pid, p: PemainPublik | null, muncul = false) {
     if (pid === this.pid) return;
     let x = this.lain.get(pid);
     if (!p) { x?.a.hancur(); this.lain.delete(pid); return; }
@@ -72,7 +73,8 @@ export class Rombongan {
       this.lain.set(pid, x);
       audio.emit("ui.tekan");
     }
-    if (baru || x.online !== p.online) x.halus.reset(p);
+    if (muncul && !x.a.duduk) x.a.pindah(p.x, p.y, p.arah, false);
+    if (baru || muncul || x.online !== p.online) x.halus.reset(p);
     x.online = p.online;
     x.profil = p.profile;
     x.a.online(p.online);
@@ -231,11 +233,11 @@ export class Rombongan {
       aku.pindah(p.x, p.y, arah, jalan);
     }
     for (const [pid, { a, halus }] of this.lain) {
-      if (a.duduk || this.pasang.some((p) => p.ke === pid)) continue;
+      if (a.duduk || this.diatur || this.pasang.some((p) => p.ke === pid)) continue;
       const p = halus.ambil(performance.now());
       if (p) a.pindah(p.x, p.y, p.arah, p.jalan);
     }
-    this.tuntun(dt);
+    if (!this.diatur) this.tuntun(dt);
     for (const pid of [this.pid, ...this.lain.keys()]) { const a = this.avatar(pid)!; a.tangan.sisiTeman = this.teman(pid)?.sisi ?? 0; }
     this.perbaruiTawaran();
     aku.perbarui(dt);

@@ -1,4 +1,5 @@
-import type { SlotId } from "../../shared/protocol";
+import type { Barang } from "../../shared/barang";
+import type { Posisi, SlotId } from "../../shared/protocol";
 
 /** `S` adalah nomor kursi di mesin, bukan nomor pemain di room. Mesin berdua memakai 0 dan 1. */
 export interface KonteksServer<S extends number = SlotId> {
@@ -13,6 +14,11 @@ export interface KonteksServer<S extends number = SlotId> {
   selesai: (hasil: unknown, pemenang: S | null) => void;
   /** Laporkan lap untuk rekor sesi. */
   lap: (s: S, ms: number) => void;
+  /** Ingatan mesin ini. Bertahan walau semua orang keluar dari mesinnya, sampai room-nya kosong. */ ingat: Record<string, unknown>;
+  /** Barang yang sedang dipegang pemain di kursi ini. */ lihatBarang: (s: S) => Barang | null;
+  habiskanBarang: (s: S) => void;
+  /** Tiket sekali pakai untuk membuka file pribadi. */ buatTiket: () => string;
+  /** Keluarkan orang ini dari mesin. */ usir: (s: S) => void;
 }
 /** Aturan satu game di server. Room tidak tahu isi pesannya. */
 export interface GameServer<S extends number = SlotId> {
@@ -26,6 +32,7 @@ export interface GameServer<S extends number = SlotId> {
   /** Koneksinya hilang, tapi tempatnya masih disimpan. */ putus?(s: S): void;
   /** Yang tadi putus tersambung lagi. */ sambung?(s: S): void;
   /** Kursi yang keluar sebentar tetap disimpan, jadi orang lain belum boleh menggantikan. */ terkunci?(): boolean;
+  /** Mesin yang punya lantai sendiri: posisi pemain tidak lagi berarti posisi di lobby. */ gerak?(s: S, p: Posisi): void;
   detak(): void;
   berikutnya(): number | null;
 }

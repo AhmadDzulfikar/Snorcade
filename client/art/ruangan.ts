@@ -1,6 +1,7 @@
 import { DUNIA, HIASAN, type JenisHiasan, OBJEK, PINTU } from "../../shared/world";
 import { GEROBAK, gerobak, lebah } from "./barang";
 import { HEWAN, hewanUtuh, kain } from "./hewan";
+import { jendelaGuri, palkaDaun, palkaLubang, palkaRoda, palkaTangga } from "./palka";
 import * as P from "./perabot";
 import { bayangan, bentuk, C, type Gambar, garis, kotak, lin, oval } from "./svg";
 
@@ -192,6 +193,7 @@ export function lobbyUtuh(): Gambar {
     if (o.id in hewan) { const n = hewan[o.id as keyof typeof hewan]; taruh(o.x, o.y, hewanUtuh(HEWAN[n], "bangun"), KAKI[n]!); }
     else if (o.jenis === "kain") taruh(o.x, o.y, kain("gurita"), 204);
     else if (o.jenis === "sofa") taruh(o.x, o.y, P.sofa(), 156);
+    else if (o.jenis === "palka") { const x = (g: Gambar, a: number, b: number) => `<g transform="translate(${a - g.w / 2} ${b - g.h / 2})">${g.isi}</g>`; taruh(o.x, o.y, { w: 200, h: 220, isi: x(palkaLubang(), 100, 100) + x(palkaDaun(), 100, 100) + x(jendelaGuri("intip"), 100, 78) + x(palkaRoda(), 100, 144) + x(palkaTangga(), 100, 190) }, 184); }
     else if (o.jenis === "minuman") taruh(o.x, o.y, P.minuman(), 208);
     else if (o.jenis === "gerobak") { const g = gerobak(); taruh(o.x, o.y, { ...g, isi: g.isi + `<g transform="translate(${GEROBAK.lebah.x - 34} ${GEROBAK.lebah.y - 58}) scale(.74)">${lebah("tidur").isi}</g>` }, GEROBAK.kaki); }
     else if (o.jenis === "cermin") taruh(o.x, o.y, P.cermin(), 178);

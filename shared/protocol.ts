@@ -76,7 +76,7 @@ export type ClientMsg =
 export type AlasanTolak = "penuh" | "tab-lain" | "versi";
 export type ServerMsg =
   | { t: "halo"; v: number; kamu: Pid; now: number; /** Urut nomor pemain. */ pemain: (PemainPublik | null)[]; skor: Skor; gandengan: Gandengan[]; barang: KeadaanBarang; /** Semua mesin yang sedang dipakai. */ sesi: Sesi[] }
-  | { t: "pemain"; slot: Pid; p: PemainPublik | null }
+  | { t: "pemain"; slot: Pid; p: PemainPublik | null; /** Dia baru muncul di ruangan ini, jadi posisinya langsung dipakai. */ muncul?: boolean }
   | ({ t: "gerak"; dari: Pid; jalan: boolean; at: number } & Posisi)
   | { t: "emote"; dari: Pid; n: number }
   | { t: "gandengan"; daftar: Gandengan[] }

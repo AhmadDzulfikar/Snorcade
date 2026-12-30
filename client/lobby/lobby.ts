@@ -17,6 +17,7 @@ import type { Avatar } from "./avatar";
 import { Dekat } from "./dekat";
 import type { Kendali } from "./kendali";
 import { gambarMesin, Mesin, S } from "./mesin";
+import { Palka, teksturPalka } from "./palka";
 import { Rombongan } from "./rombongan";
 
 const LAJU = 235;
@@ -70,7 +71,7 @@ export class Lobby extends Phaser.Scene {
   private async muat() {
     const g: Record<string, Gambar> = {
       ...gambarMesin(OBJEK.filter((o) => o.jenis === "kain").map((o) => o.id as Kain)), sofa: P.sofa(), minuman: P.minuman(), cermin: P.cermin(), "papan-skor": P.papanSkor(),
-      ...teksturBarang(), gerobak: gerobak(), "lebah-tidur": lebah("tidur"), "lebah-bangun": lebah("bangun"), "lebah-kerja": lebah("kerja"), "balon-s": P.balon(96), "balon-l": P.balon(176), "dinding-foto": pigura(), "papan-ruang": papanRuang(), "rel-tirai": relTirai(), cahaya: cahaya(),
+      ...teksturBarang(), ...teksturPalka(), gerobak: gerobak(), "lebah-tidur": lebah("tidur"), "lebah-bangun": lebah("bangun"), "lebah-kerja": lebah("kerja"), "balon-s": P.balon(96), "balon-l": P.balon(176), "dinding-foto": pigura(), "papan-ruang": papanRuang(), "rel-tirai": relTirai(), cahaya: cahaya(),
       ...Object.fromEntries((["pagi", "sore", "malam"] as const).map((l) => [`jendela-${l}`, jendela(l)])),
       ...Object.fromEntries([...new Set(HIASAN.map((h) => h.jenis))].map((j) => [`hias-${j}`, HIAS[j]()])),
       ...Object.fromEntries([0, 1, 2, 3].map((n) => [`emote-${n}`, P.ikonEmote(n)])),
@@ -146,15 +147,17 @@ export class Lobby extends Phaser.Scene {
   }
 
   /** Orang lain masuk, berubah, atau pergi. */
-  orang(s: Pid, p: PemainPublik | null) {
+  orang(s: Pid, p: PemainPublik | null, muncul = false) {
     this.siap(() => {
-      this.r.atur(s, p);
+      this.r.atur(s, p, muncul);
       if (!p) this.kursi[s] = null; else { this.aturKursi(s, p.kursi); this.tempat(s, p.mesin); }
       this.tulisNama();
     });
   }
   /** Yang masuk ruangan lain tidak kelihatan di lobby. */
-  tempat(_s: Pid, _mesin: string | null) {}
+  tempat(s: Pid, mesin: string | null) { this.siap(() => { const a = this.avatar(s); if (a && a.tampak !== (mesin !== "kubah")) a.lihat(mesin !== "kubah"); }); }
+  palka: Palka | null = null;
+  /** Sudah ada dua orang di ruang rahasia. */ kubahPenuh = false;
   gerakOrang(m: Extract<ServerMsg, { t: "gerak" }>) { this.siap(() => this.r.gerak(m)); }
   avatar(s: Pid) { return this.r?.avatar(s) ?? null; }
   /** Lebah gerobak: tidur, bangun saat didekati, lalu bergumam sambil merapikan bunga. */
@@ -205,6 +208,7 @@ export class Lobby extends Phaser.Scene {
     this.r.perbarui(dt);
     this.perbaruiMesin(dt, aku);
     this.perbaruiLebah(dt, aku);
+    this.palka?.perbarui(dt, Math.hypot(aku.x - this.palka.o.x, aku.y - this.palka.o.y) < 190, this.kubahPenuh);
     this.ikutiKamera(dt);
     this.perbaruiSuasana(dt);
 
@@ -238,11 +242,15 @@ export class Lobby extends Phaser.Scene {
     if (this.mati) return;
     if (v) this.game.loop.sleep(); else this.game.loop.wake();
   }
+  /** Kita sedang di ruangan lain. Lobby berhenti menggambar, tapi tetap mendengar kabar. */
+  pergi(v: boolean) { if (this.mati) return; if (v) this.scene.sleep(); else { this.scene.wake(); this.palka?.tutup(); this.aturKamera(); } }
   private keLayar(x: number, y: number) { const c = this.cameras.main; const k = c.zoom * this.scale.zoom; return { x: (x - c.worldView.x) * k, y: (y - c.worldView.y) * k, k }; }
   /** Posisi tepat di atas papan nama mesin, dalam piksel CSS. */
   posisiMesin(id: string): { x: number; y: number } | null {
+    if (this.tunggu) return null;
+    if (id === "kubah" && this.palka) return this.keLayar(this.palka.o.x, this.palka.kotak().y - 46);
     const m = this.mesin.get(id);
-    if (!m || this.tunggu) return null;
+    if (!m) return null;
     return this.keLayar(m.o.x, m.kotak().y - 62);
   }
   /** Pigura keberapa yang ada di titik layar ini. */
@@ -256,7 +264,7 @@ export class Lobby extends Phaser.Scene {
   /** Semua benda di layar dalam piksel CSS. Dipakai tes untuk memastikan tidak ada yang terpotong atau tertutup tombol. */
   kotakBenda() {
     const k = (id: string, x: number, y: number, w: number, h: number) => { const p = this.keLayar(x, y); return { id, x: p.x, y: p.y, w: w * p.k, h: h * p.k }; };
-    return [...this.benda.map(({ id, o }) => { const b = o.getBounds(); return k(id, b.x, b.y, b.width, b.height); }), ...[...this.mesin.values()].map((m) => { const b = m.kotak(); return k(m.o.id, b.x, b.y, b.w, b.h); })];
+    return [...this.benda.map(({ id, o }) => { const b = o.getBounds(); return k(id, b.x, b.y, b.width, b.height); }), ...[...this.mesin.values(), ...(this.palka ? [this.palka] : [])].map((m) => { const b = m.kotak(); return k(m.o.id, b.x, b.y, b.w, b.h); })];
   }
 
   /** Isi pigura dengan foto dari photobooth. `null` berarti piguranya masih kosong. */
@@ -346,7 +354,8 @@ export class Lobby extends Phaser.Scene {
     for (const o of OBJEK) {
       if (o.jenis === "mesin" || o.jenis === "kain") {
         this.mesin.set(o.id, new Mesin(this, o, this.o.tenang, (j) => { if (`hewan.${j}` in SUARA) audio.emit(`hewan.${j}` as NamaSuara); }));
-      } else if (o.jenis !== "foto") benda(o.id, o.x, o.y, o.id, o.y, ALAS[o.id]!);
+      } else if (o.jenis === "palka") this.palka = new Palka(this, o, this.o.tenang);
+      else if (o.jenis !== "foto") benda(o.id, o.x, o.y, o.id, o.y, ALAS[o.id]!);
       if (o.jenis === "gerobak") {
         const [kiri, atas] = [o.x - GEROBAK.w / 2, o.y - GEROBAK.kaki];
         teks(kiri + GEROBAK.papan.x, atas + GEROBAK.papan.y, "Ambil aja", 13, C.krem, o.y + 1);
@@ -365,7 +374,7 @@ export class Lobby extends Phaser.Scene {
   }
 }
 
-export function mulaiPhaser(lobby: Lobby, parent: HTMLElement): { hancur: () => void } {
+export function mulaiPhaser(lobby: Lobby, parent: HTMLElement): { game: Phaser.Game; hancur: () => void } {
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const ukuran = () => ({ width: Math.round(parent.clientWidth * dpr), height: Math.round(parent.clientHeight * dpr) });
   const game = new Phaser.Game({
@@ -376,5 +385,5 @@ export function mulaiPhaser(lobby: Lobby, parent: HTMLElement): { hancur: () => 
   });
   const pantau = new ResizeObserver(() => { const u = ukuran(); if (u.width && u.height) game.scale.resize(u.width, u.height); });
   pantau.observe(parent);
-  return { hancur: () => { pantau.disconnect(); game.destroy(true); } };
+  return { game, hancur: () => { pantau.disconnect(); game.destroy(true); } };
 }

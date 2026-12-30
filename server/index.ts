@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { type JawabanKode, POLA_KODE } from "../shared/room";
 import { type Conn, RoomCore } from "./core";
+import { fileRahasia, kueRahasia } from "./rahasia";
 
 export interface Env {
   ASSETS: Fetcher;
@@ -29,6 +30,8 @@ export class Room extends DurableObject<Env> {
     const jalur = new URL(request.url).pathname;
     if (jalur === "/turn") return this.turn(request.headers.get("X-Kd-Id") ?? "");
     if (jalur === "/ada") return jawab(this.core.cek(request.headers.get("X-Kd-Id") ?? ""));
+    if (jalur === "/kubah/masuk") { const t = this.core.tukarTiket(request.headers.get("X-Kd-Tiket") ?? ""); return new Response(t, { status: t ? 200 : 403 }); }
+    if (jalur === "/kubah/tanda") return new Response(null, { status: this.core.tandaSah(request.headers.get("X-Kd-Tanda") ?? "") ? 204 : 403 });
     const { 0: client, 1: server } = new WebSocketPair();
     server.accept();
     const conn: Conn = server;
@@ -76,12 +79,23 @@ const polos = (status: number, teks: string) => new Response(teks, { status, hea
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const room = (k: string) => env.ROOM.getByName(k, { locationHint: "apac-se" });
+    if (url.pathname.startsWith("/rahasia/")) return fileRahasia(request, env, url, room, POLA_KODE);
+    // Tiket dari dalam Kubah Laut ditukar dengan cookie. Tiketnya sekali pakai dan hanya dikirim lewat WebSocket.
+    if (url.pathname === "/api/kubah/masuk") {
+      const kode = url.searchParams.get("room") ?? "";
+      const tiket = request.headers.get("X-Kd-Tiket") ?? "";
+      if (request.method !== "POST" || request.headers.get("Origin") !== url.origin || !POLA_KODE.test(kode) || !/^[0-9a-f]{48}$/.test(tiket)) return polos(403, "Tidak boleh");
+      const r = await room(kode).fetch(new Request(`${url.origin}/kubah/masuk`, { headers: { "X-Kd-Tiket": tiket } }));
+      if (!r.ok) return polos(403, "Tidak boleh");
+      return new Response(null, { status: 204, headers: { "Cache-Control": "no-store", "Set-Cookie": kueRahasia(url, kode, await r.text()) } });
+    }
     if (url.pathname === "/turn" || url.pathname === "/ada") {
       const kode = url.searchParams.get("room") ?? "";
       // Permintaan dari halaman sendiri: browser mengisi Sec-Fetch-Site, dan situs lain tidak bisa memalsukannya.
       if (request.method !== "GET" || request.headers.get("Sec-Fetch-Site") !== "same-origin" || !POLA_KODE.test(kode)) return polos(403, "Tidak boleh");
       if (url.pathname === "/ada" && !(await env.BATAS_KODE.limit({ key: asal(request) })).success) return jawab("sering");
-      return env.ROOM.getByName(kode, { locationHint: "apac-se" }).fetch(request);
+      return room(kode).fetch(request);
     }
     if (url.pathname !== "/ws") return env.ASSETS.fetch(request);
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return polos(426, "Harus WebSocket");
@@ -90,6 +104,6 @@ export default {
     if (!POLA_KODE.test(kode)) return polos(400, "Kode room tidak sah");
     // Menyambung langsung juga membocorkan ada tidaknya room, jadi ikut dibatasi. Lebih longgar, karena koneksi yang putus mencoba berkali-kali.
     if (!(await env.BATAS_SAMBUNG.limit({ key: asal(request) })).success) return polos(429, "Terlalu sering");
-    return env.ROOM.getByName(kode, { locationHint: "apac-se" }).fetch(request);
+    return room(kode).fetch(request);
   },
 } satisfies ExportedHandler<Env>;

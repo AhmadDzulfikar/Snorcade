@@ -320,6 +320,9 @@ Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-ruang-rahasia`.
 - [x] Tahap 1: room 5 orang. `Pid` adalah nomor pemain di room (0 sampai 4). `SlotId` sekarang berarti nomor kursi di mesin berdua (0 atau 1). Server menerjemahkan keduanya, jadi aturan Balapan, Adu Kata, dan Photobooth tidak disentuh.
 - [x] Tahap 2: kode 6 huruf, pembatas percobaan, dan enam ubin di halaman depan.
 - [x] Tahap 3: barang di tangan (`shared/barang.ts`), Gerobak Bunga, dan pojok jajan di kanan bawah.
+- [x] Tahap 4: pintu palka, Guri, tiket masuk, dan `/rahasia/*`.
+- [x] Tahap 5 sampai 7: ruangan, makan malam, kuartet, dansa, kartu, botol, harapan, bangku, dan foto. Aturannya di `shared/kubah/`.
+- [ ] Tahap 8: pemeriksaan tampilan, tes penuh, dan laporan.
 
 Keputusan:
 
@@ -330,3 +333,9 @@ Keputusan:
 - **Tombol barang:** `F` untuk Kasih dan Terima, `X` untuk Simpan. Dua-duanya kosong di lobby, jadi tidak ada yang bentrok.
 - **Kalau kita membawa barang dan sedang ditawari**, tombolnya bertuliskan "Tukar".
 - **Tombol barang ada di bar kecil di bawah sofa**, karena di kanan bawah sudah penuh.
+- **Tanda masuk foto hanya ada di memori server room**, seperti semua isi room. Kalau server dimulai ulang, app meminta tiket baru sendiri.
+- **Nama file foto diacak tiap build**, jadi walau ada celah di pengaturan alamat, filenya tetap tidak bisa ditebak.
+- **Dansa memakai satu langkah per bar waltz** (1,2 detik), bukan tiap ketukan. Tiap ketukan 0,4 detik terlalu cepat untuk toleransi 180 ms.
+- **Musik kuartet dimainkan langsung dari not dan sampel**, bukan rekaman, supaya gerak hewannya bisa mengikuti nada.
+- **Waktu sendirian, botol ditahan di browser** dan dilempar begitu temannya datang. Server tidak menyimpannya.
+- **Kartu, dialog, dan ajakan tidak ikut memudar** setelah 5 detik, karena masih menunggu jawaban.

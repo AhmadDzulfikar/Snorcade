@@ -71,4 +71,65 @@ if (mau("barang")) {
   await foto("barang-terima");
   for (const x of t) x.pergi();
 }
+// Semua gambar di bawah ini memuat foto pribadi.
+if (mau("kubah")) {
+  if (!folder.replaceAll("\\", "/").includes("privat/")) { console.error("Potret Kubah Laut memuat foto pribadi. Simpan ke folder privat/."); process.exit(1); }
+  const room = kodeBaru();
+  await p.goto(`/?room=${room}`);
+  await p.waitForFunction(() => window.__kd?.lobby?.aku);
+  const t = await Tamu.baru(room, "Kirana");
+  const aksi = (x: Tamu | null, isi: object) => (x ? x.kirim({ t: "game", tipe: "aksi", isi }) : p.evaluate((isi) => window.__kd.net.kirim({ t: "game", tipe: "aksi", isi }), isi));
+  await berdiriDi(p, "gerobak");
+  await p.keyboard.press("e");
+  await p.keyboard.press("2");
+  await berdiriDi(p, "kubah");
+  await p.waitForTimeout(500);
+  await foto("kubah-0-pintu");
+  await p.keyboard.press("e");
+  await p.waitForTimeout(700);
+  await foto("kubah-1-buka");
+  await p.waitForFunction(() => window.__kubah?.panggung.r?.aku, null, { timeout: 20_000 });
+  await p.waitForTimeout(900);
+  await foto("kubah-2-turun");
+  t.kirim({ t: "mesin", id: "kubah" });
+  await p.waitForTimeout(3600);
+  await foto("kubah-3-ruang");
+  await aksi(null, { j: "lagu", n: 1 });
+  await aksi(null, { j: "duduk", di: "meja0" });
+  await aksi(t, { j: "duduk", di: "meja1" });
+  await p.waitForTimeout(700);
+  await aksi(t, { j: "pesan", makan: 3, minum: 0 });
+  await p.waitForTimeout(500);
+  await foto("kubah-4-menu");
+  await aksi(null, { j: "pesan", makan: 1, minum: 1 });
+  await aksi(null, { j: "bunga" });
+  await p.waitForTimeout(2900);
+  await foto("kubah-5-tudung");
+  await p.waitForTimeout(1500);
+  await aksi(null, { j: "suap" }); await aksi(null, { j: "suap" });
+  await aksi(t, { j: "suap" }); await aksi(t, { j: "suapin" });
+  await aksi(null, { j: "kartu", tumpukan: 1 });
+  await p.waitForTimeout(1100);
+  await foto("kubah-6-makan");
+  await aksi(null, { j: "tutupKartu" });
+  await aksi(null, { j: "mangap" });
+  await aksi(null, { j: "ajakDansa", santai: false });
+  await aksi(null, { j: "duduk", di: null }); await aksi(t, { j: "duduk", di: null });
+  await aksi(null, { j: "ajakDansa", santai: false }); await aksi(t, { j: "jawabDansa", v: true });
+  await p.waitForTimeout(6300);
+  await foto("kubah-7-dansa");
+  await aksi(null, { j: "berhentiDansa" });
+  await aksi(t, { j: "harapan", teks: "Semoga tahun depan kita sudah satu kota" });
+  await p.waitForTimeout(2200);
+  await foto("kubah-8-harapan");
+  await aksi(null, { j: "harapan", teks: "Semoga" });
+  await aksi(null, { j: "duduk", di: "bangku0" }); await aksi(t, { j: "duduk", di: "bangku1" });
+  await p.waitForTimeout(5200);
+  await foto("kubah-9-bangku");
+  await aksi(null, { j: "duduk", di: null });
+  await aksi(null, { j: "pandang", n: 1 });
+  await p.waitForTimeout(1800);
+  await foto("kubah-10-puncak");
+  t.pergi();
+}
 await b.close();

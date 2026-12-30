@@ -10,7 +10,7 @@ import { skemaClient } from "./skema";
 /** Koneksi, tanpa bergantung ke Cloudflare supaya gampang dites. */
 export interface Conn { send(data: string): void; close(kode: number, alasan: string): void }
 
-interface Slot { id: string; profile: Profile; pos: Posisi; conn: Conn | null; hilangSejak: number; kursi: SlotId | null; mesin: string | null; solo: boolean; hp: boolean; /** Kabar barang terakhir yang dikirim ke dia. */ kabarBarang: string }
+interface Slot { id: string; profile: Profile; pos: Posisi; conn: Conn | null; hilangSejak: number; kursi: SlotId | null; mesin: string | null; solo: boolean; hp: boolean; /** Kabar barang terakhir yang dikirim ke dia. */ kabarBarang: string; /** Posisi di ruangan yang punya lantai sendiri. */ posDalam: Posisi | null }
 interface Berjalan { sesi: Sesi; game: GameServer<number> | null; /** Paling lama menunggu yang masih memuat. */ batasMuat: number }
 interface Info { slot: Pid | null; terakhir: number; token: number; diisi: number; pelanggaran: number }
 
@@ -20,12 +20,18 @@ export const BATAS = {
   /** Setelah ini tempatnya dikosongkan. */ kosongkan: 120_000,
   /** Ajakan gandeng yang tidak dijawab. */ ajakan: 12_000,
   /** Start diundur paling lama segini untuk HP yang masih memuat. */ muat: 20_000,
+  /** Tiket file pribadi yang belum ditukar. */ tiket: 60_000,
+  /** Tanda masuk file pribadi. */ tanda: 12 * 3_600_000,
   /** Pertanyaan "room ini ada?" per menit, dari semua orang. */ tanyaPerMenit: 20,
   pesanPerDetik: 40, tumpukan: 80, pelanggaran: 60,
 };
 
 const kosong5 = <T>(v: T) => SEMUA_PID.map(() => v);
 const lawan = (k: number): SlotId => (k === 0 ? 1 : 0);
+
+/** Yang terjadi di ruangan ini tidak pernah dikabarkan ke luar. */
+const RAHASIA = "kubah";
+const acak32 = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), (b) => b.toString(16).padStart(2, "0")).join("");
 
 /** Aturan satu room. Semua state di memori, dan memang hilang saat room kosong. */
 export class RoomCore {
@@ -38,6 +44,10 @@ export class RoomCore {
   private sesi = new Map<string, Berjalan>();
   private gandengan: (Gandengan & { sejak: number })[] = [];
   private barang = barangKosong();
+  private ingatan = new Map<string, Record<string, unknown>>();
+  /** Tiket sekali pakai, ditukar dengan tanda masuk untuk file pribadi. Keduanya hanya ada di memori room ini. */
+  private tiket = new Map<string, number>();
+  private tanda = new Map<string, number>();
 
   constructor(private now: () => number = Date.now) {}
 
@@ -142,6 +152,8 @@ export class RoomCore {
     if (baru && bikin.langsung) { b.sesi.status = "playing"; b.game = this.bikinGame(b); }
     if (k < 2) b.sesi.hadir[k as SlotId] = true;
     this.keSemua({ t: "mesin", slot: s, id, solo: false });
+    this.aturBarang(this.barang);
+    if (id === RAHASIA) this.lihatSekitar(s);
     // Nomor kursinya harus sampai lebih dulu daripada pesan pertama gamenya.
     this.kirimSesi(b);
     b.game?.masuk(k);
@@ -152,7 +164,11 @@ export class RoomCore {
     const k = b?.sesi.pemain.indexOf(s) ?? -1;
     slot.mesin = null;
     slot.solo = false;
+    const dariDalam = b?.sesi.mesin === RAHASIA;
+    if (dariDalam) { slot.posDalam = null; this.lepasGandengan(s); }
     this.keSemua({ t: "mesin", slot: s, id: null, solo: false });
+    this.aturBarang(this.barang);
+    if (dariDalam) this.lihatSekitar(s);
     if (!b || k < 0) return;
     if (k < 2) { b.sesi.hadir[k as SlotId] = false; b.sesi.siap[k as SlotId] = false; }
     b.game?.pergi(k);
@@ -190,6 +206,11 @@ export class RoomCore {
       // Yang sedang di tempat lain tidak menerima apa pun dari mesin ini.
       kirim: (ke, tipe, isi, dari) => { const p = di(ke); const slot = p === null ? null : this.slots[p]; if (slot?.conn && slot.mesin === mesin) this.kirim(slot.conn, { t: "game", dari, tipe, isi }); },
       lap: (k, ms) => { if (!this.rekor.lapCepat || ms < this.rekor.lapCepat.ms) this.rekor.lapCepat = { nama: this.namaDi(di(k)), ms }; },
+      ingat: this.ingatan.get(mesin) ?? this.ingatan.set(mesin, {}).get(mesin)!,
+      lihatBarang: (k) => { const p = di(k); return p === null ? null : (this.barang.pegang[p] ?? null); },
+      habiskanBarang: (k) => { const p = di(k); if (p !== null) this.aturBarang(simpan(this.barang, p)); },
+      buatTiket: () => { const t = acak32(); this.tiket.set(t, this.now() + BATAS.tiket); return t; },
+      usir: (k) => { const p = di(k); const slot = p === null ? null : this.slots[p]; if (p !== null && slot?.mesin === mesin) this.tinggalkanMesin(p, slot); },
       selesai: (hasil, pemenang) => {
         const juara = pemenang === null ? null : di(pemenang);
         b.game = null;
@@ -206,6 +227,17 @@ export class RoomCore {
     });
   }
   private skor(): Skor { return { menang: this.slots.map((s) => (s && this.menang.get(s.id)) || 0), ...this.rekor }; }
+  /** Tukar tiket dengan tanda masuk. Tiket yang sama tidak bisa dipakai dua kali. */
+  tukarTiket(t: string): string | null {
+    const sampai = this.tiket.get(t);
+    this.tiket.delete(t);
+    if (sampai === undefined || sampai <= this.now()) return null;
+    for (const [x, s] of this.tiket) if (s <= this.now()) this.tiket.delete(x);
+    const tanda = acak32();
+    this.tanda.set(tanda, this.now() + BATAS.tanda);
+    return tanda;
+  }
+  tandaSah(t: string): boolean { const s = this.tanda.get(t); if (s === undefined) return false; if (s > this.now()) return true; this.tanda.delete(t); return false; }
   /** ID rahasia ini memang milik salah satu pemain di room. */
   kenal(id: string) { return this.slots.some((s) => s?.id === id && s.conn !== null); }
   private ditanya: number[] = [];
@@ -230,11 +262,12 @@ export class RoomCore {
     }
   }
 
-  private daftarGandengan(): Gandengan[] { return this.gandengan.map(({ dari, ke, jadi }) => ({ dari, ke, jadi })); }
+  private daftarGandengan(untuk: Pid): Gandengan[] { return this.gandengan.filter((g) => this.seruang(untuk, g.dari) && this.seruang(untuk, g.ke)).map(({ dari, ke, jadi }) => ({ dari, ke, jadi })); }
   private aturGandengan(baru: RoomCore["gandengan"]) {
     if (baru.length === this.gandengan.length && baru.every((g, i) => g === this.gandengan[i])) return;
+    const berubah = [...baru.filter((g) => !this.gandengan.includes(g)), ...this.gandengan.filter((g) => !baru.includes(g))];
     this.gandengan = baru;
-    this.keSemua({ t: "gandengan", daftar: this.daftarGandengan() });
+    for (const p of SEMUA_PID) { const c = this.slots[p]?.conn; if (c && berubah.some((g) => this.seruang(p, g.dari) || this.seruang(p, g.ke))) this.kirim(c, { t: "gandengan", daftar: this.daftarGandengan(p) }); }
   }
   private lepasGandengan(s: Pid) { this.aturGandengan(this.gandengan.filter((g) => g.dari !== s && g.ke !== s)); }
 
@@ -266,10 +299,11 @@ export class RoomCore {
     } else {
       s = SEMUA_PID.find((i) => this.slots[i] === null);
       if (s === undefined) return this.tolak(conn, "penuh", TUTUP.penuh);
-      this.slots[s] = { id: msg.id, profile: msg.profile, pos: { ...MUNCUL[s], arah: "bawah" }, conn, hilangSejak: 0, kursi: null, mesin: null, solo: false, hp: msg.hp === true, kabarBarang: "" };
+      this.slots[s] = { id: msg.id, profile: msg.profile, pos: { ...MUNCUL[s], arah: "bawah" }, conn, hilangSejak: 0, kursi: null, mesin: null, solo: false, hp: msg.hp === true, kabarBarang: "", posDalam: null };
     }
     info.slot = s;
-    this.kirim(conn, { t: "halo", v: PROTOCOL_VERSION, kamu: s, now: this.now(), pemain: SEMUA_PID.map((i) => this.publik(i)), skor: this.skor(), gandengan: this.daftarGandengan(), barang: this.barangUntuk(s), sesi: [...this.sesi.values()].map((b) => b.sesi) });
+    this.slots[s]!.kabarBarang = JSON.stringify(this.barangUntuk(s));
+    this.kirim(conn, { t: "halo", v: PROTOCOL_VERSION, kamu: s, now: this.now(), pemain: SEMUA_PID.map((i) => this.publik(i)), skor: this.skor(), gandengan: this.daftarGandengan(s), barang: this.barangUntuk(s), sesi: [...this.sesi.values()].map((b) => b.sesi) });
     this.kabari(s);
     const g = this.sesi.get(this.slots[s]!.mesin ?? "");
     if (g?.sesi.status === "playing") g.game?.sambung?.(g.sesi.pemain.indexOf(s));
@@ -284,16 +318,16 @@ export class RoomCore {
         return this.kirim(conn, { t: "pong", c: msg.c, s: this.now() });
       case "gerak": {
         const { x, y, arah, jalan, at } = msg;
-        slot.pos = { x, y, arah };
+        if (b?.game?.gerak && kursi >= 0) { slot.posDalam = { x, y, arah }; b.game.gerak(kursi, slot.posDalam); } else slot.pos = { x, y, arah };
         // Yang menawari atau ditawari menjauh: tangannya ditarik lagi.
         this.aturBarang(batalkan(this.barang, (t) => (t.dari === s || t.ke === s) && this.jarak(t.dari, t.ke) > JARAK_KASIH * 1.6));
-        return this.keLain(s, { t: "gerak", dari: s, x, y, arah, jalan, at });
+        return this.keSeruang(s, { t: "gerak", dari: s, x, y, arah, jalan, at });
       }
       case "profil":
         slot.profile = msg.profile;
         return this.kabari(s);
       case "emote":
-        return this.keLain(s, { t: "emote", dari: s, n: msg.n });
+        return this.keSeruang(s, { t: "emote", dari: s, n: msg.n });
       case "mesin":
         return this.bukaMesin(conn, s, slot, msg.id);
       case "solo": {
@@ -329,7 +363,7 @@ export class RoomCore {
         // Kursi yang sudah diduduki orang lain tidak bisa direbut. Balasannya tetap dikirim supaya layar pengirim ikut benar.
         if (msg.kursi === null || !this.slots.some((x) => x !== slot && x?.kursi === msg.kursi)) slot.kursi = msg.kursi;
         if (slot.kursi !== null) this.lepasGandengan(s);
-        return this.keSemua({ t: "duduk", slot: s, kursi: slot.kursi });
+        return this.keSeruang(s, { t: "duduk", slot: s, kursi: slot.kursi }, true);
       }
       case "gandeng":
         return this.gandeng(s, slot, msg);
@@ -349,7 +383,8 @@ export class RoomCore {
     if (msg.aksi === "ajak") {
       const dia = this.slots[msg.ke];
       if (msg.ke === s || !dia?.conn || terikat(msg.ke)) return;
-      const dekat = Math.hypot(slot.pos.x - dia.pos.x, slot.pos.y - dia.pos.y) <= JARAK_GANDENG * 1.6;
+      if (!this.seruang(s, msg.ke)) return;
+      const dekat = this.jarak(s, msg.ke) <= JARAK_GANDENG * 1.6;
       // Dua-duanya mengajak bersamaan: anggap saja setuju.
       if (this.gandengan.some((g) => g.dari === msg.ke && g.ke === s)) return jadikan(msg.ke, s);
       if (dekat && slot.kursi === null && dia.kursi === null) this.aturGandengan([...this.gandengan.filter((g) => g.dari !== s), { dari: s, ke: msg.ke, jadi: false, sejak: this.now() }]);
@@ -361,9 +396,11 @@ export class RoomCore {
     if (msg.aksi === "mau") jadikan(g.dari, s); else this.aturGandengan(this.gandengan.filter((x) => x !== g));
   }
 
-  private jarak(a: Pid, b: Pid) { const [p, q] = [this.slots[a], this.slots[b]]; return p && q ? Math.hypot(p.pos.x - q.pos.x, p.pos.y - q.pos.y) : Infinity; }
-  /** Barang di mata satu orang. */
-  private barangUntuk(_s: Pid): KeadaanBarang { return this.barang; }
+  private jarak(a: Pid, b: Pid) { const [p, q] = [a, b].map((x) => { const s = this.slots[x]; return s && (s.posDalam ?? s.pos); }); return p && q && this.seruang(a, b) ? Math.hypot(p.x - q.x, p.y - q.y) : Infinity; }
+  /** Barang di mata satu orang. Yang dibawa di ruang rahasia tidak kelihatan dari luar, dan sebaliknya. */
+  private barangUntuk(s: Pid): KeadaanBarang {
+    return { pegang: this.barang.pegang.map((b, i) => (this.seruang(s, i as Pid) ? b : null)), tawaran: this.barang.tawaran.filter((t) => this.seruang(s, t.ke)) };
+  }
   private aturBarang(k: KeadaanBarang) {
     this.barang = k;
     for (const s of SEMUA_PID) {
@@ -387,12 +424,12 @@ export class RoomCore {
     if (msg.aksi === "terima") {
       const h = terima(this.barang, s, now);
       if (!h) return;
-      this.keSemua({ t: "beri", ...h.beri });
+      this.keSeruang(s, { t: "beri", ...h.beri }, true);
       return this.aturBarang(h.k);
     }
     const b = this.barang.pegang[s];
     if (!b) return;
-    this.keSemua({ t: "simpan", slot: s, barang: b });
+    this.keSeruang(s, { t: "simpan", slot: s, barang: b }, true);
     this.aturBarang(simpan(this.barang, s));
   }
 
@@ -409,10 +446,24 @@ export class RoomCore {
     this.aturBarang(lepas(this.barang, s));
     // Kursi yang disimpan untuknya tidak boleh jatuh ke orang baru yang mendapat nomor yang sama.
     for (const b of this.sesi.values()) if (b.sesi.pemain.includes(s)) { b.sesi.pemain = b.sesi.pemain.map((p) => (p === s ? null : p)); this.kirimSesi(b); }
-    if (this.slots.every((x) => x === null)) { this.rekor = { main: 0, lapCepat: null }; this.menang.clear(); }
+    if (this.slots.every((x) => x === null)) { this.rekor = { main: 0, lapCepat: null }; this.menang.clear(); this.ingatan.clear(); }
     this.kabari(s);
   }
   private keLain(s: Pid, msg: ServerMsg) { this.slots.forEach((x, i) => { if (i !== s && x?.conn) this.kirim(x.conn, msg); }); }
+  /** Dua orang ini saling melihat: sama-sama di ruang rahasia, atau sama-sama di luarnya. */
+  private seruang(a: Pid, b: Pid) { return (this.slots[a]?.mesin === RAHASIA) === (this.slots[b]?.mesin === RAHASIA); }
+  /** Pindah ruangan: dua arah saling mengabarkan keadaan yang terlewat selama tidak saling melihat. */
+  private lihatSekitar(s: Pid) {
+    const c = this.slots[s]?.conn;
+    for (const p of SEMUA_PID) if (p !== s && this.slots[p] && this.seruang(s, p)) {
+      if (c) this.kirim(c, { t: "pemain", slot: p, p: this.publik(p), muncul: true });
+      const d = this.slots[p]!.conn;
+      if (d) this.kirim(d, { t: "pemain", slot: s, p: this.publik(s), muncul: true });
+    }
+    if (c) this.kirim(c, { t: "gandengan", daftar: this.daftarGandengan(s) });
+  }
+  /** Kabar tentang seseorang, hanya untuk yang bisa melihatnya. */
+  private keSeruang(s: Pid, msg: ServerMsg, diriJuga = false) { for (const p of SEMUA_PID) { const c = this.slots[p]?.conn; if (c && (p !== s || diriJuga) && this.seruang(s, p)) this.kirim(c, msg); } }
   private keSemua(msg: ServerMsg) {
     for (const slot of this.slots) if (slot?.conn) this.kirim(slot.conn, msg);
   }

@@ -61,3 +61,20 @@ Semuanya dipotong ke 16:9 dan diperkecil ke 2560 x 1440. File `-kecil.jpg` adala
 | Arti tambahan dan perbaikan, `content/arti-tambahan.csv` | Ditulis sendiri di project ini | Sepermainan | Ikut CC BY-SA 4.0 saat digabung |
 
 Yang diubah dari aslinya: artinya disaring, dipendekkan jadi paling banyak dua, sebagian diganti dengan tulisan sendiri, dan kata kasar dikeluarkan. Hasil gabungannya, `public/kata/v1/arti.txt`, dibagikan dengan lisensi yang sama, **CC BY-SA 4.0**. Keterangan ini ikut terbit di `/kata/v1/LISENSI.txt` dan disebut di Buku Kata.
+
+## Kubah Laut
+
+Semua gambar, karakter, kartu, dan bunyi pendek di ruangan ini dibuat sendiri. Yang berasal dari luar:
+
+| Bahan | Pembuat | Sumber | Lisensi |
+|---|---|---|---|
+| Sampel biola, cello, harpa, dan triangle | Versilian Studios, VSCO 2 Community Edition | https://github.com/sgossner/VSCO-2-CE | CC0 1.0 |
+| Not *Je te veux* (1903) | Erik Satie. Transkripsi OpenScore Lieder Corpus | https://github.com/OpenScore/Lieder | komposisi domain publik, transkripsi CC0 1.0 |
+| Not *Clair de lune* (1905), 27 bar pertama | Claude Debussy. Penulisan not Mutopia Project | https://www.mutopiaproject.org/ftp/DebussyC/L75/debussy_Ste_Bergamesq_Clair/ | domain publik |
+| Not *Salut d'amour* (1888), tema utama | Edward Elgar. Nadanya kubaca dari rekaman Latvijas Nacionala biblioteka, iringannya disusun sendiri. Rekamannya tidak dipakai di app | https://commons.wikimedia.org/wiki/File:M%C4%ABlas_sveiciens3555.wav | domain publik |
+| Not *Canon in D* (sekitar 1680) | Johann Pachelbel, disusun sendiri untuk kuartet ini | tidak ada | komposisi domain publik |
+| *Starry Night Over the Rhone* (1888) | Vincent van Gogh | https://commons.wikimedia.org/wiki/File:Starry_Night_Over_the_Rhone.jpg | domain publik |
+| *The Great Wave off Kanagawa* (sekitar 1831) | Katsushika Hokusai | https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg | domain publik |
+| *The Kiss* (1908) | Gustav Klimt | https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg | domain publik |
+
+Musiknya tidak memakai rekaman siapa pun: browser memainkan notnya sendiri dengan sampel di atas. Disusun oleh `scripts/kubah-build.ts`.

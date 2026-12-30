@@ -6,17 +6,18 @@ import { jedaAwal, keras, panggang, puncak } from "../../client/audio/olah";
 import { RESEP_BALAP } from "../../client/audio/resep/balap";
 import { RESEP_FOTO } from "../../client/audio/resep/foto";
 import { RESEP_KATA } from "../../client/audio/resep/kata";
+import { RESEP_KUBAH } from "../../client/audio/resep/kubah";
 import { RESEP_UMUM } from "../../client/audio/resep/umum";
 import { Selubung } from "../../client/audio/sistem";
 
-const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_FOTO, ...RESEP_KATA };
+const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_FOTO, ...RESEP_KATA, ...RESEP_KUBAH };
 const nama = Object.keys(SUARA) as NamaSuara[];
 /** Suara yang memang datang perlahan. */
 const PELAN: NamaSuara[] = ["mulai.ombak", "penonton.ramai", "penonton.sorak", "finish.kembangApi"];
 
 describe("bahan suara", () => {
   test("tiap suara punya tepat satu resep, dan suara balapan tidak ikut dimuat di lobby", () => {
-    for (const n of nama) expect([n in RESEP_UMUM, n in RESEP_BALAP, n in RESEP_FOTO, n in RESEP_KATA].filter(Boolean), n).toHaveLength(1);
+    for (const n of nama) expect([n in RESEP_UMUM, n in RESEP_BALAP, n in RESEP_FOTO, n in RESEP_KATA, n in RESEP_KUBAH].filter(Boolean), n).toHaveLength(1);
     expect(Object.keys(semua).sort()).toEqual([...nama].sort());
     expect(Object.keys(RESEP_UMUM).filter((n) => /^(mesin|nitro|gacha|mendarat|notif|foto|kata)\./.test(n))).toEqual([]);
   });
