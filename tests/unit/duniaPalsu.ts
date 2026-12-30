@@ -76,7 +76,7 @@ export class Klien {
   private jam = () => (this.d.now + (this.o.salahJam ?? 0) - this.mulaiAt) / 1000;
 
   sambung() {
-    const conn: Conn = { send: (s) => this.antar(0, () => { if (this.conn === conn) this.terima(JSON.parse(s) as ServerMsg); }), close: () => {} };
+    const conn: Conn = { send: (s) => this.antar(0, () => { if (this.conn === conn) this.terima(JSON.parse(String(s)) as ServerMsg); }), close: () => {} };
     this.conn = conn;
     this.d.core.buka(conn);
     this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id.repeat(32), profile: { name: this.id, look: lookAcak("cowok", () => 0.5) } });

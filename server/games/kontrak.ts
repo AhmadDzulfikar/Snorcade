@@ -15,6 +15,8 @@ export interface KonteksServer<S extends number = SlotId> {
   /** Laporkan lap untuk rekor sesi. */
   lap: (s: S, ms: number) => void;
   /** Ingatan mesin ini. Bertahan walau semua orang keluar dari mesinnya, sampai room-nya kosong. */ ingat: Record<string, unknown>;
+  /** Tulis ingatan ini ke penyimpanan room, supaya tidak hilang kalau server tertidur. */ simpanIngatan: () => void;
+  kirimBiner: (ke: S, d: Uint8Array) => void;
   /** Barang yang sedang dipegang pemain di kursi ini. */ lihatBarang: (s: S) => Barang | null;
   habiskanBarang: (s: S) => void;
   /** Tiket sekali pakai untuk membuka file pribadi. */ buatTiket: () => string;
@@ -33,6 +35,7 @@ export interface GameServer<S extends number = SlotId> {
   /** Yang tadi putus tersambung lagi. */ sambung?(s: S): void;
   /** Kursi yang keluar sebentar tetap disimpan, jadi orang lain belum boleh menggantikan. */ terkunci?(): boolean;
   /** Mesin yang punya lantai sendiri: posisi pemain tidak lagi berarti posisi di lobby. */ gerak?(s: S, p: Posisi): void;
+  /** Pesan biner. Byte pertamanya kursi tujuan. */ biner?(dari: S, d: Uint8Array): boolean;
   detak(): void;
   berikutnya(): number | null;
 }

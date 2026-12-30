@@ -7,6 +7,7 @@ import { bikinRamai, jadiWav, LAMA_RAMAI, renderRamai, SEMUA_SUARA } from "../au
 import { RESEP_BALAP } from "../audio/resep/balap";
 import { RESEP_KATA } from "../audio/resep/kata";
 import { RESEP_KUBAH } from "../audio/resep/kubah";
+import { RESEP_PUZZLE } from "../audio/resep/puzzle";
 import { RESEP_UMUM } from "../audio/resep/umum";
 import { NAMA_JALUR, type Tetap } from "../audio/sistem";
 import { h } from "../ui/dom";
@@ -18,10 +19,11 @@ audio.siapkan();
 audio.daftarkan("balap", RESEP_BALAP);
 audio.daftarkan("kata", RESEP_KATA);
 audio.daftarkan("kubah", RESEP_KUBAH);
+audio.daftarkan("puzzle", RESEP_PUZZLE);
 pasangTombolSuara();
 Object.assign(window, { __audio: audio });
 const AWAL = { ...JALUR };
-const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_KATA, ...RESEP_KUBAH };
+const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_KATA, ...RESEP_KUBAH, ...RESEP_PUZZLE };
 
 const siap = h("p", { class: "info" }, "Klik di mana saja untuk menyalakan audio, lalu tunggu sebentar sampai semua suara jadi.");
 const status = h("output", {}, "0 suara");

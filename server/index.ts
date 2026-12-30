@@ -13,18 +13,34 @@ export interface Env {
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
 }
+/** Posisi keping puzzle dihapus setelah room kosong selama ini. */
+const UMUR_PUZZLE = 24 * 3_600_000;
 /** Kredensial TURN hanya berlaku satu jam. */
 const UMUR_TURN = 3600;
 
 /**
- * Satu room, satu Durable Object, semua state di memori.
+ * Satu room, satu Durable Object. Semua state di memori, kecuali posisi keping puzzle.
  * Sengaja memakai WebSocket biasa, bukan Hibernation: client mengirim ping tiap beberapa detik,
  * dan koneksi yang diam ditutup, jadi tidak pernah ada socket menganggur yang perlu ditidurkan.
  */
 export class Room extends DurableObject<Env> {
-  private core = new RoomCore();
+  private core = new RoomCore(Date.now, (mesin, isi) => { if (mesin === "puzzle") this.simpan(isi); });
   private timer: ReturnType<typeof setTimeout> | null = null;
   private jatuhTempo = 0;
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // Satu-satunya yang pernah ditulis: posisi keping puzzle, supaya tidak hilang kalau server tertidur.
+    void ctx.blockConcurrencyWhile(async () => { const p = await ctx.storage.get<Record<string, unknown>>("puzzle"); if (p) this.core.pulihkan("puzzle", p); });
+  }
+  private simpan(isi: unknown) {
+    void this.ctx.storage.put("puzzle", isi);
+    void this.ctx.storage.setAlarm(Date.now() + UMUR_PUZZLE);
+  }
+  /** Room sudah kosong seharian: posisi kepingnya dihapus. */
+  override async alarm() {
+    if (this.core.kosong) await this.ctx.storage.deleteAll(); else await this.ctx.storage.setAlarm(Date.now() + UMUR_PUZZLE);
+  }
 
   override async fetch(request: Request): Promise<Response> {
     const jalur = new URL(request.url).pathname;
@@ -34,6 +50,7 @@ export class Room extends DurableObject<Env> {
     if (jalur === "/kubah/tanda") return new Response(null, { status: this.core.tandaSah(request.headers.get("X-Kd-Tanda") ?? "") ? 204 : 403 });
     const { 0: client, 1: server } = new WebSocketPair();
     server.accept();
+    server.binaryType = "arraybuffer";
     const conn: Conn = server;
     this.core.buka(conn);
     server.addEventListener("message", (e) => { this.core.pesan(conn, e.data); this.jadwalkan(); });

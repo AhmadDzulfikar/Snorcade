@@ -1,0 +1,77 @@
+import { garisKeping, type Potongan } from "../../shared/puzzle/potong";
+
+/** Tempat satu keping di dalam atlas, dan letaknya terhadap gambar asli. Satuannya piksel atlas. */
+export interface Petak { hal: number; x: number; y: number; w: number; h: number; /** Pojok kiri atas petak ini di gambar asli, dalam satuan potong. */ ax: number; ay: number }
+export interface Atlas { halaman: HTMLCanvasElement[]; petak: Petak[]; /** Piksel atlas per satuan potong. */ skala: number; garis: Int32Array[] }
+export const SISI_ATLAS = 4096;
+const TEPI = 3;
+
+function susun(kotak: readonly [number, number, number, number][], skala: number, sisi: number): { petak: Petak[]; hal: number } | null {
+  const ukur = kotak.map(([x0, y0, x1, y1], i) => ({ i, w: Math.ceil((x1 - x0) * skala) + TEPI * 2, h: Math.ceil((y1 - y0) * skala) + TEPI * 2 }));
+  if (ukur.some((u) => u.w > sisi || u.h > sisi)) return null;
+  ukur.sort((a, b) => b.h - a.h);
+  const petak: Petak[] = new Array(kotak.length);
+  let [hal, x, y, t] = [0, 0, 0, 0];
+  for (const u of ukur) {
+    if (x + u.w > sisi) { x = 0; y += t; t = 0; }
+    if (y + u.h > sisi) { hal++; x = 0; y = 0; t = 0; }
+    petak[u.i] = { hal, x, y, w: u.w, h: u.h, ax: kotak[u.i]![0] - TEPI / skala, ay: kotak[u.i]![1] - TEPI / skala };
+    x += u.w;
+    t = Math.max(t, u.h);
+  }
+  return { petak, hal: hal + 1 };
+}
+export function jalurKeping(k: CanvasRenderingContext2D | Path2D, t: ArrayLike<number>, s: number, dx: number, dy: number) {
+  for (let i = 0; i < t.length; i += 2) { const [x, y] = [t[i]! * s + dx, t[i + 1]! * s + dy]; if (i) k.lineTo(x, y); else k.moveTo(x, y); }
+  k.closePath();
+}
+/**
+ * Panggang semua keping ke paling banyak dua halaman 4096x4096. Tiap keping terasa seperti karton tebal:
+ * sisi terang di kiri atas, sisi gelap di kanan bawah. `lapor` menerima 0 sampai 1.
+ */
+export async function panggangAtlas(p: Potongan, gambar: CanvasImageSource & { width: number; height: number }, o: { lapor?: (v: number) => void; batal?: AbortSignal; /** Batas ukuran texture di GPU ini. */ sisi?: number } = {}): Promise<Atlas> {
+  const sisi = Math.min(SISI_ATLAS, o.sisi ?? SISI_ATLAS);
+  const garis = p.keping.map((_, i) => garisKeping(p, i));
+  const kotak = garis.map((t): [number, number, number, number] => { let [a, b, c, d] = [Infinity, Infinity, -Infinity, -Infinity]; for (let i = 0; i < t.length; i += 2) { a = Math.min(a, t[i]!); c = Math.max(c, t[i]!); b = Math.min(b, t[i + 1]!); d = Math.max(d, t[i + 1]!); } return [a, b, c, d]; });
+  // Setajam gambar aslinya, asal muat. Tidak pernah lebih tajam dari yang ada.
+  let skala = Math.min(gambar.width / p.w, 3000 / Math.max(p.w, p.h));
+  let s = susun(kotak, skala, sisi);
+  while (!s || s.hal > 2) { skala *= 0.965; s = susun(kotak, skala, sisi); }
+  // Potongan yang sedikit tidak perlu halaman penuh.
+  const halaman = Array.from({ length: s.hal }, (_, h) => { const c = document.createElement("canvas"); c.width = sisi; c.height = Math.min(sisi, Math.ceil(Math.max(...s.petak.filter((q) => q.hal === h).map((q) => q.y + q.h)) / 4) * 4); return c; });
+  const k = halaman.map((c) => c.getContext("2d")!);
+  // Gambar sumbernya disiapkan sekali di ukuran yang dipakai, supaya tiap keping tinggal menyalin.
+  const sumber = document.createElement("canvas");
+  sumber.width = Math.round(p.w * skala); sumber.height = Math.round(p.h * skala);
+  const ks = sumber.getContext("2d")!;
+  ks.imageSmoothingQuality = "high";
+  ks.drawImage(gambar, 0, 0, sumber.width, sumber.height);
+  const u = Math.sqrt((p.w * p.h) / p.keping.length) * skala;
+  const tebal = Math.max(1.1, Math.min(4, u * 0.032));
+  let mulai = performance.now();
+  for (let i = 0; i < garis.length; i++) {
+    const q = s.petak[i]!;
+    const c = k[q.hal]!;
+    const jalur = new Path2D();
+    const [dx, dy] = [q.x - q.ax * skala, q.y - q.ay * skala];
+    jalurKeping(jalur, garis[i]!, skala, dx, dy);
+    c.save();
+    c.clip(jalur);
+    c.drawImage(sumber, dx, dy);
+    c.lineJoin = "round";
+    // Sisi terang jatuh di kiri atas karena garisnya digeser ke kanan bawah, dan sebaliknya.
+    c.lineWidth = tebal * 1.5;
+    c.strokeStyle = "rgba(255,250,235,0.62)";
+    c.translate(tebal * 0.62, tebal * 0.62); c.stroke(jalur); c.translate(-tebal * 0.62, -tebal * 0.62);
+    c.strokeStyle = "rgba(20,26,40,0.55)";
+    c.translate(-tebal * 0.62, -tebal * 0.62); c.stroke(jalur); c.translate(tebal * 0.62, tebal * 0.62);
+    c.restore();
+    c.lineWidth = Math.max(0.8, tebal * 0.42);
+    c.strokeStyle = "rgba(24,28,36,0.72)";
+    c.stroke(jalur);
+    if (performance.now() - mulai > 14) { o.lapor?.((i + 1) / garis.length); await new Promise((ok) => setTimeout(ok)); if (o.batal?.aborted) throw new DOMException("batal", "AbortError"); mulai = performance.now(); }
+  }
+  sumber.width = sumber.height = 1;
+  o.lapor?.(1);
+  return { halaman, petak: s.petak, skala, garis };
+}

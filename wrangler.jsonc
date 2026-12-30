@@ -8,7 +8,7 @@
   "durable_objects": {
     "bindings": [{ "name": "ROOM", "class_name": "Room" }]
   },
-  // Backend SQLite cuma syarat free plan. Room tidak pernah menulis ke storage.
+  // Backend SQLite cuma syarat free plan. Yang ditulis room hanya posisi keping puzzle, dan dihapus setelah sehari kosong.
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
   // Hanya menghitung percobaan masuk per IP. Tidak menyimpan apa pun.
   "ratelimits": [

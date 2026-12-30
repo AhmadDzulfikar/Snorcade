@@ -8,7 +8,14 @@ export const ID = ["a", "b", "c", "d", "e", "f"].map((x) => x.repeat(32));
 /** Room dengan jam buatan, dan orang-orang yang tersambung ke sana. */
 export class RuangPalsu {
   now = 1_000_000;
-  readonly core = new RoomCore(() => this.now);
+  /** Isi penyimpanan room, seperti Durable Object. */ readonly simpanan = new Map<string, string>();
+  core = new RoomCore(() => this.now, (m, isi) => this.simpanan.set(m, JSON.stringify(isi)));
+  /** Server dimulai ulang: semua yang di memori hilang, yang tersisa hanya penyimpanannya. */
+  tidurkan() {
+    this.core = new RoomCore(() => this.now, (m, isi) => this.simpanan.set(m, JSON.stringify(isi)));
+    for (const [m, isi] of this.simpanan) this.core.pulihkan(m, JSON.parse(isi) as Record<string, unknown>);
+    this.semua.length = 0;
+  }
   readonly semua: Orang[] = [];
   orang(i: number, nama = ["Ayam", "Bebek", "Cicak", "Domba", "Elang", "Flamingo"][i]!) {
     const o = new Orang(this);
@@ -29,7 +36,10 @@ export class Orang implements Conn {
   kode: number | null = null;
   lepas = false;
   constructor(readonly r: RuangPalsu) { r.core.buka(this); }
-  send(d: string) { this.masuk.push(JSON.parse(d) as ServerMsg); }
+  readonly biner: Uint8Array[] = [];
+  /** Dipanggil untuk tiap pesan yang datang. */ dengar: (m: ServerMsg) => void = () => {};
+  send(d: string | ArrayBuffer | ArrayBufferView) { if (typeof d !== "string") { this.biner.push(d instanceof ArrayBuffer ? new Uint8Array(d.slice(0)) : new Uint8Array(d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength) as ArrayBuffer)); return; } const m = JSON.parse(d) as ServerMsg; this.masuk.push(m); this.dengar(m); }
+  kirimBiner(d: Uint8Array) { this.r.core.pesan(this, d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength)); return this; }
   close(kode: number) { this.kode = kode; }
   kirim(m: unknown) { this.r.core.pesan(this, JSON.stringify(m)); return this; }
   putus() { this.lepas = true; this.r.core.tutup(this); return this; }

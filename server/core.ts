@@ -1,4 +1,4 @@
-import { type AlasanTolak, AMBANG_LAMPU, type ClientMsg, type Gandengan, JARAK_GANDENG, JEDA_MULAI, MAKS_PEMAIN, MAX_PESAN, type PemainPublik, type Pid, type Posisi, PROTOCOL_VERSION, SEMUA_PID, type ServerMsg, type Sesi, type Skor, type SlotId, TUTUP } from "../shared/protocol";
+import { type AlasanTolak, AMBANG_LAMPU, type ClientMsg, type Gandengan, JARAK_GANDENG, JEDA_MULAI, MAKS_PEMAIN, MAKS_BINER, MAX_PESAN, type PemainPublik, type Pid, type Posisi, PROTOCOL_VERSION, SEMUA_PID, type ServerMsg, type Sesi, type Skor, type SlotId, TUTUP } from "../shared/protocol";
 import { ambil, barangKosong, basi, batalkan, JARAK_KASIH, kasih, type KeadaanBarang, lepas, simpan, terima } from "../shared/barang";
 import type { Profile } from "../shared/look";
 import type { JawabanKode } from "../shared/room";
@@ -8,7 +8,7 @@ import type { GameServer } from "./games/kontrak";
 import { skemaClient } from "./skema";
 
 /** Koneksi, tanpa bergantung ke Cloudflare supaya gampang dites. */
-export interface Conn { send(data: string): void; close(kode: number, alasan: string): void }
+export interface Conn { send(data: string | ArrayBuffer | ArrayBufferView): void; close(kode: number, alasan: string): void }
 
 interface Slot { id: string; profile: Profile; pos: Posisi; conn: Conn | null; hilangSejak: number; kursi: SlotId | null; mesin: string | null; solo: boolean; hp: boolean; /** Kabar barang terakhir yang dikirim ke dia. */ kabarBarang: string; /** Posisi di ruangan yang punya lantai sendiri. */ posDalam: Posisi | null }
 interface Berjalan { sesi: Sesi; game: GameServer<number> | null; /** Paling lama menunggu yang masih memuat. */ batasMuat: number }
@@ -49,7 +49,11 @@ export class RoomCore {
   private tiket = new Map<string, number>();
   private tanda = new Map<string, number>();
 
-  constructor(private now: () => number = Date.now) {}
+  /** `tulis` menyimpan ingatan satu mesin ke penyimpanan room. Hanya puzzle yang memakainya. */
+  constructor(private now: () => number = Date.now, private tulis: (mesin: string, isi: unknown) => void = () => {}) {}
+  /** Ingatan yang tersimpan, dimuat sebelum ada yang masuk. */
+  pulihkan(mesin: string, isi: Record<string, unknown>) { this.ingatan.set(mesin, isi); }
+  get kosong() { return this.slots.every((s) => s === null); }
 
   buka(conn: Conn) {
     const now = this.now();
@@ -59,6 +63,7 @@ export class RoomCore {
   pesan(conn: Conn, data: unknown) {
     const info = this.conns.get(conn);
     if (!info) return;
+    if (data instanceof ArrayBuffer) return this.biner(conn, info, data);
     if (typeof data !== "string" || data.length > MAX_PESAN) return this.putuskan(conn, TUTUP.terlaluBesar, "pesan terlalu besar");
     const now = this.now();
     info.token = Math.min(BATAS.tumpukan, info.token + ((now - info.diisi) / 1000) * BATAS.pesanPerDetik);
@@ -79,6 +84,17 @@ export class RoomCore {
       return;
     }
     this.dariPemain(conn, info.slot, msg);
+  }
+
+  /** Gambar dan potongan puzzle. Hanya diteruskan, tidak dibuka dan tidak disimpan. */
+  private biner(conn: Conn, info: Info, data: ArrayBuffer) {
+    const slot = info.slot === null ? null : this.slots[info.slot];
+    const b = this.sesi.get(slot?.mesin ?? "");
+    const kursi = info.slot === null ? -1 : (b?.sesi.pemain.indexOf(info.slot) ?? -1);
+    if (data.byteLength > MAKS_BINER) return this.putuskan(conn, TUTUP.terlaluBesar, "pesan terlalu besar");
+    if (!b?.game?.biner || kursi < 0 || data.byteLength < 9) return this.tegur(conn, info, "pesan-tidak-sah");
+    info.terakhir = this.now();
+    b.game.biner(kursi, new Uint8Array(data));
   }
 
   tutup(conn: Conn) {
@@ -206,6 +222,8 @@ export class RoomCore {
       // Yang sedang di tempat lain tidak menerima apa pun dari mesin ini.
       kirim: (ke, tipe, isi, dari) => { const p = di(ke); const slot = p === null ? null : this.slots[p]; if (slot?.conn && slot.mesin === mesin) this.kirim(slot.conn, { t: "game", dari, tipe, isi }); },
       lap: (k, ms) => { if (!this.rekor.lapCepat || ms < this.rekor.lapCepat.ms) this.rekor.lapCepat = { nama: this.namaDi(di(k)), ms }; },
+      simpanIngatan: () => this.tulis(mesin, this.ingatan.get(mesin)),
+      kirimBiner: (ke, d) => { const p = di(ke); const slot = p === null ? null : this.slots[p]; if (slot?.conn && slot.mesin === mesin) try { slot.conn.send(d); } catch { /* sudah putus */ } },
       ingat: this.ingatan.get(mesin) ?? this.ingatan.set(mesin, {}).get(mesin)!,
       lihatBarang: (k) => { const p = di(k); return p === null ? null : (this.barang.pegang[p] ?? null); },
       habiskanBarang: (k) => { const p = di(k); if (p !== null) this.aturBarang(simpan(this.barang, p)); },
@@ -446,7 +464,7 @@ export class RoomCore {
     this.aturBarang(lepas(this.barang, s));
     // Kursi yang disimpan untuknya tidak boleh jatuh ke orang baru yang mendapat nomor yang sama.
     for (const b of this.sesi.values()) if (b.sesi.pemain.includes(s)) { b.sesi.pemain = b.sesi.pemain.map((p) => (p === s ? null : p)); this.kirimSesi(b); }
-    if (this.slots.every((x) => x === null)) { this.rekor = { main: 0, lapCepat: null }; this.menang.clear(); this.ingatan.clear(); }
+    if (this.slots.every((x) => x === null)) { this.rekor = { main: 0, lapCepat: null }; this.menang.clear(); for (const m of [...this.ingatan.keys()]) if (m !== "puzzle") this.ingatan.delete(m); }
     this.kabari(s);
   }
   private keLain(s: Pid, msg: ServerMsg) { this.slots.forEach((x, i) => { if (i !== s && x?.conn) this.kirim(x.conn, msg); }); }

@@ -4,6 +4,8 @@ import type { Profile } from "./look";
 /** Naikkan setiap kali bentuk pesan berubah. Client lama akan diminta refresh. */
 export const PROTOCOL_VERSION = 8;
 export const MAX_PESAN = 16 * 1024;
+/** Satu bagian gambar puzzle, ditambah kepalanya. */
+export const MAKS_BINER = 210 * 1024;
 
 /** Nomor pemain di room. Sama selama dia ada di room, juga setelah refresh. */
 export type Pid = 0 | 1 | 2 | 3 | 4;
