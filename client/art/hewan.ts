@@ -105,32 +105,35 @@ const kura: Hewan = {
   },
 };
 
-/** Mesin yang belum buka: tertutup kain, cuma kelihatan sedikit bagian hewannya. */
-export type Kain = "gurita" | "gajah" | "penguin";
-export function kain(jenis: Kain): Gambar {
-  const isi: Record<Kain, () => string> = {
-    gurita: () => {
-      const ungu = "#C97B9A";
-      const lengan = bentuk("M34 176Q2 176 6 200Q12 218 34 208Q26 204 28 198Q50 204 62 184z", ungu) + bentuk("M176 180Q214 170 214 196Q212 216 190 210Q198 204 194 198Q172 206 158 190z", ungu) +
-        [[20, 190], [32, 188], [200, 190], [188, 188]].map(([x, y]) => oval(x!, y!, 3.500, 3.500, "#F3C6D6", false)).join("");
-      return lengan + bentuk("M26 192C22 92 56 34 110 34S198 92 194 192q-14 12 -28 0q-14 12 -28 0q-14 12 -28 0q-14 12 -28 0q-14 12 -28 0q-14 12 -28 0z", C.kunyit) +
-        [[80, 84], [130, 66], [152, 118], [100, 132], [60, 150], [140, 166]].map(([x, y]) => oval(x!, y!, 9, 9, C.krem, false)).join("");
-    },
-    gajah: () => {
-      const abu = "#9FB4C0";
-      return bentuk("M182 176Q222 168 214 118Q212 104 202 108Q196 112 200 122Q204 148 178 152z", abu) + lin("M206 136l9 -1M200 152l8 4", 3) +
-        bentuk("M48 206q-4 -24 20 -24t22 24z", abu) + bentuk("M130 206q-2 -24 22 -24t20 24z", abu) + lin("M58 203v-6M68 203v-6M142 203v-6M152 203v-6", 3) +
-        bentuk("M18 188C14 110 26 60 60 52Q82 30 112 32Q148 32 162 54Q196 66 192 188q-14 12 -29 0q-14 12 -29 0q-14 12 -29 0q-14 12 -29 0q-14 12 -29 0q-14 12 -29 0z", C.mint) +
-        `<g opacity=".8">${lin("M62 60Q46 110 48 176M104 40Q98 110 104 180M150 56Q162 110 160 176", 9, "#5FA98A")}</g>`;
-    },
-    penguin: () => bentuk("M66 206q-14 -20 12 -22t22 22z", "#F08A3C") + bentuk("M120 206q-6 -20 20 -22t14 22z", "#F08A3C") + bentuk("M174 130Q210 150 204 180Q190 184 172 166z", C.tinta) +
-      bentuk("M34 190C30 96 58 26 110 26S190 96 186 190q-13 12 -25 0q-13 12 -25 0q-13 12 -26 0q-13 12 -25 0q-13 12 -25 0q-13 12 -26 0z", "#E8674F") +
-      `<g stroke-dasharray="7 6">${kotak(114, 96, 38, 38, 6, C.krem)}</g>` + `<g opacity=".7">${lin("M70 74Q58 120 60 176M92 150Q90 170 92 182", 4, "#A92D1A")}</g>`,
-  };
-  return { w: 220, h: 220, isi: bayangan(110, 204, 96, 13) + isi[jenis]() };
-}
+/** Badannya polos. Perutnya kotak puzzle yang terbuka, dan syalnya dari kain penutupnya yang dulu. */
+const GAJAH = { badan: "#C97B9A", tua: "#A85E7E", muda: "#E3A5BD" };
+const kepingGajah = (x: number, y: number, d: number, sk: number) => `<g transform="translate(${x} ${y}) rotate(${d}) scale(${sk})">${bentuk("M-17 -17H-6C-11 -28 11 -28 6 -17H17V-6C28 -11 28 11 17 6V17H6C11 6 -11 6 -6 17H-17z", C.kunyit)}${lin("M-11 -11h5M-11 -11v5", 3, "#FFE3A1")}</g>`;
+const gajah: Hewan = {
+  pupil: [{ x: 102, y: 88, r: 8 }, { x: 158, y: 88, r: 8 }],
+  gambar(mood) {
+    const { badan: b, tua, muda } = GAJAH;
+    const tidur = mood === "tidur";
+    const senang = mood === "senang";
+    const kaki = bentuk("M50 240V206H104V240Q77 250 50 240z", tua) + bentuk("M156 240V206H210V240Q183 250 156 240z", tua) + [62, 77, 92, 168, 183, 198].map((x) => lin(`M${x - 4} 239q4 -7 8 0`, 3, muda)).join("");
+    const badan = bentuk("M130 104C196 104 226 146 224 192C222 226 188 236 130 236S38 226 36 192C34 146 64 104 130 104z", b);
+    // Kotak puzzle: gambarnya hampir jadi, tinggal satu lubang.
+    const kotakPerut = kotak(62, 150, 136, 80, 12, "#8A5A2E") + kotak(70, 157, 120, 66, 7, C.krem) + `<clipPath id="perut"><rect x="74" y="161" width="112" height="58" rx="4"/></clipPath><g clip-path="url(#perut)"><rect x="74" y="161" width="112" height="58" fill="#7CC4E0"/><circle cx="170" cy="174" r="8" fill="${C.kunyit}"/><path d="M74 204q28 -26 56 -6t56 -8v32H74z" fill="${C.mint}"/><path d="M74 214q30 -12 60 0t52 -4v12H74z" fill="#3C7657"/></g>` +
+      lin("M102 161v8q-8 -3 -8 3t8 3v15q-8 -3 -8 3t8 3v23M130 161v9q8 -3 8 3t-8 3v14M158 161v7q-8 -3 -8 3t8 3v16q8 -3 8 3t-8 3v23M74 190h9q-3 -8 3 -8t3 8h41M130 190h12q-3 8 3 8t3 -8h38", 2.5, "#16303D") + `<path d="M130 190h28v29h-28z" fill="#3A2212" stroke="${C.tinta}" stroke-width="2.5"/>`;
+    const kuping = (d: number) => `<g transform="translate(130 0) scale(${d} 1)">${bentuk(senang ? "M46 52C86 18 124 34 118 76C114 112 78 124 50 108z" : "M46 56C82 32 116 50 112 94C108 130 74 138 50 114z", b)}${bentuk(senang ? "M58 64C82 44 104 52 101 76C98 98 76 106 58 98z" : "M58 68C80 54 99 66 96 94C93 116 74 120 58 106z", muda).replace(/stroke-width="4"/, 'stroke-width="0"')}</g>`;
+    const kepala = bentuk("M130 36C172 36 192 62 192 92C192 124 168 138 130 138S68 124 68 92C68 62 88 36 130 36z", b) + lin("M116 38q4 -12 -2 -18M130 36q2 -12 2 -20M144 38q-2 -11 6 -17", 4);
+    const mata = (x: number) => (tidur ? lin(`M${x - 11} 88q11 10 22 0`, 5) : senang ? lin(`M${x - 11} 92q11 -16 22 0`, 5) : oval(x, 88, 14, 15, C.susu));
+    const syal = bentuk("M66 124Q130 158 194 124Q206 136 198 150Q130 184 62 150Q54 136 66 124z", C.kunyit) + bentuk("M182 144L216 152L210 204Q198 210 184 202z", C.kunyit) + lin("M188 204v8M198 206v8M207 204v7", 4, "#C98A1E") +
+      [[86, 145], [112, 155], [146, 156], [172, 146], [198, 168], [196, 188]].map(([x, y]) => oval(x!, y!, 5, 5, C.krem, false)).join("");
+    // Belalainya memegang satu keping, dan selalu mencoba memasangnya di tempat yang salah.
+    const jalur = tidur ? "M130 104C130 130 112 142 100 154C92 162 90 172 96 180" : senang ? "M130 104C132 132 170 138 190 112C204 92 206 62 194 40" : "M130 104C128 140 104 152 76 148C54 144 44 158 46 178";
+    const belalai = lin(jalur, 36) + lin(jalur, 28, b) + (tidur ? lin("M118 122q9 -4 20 2M106 136q8 0 14 8", 3, tua) : senang ? lin("M150 118q0 10 4 16M176 108q6 6 12 8M184 82q10 0 16 2", 3, tua) : lin("M116 122q8 -2 22 4M100 134q2 8 8 14M74 134q-4 8 -2 16", 3, tua));
+    const keping = tidur ? kepingGajah(100, 190, 24, 0.86) : senang ? kepingGajah(190, 26, -16, 1.05) : kepingGajah(46, 194, -14, 1.35);
+    const mulut = senang ? bentuk("M112 112Q104 128 118 132Q130 130 132 116z", "#7A2B2B") : "";
+    return { w: 260, h: 264, isi: bayangan(130, 244, 112, 13) + kaki + badan + kotakPerut + kuping(1) + kuping(-1) + kepala + mata(102) + mata(158) + pipi(84, 108, 10) + pipi(176, 108, 10) + mulut + syal + belalai + keping };
+  },
+};
 
-export const HEWAN = { katak, kudanil, kura };
+export const HEWAN = { katak, kudanil, kura, gajah };
 export const pupilSvg = (r: number): Gambar => ({ w: r * 2, h: r * 2, isi: oval(r, r, r, r, C.tinta, false) + oval(r * 0.68, r * 0.62, r * 0.32, r * 0.32, C.susu, false) });
 /** Gambar utuh dengan pupil, untuk dipakai di HTML. */
 export function hewanUtuh(h: Hewan, mood: Mood): Gambar {

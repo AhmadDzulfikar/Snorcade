@@ -4,7 +4,6 @@ import { type Gandengan, JARAK_GANDENG, type PemainPublik, type Pid, SEMUA_PID, 
 import { batasi, DUNIA, geser, HIASAN, jepit, nabrak, type Objek, OBJEK, PINTU } from "../../shared/world";
 import type { Barang, KeadaanBarang, Pemberian } from "../../shared/barang";
 import { GEROBAK, gerobak, lebah, teksturBarang } from "../art/barang";
-import type { Kain } from "../art/hewan";
 import * as P from "../art/perabot";
 import { raster } from "../art/raster";
 import { cahaya, DINDING_FOTO, HIAS, JENDELA, jendela, type Langit, langitKini, LATAR, latarLobby, PAPAN_RUANG, papanRuang, PIGURA, pigura, relTirai, TEBAL_PIGURA } from "../art/ruangan";
@@ -70,7 +69,7 @@ export class Lobby extends Phaser.Scene {
   }
   private async muat() {
     const g: Record<string, Gambar> = {
-      ...gambarMesin(OBJEK.filter((o) => o.jenis === "kain").map((o) => o.id as Kain)), sofa: P.sofa(), minuman: P.minuman(), cermin: P.cermin(), "papan-skor": P.papanSkor(),
+      ...gambarMesin(), sofa: P.sofa(), minuman: P.minuman(), cermin: P.cermin(), "papan-skor": P.papanSkor(),
       ...teksturBarang(), ...teksturPalka(), gerobak: gerobak(), "lebah-tidur": lebah("tidur"), "lebah-bangun": lebah("bangun"), "lebah-kerja": lebah("kerja"), "balon-s": P.balon(96), "balon-l": P.balon(176), "dinding-foto": pigura(), "papan-ruang": papanRuang(), "rel-tirai": relTirai(), cahaya: cahaya(),
       ...Object.fromEntries((["pagi", "sore", "malam"] as const).map((l) => [`jendela-${l}`, jendela(l)])),
       ...Object.fromEntries([...new Set(HIASAN.map((h) => h.jenis))].map((j) => [`hias-${j}`, HIAS[j]()])),
@@ -352,7 +351,7 @@ export class Lobby extends Phaser.Scene {
     benda("rel-tirai", PAPAN_RUANG.x + 8, 211, "rel-tirai", 447, 0);
     const ALAS: Record<string, number> = { sofa: 156 / 170, minuman: 208 / 220, gerobak: GEROBAK.kaki / GEROBAK.h, cermin: 178 / 190, "papan-skor": 238 / 250 };
     for (const o of OBJEK) {
-      if (o.jenis === "mesin" || o.jenis === "kain") {
+      if (o.jenis === "mesin") {
         this.mesin.set(o.id, new Mesin(this, o, this.o.tenang, (j) => { if (`hewan.${j}` in SUARA) audio.emit(`hewan.${j}` as NamaSuara); }));
       } else if (o.jenis === "palka") this.palka = new Palka(this, o, this.o.tenang);
       else if (o.jenis !== "foto") benda(o.id, o.x, o.y, o.id, o.y, ALAS[o.id]!);

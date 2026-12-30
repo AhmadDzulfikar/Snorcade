@@ -1,12 +1,12 @@
 import { DUNIA, HIASAN, type JenisHiasan, OBJEK, PINTU } from "../../shared/world";
 import { GEROBAK, gerobak, lebah } from "./barang";
-import { HEWAN, hewanUtuh, kain } from "./hewan";
+import { HEWAN, hewanUtuh } from "./hewan";
 import { jendelaGuri, palkaDaun, palkaLubang, palkaRoda, palkaTangga } from "./palka";
 import * as P from "./perabot";
 import { bayangan, bentuk, C, type Gambar, garis, kotak, lin, oval } from "./svg";
 
 /** Isi ruangan lobby: dinding, lantai, sudut tiap mesin, dan hiasannya. Semuanya memakai satuan dunia. */
-export const WARNA_MESIN: Record<string, string> = { kata: C.mint, foto: C.permen, balap: "#F4A24C" };
+export const WARNA_MESIN: Record<string, string> = { kata: C.mint, foto: C.permen, balap: "#F4A24C", puzzle: "#E3A5BD" };
 const KAYU = "#C98A4B";
 const KAYU_TUA = "#8A5A33";
 const HANGAT = "#FFE3A1";
@@ -73,17 +73,31 @@ function kotakKotak(x: number, y: number, w: number, h: number): string {
   for (let v = 0; v < bar; v++) for (let u = 0; u < kol; u++) isi += `<path d="M${p(u, v)}L${p(u + 1, v)}L${p(u + 1, v + 1)}L${p(u, v + 1)}z" fill="${(u + v) % 2 ? "#33505E" : "#E6DBC0"}"/>`;
   return isi + `<path d="M${p(0, 0)}L${p(kol, 0)}L${p(kol, bar)}L${p(0, bar)}z" fill="none" stroke="${C.tinta}" stroke-width="12" stroke-linejoin="round"/><path d="M${p(0, 0)}L${p(kol, 0)}L${p(kol, bar)}L${p(0, bar)}z" fill="none" stroke="${C.kunyit}" stroke-width="5" stroke-linejoin="round"/>`;
 }
+/** Karpet gajah: empat keping besar yang tersambung. Dilihat dari atas, lalu digepengkan. */
+function empatKeping(): string {
+  const S = 158;
+  // Tonjolan di tengah sisi dari (0,0) ke (S,0), menghadap ke luar atau ke dalam.
+  const t = (d: number) => `h${S * 0.36}c${-S * 0.1} ${-S * 0.3 * d} ${S * 0.38} ${-S * 0.3 * d} ${S * 0.28} 0h${S * 0.36}`;
+  const u = (d: number) => `v${S * 0.36}c${S * 0.3 * d} ${-S * 0.1} ${S * 0.3 * d} ${S * 0.38} 0 ${S * 0.28}v${S * 0.36}`;
+  const garisTepi = `fill="none" stroke="${C.tinta}" stroke-width="10" stroke-linejoin="round"`;
+  const jahit = `fill="none" stroke="${C.susu}" stroke-width="5" stroke-dasharray="13 11" opacity=".75"`;
+  const petak = [[-S, -S, "#8E4C68"], [0, -S, "#D99A2B"], [-S, 0, "#3E7F74"], [0, 0, "#A85E7E"]] as const;
+  return petak.map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${S + 0.5}" height="${S + 0.5}" fill="${w}"/>`).join("") +
+    `<path d="M${-S} 0${t(1)}z" fill="#3E7F74"/><path d="M0 0${t(-1)}z" fill="#D99A2B"/><path d="M0 ${-S}${u(1)}z" fill="#8E4C68"/><path d="M0 0${u(-1)}z" fill="#A85E7E"/>` +
+    `<path d="M${-S} 0${t(1)}${t(-1)}M0 ${-S}${u(1)}${u(-1)}" ${garisTepi}/><rect x="${-S}" y="${-S}" width="${2 * S}" height="${2 * S}" rx="16" ${garisTepi}/><rect x="${-S + 15}" y="${-S + 15}" width="${2 * S - 30}" height="${2 * S - 30}" rx="8" ${jahit}/>`;
+}
 const cari = (id: string) => OBJEK.find((o) => o.id === id)!;
 
 /** Karpet tiap sudut, dan cahaya lampu yang jatuh ke lantai. */
 function sudut(): string {
-  const [k, n, b, s, m] = [cari("kata"), cari("foto"), cari("balap"), cari("sofa"), cari("minuman")];
+  const [k, n, b, s, m, p] = [cari("kata"), cari("foto"), cari("balap"), cari("sofa"), cari("minuman"), cari("puzzle")];
   const bintang = (x: number, y: number, r: number) => geser(x, y, `<path d="M0 -10L3 -3L10 -3L5 2L7 9L0 5L-7 9L-5 2L-10 -3L-3 -3z" fill="#E98BA0"/>`, 12, r);
   return teratai(k.x - 168, k.y + 62, 78, 30, 200, "#4B8F74") + teratai(k.x + 178, k.y + 50, 70, 27, -40, "#4B8F74") + teratai(k.x, k.y + 34, 196, 74, 62, "#3C7F67") +
     geser(k.x + 196, k.y + 44, [0, 60, 120, 180, 240, 300].map((d) => `<ellipse cx="0" cy="-9" rx="6" ry="10" transform="rotate(${d})" fill="${C.permen}" ${garis.replace('"4"', '"3"')}/>`).join("") + oval(0, 0, 6, 6, C.kunyit), 0, 0.9) +
     oval(n.x, n.y + 36, 206, 78, "#8E2F4E") + `<ellipse cx="${n.x}" cy="${n.y + 36}" rx="186" ry="66" fill="none" stroke="#C2476B" stroke-width="7"/>` + [[-150, 26, 1], [-104, 76, 1.2], [104, 78, 1.1], [152, 30, 1]].map(([x, y, r]) => bintang(n.x + x!, n.y + y!, r!)).join("") +
     kotakKotak(b.x, b.y + 32, 430, 158) +
     oval(s.x + 20, s.y + 28, 316, 66, "#3E6B7C") + `<ellipse cx="${s.x + 20}" cy="${s.y + 28}" rx="292" ry="54" fill="none" stroke="${C.krem}" stroke-width="4" stroke-dasharray="14 10" opacity=".7"/>` +
+    `<g transform="translate(${p.x} ${p.y + 16}) scale(1.03 .33)">${empatKeping()}</g>` +
     // Pojok jajan
     oval(m.x + 92, m.y + 20, 214, 50, "#4B8F74") + `<ellipse cx="${m.x + 92}" cy="${m.y + 20}" rx="194" ry="40" fill="none" stroke="${C.susu}" stroke-width="5" stroke-dasharray="4 16" stroke-linecap="round" opacity=".8"/>`;
 }
@@ -131,6 +145,14 @@ export const HIAS: Record<JenisHiasan, () => Berdiri> = {
   banSatu: () => ({ w: 100, h: 104, kaki: 94, isi: bayangan(50, 94, 40, 9) + oval(50, 50, 43, 43, "#33414A") + samar([0, 45, 90, 135, 180, 225, 270, 315].map((d) => geser(50, 50, lin("M0 -40V-33", 6), d)).join(""), 0.9) + oval(50, 50, 25, 25, C.kunyit) + [0, 72, 144, 216, 288].map((d) => geser(50, 50, `<rect x="-3" y="-21" width="6" height="15" rx="3" fill="${KAYU_TUA}"/>`, d)).join("") + oval(50, 50, 7, 7, C.tomat) }),
   tanaman: () => ({ w: 120, h: 140, kaki: 130, isi: bayangan(60, 130, 38, 8) + daun(54, 92, -64, 0.95, "#4B8F74") + daun(66, 92, 64, 0.95, "#4B8F74") + daun(56, 90, -30, 1.200, "#5FA98A") + daun(66, 90, 32, 1.150, "#5FA98A") + daun(60, 90, 2, 1.350, "#6FBE9B") + pot(60, 128, 54, 40, C.krem) + lin("M44 112q8 -8 16 0t16 0", 4, C.tomat) }),
   tanamanTinggi: () => ({ w: 186, h: 214, kaki: 202, isi: `<g transform="translate(18 0)">` + bayangan(75, 202, 44, 9) + lin("M75 160V110M75 130L48 92M75 126L104 84", 9) + lin("M75 160V110M75 130L48 92M75 126L104 84", 3, "#3C7F67") + daun(50, 100, -58, 1.150, "#4B8F74") + daun(102, 92, 58, 1.150, "#4B8F74") + daun(58, 92, -24, 1.300, "#5FA98A") + daun(94, 86, 26, 1.200, "#5FA98A") + daun(75, 100, 0, 1.450, "#6FBE9B") + pot(75, 200, 66, 50, "#35607A") + [[60, 178], [75, 184], [90, 178]].map(([x, y]) => oval(x!, y!, 3.500, 3.500, C.kunyit, false)).join("") + "</g>" }),
+  // Rak kotak puzzle, dengan lampu meja di atasnya.
+  rakPuzzle: () => {
+    const susun = (x: number, y: number, w: number, h: number, warna: string, d = 0) => geser(x, y, kotak(-w / 2, -h, w, h, 3, warna) + `<rect x="${-w / 2 + 4}" y="${-h + 6}" width="${w - 8}" height="${h * 0.3}" rx="2" fill="${C.krem}"/>`, d);
+    return { w: 142, h: 238, kaki: 226, isi: bayangan(71, 226, 60, 9) + kotak(12, 84, 118, 140, 8, KAYU_TUA) + kotak(20, 92, 102, 124, 5, "#5B3820") +
+      susun(33, 148, 17, 48, C.tomat) + susun(52, 148, 17, 42, "#35607A") + susun(70, 148, 15, 50, C.kunyit) + susun(92, 149, 18, 44, C.mint, 12) + kotak(18, 148, 106, 9, 3, KAYU) +
+      susun(34, 210, 19, 44, "#C97B9A") + geser(80, 210, kotak(-31, -14, 62, 14, 3, C.mint) + kotak(-28, -27, 58, 13, 3, C.kunyit) + kotak(-30, -40, 56, 13, 3, "#7A4E9E")) + kotak(18, 210, 106, 9, 3, KAYU) + kotak(6, 78, 130, 13, 5, KAYU) +
+      oval(56, 76, 19, 6, "#35607A") + lin("M56 74V48", 11) + lin("M56 74V48", 4, C.kunyit) + bentuk("M42 14H70L84 50H28z", C.permen) + `<ellipse cx="56" cy="50" rx="28" ry="5" fill="${HANGAT}" ${garis}/>` + geser(104, 76, `<g transform="scale(.8)">${bentuk("M-17 -17H-6C-11 -28 11 -28 6 -17H17V-6C28 -11 28 11 17 6V17H-17z", C.kunyit)}</g>`, -8) };
+  },
   lampuLantai: () => ({ w: 110, h: 226, kaki: 214, isi: bayangan(55, 214, 34, 8) + oval(55, 210, 27, 8, KAYU_TUA) + lin("M55 208V66", 12) + lin("M55 208V66", 5, KAYU) + bentuk("M34 14H76L98 72H12z", C.kunyit) + samar(lin("M44 20L32 66M66 20L78 66", 3), 0.35) + `<ellipse cx="55" cy="72" rx="43" ry="7" fill="${HANGAT}" ${garis}/>` }),
   meja: () => ({ w: 140, h: 104, kaki: 92, isi: bayangan(70, 92, 58, 9) + lin("M36 60L30 90M104 60L110 90", 13) + lin("M36 60L30 90M104 60L110 90", 5, KAYU_TUA) + oval(70, 56, 60, 17, KAYU) + samar(lin("M30 58q38 14 80 0", 3), 0.3) +
     geser(48, 52, kotak(-13, -24, 25, 25, 6, C.mint) + `<path d="M12 -18q12 0 12 8t-12 8" fill="none" ${garis}/>` + samar(lin("M-5 -32q5 -6 0 -12M5 -32q5 -6 0 -12", 3, C.susu), 0.8)) + geser(92, 54, kotak(-17, -9, 36, 10, 3, C.permen) + kotak(-14, -18, 32, 10, 3, C.tomat)) }),
@@ -180,18 +202,14 @@ export function pigura(): Gambar {
 export const papanMesin = (warna: string | null, terang = false): Gambar => ({ w: 222, h: 72, isi: lin("M54 4v18M168 4v18", 4) + (warna && terang ? `<rect x="2" y="16" width="218" height="54" rx="20" fill="${HANGAT}" opacity=".75"/>` : "") + kotak(10, 20, 202, 44, 15, warna ?? "#8A9AA0") +
   (warna ? kotak(17, 27, 188, 30, 9, terang ? C.susu : "#FFF9E8", false) + [24, 198].map((x) => oval(x, 42, 5, 5, terang ? HANGAT : C.kunyit)).join("") : "") });
 
-/** Label kain yang diselipkan ke mesin yang belum buka. */
-export const labelSegera = (): Gambar => ({ w: 132, h: 52, isi: `<g transform="rotate(-4 66 26)">` + kotak(6, 8, 120, 36, 10, "#8A9AA0") + `<rect x="13" y="15" width="106" height="22" rx="5" fill="none" stroke="${C.susu}" stroke-width="2.500" stroke-dasharray="6 5"/></g>` });
-
 /** Seluruh lobby dalam satu gambar, untuk latar halaman depan. */
 export function lobbyUtuh(): Gambar {
   const diam: { y: number; isi: string }[] = [];
   const taruh = (x: number, y: number, g: Gambar, kaki: number) => diam.push({ y, isi: `<g transform="translate(${x - g.w / 2} ${y - kaki})">${g.isi.replaceAll('id="', `id="${diam.length}-`).replaceAll("url(#", `url(#${diam.length}-`)}</g>` });
-  const KAKI: Record<string, number> = { katak: 222, kudanil: 240, kura: 226 };
-  const hewan = { kata: "katak", foto: "kudanil", balap: "kura" } as const;
+  const KAKI: Record<string, number> = { katak: 222, kudanil: 240, kura: 226, gajah: 244 };
+  const hewan = { kata: "katak", foto: "kudanil", balap: "kura", puzzle: "gajah" } as const;
   for (const o of OBJEK) {
     if (o.id in hewan) { const n = hewan[o.id as keyof typeof hewan]; taruh(o.x, o.y, hewanUtuh(HEWAN[n], "bangun"), KAKI[n]!); }
-    else if (o.jenis === "kain") taruh(o.x, o.y, kain("gurita"), 204);
     else if (o.jenis === "sofa") taruh(o.x, o.y, P.sofa(), 156);
     else if (o.jenis === "palka") { const x = (g: Gambar, a: number, b: number) => `<g transform="translate(${a - g.w / 2} ${b - g.h / 2})">${g.isi}</g>`; taruh(o.x, o.y, { w: 200, h: 220, isi: x(palkaLubang(), 100, 100) + x(palkaDaun(), 100, 100) + x(jendelaGuri("intip"), 100, 78) + x(palkaRoda(), 100, 144) + x(palkaTangga(), 100, 190) }, 184); }
     else if (o.jenis === "minuman") taruh(o.x, o.y, P.minuman(), 208);

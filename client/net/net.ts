@@ -53,6 +53,16 @@ export class Net {
     this.telat(() => ws.readyState === WebSocket.OPEN && ws.send(data));
   }
 
+  /** Pesan biner untuk gambar dan potongan puzzle. Menunggu antreannya longgar, supaya gerakan tangan tidak ikut tertahan. */
+  readonly biner = new Set<(d: ArrayBuffer) => void>();
+  async kirimBiner(d: Uint8Array<ArrayBuffer>): Promise<boolean> {
+    const ws = this.ws;
+    while (ws && ws === this.ws && ws.readyState === WebSocket.OPEN && ws.bufferedAmount > 500_000) await new Promise((ok) => setTimeout(ok, 40));
+    if (!ws || ws !== this.ws || ws.readyState !== WebSocket.OPEN) return false;
+    ws.send(d);
+    return true;
+  }
+
   berhenti() {
     this.kirim({ t: "keluar" });
     this.selesai();
@@ -79,10 +89,11 @@ export class Net {
     this.ubah("menyambung");
     if (Date.now() < this.paksaPutus) return this.cobaLagi();
     const ws = new WebSocket(`${location.origin.replace(/^http/, "ws")}/ws?room=${this.room}`);
+    ws.binaryType = "arraybuffer";
     this.ws = ws;
     this.kabarTerakhir = Date.now();
     ws.onopen = () => this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id, profile: this.profile(), ...(matchMedia("(pointer: coarse)").matches ? { hp: true } : {}) });
-    ws.onmessage = (e) => this.telat(() => this.ws === ws && this.terima(String(e.data)));
+    ws.onmessage = (e: MessageEvent<string | ArrayBuffer>) => this.telat(() => { if (this.ws !== ws) return; if (typeof e.data === "string") this.terima(e.data); else { this.kabarTerakhir = Date.now(); for (const f of this.biner) f(e.data); } });
     ws.onclose = (e) => { if (e.code === TUTUP.keluar) return; this.terputus(ws); };
     clearInterval(this.detak);
     this.detak = window.setInterval(() => {

@@ -5,7 +5,7 @@ export const TILE = 64;
 /** Ruangannya sengaja lebar dan pendek, supaya seluruhnya muat dalam satu layar laptop. */
 export const DUNIA = { w: 28 * TILE, h: 880, dinding: 250 };
 
-export type JenisObjek = "mesin" | "kain" | "sofa" | "minuman" | "gerobak" | "palka" | "cermin" | "skor" | "foto";
+export type JenisObjek = "mesin" | "sofa" | "minuman" | "gerobak" | "palka" | "cermin" | "skor" | "foto";
 export interface Objek {
   id: string;
   jenis: JenisObjek;
@@ -22,7 +22,7 @@ export const OBJEK: Objek[] = [
   { id: "kata", jenis: "mesin", x: 350, y: 505, alas: mesin, berdiri: depan },
   { id: "foto", jenis: "mesin", x: 896, y: 505, alas: mesin, berdiri: depan },
   { id: "balap", jenis: "mesin", x: 1436, y: 505, alas: mesin, berdiri: depan },
-  { id: "gurita", jenis: "kain", x: 150, y: 800, alas: { w: 170, h: 56 }, berdiri: depan },
+  { id: "puzzle", jenis: "mesin", x: 166, y: 800, alas: { w: 190, h: 58 }, berdiri: depan },
   { id: "sofa", jenis: "sofa", x: 640, y: 775, alas: { w: 230, h: 56 }, berdiri: { x: 0, y: 34 } },
   { id: "cermin", jenis: "cermin", x: 92, y: 335, alas: { w: 96, h: 34 }, berdiri: depan },
   { id: "dinding-foto", jenis: "foto", x: 560, y: 250, berdiri: { x: 0, y: 48 } },
@@ -35,7 +35,7 @@ export const OBJEK: Objek[] = [
 ];
 
 /** Hiasan yang berdiri di lantai. Tidak bisa dipakai, tapi bisa ditabrak. */
-export type JenisHiasan = "buku" | "lampuBaca" | "tiraiKiri" | "tiraiKanan" | "softboxKiri" | "softboxKanan" | "banTumpuk" | "banSatu" | "tanaman" | "tanamanTinggi" | "lampuLantai" | "meja";
+export type JenisHiasan = "buku" | "lampuBaca" | "tiraiKiri" | "tiraiKanan" | "softboxKiri" | "softboxKanan" | "banTumpuk" | "banSatu" | "tanaman" | "tanamanTinggi" | "lampuLantai" | "meja" | "rakPuzzle";
 export interface Hiasan { jenis: JenisHiasan; x: number; y: number; alas: { w: number; h: number } }
 export const HIASAN: Hiasan[] = [
   { jenis: "buku", x: 196, y: 512, alas: { w: 76, h: 26 } },
@@ -51,6 +51,7 @@ export const HIASAN: Hiasan[] = [
   { jenis: "tanaman", x: 806, y: 742, alas: { w: 50, h: 20 } },
   { jenis: "tanaman", x: 960, y: 846, alas: { w: 50, h: 20 } },
   { jenis: "tanaman", x: 1304, y: 846, alas: { w: 50, h: 20 } },
+  { jenis: "rakPuzzle", x: 356, y: 762, alas: { w: 104, h: 30 } },
   { jenis: "meja", x: 868, y: 786, alas: { w: 96, h: 34 } },
 ];
 /** Keset di pintu masuk. Pemain muncul di atasnya. */

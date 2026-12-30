@@ -8,6 +8,7 @@ export const MESIN: Record<string, InfoMesin> = {
   kata: { id: "kata", name: "Adu Kata", tagline: "Susun huruf jadi kata Inggris", animal: "katak", siap: true },
   foto: { id: "foto", name: "Photobooth", tagline: "Foto berdua walau jauh", animal: "kudanil", siap: true },
   balap: { id: "balap", name: "Balapan", tagline: "Go-kart tiga lap di dalam tempurung", animal: "kura", siap: true },
+  puzzle: { id: "puzzle", name: "Puzzle", tagline: "Susun bareng sampai jadi", animal: "gajah", siap: true },
 };
 
 export interface Player { slot: SlotId; name: string; look: Look }

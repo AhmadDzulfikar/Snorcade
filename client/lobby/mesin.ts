@@ -1,12 +1,12 @@
 import type Phaser from "phaser";
 import { MESIN } from "../../shared/machines";
 import type { Objek } from "../../shared/world";
-import { type Hewan, HEWAN, kain, type Kain, type Mood, pupilSvg } from "../art/hewan";
-import { labelSegera, papanMesin, WARNA_MESIN } from "../art/ruangan";
+import { type Hewan, HEWAN, type Mood, pupilSvg } from "../art/hewan";
+import { papanMesin, WARNA_MESIN } from "../art/ruangan";
 import { C, type Gambar } from "../art/svg";
 import { Pegas } from "./pegas";
 
-const ALAS: Record<string, number> = { katak: 222, kudanil: 240, kura: 226, kain: 204 };
+const ALAS: Record<string, number> = { katak: 222, kudanil: 240, kura: 226, gajah: 244 };
 const MOOD: Mood[] = ["tidur", "bangun", "senang"];
 export const S = 0.5;
 /** Cahaya di lantai: biasa, dan saat ada yang mendekat. */
@@ -15,11 +15,10 @@ const TERANG = 0.72;
 
 const bisa = (id: string) => MESIN[id]?.siap === true;
 /** Daftar gambar yang perlu dijadikan texture untuk semua mesin. */
-export function gambarMesin(kainDipakai: readonly Kain[]): Record<string, Gambar> {
-  const g: Record<string, Gambar> = { "papan-abu": papanMesin(null), segera: labelSegera(), pupil: pupilSvg(10) };
+export function gambarMesin(): Record<string, Gambar> {
+  const g: Record<string, Gambar> = { "papan-abu": papanMesin(null), pupil: pupilSvg(10) };
   for (const id of Object.keys(MESIN)) if (bisa(id)) { const w = WARNA_MESIN[id]!; g[`papan-${id}-0`] = papanMesin(w); g[`papan-${id}-1`] = papanMesin(w, true); }
   for (const [n, h] of Object.entries(HEWAN)) for (const m of MOOD) g[`${n}-${m}`] = h.gambar(m);
-  for (const k of kainDipakai) g[`kain-${k}`] = kain(k);
   return g;
 }
 
@@ -41,25 +40,25 @@ export class Mesin {
   private umur = Math.random() * 10;
   private senangSampai = 0;
   private sepiSejak = 0;
-  private hewan: Hewan | null;
+  private hewan: Hewan;
   private kunci: string;
   private lebar: number;
   /** Tinggi gambar di atas garis lantai. */ readonly alas: number;
   private nyala: boolean;
 
   constructor(scene: Phaser.Scene, readonly o: Objek, private tenang: boolean, private onBangun: (jenis: string) => void) {
-    const info = MESIN[o.id];
-    this.kunci = info?.animal ?? "kain";
-    this.hewan = info ? HEWAN[info.animal as keyof typeof HEWAN] : null;
+    const info = MESIN[o.id]!;
+    this.kunci = info.animal;
+    this.hewan = HEWAN[info.animal as keyof typeof HEWAN];
     this.alas = ALAS[this.kunci]!;
     this.nyala = bisa(o.id);
     if (this.nyala) this.cahaya = scene.add.image(o.x, o.y + 26, "cahaya").setTint(Number.parseInt(WARNA_MESIN[o.id]!.slice(1), 16)).setScale(1.150, 0.46).setAlpha(REDUP).setDepth(-12);
-    this.img = scene.add.image(0, 0, info ? `${this.kunci}-tidur` : `kain-${o.id}`).setScale(S);
+    this.img = scene.add.image(0, 0, `${this.kunci}-tidur`).setScale(S);
     this.lebar = this.img.width * S;
     const tinggi = this.img.height * S;
     this.img.setOrigin(0.5, this.alas / tinggi);
     this.c = scene.add.container(o.x, o.y, [this.img]).setDepth(o.y);
-    for (const p of this.hewan?.pupil ?? []) {
+    for (const p of this.hewan.pupil) {
       const e = scene.add.image(0, 0, "pupil").setScale((p.r / 10) * S).setVisible(false);
       this.pupil.push(e);
       this.c.add(e);
@@ -68,14 +67,14 @@ export class Mesin {
       this.zzz.push(scene.add.text(o.x, o.y, "z", { fontFamily: '"Lilita One"', fontSize: `${18 + i * 7}px`, color: C.krem, stroke: C.tinta, strokeThickness: 5, resolution: 2 }).setOrigin(0.5).setDepth(o.y + 1));
     }
     // Papan nama digantung dari atas, jadi berayun di pakunya.
-    this.papan = scene.add.image(0, 0, this.nyala ? `papan-${o.id}-0` : info ? "papan-abu" : "segera").setScale(S).setOrigin(0.5, info ? 4 / 72 : 0.5);
-    const teks = scene.add.text(0, info ? 38 : 0, info?.name ?? "Segera", { fontFamily: '"Lilita One"', fontSize: "23px", color: this.nyala ? C.tinta : C.susu, resolution: 2.5 }).setOrigin(0.5).setRotation(info ? 0 : -0.07);
-    this.gantung = scene.add.container(o.x, o.y - (info ? this.alas + 42 : 84), [this.papan, teks]).setDepth(o.y + 1);
+    this.papan = scene.add.image(0, 0, this.nyala ? `papan-${o.id}-0` : "papan-abu").setScale(S).setOrigin(0.5, 4 / 72);
+    const teks = scene.add.text(0, 38, info.name, { fontFamily: '"Lilita One"', fontSize: "23px", color: this.nyala ? C.tinta : C.susu, resolution: 2.5 }).setOrigin(0.5);
+    this.gantung = scene.add.container(o.x, o.y - this.alas - 42, [this.papan, teks]).setDepth(o.y + 1);
   }
 
   jingkrak(ms = 2600) {
     this.senangSampai = this.umur + ms / 1000;
-    this.pegas.tendang(this.hewan ? -7 : -5);
+    this.pegas.tendang(-7);
     this.ayun = 0.1;
   }
   /** Menggeleng: tidak mau. */
@@ -92,16 +91,16 @@ export class Mesin {
     // Setelah ditinggal, dia celingukan sebentar sebelum tidur lagi.
     const mood: Mood = senang ? "senang" : dekat || (this.mood !== "tidur" && this.umur - this.sepiSejak < 1.4) ? "bangun" : "tidur";
     if (mood !== this.mood) {
-      if (this.mood === "tidur") { this.pegas.tendang(5); this.ayun = 0.12; if (this.hewan) this.onBangun(this.kunci); }
+      if (this.mood === "tidur") { this.pegas.tendang(5); this.ayun = 0.12; this.onBangun(this.kunci); }
       this.mood = mood;
-      if (this.hewan) this.img.setTexture(`${this.kunci}-${mood}`);
+      this.img.setTexture(`${this.kunci}-${mood}`);
       if (this.nyala) this.papan.setTexture(`papan-${this.o.id}-${mood === "tidur" ? 0 : 1}`);
     }
-    const tidur = this.mood === "tidur" || !this.hewan;
+    const tidur = this.mood === "tidur";
     const napas = this.tenang ? 0 : Math.sin(this.umur * (tidur ? 1.7 : 3)) * (tidur ? 0.026 : 0.01);
     const s = (this.tenang ? 1 : this.pegas.perbarui(dt)) + napas;
     this.c.setScale(2 - s, s);
-    const lompat = senang && this.hewan && !this.tenang ? Math.abs(Math.sin(this.umur * 9)) * 13 : 0;
+    const lompat = senang && !this.tenang ? Math.abs(Math.sin(this.umur * 9)) * 13 : 0;
     this.c.y = this.o.y - lompat;
     this.c.setRotation(this.umur < this.gelengSampai && !this.tenang ? Math.sin((this.gelengSampai - this.umur) * 21) * 0.09 : 0);
     this.ayun = Math.max(this.mood === "tidur" ? 0 : 0.016, this.ayun * Math.exp(-dt * 1.500));
@@ -112,7 +111,7 @@ export class Mesin {
     }
 
     this.pupil.forEach((e, i) => {
-      const p = this.hewan!.pupil[i]!;
+      const p = this.hewan.pupil[i]!;
       e.setVisible(this.mood === "bangun");
       const x = p.x - this.lebar / 2;
       const y = p.y - this.alas;

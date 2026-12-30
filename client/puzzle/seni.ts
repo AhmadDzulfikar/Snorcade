@@ -38,7 +38,7 @@ export function kayuMeja(): HTMLCanvasElement {
       k.lineWidth = 0.8 + r() * 2;
       k.beginPath();
       const g0 = r() * 6;
-      for (let x = 0; x <= N; x += 16) { const v = y + Math.sin((x / N) * Math.PI * 2 * f + g0) * t; if (x) k.lineTo(x, v); else k.moveTo(x, v); }
+      for (let x = -16; x <= N + 16; x += 16) { const v = y + Math.sin((x / N) * Math.PI * 2 * f + g0) * t; if (x >= 0) k.lineTo(x, v); else k.moveTo(x, v); }
       k.stroke();
     }
     k.fillStyle = "rgba(28,14,6,0.55)"; k.fillRect(0, p * 128, N, 3);

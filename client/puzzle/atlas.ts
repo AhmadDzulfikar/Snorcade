@@ -5,6 +5,7 @@ export interface Petak { hal: number; x: number; y: number; w: number; h: number
 export interface Atlas { halaman: HTMLCanvasElement[]; petak: Petak[]; /** Piksel atlas per satuan potong. */ skala: number; garis: Int32Array[] }
 export const SISI_ATLAS = 4096;
 const TEPI = 3;
+export const pangkatDua = (n: number) => 2 ** Math.ceil(Math.log2(Math.max(1, n)));
 
 function susun(kotak: readonly [number, number, number, number][], skala: number, sisi: number): { petak: Petak[]; hal: number } | null {
   const ukur = kotak.map(([x0, y0, x1, y1], i) => ({ i, w: Math.ceil((x1 - x0) * skala) + TEPI * 2, h: Math.ceil((y1 - y0) * skala) + TEPI * 2 }));
@@ -25,6 +26,23 @@ export function jalurKeping(k: CanvasRenderingContext2D | Path2D, t: ArrayLike<n
   for (let i = 0; i < t.length; i += 2) { const [x, y] = [t[i]! * s + dx, t[i + 1]! * s + dy]; if (i) k.lineTo(x, y); else k.moveTo(x, y); }
   k.closePath();
 }
+/** Satu keping dari gambar sumbernya, lengkap dengan sisi terang dan gelapnya. */
+export function lukisKeping(c: CanvasRenderingContext2D, sumber: CanvasImageSource, jalur: Path2D, dx: number, dy: number, tebal: number) {
+  c.save();
+  c.clip(jalur);
+  c.drawImage(sumber, dx, dy);
+  c.lineJoin = "round";
+  // Sisi terang jatuh di kiri atas karena garisnya digeser ke kanan bawah, dan sebaliknya.
+  c.lineWidth = tebal * 1.5;
+  c.strokeStyle = "rgba(255,250,235,0.62)";
+  c.translate(tebal * 0.62, tebal * 0.62); c.stroke(jalur); c.translate(-tebal * 0.62, -tebal * 0.62);
+  c.strokeStyle = "rgba(20,26,40,0.55)";
+  c.translate(-tebal * 0.62, -tebal * 0.62); c.stroke(jalur); c.translate(tebal * 0.62, tebal * 0.62);
+  c.restore();
+  c.lineWidth = Math.max(0.8, tebal * 0.42);
+  c.strokeStyle = "rgba(24,28,36,0.72)";
+  c.stroke(jalur);
+}
 /**
  * Panggang semua keping ke paling banyak dua halaman 4096x4096. Tiap keping terasa seperti karton tebal:
  * sisi terang di kiri atas, sisi gelap di kanan bawah. `lapor` menerima 0 sampai 1.
@@ -37,8 +55,8 @@ export async function panggangAtlas(p: Potongan, gambar: CanvasImageSource & { w
   let skala = Math.min(gambar.width / p.w, 3000 / Math.max(p.w, p.h));
   let s = susun(kotak, skala, sisi);
   while (!s || s.hal > 2) { skala *= 0.965; s = susun(kotak, skala, sisi); }
-  // Potongan yang sedikit tidak perlu halaman penuh.
-  const halaman = Array.from({ length: s.hal }, (_, h) => { const c = document.createElement("canvas"); c.width = sisi; c.height = Math.min(sisi, Math.ceil(Math.max(...s.petak.filter((q) => q.hal === h).map((q) => q.y + q.h)) / 4) * 4); return c; });
+  // Potongan yang sedikit tidak perlu halaman penuh. Tingginya pangkat dua, karena tanpa itu GPU tidak membuat mipmap dan gambarnya bergerigi saat jauh.
+  const halaman = Array.from({ length: s.hal }, (_, h) => { const c = document.createElement("canvas"); c.width = sisi; c.height = Math.min(sisi, pangkatDua(Math.max(...s.petak.filter((q) => q.hal === h).map((q) => q.y + q.h)))); return c; });
   const k = halaman.map((c) => c.getContext("2d")!);
   // Gambar sumbernya disiapkan sekali di ukuran yang dipakai, supaya tiap keping tinggal menyalin.
   const sumber = document.createElement("canvas");
@@ -51,24 +69,10 @@ export async function panggangAtlas(p: Potongan, gambar: CanvasImageSource & { w
   let mulai = performance.now();
   for (let i = 0; i < garis.length; i++) {
     const q = s.petak[i]!;
-    const c = k[q.hal]!;
-    const jalur = new Path2D();
     const [dx, dy] = [q.x - q.ax * skala, q.y - q.ay * skala];
+    const jalur = new Path2D();
     jalurKeping(jalur, garis[i]!, skala, dx, dy);
-    c.save();
-    c.clip(jalur);
-    c.drawImage(sumber, dx, dy);
-    c.lineJoin = "round";
-    // Sisi terang jatuh di kiri atas karena garisnya digeser ke kanan bawah, dan sebaliknya.
-    c.lineWidth = tebal * 1.5;
-    c.strokeStyle = "rgba(255,250,235,0.62)";
-    c.translate(tebal * 0.62, tebal * 0.62); c.stroke(jalur); c.translate(-tebal * 0.62, -tebal * 0.62);
-    c.strokeStyle = "rgba(20,26,40,0.55)";
-    c.translate(-tebal * 0.62, -tebal * 0.62); c.stroke(jalur); c.translate(tebal * 0.62, tebal * 0.62);
-    c.restore();
-    c.lineWidth = Math.max(0.8, tebal * 0.42);
-    c.strokeStyle = "rgba(24,28,36,0.72)";
-    c.stroke(jalur);
+    lukisKeping(k[q.hal]!, sumber, jalur, dx, dy, tebal);
     if (performance.now() - mulai > 14) { o.lapor?.((i + 1) / garis.length); await new Promise((ok) => setTimeout(ok)); if (o.batal?.aborted) throw new DOMException("batal", "AbortError"); mulai = performance.now(); }
   }
   sumber.width = sumber.height = 1;

@@ -2,7 +2,8 @@
  * Pasangan palsu untuk mengetes sendirian.
  *   npm run bot                       bikin room baru di server lokal
  *   npm run bot -- KODE_ATAU_LINK     masuk ke room yang ada
- * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, balapan sampai finish, dan bertarung di Adu Kata.
+ * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, balapan sampai finish, bertarung di Adu Kata, dan ikut menyusun puzzle.
+ *   npm run bot -- KODE --puzzle      langsung duduk di puzzle. Jalankan beberapa kali untuk mengisi 5 kursi
  */
 import { readFileSync } from "node:fs";
 import { TINGKAT } from "../shared/adu-kata/balance";
@@ -20,15 +21,20 @@ import { lookAcak } from "../shared/look";
 import { type Arah, type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../shared/protocol";
 import { idRahasiaBaru, kodeBaru, POLA_KODE } from "../shared/room";
 import { geser, MUNCUL, OBJEK } from "../shared/world";
+import { BotPuzzle } from "./bot-puzzle";
 
 const arg = process.argv.slice(2).find((a) => !a.startsWith("-")) ?? "";
 const link = /^https?:/.test(arg) ? new URL(arg) : new URL(`http://localhost:5173/?room=${arg.toUpperCase() || kodeBaru()}`);
 const room = link.searchParams.get("room") ?? "";
 if (!POLA_KODE.test(room)) { console.error("Kode room tidak sah. Contoh: npm run bot -- KM5Y7T"); process.exit(1); }
 
+const langsungPuzzle = process.argv.includes("--puzzle");
+const NAMA = ["Bot Tahu", "Bot Tempe", "Bot Oncom", "Bot Cireng", "Bot Cilok"];
+let puzzle: BotPuzzle | null = null;
+
 const LAJU = 200;
 const id = idRahasiaBaru();
-const profile = { name: "Bot Tahu", look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") };
+const profile = { name: langsungPuzzle ? NAMA[Math.floor(Math.random() * NAMA.length)]! : "Bot Tahu", look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") };
 const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let ws: WebSocket;
 let siap = false;
@@ -57,8 +63,9 @@ function sambung() {
   // WebSocket bawaan Node menerima headers, walau tipe standarnya tidak mencantumkan itu.
   const Ctor = WebSocket as unknown as new (u: string, o: { headers: Record<string, string> }) => WebSocket;
   ws = new Ctor(`${link.origin.replace(/^http/, "ws")}/ws?room=${room}`, { headers: { Origin: link.origin } });
+  ws.binaryType = "arraybuffer";
   ws.onopen = () => kirim({ t: "hello", v: PROTOCOL_VERSION, id, profile });
-  ws.onmessage = (e) => terima(JSON.parse(String(e.data)) as ServerMsg);
+  ws.onmessage = (e) => { if (typeof e.data === "string") terima(JSON.parse(e.data) as ServerMsg); else puzzle?.biner(e.data as ArrayBuffer); };
   ws.onerror = () => {};
   ws.onclose = () => { siap = false; console.log("Putus, coba lagi..."); setTimeout(sambung, 1500); };
 }
@@ -73,6 +80,7 @@ function terima(m: ServerMsg) {
     Object.assign(pasangan, p ? { x: p.x, y: p.y, ada: true } : { ada: false });
     offset = m.now - Date.now();
     diMesin = m.pemain[pid]!.mesin !== null;
+    if (puzzle && diMesin) kirim({ t: "game", tipe: "minta", isi: {} });
     diajak = p && !p.solo ? p.mesin : null;
     if (p) namaDia = p.profile.name;
     const milik = m.sesi.find((s) => s.pemain.includes(pid));
@@ -81,19 +89,23 @@ function terima(m: ServerMsg) {
     if (diMesin && milik?.mesin === "kata") kirim({ t: "game", tipe: "minta", isi: {} });
     console.log(`Bot masuk room. Buka: ${link.origin}/?room=${room}`);
   } else if (m.t === "pemain") { teman ??= m.slot; if (m.slot !== teman) return; if (!m.p) teman = null; Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); if (m.p) namaDia = m.p.profile.name; }
-  else if (m.t === "game") { if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi); }
+  else if (m.t === "game") { if (puzzle) puzzle.terima(m.tipe, m.isi); else if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi); }
   else if (m.t === "gerak") { if (m.dari === teman) Object.assign(pasangan, { x: m.x, y: m.y }); }
   else if (m.t === "mesin" && m.slot === teman) {
     diajak = m.solo ? null : m.id;
     // Ditinggal pasangan: ikut keluar, kecuali sedang balapan.
     if (m.id === null && diMesin && sesi?.status !== "playing") keluarMesin();
+  } else if (m.t === "sesi" && m.sesi.mesin === "puzzle") {
+    // Puzzle tidak memakai koin. Begitu dapat kursi, langsung ikut.
+    const k = m.sesi.pemain.indexOf(pid);
+    if (k >= 0 && diMesin) { if (!puzzle) { puzzle = new BotPuzzle((tipe, isi) => kirim({ t: "game", tipe, isi }), (d) => ws.send(d)); puzzle.mulai(k); console.log("Bot ikut menyusun puzzle."); } puzzle.m.kursi = k; }
   } else if (m.t === "sesi") { if (m.sesi.pemain.includes(pid)) { aku = m.sesi.pemain.indexOf(pid) as SlotId; void ikutSesi(m.sesi); } }
   else if (m.t === "mesinPenuh") diMesin = false;
   else if (m.t === "gandengan" && m.daftar.some((g) => g.ke === pid && !g.jadi)) setTimeout(() => kirim({ t: "gandeng", aksi: "mau" }), 900);
   else if (m.t === "tolak") { console.log(`Ditolak: ${m.alasan}`); process.exit(1); }
 }
 
-function keluarMesin() { diMesin = false; kirim({ t: "mesin", id: null }); }
+function keluarMesin() { diMesin = false; puzzle?.tutup(); puzzle = null; kirim({ t: "mesin", id: null }); }
 
 async function ikutSesi(s: Sesi) {
   const tadi = sesi?.status;
@@ -187,6 +199,7 @@ setInterval(() => kirim({ t: "ping", c: Date.now() }), 4000);
 for (;;) {
   await tidur(700 + Math.random() * 1500);
   if (!siap || diMesin) continue;
+  if (langsungPuzzle) { diMesin = true; kirim({ t: "mesin", id: "puzzle" }); continue; }
   if (diajak) {
     const o = OBJEK.find((x) => x.id === diajak);
     if (o) { await jalanKe(o.x + 60, o.y + o.berdiri.y); if (diajak === o.id) { diMesin = true; kirim({ t: "mesin", id: o.id }); console.log(`Bot masuk mesin ${o.id}.`); } }

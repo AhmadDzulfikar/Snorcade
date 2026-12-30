@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ambil, bukaRingkas, kunci, type Meja, type MejaRingkas, NAMPAN_MAKS, pindah, ringkas, satukan, selesai } from "../../shared/puzzle/aturan";
+import { ambil, bukaRingkas, kemajuan, kunci, type Meja, type MejaRingkas, NAMPAN_MAKS, pindah, ringkas, satukan, selesai } from "../../shared/puzzle/aturan";
 import { type GerakTangan, type InfoPuzzle, JUMLAH_KEPING, kelompokDi, KURSI_PUZZLE, type PilihanPuzzle, type SimpananServer, type StatusPuzzle, tempatDari, terapkan, type UbahPuzzle } from "../../shared/puzzle/jaringan";
 import { GAYA } from "../../shared/puzzle/potong";
 import type { BikinGame } from "./kontrak";
@@ -23,6 +23,8 @@ const S = {
   pilih: pilihan,
   mau: z.strictObject({ gambar: idGambar.nullable() }),
   mulai: z.strictObject({ info, lama: z.number().min(0).max(4e9), petunjuk: bulat(0, 3), z: bulat(0, 2 ** 31), nampan: z.array(z.strictObject({ nama: teks(16), warna: bulat(0, 5) }).nullable()).max(NAMPAN_MAKS) }),
+  usul: z.strictObject({ kunci: z.string().max(64), lama: z.number().min(0).max(4e9), petunjuk: bulat(0, 3), z: bulat(0, 2 ** 31), nampan: z.array(z.strictObject({ nama: teks(16), warna: bulat(0, 5) }).nullable()).max(NAMPAN_MAKS) }),
+  isiUsul: z.strictObject({ g: z.array(z.array(z.int()).min(6).max(N + 6)).max(600) }),
   isi: z.strictObject({ g: z.array(z.array(z.int()).min(6).max(N + 6)).max(600) }),
   ambil: z.strictObject({ g: z.array(keping).min(1).max(400), u: bulat(0, 2 ** 31) }),
   taruh: z.strictObject({ g: z.array(keping).min(1).max(400), t: z.array(tempat).min(1).max(400), gabung: z.array(keping).max(24), kunci: z.boolean(), pinggir: bulat(0, 24), u: bulat(0, 2 ** 31) }),
@@ -53,6 +55,9 @@ export const puzzle: BikinGame<number> = (k) => {
   let kini: InfoPuzzle | null = null;
   let meja: Meja | null = null;
   let datang: { r: MejaRingkas; g: number[][] } | null = null;
+  /** Versi yang lebih jauh dari pemain lain. Hanya diterima selama belum ada yang bergerak. */
+  const usulan: ({ r: MejaRingkas; g: number[][]; lama: number } | null)[] = LIMA.map(() => null);
+  let disentuh = false;
   let punya = LIMA.map(() => 0);
   let sumbangan = new Map<string, { pasang: number; pinggir: number; akhir: boolean }>();
   let lama = 0;
@@ -68,13 +73,13 @@ export const puzzle: BikinGame<number> = (k) => {
   const status = (): StatusPuzzle => ({ tahap, pemegang, pilihan: pilih, mau: [...mau], info: kini, waktu: { lama, sejak }, punya: [...punya], sumbangan: [...sumbangan].map(([nama, x]) => ({ nama, ...x })), petunjuk });
   const kabari = () => semua("status", status());
   const ubah = (u: UbahPuzzle) => { terapkan(meja!, u); semua("ubah", u); kotor = true; };
-  const jalan = () => { const now = k.now(); gerakAkhir = now; if (tahap === "main" && sejak === null) { sejak = now; kabari(); } };
+  const jalan = () => { const now = k.now(); gerakAkhir = now; disentuh = true; if (tahap === "main" && sejak === null) { sejak = now; kabari(); } };
   const berhenti = () => { if (sejak !== null) { lama += k.now() - sejak; sejak = null; } };
   /** Yang datang pertama memegang kotak. Kalau dia pergi, orang berikutnya menggantikan. */
   const gantiPemegang = () => { if (pemegang >= 0 && ada[pemegang]) return; pemegang = LIMA.find((s) => ada[s] && online[s]) ?? LIMA.find((s) => ada[s]) ?? -1; };
   const lamaKini = () => lama + (sejak === null ? 0 : k.now() - sejak);
   const catat = () => { if (tahap === "main" && meja && kini) { k.ingat.main = { status: { pilihan: pilih, info: kini, petunjuk, waktu: lamaKini(), tahap: "main" }, meja: { ...ringkas(meja), pegang: [] } } satisfies SimpananServer; } else delete k.ingat.main; k.simpanIngatan(); kotor = false; simpanAkhir = k.now(); };
-  const mulaiMain = (m: Meja) => { meja = m; tahap = "main"; datang = null; sumbangan = new Map(); sejak = null; mau = LIMA.map(() => null); catat(); };
+  const mulaiMain = (m: Meja) => { meja = m; disentuh = false; usulan.fill(null); tahap = "main"; datang = null; sumbangan = new Map(); sejak = null; mau = LIMA.map(() => null); catat(); };
   /** Minta satu orang yang sudah punya berkasnya mengirim ke kursi ini. */
   const carikan = (s: number) => { const dari = LIMA.find((x) => x !== s && ada[x] && online[x] && punya[x] === 100); if (dari === undefined) return; antar[s] = dari; k.kirim(dari, "kirimKe", { ke: s }, null); };
   const samakan = (s: number) => { if (meja) k.kirim(s, "meja", ringkas(meja), null); };
@@ -112,6 +117,21 @@ export const puzzle: BikinGame<number> = (k) => {
       kabari();
       semua("meja", ringkas(m));
       for (const x of LIMA) if (ada[x] && x !== s) carikan(x);
+    },
+    usul(s, d) { if (tahap === "main" && kini && meja && !disentuh && d.kunci === kini.kunci) usulan[s] = { r: { n: kini.n, w: kini.w, h: kini.h, mode: kini.mode, putar: kini.putar, z: d.z, nampan: d.nampan, petunjuk: d.petunjuk, g: [] }, g: [], lama: d.lama }; },
+    isiUsul(s, d) {
+      const u = usulan[s];
+      if (!u || !meja) return;
+      u.g.push(...d.g);
+      const banyak = u.g.reduce((n, g) => n + g.length - 5, 0);
+      if (banyak < u.r.n) return;
+      usulan[s] = null;
+      const m = disentuh || banyak > u.r.n ? null : bukaRingkas({ ...u.r, g: u.g });
+      if (!m || kemajuan(m) <= kemajuan(meja)) return;
+      meja = m; lama = u.lama; petunjuk = u.r.petunjuk;
+      catat();
+      kabari();
+      semua("meja", ringkas(m));
     },
     ambil(s, d) {
       if (!meja || tahap !== "main") return;

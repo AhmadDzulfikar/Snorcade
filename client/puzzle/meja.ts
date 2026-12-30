@@ -7,11 +7,13 @@ import { WARNA_PEMAIN } from "../../shared/protocol";
 import { raster } from "../art/raster";
 import { C } from "../art/svg";
 import { audio } from "../audio";
-import type { Atlas } from "./atlas";
+import { type Atlas, pangkatDua } from "./atlas";
 import { belalai, cangkirTeh, type GayaTangan, gunting, KAIN, kain, kayuMeja, tangan } from "./seni";
 
 /** Satuan dunia per satuan potong. Papannya selebar 3000. */
 const U = 0.1;
+/** Kayu mejanya diteruskan jauh ke luar, supaya tepinya tidak pernah kelihatan di layar lebar. */
+const LUAR = 9000;
 export const angka = (warna: string) => Number.parseInt(warna.slice(1), 16);
 const jepit = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -83,16 +85,24 @@ export class MejaPuzzle extends Phaser.Scene {
     atlas.petak.forEach((q, i) => t.get(`atlas-${q.hal}`).add(i, 0, q.x, q.y, q.w, q.h));
     t.addCanvas("kayu", kayuMeja());
     this.pasangKain(this.o.kain);
-    if (this.m.mode === "garis") t.addCanvas("garis", this.gambarGaris());
+    if (this.m.mode === "garis") this.tambahPangkat("garis", this.gambarGaris());
     const gambar = document.createElement("canvas");
     const s = Math.min(1, 2048 / Math.max(this.o.gambar.width, this.o.gambar.height));
     gambar.width = Math.round(this.o.gambar.width * s); gambar.height = Math.round(this.o.gambar.height * s);
     gambar.getContext("2d")!.drawImage(this.o.gambar, 0, 0, gambar.width, gambar.height);
-    t.addCanvas("utuh", gambar);
+    this.tambahPangkat("utuh", gambar);
     await Promise.all([...WARNA_PEMAIN.flatMap((w, i) => (["buka", "jepit", "tunjuk"] as const).map(async (j) => { const c = await raster(tangan(j, w), 2); if (!this.mati) t.addCanvas(`tangan-${i}-${j}`, c); })),
       ...([["teh", cangkirTeh()], ["gunting", gunting()], ["belalai-0", belalai(false)], ["belalai-1", belalai(true)]] as const).map(async ([k, g]) => { const c = await raster(g, 2); if (!this.mati) t.addCanvas(k, c); })]);
     if (this.mati) return;
     this.bangun();
+  }
+  /** Texture berukuran pangkat dua punya mipmap, jadi tetap halus saat dilihat dari jauh. Isinya di pojok kiri atas, dengan frame "isi". */
+  private tambahPangkat(kunci: string, isi: HTMLCanvasElement) {
+    const c = document.createElement("canvas");
+    c.width = pangkatDua(isi.width); c.height = pangkatDua(isi.height);
+    c.getContext("2d")!.drawImage(isi, 0, 0);
+    this.textures.addCanvas(kunci, c)!.add("isi", 0, 0, 0, isi.width, isi.height);
+    isi.width = isi.height = 1;
   }
   /** Bentuk semua keping di papan, digambar sekali saja. */
   private gambarGaris() {
@@ -124,18 +134,20 @@ export class MejaPuzzle extends Phaser.Scene {
     const [w, h] = [m.w * U, m.h * U];
     const b = batasMeja(m);
     const [bx, by, bw, bh] = [b.x0 * U, b.y0 * U, (b.x1 - b.x0) * U, (b.y1 - b.y0) * U];
-    this.add.tileSprite(bx - 2600, by - 2600, bw + 5200, bh + 5200, "kayu").setOrigin(0).setTileScale(1.7).setDepth(-100);
+    this.add.tileSprite(bx - LUAR, by - LUAR, bw + 2 * LUAR, bh + 2 * LUAR, "kayu").setOrigin(0).setTileScale(1.7).setDepth(-100);
     // Lampu dari kiri atas: terang di sana, meredup ke kanan bawah.
     const lampu = this.add.graphics().setDepth(-99);
-    lampu.fillGradientStyle(0xffd58a, 0x000000, 0x000000, 0x000000, 0.2, 0.05, 0.05, 0.34).fillRect(bx - 2600, by - 2600, bw + 5200, bh + 5200);
+    lampu.fillGradientStyle(0xffd58a, 0x000000, 0x000000, 0x000000, 0.2, 0.05, 0.05, 0.34).fillRect(bx - LUAR, by - LUAR, bw + 2 * LUAR, bh + 2 * LUAR);
     this.add.rectangle(w / 2 + 14, h / 2 + 18, w + 96, h + 96, 0x1a0e06, 0.42).setDepth(-60);
     this.add.rectangle(w / 2, h / 2, w + 84, h + 84, 0x8a5a33).setStrokeStyle(8, 0x3a2212).setDepth(-59);
     this.alas = this.add.tileSprite(0, 0, w, h, this.kainKini).setOrigin(0).setDepth(-58);
-    this.papan = this.add.image(0, 0, m.mode === "garis" ? "garis" : "__WHITE").setOrigin(0).setDepth(-56).setVisible(m.mode === "garis");
+    this.papan = this.add.image(0, 0, m.mode === "garis" ? "garis" : "__WHITE", m.mode === "garis" ? "isi" : undefined).setOrigin(0).setDepth(-56).setVisible(m.mode === "garis");
     if (m.mode === "garis") this.papan.setDisplaySize(w, h);
-    this.hantu = this.add.image(0, 0, "utuh").setOrigin(0).setDepth(-57).setAlpha(0.2).setVisible(m.mode === "garis" && this.o.bayangan).setDisplaySize(w, h);
-    this.add.image(bx - 190, by + bh * 0.3, "teh").setScale(1.5).setDepth(-50);
-    this.add.image(bx + bw * 0.78, by - 170, "gunting").setScale(1.5).setDepth(-50).setRotation(0.3);
+    this.hantu = this.add.image(0, 0, "utuh", "isi").setOrigin(0).setDepth(-57).setAlpha(0.2).setVisible(m.mode === "garis" && this.o.bayangan).setDisplaySize(w, h);
+    // Cangkir teh dan gunting tergeletak tepat di luar tumpukan kepingnya.
+    const t = this.isiMeja();
+    this.add.image(t.x0 * U - 230, (t.y0 + (t.y1 - t.y0) * 0.3) * U, "teh").setScale(1.5).setDepth(-50);
+    this.add.image(t.x1 * U + 230, (t.y0 + (t.y1 - t.y0) * 0.72) * U, "gunting").setScale(1.5).setDepth(-50).setRotation(0.3);
     this.belalai = this.add.image(bx + bw + 420, by + bh * 0.62, "belalai-0").setScale(2).setDepth(9000).setVisible(false);
     const s = U / this.o.atlas.skala;
     this.o.atlas.petak.forEach((q, i) => {
@@ -452,12 +464,14 @@ export class MejaPuzzle extends Phaser.Scene {
   }
 
   // ---- Kamera ----
+  /** Sejauh ini saja mundurnya: seluruh meja, atau semua isinya kalau lebih luas. */
+  private zoomKecil() { const b = batasMeja(this.m); const { w, h } = this.layar(); return Math.min(w / ((b.x1 - b.x0) * U), h / ((b.y1 - b.y0) * U)) * 0.9; }
   zoom(kali: number, sx = this.layar().w / 2, sy = this.layar().h / 2) {
     const c = this.kamera;
     const [x, y] = this.dunia(sx, sy);
     const { w, h } = this.layar();
     const u = ukuranKeping(this.m) * U;
-    c.tz = jepit(c.tz * kali, this.zoomSemua() * 0.7, Math.max(this.zoomSemua() * 1.5, 190 / u));
+    c.tz = jepit(c.tz * kali, this.zoomKecil(), Math.max(this.zoomSemua() * 1.5, 190 / u));
     // Titik di bawah kursor tetap di bawah kursor.
     const nx = x - (sx - w / 2) / c.tz;
     const ny = y - (sy - h / 2) / c.tz;
@@ -465,9 +479,18 @@ export class MejaPuzzle extends Phaser.Scene {
     this.jagaKamera();
   }
   geserLayar(dx: number, dy: number) { const c = this.kamera; c.tx += dx / c.z; c.ty += dy / c.z; this.jagaKamera(); }
-  private zoomSemua() { const b = batasMeja(this.m); const { w, h } = this.layar(); return Math.min(w / ((b.x1 - b.x0) * U), (h - 110) / ((b.y1 - b.y0) * U)); }
+  /** Papan dan semua keping di atas meja, dengan sedikit ruang di sekelilingnya. */
+  private isiMeja() {
+    const { m } = this;
+    const u = ukuranKeping(m);
+    let [x0, y0, x1, y1] = [0, 0, m.w, m.h];
+    for (const g of m.kelompok.values()) { if (g.nampan >= 0 || g.kunci) continue; for (const i of g.isi.length > 40 ? g.isi.filter((_, n) => n % 7 === 0) : g.isi) { const [x, y] = keMeja(g, ...this.pusat[i]!); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } }
+    return { x0: x0 - u, y0: y0 - u, x1: x1 + u, y1: y1 + u };
+  }
+  private zoomSemua(b = this.isiMeja()) { const { w, h } = this.layar(); return Math.min((w - this.ruangKanan) / ((b.x1 - b.x0) * U), (h - 134) / ((b.y1 - b.y0) * U)); }
+  /** Lebar yang dipakai contekan di kanan. Kepingnya tidak ditaruh di baliknya. */ ruangKanan = 0;
   /** Lihat seluruh meja. */
-  semuaMeja(langsung = false) { const { m } = this; const c = this.kamera; c.tx = (m.w * U) / 2; c.tz = this.zoomSemua(); c.ty = (m.h * U) / 2 + 6 / c.tz; if (langsung) Object.assign(c, { x: c.tx, y: c.ty, z: c.tz }); this.o.onKamera(); }
+  semuaMeja(langsung = false) { const b = this.isiMeja(); const c = this.kamera; c.tz = this.zoomSemua(b); c.tx = ((b.x0 + b.x1) * U) / 2 + Math.max(0, this.ruangKanan - Math.max(0, (this.layar().w - (b.x1 - b.x0) * U * c.tz) / 2)) / c.tz; c.ty = ((b.y0 + b.y1) * U) / 2 + 8 / c.tz; if (langsung) Object.assign(c, { x: c.tx, y: c.ty, z: c.tz }); this.o.onKamera(); }
   /** Papannya memenuhi layar. */
   lihatPapan(langsung = false) { const { m } = this; const c = this.kamera; const { w, h } = this.layar(); c.tz = Math.min((w - 60) / (m.w * U), (h - 160) / (m.h * U)); c.tx = (m.w * U) / 2; c.ty = (m.h * U) / 2 + 8 / c.tz; if (langsung) Object.assign(c, { x: c.tx, y: c.ty, z: c.tz }); this.o.onKamera(); }
   keTitik(x: number, y: number) { this.kamera.tx = x * U; this.kamera.ty = y * U; this.jagaKamera(); }

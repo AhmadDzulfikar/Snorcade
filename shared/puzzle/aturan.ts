@@ -54,8 +54,8 @@ export function tumpahkan(o: { n: number; w: number; h: number; putar: boolean }
     if (petak.length >= o.n) break;
     jarak *= 0.965;
   }
-  // Yang dekat papan dipakai lebih dulu, supaya tidak perlu jauh menggeser meja.
-  const jauh = ([x, y]: [number, number]) => Math.max(-x, x - o.w, -y, y - o.h, 0) + r() * u * 2.2;
+  // Yang dekat papan dipakai lebih dulu. Layarnya melebar, jadi kebanyakan kepingnya di kiri dan kanan supaya mejanya bisa tampil lebih besar.
+  const jauh = ([x, y]: [number, number]) => Math.max(-x, x - o.w, -y / 0.32, (y - o.h) / 0.32, 0) + r() * u * 2.2;
   const pilih = petak.map((p) => ({ p, j: jauh(p) })).sort((a, c) => a.j - c.j).slice(0, o.n).map((x) => x.p);
   acakUrut(pilih, r);
   const goyang = Math.max(0, Math.min(u * 0.34, jarak - u * 0.78));
