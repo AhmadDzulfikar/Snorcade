@@ -81,9 +81,9 @@ export class LayarMain {
     try { this.atlas = await panggangAtlas(b.potongan, b.gambar, { lapor: (v) => lapor(v * 0.96), batal: this.batal.signal }); } catch { return; }
     if (this.mati) return;
     this.meja = new MejaPuzzle({
-      pemain: z.pemain, potongan: b.potongan, atlas: this.atlas, gambar: b.gambar, tenang: z.o.tenang, kain: this.kain, bayangan: this.bayangan,
+      pemain: z.pemain, potongan: b.potongan, atlas: this.atlas, gambar: b.gambar, tenang: z.o.tenang, warnaSendiri: z.o.warga.kamu, kain: this.kain, bayangan: this.bayangan,
       onGerak: (x, y, d) => { if (!z.o.net.sesak()) z.kirim("gerak", { x, y, ...(d ? { d } : {}) }); }, onKamera: () => { this.petaVersi = -1; }, onSeret: (v) => this.seret(v),
-      onPilih: (n) => { if (n) this.beritahu(`${n} keping dipilih. Tarik ke meja atau ke nampan`); }, onPasang: () => this.berubah(),
+      onPilih: (n) => { if (n) this.beritahu(`${n} keping dipilih. Tarik ke meja atau ke nampan`); }, onPasang: () => this.berubah(), onTerakhir: (v) => { if (!this.usai) audio.mintaMusik(v ? null : "musik.puzzle", 2.5); },
     });
     const p = mulaiMeja(this.meja, this.kanvas);
     this.phaser = p;
@@ -364,7 +364,7 @@ export class LayarMain {
     this.kursor(false);
     audio.mintaMusik(null, 0.8);
     if (!this.meja?.siap) return lanjut();
-    this.meja.rayakan(() => { this.meja.hambur(); audio.mintaMusik("musik.puzzle"); lanjut(); });
+    this.meja.rayakan(() => { audio.mintaMusik("musik.puzzle"); lanjut(); });
   }
   tutup() {
     if (this.mati) return;

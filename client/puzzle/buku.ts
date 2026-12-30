@@ -40,7 +40,7 @@ function grafik(baris: readonly BarisRekor[]): HTMLElement | null {
   g.addEventListener("pointerleave", () => { ket.hidden = true; tegak.setAttribute("visibility", "hidden"); });
   return el;
 }
-const selisih = (v: number | null) => (v === null ? "" : v === 0 ? "sama" : `${v < 0 ? "-" : "+"}${tulisLama(Math.abs(v))}`);
+const selisih = (v: number | null) => (v === null ? "Pertama" : v === 0 ? "sama" : `${v < 0 ? "-" : "+"}${tulisLama(Math.abs(v))}`);
 
 /** Buku catatan gajah. Hanya membandingkan yang benar-benar setara. */
 export function bukaBuku(induk: HTMLElement, p: Setara & { judul: string }, onTutup: () => void = () => {}): { tutup: () => void; segarkan: () => void } {

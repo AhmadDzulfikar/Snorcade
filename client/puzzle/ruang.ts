@@ -22,6 +22,12 @@ import "../mesin/tunggu.css";
 
 const KATEGORI = ["Semua", "Lukisan", "Tempat", "Sepermainan", "Foto kita"] as const;
 const LABEL: Record<number, [string, string]> = { 60: ["Pemanasan", "kurang dari 1 jam"], 150: ["Sekali duduk", "1 sampai 2 jam"], 300: ["Satu malam", "2 sampai 4 jam"], 500: ["Kencan panjang", "2 sampai 6 jam"], 1000: ["Proyek berdua", "5 sampai 10 jam"], 1500: ["Nekat", "di atas 10 jam"], 2000: ["Nggak tidur", "15 sampai 20 jam"] };
+const CARA: readonly [string[], string][] = [
+  [["Tarik"], "Ambil keping dan taruh. Atau klik, gerakkan, klik lagi"], [["Roda", "Cubit"], "Zoom ke arah kursor. Tombol + dan - juga bisa"],
+  [["Tarik meja"], "Geser meja dari tempat kosong, atau tahan Spasi"], [["Shift", "Tarik"], "Pilih banyak keping, lalu tarik ke nampan"],
+  [["R", "Klik kanan"], "Putar keping, kalau kepingnya terputar"], [["Klik kanan"], "Di tempat kosong: tunjuk, supaya yang lain ikut lihat"],
+  [["Q"], "Tahan untuk mengintip gambarnya"], [["0", "P"], "Lihat seluruh meja, dan hanya pinggiran"],
+];
 const ribu = (n: number) => n.toLocaleString("id-ID");
 export const diSafari = () => /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 /** Satu kotak di rak, dari mana pun gambarnya. */
@@ -65,21 +71,34 @@ export class RuangPuzzle {
     this.besar.el.append(h("div", { class: "badanKotak" }, this.besar.punggung, h("div", { class: "mukaKotak" }, this.besar.img, this.besar.garis, this.besar.jumlah), this.besar.judul));
     this.kursi = Array.from({ length: KURSI_PUZZLE }, (_, s) => { const k = { el: h("div", { class: "kursiPuzzle", "data-kursi": String(s) }), img: h("img", { alt: "" }), nama: h("b", {}), ket: h("span", {}), kunci: "" }; k.el.append(k.img, h("div", { class: "namaKursi" }, k.nama, k.ket)); return k; });
     const tenang = z.o.tenang;
-    const latar = h("div", { class: "latarLoteng" }, h("div", { class: "jendelaLoteng" }, h("div", { class: "kacaLoteng" }, h("img", { src: dataUrl(L.langitHujan(), 1.5), alt: "" }), tenang ? null : h("div", { class: "hujanLoteng" })), h("img", { src: dataUrl(L.bingkaiJendela(), 1.5), alt: "" })), h("img", { class: "gajahLoteng", src: dataUrl(hewanUtuh(HEWAN.gajah, "bangun"), 1.5), alt: "" }));
+    const latar = h("div", { class: "latarLoteng" }, h("div", { class: "jendelaLoteng" }, h("div", { class: "kacaLoteng" }, h("img", { src: dataUrl(L.langitHujan(), 1.5), alt: "" }), tenang ? null : h("div", { class: "hujanLoteng" })), h("img", { src: dataUrl(L.bingkaiJendela(), 1.5), alt: "" })), ...["lampuKiri", "lampuKanan"].map((k) => h("img", { class: `lampuLoteng ${k}`, src: dataUrl(L.lampuLoteng(), 1.5), alt: "" })), h("img", { class: "gajahLoteng", src: dataUrl(hewanUtuh(HEWAN.gajah, "bangun"), 1.5), alt: "" }));
     latar.style.setProperty("--papan", `url("${dataUrl(L.papanDinding())}")`);
     this.el = h("div", { class: "ruangTunggu di-puzzle" }, latar,
       h("header", {}, tombolIkon("kembali", "Kembali", () => z.tutup()), h("h2", {}, "Puzzle"), tombolIkon("baju", "Ganti baju", z.o.onBaju)),
       h("div", { class: "isiTunggu isiPuzzle" }, h("div", { class: "lemariPuzzle" }, h("div", { class: "tabRak" }, ...this.tab, h("button", { class: "unggahPuzzle", title: "JPG, PNG, WebP, atau file .sepermainan. Bisa juga ditarik ke sini", onclick: () => berkas.click() }, "+ Unggah"), berkas), this.rak, this.kabar),
         h("div", { class: "papanJepit" }, h("i", { class: "jepit" }), this.papan)),
-      h("footer", {}, h("div", { class: "mejaPuzzle" }, h("img", { class: "lampuLoteng", src: dataUrl(L.lampuLoteng(), 1.5), alt: "" }), ...this.kursi.map((k) => k.el), h("img", { class: "mejaBundar", src: dataUrl(L.mejaBundar(), 1.5), alt: "" })), h("div", { class: "aksiPuzzle" }, this.ajak, this.utama)));
+      h("footer", {}, h("div", { class: "mejaPuzzle" }, ...this.kursi.map((k) => k.el), h("img", { class: "mejaBundar", src: dataUrl(L.mejaBundar(), 1.5), alt: "" })), h("div", { class: "aksiPuzzle" }, h("button", { class: "tombol", onclick: () => { audio.emit("ui.tekan"); this.bukaCara(); } }, "Cara main"), this.ajak, this.utama)));
     const seret = (e: DragEvent, v: boolean) => { if (!e.dataTransfer?.types.includes("Files")) return; e.preventDefault(); this.el.classList.toggle("tarikBerkas", v); };
     this.el.addEventListener("dragover", (e) => seret(e, true));
     this.el.addEventListener("dragleave", (e) => { if (e.target === this.el || !this.el.contains(e.relatedTarget as Node)) seret(e, false); });
     this.el.addEventListener("drop", (e) => { seret(e, false); const f = e.dataTransfer?.files[0]; if (f) void this.terimaBerkas(f); });
+    try { if (localStorage.getItem("kd.cara.puzzle") !== "1") this.bukaCara(); } catch { /* mode privat */ }
     this.lepas.push(dinding.pantau(() => void this.muatKoleksi()));
     void this.muatKoleksi();
   }
 
+  private cara: HTMLElement | null = null;
+  /** Muncul penuh hanya pertama kali. Setelah itu lewat tombolnya. */
+  private bukaCara() {
+    if (this.cara) return;
+    const tutup = () => { document.removeEventListener("keydown", tekan, true); this.cara?.remove(); this.cara = null; try { localStorage.setItem("kd.cara.puzzle", "1"); } catch { /* mode privat: muncul lagi lain kali */ } };
+    const tekan = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); tutup(); } };
+    const baris = CARA.map(([t, k]) => h("div", {}, h("dt", {}, ...t.map((x) => h("kbd", {}, x))), h("dd", {}, k)));
+    this.cara = h("div", { class: "lapis lapisCara", onclick: (e) => { if (e.target === this.cara) tutup(); } }, h("div", { class: "panel panelCara caraPuzzle", role: "dialog", "aria-modal": true, "aria-label": "Cara main" }, h("h2", {}, "Cara main"), h("dl", {}, ...baris), h("button", { class: "tombol utama", onclick: () => { audio.emit("ui.tekan"); tutup(); } }, "Siap!")));
+    document.addEventListener("keydown", tekan, true);
+    this.el.append(this.cara);
+    this.lepas.push(() => document.removeEventListener("keydown", tekan, true));
+  }
   // ---- Isi rak ----
   private async muatKoleksi() {
     const [milik, belum] = await Promise.all([koleksi.daftar(), simpanan.daftar(), dinding.muat()]);

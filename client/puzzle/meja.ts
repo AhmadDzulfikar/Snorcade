@@ -26,11 +26,13 @@ export interface OpsiMeja {
   tenang: boolean;
   kain: number;
   bayangan: boolean;
+  /** Nomor pemain sendiri, untuk warna lengan bajunya. */ warnaSendiri: number;
   /** Kabar gerakan tangan sendiri, sudah dibatasi 12 kali per detik. */ onGerak: (x: number, y: number, d?: [number, number]) => void;
   onKamera: () => void;
   onSeret: (v: boolean) => void;
   onPilih: (n: number) => void;
   onPasang: () => void;
+  /** Tinggal satu keping lagi, atau batal tinggal satu. */ onTerakhir?: (v: boolean) => void;
 }
 /** Tampilan satu kelompok yang sedang bergerak. Yang diam tidak dihitung tiap frame. */
 interface Tampil { ox: number; oy: number; /** 0 di meja, 1 terangkat penuh. */ angkat: number; miring: number }
@@ -534,6 +536,8 @@ export class MejaPuzzle extends Phaser.Scene {
     for (const g of this.m.kelompok.values()) { if (g.x || g.y || g.k) this.tampil.set(g.id, { ox: g.x, oy: g.y, angkat: 0, miring: 0 }); g.x = g.y = 0; g.k = 0; this.pasang(g); }
     this.bersihkanPilihan();
     this.lihatPapan();
+    this.denyut = null;
+    for (const o of this.orang.values()) o.c.setVisible(false);
     this.usai = { t: 0, selesai };
   }
   private perbaruiUsai(dt: number) {
@@ -552,9 +556,26 @@ export class MejaPuzzle extends Phaser.Scene {
         this.garis.strokePath();
       }
     }
-    if (u.t > 3.2) { const { selesai } = u; this.usai = null; selesai(); }
+    if (tadi < 2.9 && u.t >= 2.9) { this.bertepuk(); this.hambur(); }
+    if (u.t > 5) { const { selesai } = u; this.usai = null; selesai(); }
   }
-  /** Potongan warna yang beterbangan setelah selesai. */
+  /** Semua yang ikut menyusun bertepuk tangan di tepi bawah. */
+  private bertepuk() {
+    const pid = [this.o.warnaSendiri, ...[...this.orang.values()].map((o) => o.sejak)];
+    const { w, h } = this.layar();
+    const z = this.kamera.z;
+    pid.forEach((p, i) => {
+      const [x, y] = this.dunia(w / 2 + (i - (pid.length - 1) / 2) * Math.min(190, w / (pid.length + 1)), h - 74);
+      for (const d of [-1, 1]) {
+        const t = this.add.image(x + (d * 46) / z, y + 160 / z, `tangan-${p}-buka`).setOrigin(0.4, 0.4).setScale((-d * 0.62) / z, 0.62 / z).setDepth(1e7 + 4).setRotation(d * 0.12);
+        this.tweens.add({ targets: t, y, duration: 260, ease: "Back.out" });
+        if (!this.o.tenang) this.tweens.add({ targets: t, x: x + (d * 17) / z, rotation: d * -0.1, delay: 260, duration: 120, yoyo: true, repeat: 6, ease: "Quad.in" });
+        this.tweens.add({ targets: t, y: y + 220 / z, delay: 2_100, duration: 260, onComplete: () => t.destroy() });
+      }
+    });
+    for (let i = 0; i < 5; i++) this.time.delayedCall(380 + i * 240, () => audio.emit("puzzle.taruh", { vol: -3 }));
+  }
+  /** Potongan warna dan kelopak yang beterbangan setelah selesai. */
   hambur() {
     if (this.o.tenang) return;
     const v = this.pandangan();
@@ -563,6 +584,10 @@ export class MejaPuzzle extends Phaser.Scene {
       const p = this.o.atlas.petak[q]!;
       const x = (v.x0 + Math.random() * (v.x1 - v.x0)) * U;
       const o = this.add.image(x, v.y0 * U - 60, `atlas-${p.hal}`, q).setScale((U / this.o.atlas.skala) * 0.55).setDepth(1e7 + 3).setRotation(Math.random() * 6);
+      if (i % 2) {
+        const k = this.add.ellipse(v.x0 * U + Math.random() * (v.x1 - v.x0) * U, v.y0 * U - 40, 26 / this.kamera.z, 15 / this.kamera.z, [0xf7a6b8, 0xfffdf6, 0xf6b73c][i % 3]).setDepth(1e7 + 3).setRotation(Math.random() * 6);
+        this.tweens.add({ targets: k, y: v.y1 * U + 60, x: k.x + (Math.random() - 0.5) * 700, rotation: k.rotation + (Math.random() - 0.5) * 16, delay: Math.random() * 1200, duration: 2600 + Math.random() * 1600, ease: "Sine.in", onComplete: () => k.destroy() });
+      }
       this.tweens.add({ targets: o, y: v.y1 * U + 80, x: x + (Math.random() - 0.5) * 500, rotation: o.rotation + (Math.random() - 0.5) * 12, delay: Math.random() * 1500, duration: 2200 + Math.random() * 1400, onComplete: () => o.destroy() });
     }
   }
@@ -587,6 +612,7 @@ export class MejaPuzzle extends Phaser.Scene {
       for (const i of p.id) this.terakhir.set(i, [...kelompokDi(this.m, i).isi]);
     }
     this.perbaruiKelompok(dt);
+    this.perbaruiTerakhir();
     this.perbaruiOrang(dt);
     if (this.gerakKirim && performance.now() - this.gerakAkhir > 83) {
       this.gerakKirim = false;
@@ -600,6 +626,25 @@ export class MejaPuzzle extends Phaser.Scene {
     this.gambarGerak(dt);
     this.perbaruiBelalai(dt);
     if (this.kotor) this.saring();
+  }
+  /** Keping terakhir berdenyut pelan sampai ada yang mengambilnya. */
+  private denyut: number | null = null;
+  private denyutVersi = -1;
+  private perbaruiTerakhir() {
+    if (this.usai) return;
+    if (this.denyutVersi !== this.versi) {
+      this.denyutVersi = this.versi;
+      const { m } = this;
+      let sisa: Kelompok | null = null;
+      if (m.mode === "garis") { let n = 0; for (const g of m.kelompok.values()) if (!g.kunci) { sisa = g; if (++n > 1) break; } if (n !== 1) sisa = null; }
+      else if (m.kelompok.size === 2) sisa = [...m.kelompok.values()].sort((a, b) => a.isi.length - b.isi.length)[0]!;
+      const id = sisa?.isi[0] ?? null;
+      if ((id === null) !== (this.denyut === null)) this.o.onTerakhir?.(id !== null);
+      this.denyut = id;
+    }
+    if (this.denyut === null || this.o.tenang) return;
+    const g = kelompokDi(this.m, this.denyut);
+    if (g.pegang === null && !this.tampil.has(g.id)) this.pasang(g, { ox: 0, oy: 0, angkat: 0.5 + Math.sin(this.umur * 3.4) * 0.5, miring: 0 });
   }
   private perbaruiKelompok(dt: number) {
     const p = this.pegang;
@@ -636,7 +681,7 @@ export class MejaPuzzle extends Phaser.Scene {
       const gaya: GayaTangan = pegang ? "jepit" : this.tanda.some((t) => t.nama === o.nama && t.umur < 1.5) ? "tunjuk" : "buka";
       if (gaya !== o.gaya) { o.gaya = gaya; o.img.setTexture(`tangan-${o.sejak}-${gaya}`); }
       // Besarnya tetap di layar, berapa pun zoom-nya.
-      o.c.setPosition(o.x * U, o.y * U).setScale(1 / this.kamera.z).setAlpha(o.diam > 25 ? 0.4 : 1);
+      o.c.setPosition(o.x * U, o.y * U).setScale(0.86 / this.kamera.z).setAlpha(o.diam > 25 ? 0.4 : 1);
     }
   }
   private gambarGerak(dt: number) {

@@ -12,7 +12,7 @@ async function buka(b: Browser, room: string, nama: string, o: { ctx?: Awaited<R
   const ctx = o.ctx ?? (await b.newContext({ baseURL: "http://localhost:4173", viewport: { width: o.w ?? 1366, height: o.h ?? 625 }, deviceScaleFactor: 1, acceptDownloads: true }));
   const p = await ctx.newPage();
   p.on("pageerror", (e) => { throw e; });
-  await p.addInitScript((v) => { if (!localStorage.getItem("kd.profil")) localStorage.setItem("kd.profil", v); }, JSON.stringify({ name: nama, look: lookAcak("cewek", () => 0.4) }));
+  await p.addInitScript((v) => { if (!localStorage.getItem("kd.profil")) localStorage.setItem("kd.profil", v); localStorage.setItem("kd.cara.puzzle", "1"); }, JSON.stringify({ name: nama, look: lookAcak("cewek", () => 0.4) }));
   await p.goto(`/?room=${room}`);
   await p.waitForFunction(() => Boolean(window.__kd?.lobby?.aku));
   return p;

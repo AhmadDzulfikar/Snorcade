@@ -59,6 +59,7 @@ export class Puzzle {
   private tunggu: { el: HTMLElement; ket: HTMLElement; img: HTMLImageElement; jam: number } | null = null;
   private lepas: (() => void)[] = [];
   private batal = new AbortController();
+  private samaJam = 0;
   private sedangMulai = false;
   private terima = new Map<number, { bagian: (Uint8Array<ArrayBuffer> | null)[]; kunci: string }>();
   private memuat: string | null = null;
@@ -77,6 +78,8 @@ export class Puzzle {
       net.on("game", (m) => this.pesan(m.tipe, m.isi)),
       net.on("halo", () => { net.kirim({ t: "mesin", id: "puzzle" }); this.kirim("minta", {}); if (this.bahan) this.kirim("punya", { v: 100 }); }),
       net.on("sesi", (m) => { if (m.sesi.mesin === "puzzle") { this.pemain.kursi = Math.max(0, m.sesi.pemain.indexOf(o.warga.kamu)); this.segarkan(); } }),
+      // Ada pesan yang dibuang server, misalnya karena terlalu cepat. Tebakan di laptop ini bisa jadi salah, jadi mejanya disamakan ulang.
+      net.on("error", () => { clearTimeout(this.samaJam); this.samaJam = window.setTimeout(() => { if (!this.mati && this.pemain.meja) this.kirim("minta", {}); }, 900); }),
       net.on("pemain", () => this.segarkan()),
       net.on("emote", (m) => { const s = this.kursiDari(m.dari); if (s >= 0) this.main?.emote(s, m.n); }),
     );
@@ -357,7 +360,7 @@ export class Puzzle {
     return true;
   }
   /** Alat bantu saat mengetes: susun sendiri sampai tersisa segini. Tidak ikut ke production. */
-  async susunSampai(sisa: number, tiap = 12) {
+  async susunSampai(sisa: number, tiap = 7) {
     if (!import.meta.env.DEV && import.meta.env.MODE !== "uji") return;
     const { sisaKeping, susunSatu } = await import("../../shared/puzzle/otomatis");
     for (let mentok = 0, tadi = -1; mentok < 12 && !this.mati && this.pemain.meja && sisaKeping(this.pemain.meja) > sisa; mentok = tadi === sisaKeping(this.pemain.meja!) ? mentok + 1 : 0) {
@@ -373,6 +376,7 @@ export class Puzzle {
     this.mati = true;
     this.batal.abort();
     clearInterval(this.jamSuara);
+    clearTimeout(this.samaJam);
     this.hujan?.hentikan();
     for (const f of this.lepas) f();
     this.ruang?.tutup();

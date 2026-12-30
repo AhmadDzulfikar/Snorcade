@@ -76,9 +76,11 @@ export class MejaPemain {
   /** Sedang di tangan kita. */ pegang(keping: number) { return this.meja !== null && kelompokDi(this.meja, keping).pegang === this.kursi && kelompokDi(this.meja, keping).isi.some((i) => this.tangan.has(i)); }
   geser(keping: number, t: Tempat) { return this.meja !== null && pindah(this.meja, this.meja.di[keping]!, this.kursi, t); }
   /** Masukkan ke nampan, atau keluarkan dengan nomor -1. Yang sedang di tangan ikut dilepas, karena server juga melepasnya. */
-  masuk(id: number[], n: number) {
+  masuk(semua: number[], n: number) {
     const m = this.meja;
-    if (!m || !id.length) return;
+    if (!m) return;
+    const id = semua.filter((i) => { const g = kelompokDi(m, i); return !g.kunci && (g.pegang === null || g.pegang === this.kursi); });
+    if (!id.length) return;
     for (const i of id) for (const k of kelompokDi(m, i).isi) this.tangan.delete(k);
     terapkan(m, { j: "masuk", g: id, n, z: m.z + 1 });
     for (let i = 0; i < id.length; i += 300) this.kirim("masuk", { g: id.slice(i, i + 300), n });

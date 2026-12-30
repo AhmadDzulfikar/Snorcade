@@ -55,7 +55,7 @@ async function main() {
   const pemain = new MejaPemain(() => {});
   pemain.meja = mejaBaru(d, tumpahkan(d, pusatKeping(p!), Number(benih.value)));
   pemain.tetangga = tetanggaSemua(p!);
-  const scene = new MejaPuzzle({ pemain, potongan: p!, atlas: await panggangAtlas(p!, g!), gambar: g!, tenang: false, kain: 0, bayangan: false, onGerak: () => {}, onKamera: () => {}, onSeret: () => {}, onPilih: () => {}, onPasang: () => {} });
+  const scene = new MejaPuzzle({ pemain, potongan: p!, atlas: await panggangAtlas(p!, g!), gambar: g!, tenang: false, warnaSendiri: 0, kain: 0, bayangan: false, onGerak: () => {}, onKamera: () => {}, onSeret: () => {}, onPilih: () => {}, onPasang: () => {} });
   wadah.replaceChildren();
   const m = mulaiMeja(scene, wadah);
   meja = { hancur: m.hancur, scene, pemain };

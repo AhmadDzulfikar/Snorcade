@@ -3,7 +3,11 @@ import { bongkar, type StatusPuzzle } from "../shared/puzzle/jaringan";
 import { langkahBenar } from "../shared/puzzle/otomatis";
 import { MejaPemain } from "../shared/puzzle/pemain";
 import { type Potongan, pusatKeping, tetanggaSemua } from "../shared/puzzle/potong";
-import { selesai, keMeja } from "../shared/puzzle/aturan";
+import { keMeja, selesai } from "../shared/puzzle/aturan";
+import { acakDari } from "../shared/balap/supir";
+import { lookAcak } from "../shared/look";
+import { type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg } from "../shared/protocol";
+import { idRahasiaBaru } from "../shared/room";
 
 const tidur = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 /** Bot yang ikut menyusun puzzle: menggeser tangannya pelan seperti orang, dan ikut meneruskan gambar ke yang baru datang. */
@@ -70,4 +74,31 @@ export class BotPuzzle {
     }
   }
   tutup() { this.mati = true; }
+}
+/** Satu orang tanpa browser yang duduk di puzzle. Dipakai skrip potret dan tes, supaya lima orang tidak butuh lima browser. */
+export class TamuPuzzle {
+  bot: BotPuzzle | null = null;
+  private ws: WebSocket;
+  private pid: Pid | null = null;
+  private ping: ReturnType<typeof setInterval>;
+  readonly duduk: Promise<void>;
+  constructor(room: string, nama: string, tempo = 1, asal = "http://localhost:4173") {
+    const Ctor = WebSocket as unknown as new (u: string, o: { headers: Record<string, string> }) => WebSocket;
+    this.ws = new Ctor(`${asal.replace(/^http/, "ws")}/ws?room=${room}`, { headers: { Origin: asal } });
+    this.ws.binaryType = "arraybuffer";
+    const kirim = (m: ClientMsg) => { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(m)); };
+    this.ping = setInterval(() => kirim({ t: "ping", c: Date.now() }), 3000);
+    this.duduk = new Promise((ok) => {
+      this.ws.onopen = () => kirim({ t: "hello", v: PROTOCOL_VERSION, id: idRahasiaBaru(), profile: { name: nama, look: lookAcak(nama.length % 2 ? "cewek" : "cowok", acakDari(nama.length * 97 + nama.charCodeAt(0))) } });
+      this.ws.onmessage = (e) => {
+        if (typeof e.data !== "string") return void this.bot?.biner(e.data as ArrayBuffer);
+        const m = JSON.parse(e.data) as ServerMsg;
+        if (m.t === "halo") { this.pid = m.kamu; kirim({ t: "mesin", id: "puzzle" }); }
+        else if (m.t === "sesi" && m.sesi.mesin === "puzzle") { const k = m.sesi.pemain.indexOf(this.pid); if (k < 0) return; if (!this.bot) { this.bot = new BotPuzzle((tipe, isi) => kirim({ t: "game", tipe, isi }), (d) => this.ws.send(d), tempo); this.bot.mulai(k); ok(); } this.bot.m.kursi = k; }
+        else if (m.t === "game") this.bot?.terima(m.tipe, m.isi);
+      };
+    });
+  }
+  mau(gambar: string) { this.ws.send(JSON.stringify({ t: "game", tipe: "mau", isi: { gambar } } satisfies ClientMsg)); }
+  tutup() { clearInterval(this.ping); this.bot?.tutup(); this.ws.close(); }
 }
