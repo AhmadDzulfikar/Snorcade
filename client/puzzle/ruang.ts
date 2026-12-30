@@ -27,7 +27,7 @@ const CARA: readonly [string[], string][] = [
   [["Tarik meja"], "Geser meja dari tempat kosong, atau tahan Spasi"], [["Shift", "Tarik"], "Pilih banyak keping, lalu tarik ke nampan"],
   [["R", "Klik kanan"], "Putar keping, kalau kepingnya terputar"], [["Klik kanan"], "Di tempat kosong: tunjuk, supaya yang lain ikut lihat"],
   [["Q"], "Tahan untuk mengintip gambarnya"], [["0", "P"], "Lihat seluruh meja, dan hanya pinggiran"],
-  [["1", "6"], "Emote, muncul di samping tanganmu"], [["Esc"], "Lepas yang dipegang, atau tutup nampan"],
+  [["1 sampai 6"], "Emote, muncul di samping tanganmu"], [["Esc"], "Lepas yang dipegang, atau tutup nampan"],
 ];
 const ribu = (n: number) => n.toLocaleString("id-ID");
 export const diSafari = () => /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
@@ -267,7 +267,7 @@ export class RuangPuzzle {
     this.batalContoh = new AbortController();
     clearTimeout(this.contohJam);
     this.contoh.classList.add("lama");
-    if (!k) { this.contoh.replaceChildren(); return; }
+    if (!k) { this.contoh.replaceChildren(); this.contoh.classList.remove("lama"); return; }
     const { signal } = this.batalContoh;
     // Pemain sering mengganti beberapa kali berturut-turut. Yang dihitung hanya pilihan terakhirnya.
     this.contohJam = window.setTimeout(() => void (async () => {

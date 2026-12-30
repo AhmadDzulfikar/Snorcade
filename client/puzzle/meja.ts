@@ -115,7 +115,7 @@ export class MejaPuzzle extends Phaser.Scene {
     c.width = Math.round(w * s); c.height = Math.round(h * s);
     const k = c.getContext("2d")!;
     k.lineJoin = "round";
-    for (const [warna, tebal, geser] of [["rgba(0,0,0,0.42)", 2.2, 0], ["rgba(255,255,255,0.16)", 1.2, 1.2]] as const) {
+    for (const [warna, tebal, geser] of [["rgba(0,0,0,0.42)", 2.2, 0], ["rgba(255,255,255,0.28)", 1.3, 1.2]] as const) {
       k.strokeStyle = warna; k.lineWidth = tebal;
       k.beginPath();
       for (const { t } of this.o.potongan.sisi) for (let i = 0; i < t.length; i += 2) { const [x, y] = [t[i]! * s + geser, t[i + 1]! * s + geser]; if (i) k.lineTo(x, y); else k.moveTo(x, y); }

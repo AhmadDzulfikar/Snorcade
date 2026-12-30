@@ -1,6 +1,7 @@
 /**
  * Potret Loteng Gajah dan meja puzzle untuk diperiksa mata. Butuh server mode uji di port 4173.
- *   npx tsx scripts/potret-puzzle.ts FOLDER [ukuran]
+ *   npx tsx scripts/potret-puzzle.ts FOLDER [ukuran] [tunggu]
+ * "tunggu" berarti cukup sampai ruang tunggunya saja.
  */
 import { chromium } from "@playwright/test";
 import { lookAcak } from "../shared/look";
@@ -32,8 +33,11 @@ await Promise.all(tamu.map((t) => t.duduk));
 tamu[0]!.mau("the-kiss"); tamu[1]!.mau("great-wave"); tamu[2]!.mau("great-wave"); tamu[3]!.mau("childrens-games");
 for (const t of tamu) t.bot!.rajin = false;
 await p.evaluate(() => window.__puzzle.ruang.atur({ gambar: "childrens-games", jumlah: 500, gaya: "liar", kejutan: true, mode: "garis" }));
-await p.waitForTimeout(4500);
+await p.waitForTimeout(700);
+await p.waitForFunction(() => window.__puzzle.ruang.jumlahAsli?.kunci === window.__puzzle.ruang.kunciPilihan(), null, { timeout: 30_000 });
+await p.waitForTimeout(400);
 await foto("1-tunggu");
+if (process.argv[4] === "tunggu") process.exit(0);
 await p.getByRole("button", { name: "TUMPAHKAN" }).click();
 await p.waitForFunction(() => Boolean(window.__puzzle?.main?.meja?.siap), null, { timeout: 60_000 });
 await p.waitForTimeout(850);

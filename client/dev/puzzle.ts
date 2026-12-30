@@ -72,6 +72,7 @@ async function selesaikan(sisa: number) {
   while (!scene.siap || scene.sedangTumpah) await new Promise((ok) => setTimeout(ok, 100));
   for (let n = 0; n < 9000 && sisaKeping(pemain.meja!) > sisa; n++) susunSatu(pemain);
   scene.segarkan();
+  scene.semuaMeja();
   kabar.textContent = `Tersisa ${sisaKeping(pemain.meja!)}`;
 }
 renggang.addEventListener("input", gambarRenggang);

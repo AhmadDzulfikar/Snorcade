@@ -1,4 +1,4 @@
-import { kemajuan, type Meja, mejaBaru, ringkas, tumpahkan } from "../../shared/puzzle/aturan";
+import { bukaRingkas, kemajuan, type Meja, mejaBaru, ringkas, tumpahkan } from "../../shared/puzzle/aturan";
 import { BAGIAN, bongkar, bungkus, type InfoPuzzle, kelompokDi, KEPALA_BINER, type PilihanPuzzle, type StatusPuzzle, type UbahPuzzle } from "../../shared/puzzle/jaringan";
 import { MejaPemain } from "../../shared/puzzle/pemain";
 import { type Potongan, pusatKeping, tetanggaSemua } from "../../shared/puzzle/potong";
@@ -202,7 +202,6 @@ export class Puzzle {
     this.sedangMulai = true;
     this.tampilTunggu("Mengeluarkan kotaknya dari rak");
     try {
-      const { bukaRingkas } = await import("../../shared/puzzle/aturan");
       const { p: potongan } = await kerjakan({ j: "buka", b: s.potongan }, this.batal.signal);
       const meja = bukaRingkas({ ...s.meja, pegang: [] });
       if (!meja || meja.n !== potongan.keping.length) throw new Error("Simpanannya rusak");
