@@ -60,7 +60,7 @@ export class MejaPuzzle extends Phaser.Scene {
   private rangkaNyala = 0;
   private pinggirSelesai = false;
   private umur = 0;
-  private tumpah: { t: number; jeda: Float32Array; dari: [number, number] } | null = null;
+  private tumpah: { t: number; jeda: Float32Array; dari: [number, number]; kotak: Phaser.GameObjects.Container } | null = null;
   private petunjuk: { i: number; umur: number } | null = null;
   private tanda: { x: number; y: number; umur: number; warna: number; nama: string; t: Phaser.GameObjects.Text }[] = [];
   private usai: { t: number; selesai: () => void } | null = null;
@@ -510,8 +510,13 @@ export class MejaPuzzle extends Phaser.Scene {
     if (this.o.tenang) return;
     const n = this.keping.length;
     const jeda = Float32Array.from({ length: n }, () => Math.random() ** 0.8 * 1.15);
-    const b = batasMeja(this.m);
-    this.tumpah = { t: 0, jeda, dari: [this.m.w / 2, b.y0 - this.m.h * 0.12] };
+    const atas = this.isiMeja().y0;
+    const dari: [number, number] = [this.m.w / 2, atas + this.m.h * 0.02];
+    // Kotaknya sendiri: karton cokelat dengan gambar yang sama di depannya.
+    const s = (this.m.w * U * 0.34) / Math.max(1, this.m.w * U);
+    const [w, h] = [this.m.w * U * s, this.m.h * U * s];
+    const kotak = this.add.container(dari[0] * U, dari[1] * U, [this.add.rectangle(10, 14, w + 60, h + 50, 0x1a0e06, 0.35), this.add.rectangle(0, 0, w + 54, h + 44, 0x8a5a33).setStrokeStyle(9, 0x16303d), this.add.rectangle(0, h / 2 + 12, w + 20, 16, 0x5b3820), this.add.image(0, -6, "utuh", "isi").setDisplaySize(w, h)]).setDepth(1e7 + 2);
+    this.tumpah = { t: 0, jeda, dari, kotak };
     audio.emit("puzzle.tumpah");
   }
   private perbaruiTumpah(dt: number) {
@@ -519,17 +524,21 @@ export class MejaPuzzle extends Phaser.Scene {
     q.t += dt;
     const { petak } = this.o.atlas;
     const s = U / this.o.atlas.skala;
+    // Datang dari atas, dimiringkan, bergoyang selama isinya keluar, lalu pergi lagi.
+    const datang = 1 - (1 - jepit(q.t / 0.28, 0, 1)) ** 3;
+    const pergi = jepit((q.t - 1.5) / 0.45, 0, 1) ** 2;
+    q.kotak.setPosition(q.dari[0] * U, (q.dari[1] - this.m.h * 0.5 * (1 - datang + pergi)) * U).setRotation(datang * 2.75 + Math.sin(q.t * 26) * 0.05 * (1 - pergi)).setAlpha(1 - pergi);
     for (const g of this.m.kelompok.values()) for (const i of g.isi) {
-      const f = jepit((q.t - q.jeda[i]!) / 0.85, 0, 1);
+      const f = jepit((q.t - 0.24 - q.jeda[i]!) / 0.75, 0, 1);
       const [x, y] = keMeja(g, petak[i]!.ax, petak[i]!.ay);
       const e = 1 - (1 - f) ** 3;
-      const [px, py] = [q.dari[0] + ((i * 7919) % 2000) - 1000, q.dari[1]];
+      const [px, py] = [q.dari[0] + (((i * 7919) % 2000) / 1000 - 1) * this.m.w * 0.13, q.dari[1]];
       const naik = Math.sin(f * Math.PI) * this.m.h * 0.16;
       const r = (g.k * Math.PI) / 2 + (1 - e) * (((i * 37) % 13) - 6);
       this.keping[i]!.setPosition((px + (x - px) * e) * U, (py + (y - py) * e - naik) * U).setRotation(r).setScale(s * (1 + (1 - f) * 0.25)).setAlpha(f > 0 ? 1 : 0).setVisible(true);
       this.bayang[i]!.setPosition((px + (x - px) * e) * U + 6 + naik * U * 0.2, (py + (y - py) * e) * U + 9).setRotation(r).setAlpha(f > 0 ? 0.3 : 0).setVisible(true);
     }
-    if (q.t > 2.1) { this.tumpah = null; for (const g of this.m.kelompok.values()) this.pasang(g); }
+    if (q.t > 2.15) { q.kotak.destroy(); this.tumpah = null; for (const g of this.m.kelompok.values()) this.pasang(g); }
   }
   /** Keping terakhir berdenyut, hening sebentar, lalu cahaya menyapu seluruh gambar mengikuti garis potongannya. */
   rayakan(selesai: () => void) {
@@ -777,6 +786,7 @@ export class MejaPuzzle extends Phaser.Scene {
       this.bayang[i]!.visible = lihat && this.bayang[i]!.alpha > 0;
     }
   }
+  get posisiKursor(): [number, number] { return [this.kursor.x, this.kursor.y]; }
   get sedangSeret() { return this.pegang !== null; }
   get sedangTumpah() { return this.tumpah !== null; }
   /** Satu keping yang sedang dipegang, untuk tes. */

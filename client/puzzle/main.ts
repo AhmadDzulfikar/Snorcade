@@ -135,6 +135,12 @@ export class LayarMain {
       if (e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(roda) >= 120 && roda % 120 === 0)) mouse = true; else if (e.deltaX !== 0 || Math.abs(e.deltaY) < 40) mouse = false;
       if (mouse) m.zoom(Math.exp(-Math.sign(e.deltaY) * Math.min(1.2, Math.abs(e.deltaY) / (e.deltaMode ? 3 : 100)) * 0.19), e.clientX, e.clientY); else m.geserLayar(e.deltaX, e.deltaY);
     }, { ...o, passive: false });
+    // Safari di MacBook mengirim cubitan sebagai "gesture", bukan sebagai roda dengan Ctrl.
+    let skala = 1;
+    const cubit = (nama: string, f: (e: Event & { scale: number; clientX: number; clientY: number }) => void) => k.addEventListener(nama, ((e: Event) => { e.preventDefault(); f(e as Event & { scale: number; clientX: number; clientY: number }); }) as EventListener, { ...o, passive: false });
+    cubit("gesturestart", () => { skala = 1; });
+    cubit("gesturechange", (e) => { m.zoom(e.scale / skala, e.clientX, e.clientY); skala = e.scale; });
+    cubit("gestureend", () => {});
     addEventListener("keydown", (e) => this.tombol(e), o);
     addEventListener("keyup", (e) => { if (e.code === "Space") { m.spasi = false; k.classList.remove("geserMeja"); } if (e.code === "KeyQ") this.intip.hidden = true; }, o);
     this.peta.addEventListener("pointerdown", (e) => { this.peta.setPointerCapture(e.pointerId); this.klikPeta(e); }, o);
@@ -155,7 +161,7 @@ export class LayarMain {
     if (e.code === "KeyP") return this.aturPinggiran(!m.hanyaPinggir);
     if (e.key === "Escape") { if (m.sedangSeret) m.jatuhkan(); else if (!this.isiNampan.hidden) this.tutupNampan(); else m.bersihkanPilihan(); return; }
     const n = "123456".indexOf(e.key);
-    if (e.key.length === 1 && n >= 0) { this.z.o.net.kirim({ t: "emote", n }); audio.emit(`emote.${n + 1}` as "emote.1"); }
+    if (e.key.length === 1 && n >= 0) { this.z.o.net.kirim({ t: "emote", n }); this.emote(this.z.kursi, n); }
   }
   private gambarUrl = "";
   private gambarBesar() { return (this.gambarUrl ||= kecilkan(this.b.gambar, this.b.gambar.width, this.b.gambar.height, 1600).toDataURL("image/jpeg", 0.86)); }
@@ -282,9 +288,10 @@ export class LayarMain {
   tunjuk(s: number, x: number, y: number) { if (!this.meja?.siap) return; const o = this.z.orang().find((k) => k.s === s); if (o) this.meja.tunjuk(x, y, WARNA_PEMAIN[o.pid]!, o.aku ? "Kamu" : o.nama); }
   /** Emote muncul di samping tangannya. */
   emote(s: number, n: number) {
-    const o = this.meja?.daftarOrang().find((x) => x.s === s);
-    if (!o) return;
-    const [x, y] = this.meja.keLayar(o.x, o.y);
+    if (!this.meja?.siap) return;
+    const o = this.meja.daftarOrang().find((x) => x.s === s);
+    if (!o && s !== this.z.kursi) return;
+    const [x, y] = o ? this.meja.keLayar(o.x, o.y) : this.meja.posisiKursor;
     const e = h("div", { class: "emotePuzzle" }, n < 4 ? h("img", { src: dataUrl(ikonEmote(n)), alt: "" }) : ["Sini dong!", "Main ini yuk!"][n - 4] ?? "");
     e.style.left = `${Math.min(innerWidth - 90, Math.max(20, x + 34))}px`; e.style.top = `${Math.min(innerHeight - 90, Math.max(66, y - 50))}px`;
     this.el.append(e);

@@ -339,3 +339,32 @@ Keputusan:
 - **Musik kuartet dimainkan langsung dari not dan sampel**, bukan rekaman, supaya gerak hewannya bisa mengikuti nada.
 - **Waktu sendirian, botol ditahan di browser** dan dilempar begitu temannya datang. Server tidak menyimpannya.
 - **Kartu, dialog, dan ajakan tidak ikut memudar** setelah 5 detik, karena masih menunggu jawaban.
+
+# Puzzle (30 Desember 2026)
+
+Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-puzzle`.
+
+- [x] Tahap 1: mesin pemotong enam gaya, kepingan kejutan, `/dev/puzzle/`, dan tesnya.
+- [x] Tahap 2: main sendiri sampai selesai. Tumpah, seret, zoom, dua mode, semua alat, dan waktu.
+- [x] Tahap 3: keping karton, bunyi klik, keping terakhir berdenyut, cahaya menyapu, dan tepuk tangan.
+- [x] Tahap 4: simpan otomatis, lanjutkan, dan file `.sepermainan`.
+- [x] Tahap 5: lima orang, lengkap dengan bot.
+- [x] Tahap 6: 16 gambar bawaan, 4 di antaranya ilustrasi sendiri, dan unggah.
+- [x] Tahap 7: gajah, ruang tunggu, Loteng Gajah, dan buku rekor.
+- [x] Tahap 8: pemeriksaan tampilan 2 putaran, tes, dan `LAPORAN-PUZZLE.md`.
+
+Keputusan:
+
+- **Potongan disiapkan sejak pemain masih memilih**, jadi puzzle langsung mulai dan jumlah keping yang tampil tepat, bukan perkiraan.
+- **Keping ditumpahkan lebih banyak di kiri dan kanan papan**, karena layar laptop melebar. Mejanya jadi bisa tampil lebih besar.
+- **Tombol `0` memperlihatkan semua keping yang ada**, bukan seluruh kayu mejanya yang kebanyakan kosong.
+- **Pilihan jumlah, potongan, dan mode untuk gambar unggahan ada di papan kanan**, bukan di jendela potong. Contohnya langsung terlihat di kotak dan keping contohnya, sama seperti gambar lain.
+- **Gambar unggahan dan foto dinding terlihat sebagai "Kotak misteri"** di laptop lain sampai puzzle dimulai, karena fotonya memang belum dikirim.
+- **Semua orang menekan Keluar: mejanya dibereskan**, dan puzzlenya menunggu di rak. Kalau cuma terputus, mejanya ditahan.
+- **Tombol kembali saat bermain membuka pilihan** Lanjut main, Ganti puzzle, dan Balik ke lobby, supaya tidak kepencet.
+- **Bar atas dan bawah memudar hanya kalau keping yang diseret mendekat**, sesuai spek.
+- **Hanya rekor dengan jumlah keping yang sama yang dibagikan** ke orang semeja, paling banyak 40. Catatan lain tidak ikut keluar dari browser.
+- **Peta kecil dan tangan memakai warna pemain yang sama dengan lobby.**
+- **"Peta dunia kuno" memakai peta Hendrik Hondius 1630**, dan lembar Haeckel memakai Actiniae.
+- **Pemotongan 2.000 keping gaya Liar belum di bawah 4 detik** (4 sampai 5 detik di laptop ini). Gaya lain sudah. Tidak terasa karena disiapkan lebih dulu.
+- **Mesin yang tertutup kain dihapus dari code**, karena semua mesin sudah dibuka.

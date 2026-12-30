@@ -27,6 +27,7 @@ const CARA: readonly [string[], string][] = [
   [["Tarik meja"], "Geser meja dari tempat kosong, atau tahan Spasi"], [["Shift", "Tarik"], "Pilih banyak keping, lalu tarik ke nampan"],
   [["R", "Klik kanan"], "Putar keping, kalau kepingnya terputar"], [["Klik kanan"], "Di tempat kosong: tunjuk, supaya yang lain ikut lihat"],
   [["Q"], "Tahan untuk mengintip gambarnya"], [["0", "P"], "Lihat seluruh meja, dan hanya pinggiran"],
+  [["1", "6"], "Emote, muncul di samping tanganmu"], [["Esc"], "Lepas yang dipegang, atau tutup nampan"],
 ];
 const ribu = (n: number) => n.toLocaleString("id-ID");
 export const diSafari = () => /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
@@ -107,7 +108,8 @@ export class RuangPuzzle {
     this.kotak.clear();
     for (const g of GAMBAR) this.kotak.set(g.id, { id: g.id, judul: g.judul, ket: g.pembuat, warna: g.warna, w: g.rasio >= 1 ? SISI_GAMBAR : SISI_GAMBAR * g.rasio, h: g.rasio >= 1 ? SISI_GAMBAR / g.rasio : SISI_GAMBAR, kecil: alamatKecil(g.id), jenis: "bawaan", gaya: g.gaya, kejutan: g.kejutan === true });
     milik.forEach((g, i) => this.kotak.set(g.id, { id: g.id, judul: g.judul, ket: "Unggahanmu", warna: WARNA_SENDIRI[i % 5]!, w: g.w, h: g.h, kecil: g.kecil, jenis: "sendiri", gaya: "klasik", kejutan: false }));
-    dinding.daftar.forEach((f, i) => this.kotak.set(`d-${f.id}`, { id: `d-${f.id}`, judul: "Foto kita", ket: "Dari dinding lobby", warna: WARNA_SENDIRI[(i + 2) % 5]!, w: f.gambar.width, h: f.gambar.height, kecil: this.kecilDinding(f.id, f.gambar), jenis: "dinding", gaya: "hati", kejutan: false }));
+    // Puzzle yang sudah jadi lalu dipajang tidak ikut ditawarkan lagi. Garis potongannya sudah menempel di gambarnya.
+    dinding.daftar.filter((f) => !f.id.startsWith("p-") && /^[a-z0-9-]{1,62}$/.test(f.id)).forEach((f, i) => this.kotak.set(`d-${f.id}`, { id: `d-${f.id}`, judul: "Foto kita", ket: "Dari dinding lobby", warna: WARNA_SENDIRI[(i + 2) % 5]!, w: f.gambar.width, h: f.gambar.height, kecil: this.kecilDinding(f.id, f.gambar), jenis: "dinding", gaya: "hati", kejutan: false }));
     this.raknya = "";
     this.tampil();
   }

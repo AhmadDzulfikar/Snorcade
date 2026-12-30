@@ -18,8 +18,10 @@ npm run dev                              # http://localhost:5173
 | `npm run test:e2e` | tes dua pemain di browser |
 | `npm run bot` | pasangan palsu, bikin room sendiri |
 | `npm run bot -- KODE` | pasangan palsu di room kamu (bisa juga tempel linknya). Ikut masuk mesin, memasukkan koin, balapan, dan bertarung di Adu Kata (lawan pasangan maupun berdua lawan bos) |
+| `npm run bot -- KODE --puzzle` | bot yang langsung duduk di puzzle dan ikut menyusun. Jalankan sampai empat kali untuk mengisi 5 kursi |
 | `npm run kata:build` | menyusun ulang data kata dan arti untuk Adu Kata. Sumbernya diunduh ke `kata-source/` |
 | `npm run kubah:build` | menyusun ulang lagu, sampel alat musik, dan lukisan untuk Kubah Laut |
+| `npm run puzzle:gambar` | menyusun ulang 16 gambar puzzle: 12 dari Wikimedia Commons, 4 digambar dari `scripts/ilustrasi/`. Tambahkan ID di belakangnya untuk satu gambar saja |
 | `npm run lembar -- FOLDER` | render semua gambar hewan dan perabot ke PNG |
 | `npm run visual -- FOLDER` | potret Pulau Tempurung dari 10 kamera tetap (butuh server mode uji) |
 | `npm run check` | typecheck dan semua tes |
@@ -44,6 +46,7 @@ Tambahkan ke alamat, hanya jalan di `npm run dev`:
 - `&lag=150`: langsung mulai dengan delay 150 ms
 - `/dev/kart`: satu kart tanpa lawan, dengan slider untuk semua angka di `shared/balap/tuning.ts` dan tombol "Salin nilai"
 - `/dev/foto/`: semua frame, latar, dan efek photobooth tanpa kamera
+- `/dev/puzzle/`: semua gaya potongan dengan keping direnggangkan, seed, dan tombol "Selesaikan sampai tersisa 5"
 - `&rtc=mati`: photobooth dua laptop tanpa video langsung, untuk mencoba mode cadangannya
 
 ## Adu Kata
@@ -54,6 +57,16 @@ Hanya untuk laptop. Dibuka dari katak di lobby. Spesifikasinya di `PROMPT-ADU-KA
 - Arti yang salah diperbaiki di `content/arti-tambahan.csv` (kata, kelas, arti), lalu `npm run kata:build`. Kelasnya `n` benda, `v` kerja, `a` sifat, `x` lainnya. Tulisan di sini selalu menang atas kamus.
 - Kata Hidup ditambah di `content/kata-hidup.ts`, dan kata yang dilarang di `content/kata-terlarang.txt`.
 - Server tidak menyimpan kamus. Laptop masing-masing yang memeriksa kata lawannya, jadi dua laptop harus memakai versi data yang sama.
+
+## Puzzle
+
+Hanya untuk laptop, satu sampai lima orang. Dibuka dari gajah di lobby. Spesifikasinya di `PROMPT-PUZZLE.md`, dan penjelasannya di `docs/puzzle-dialog.md`.
+
+- Aturannya fungsi murni di `shared/puzzle/`: memotong, menempel, waktu, dan rekor. Tampilannya di `client/puzzle/`.
+- Pemegang kotak yang memotong, lalu hasilnya dikirim ke yang lain. Gambar unggahan hanya lewat server, tidak disimpan.
+- Progres tersimpan di browser semua pemain (IndexedDB, maksimal 8 kotak). Tombol Unduh di rak membuat file `.sepermainan` yang bisa dibuka lagi di browser lain.
+- Server room hanya menyimpan posisi keping di penyimpanan Durable Object, dan menghapusnya 24 jam setelah room kosong.
+- Menambah gambar bawaan: tambahkan di `client/puzzle/gambar.ts` dan `scripts/puzzle-gambar.ts`, jalankan `npm run puzzle:gambar`, lalu catat sumbernya di `CREDITS.md`. Tes menolak gambar yang belum tercatat.
 
 ## Kubah Laut dan foto kalian
 
@@ -88,7 +101,9 @@ Hitungan terburuk: 3 jam sehari, dua orang, tidak pernah berhenti bergerak. Angk
 |---|---|---|---|
 | Request, di lobby (12 pesan/dtk + ping) | 12,25 x 2 x 10.800 dtk / 20 | sekitar 13.200 | 100.000 |
 | Request, kalau 3 jam balapan (15 pesan/dtk + ping, bot ikut di pesan yang sama) | 15,25 x 2 x 10.800 dtk / 20 | sekitar 16.500 | 100.000 |
+| Request, puzzle berlima (12 pesan/dtk saat bergerak + ping) | 12,25 x 5 x 10.800 dtk / 20 | sekitar 33.100, atau 11.000 per jam | 100.000 |
 | Durasi Durable Object | 10.800 dtk x 0,128 GB | sekitar 1.400 GB-s | 13.000 GB-s |
-| Storage | tidak ada yang disimpan | 0 | 5 GB |
+| Baris yang ditulis, hanya puzzle (posisi keping + jadwal hapus, tiap 5 dtk) | 2 x 10.800 / 5 | sekitar 4.300 | 100.000 |
+| Storage | posisi 2.000 keping sekitar 50 KB per room, dihapus setelah 24 jam | di bawah 1 MB | 5 GB |
 
-Pesan WebSocket yang masuk dihitung 20 banding 1, dan pesan keluar gratis. Jadi masih jauh di bawah batas.
+Pesan WebSocket yang masuk dihitung 20 banding 1, dan pesan keluar gratis. Jadi masih jauh di bawah batas. Puzzle berlima yang paling berat pun baru sepertiganya, dan aslinya jauh lebih sedikit karena tangan yang diam tidak mengirim apa-apa. Batas baris tulis dicek di [docs Cloudflare](https://developers.cloudflare.com/durable-objects/platform/pricing/), 30 Desember 2026.

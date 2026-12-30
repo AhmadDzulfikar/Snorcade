@@ -346,8 +346,8 @@ export class Puzzle {
     void simpanan.hapus(info.kunci);
     main.selesai(() => { if (this.mati || this.main !== main) return; this.hasil = new LayarHasil(this, main, bahan, s, r); this.el.append(this.hasil.el); });
   }
-  /** Catatan yang setara dengan pilihan sekarang dibagikan, supaya semua orang di meja melihat daftar yang sama. */
-  private async bagiRekor() { const d = await rekor.daftar(); const p = this.status?.info ?? this.status?.pilihan; if (!d.length || !p || this.mati) return; const setara = d.filter((r) => r.jumlah === p.jumlah); this.kirim("rekor", { daftar: [...setara, ...d.filter((r) => !setara.includes(r))].slice(-REKOR_KIRIM) }); }
+  /** Hanya catatan dengan jumlah keping yang sama yang dibagikan, supaya semua orang di meja melihat daftar yang sama. */
+  private async bagiRekor() { const d = await rekor.daftar(); const p = this.status?.info ?? this.status?.pilihan; if (!d.length || !p || this.mati) return; const setara = d.filter((r) => r.jumlah === p.jumlah); if (setara.length) this.kirim("rekor", { daftar: setara.slice(-REKOR_KIRIM) }); }
   /** Pilih puzzle lain. Hanya pemegang kotak yang bisa. */
   lagi() { this.kirim("lagi", {}); }
   /** Yang paling lama tidak disentuh dihapus, setelah ditanya. */
