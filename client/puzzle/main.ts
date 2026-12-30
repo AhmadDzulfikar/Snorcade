@@ -1,5 +1,6 @@
 import { type Kelompok, keMeja, kemajuan, NAMPAN_MAKS, ringkas } from "../../shared/puzzle/aturan";
 import type { StatusPuzzle } from "../../shared/puzzle/jaringan";
+import { pusatKeping } from "../../shared/puzzle/potong";
 import { jamPuzzle } from "../../shared/puzzle/rekor";
 import { type Pid, WARNA_PEMAIN } from "../../shared/protocol";
 import { koin } from "../art/karakter";
@@ -61,7 +62,7 @@ export class LayarMain {
     this.contekan = h("div", { class: "contekan" }, h("div", { class: "judulContekan" }, "Contekan", h("button", { "aria-label": "Tutup contekan", onclick: () => this.aturContekan(false) }, "×")), h("div", { class: "gambarContekan" }), h("i", { class: "tarikContekan" }));
     this.intip = h("div", { class: "intipPuzzle", hidden: true });
     this.el.append(this.kanvas,
-      h("header", { class: "barPuzzle atasPuzzle" }, tombolIkon("kembali", "Keluar dari puzzle", () => this.keluar()), h("div", { class: "judulPuzzle" }, h("b", {}, info.judul), h("span", {}, `${info.n.toLocaleString("id-ID")} keping`)),
+      h("header", { class: "barPuzzle atasPuzzle" }, tombolIkon("kembali", "Berhenti dulu", () => this.istirahat()), h("div", { class: "judulPuzzle" }, h("b", {}, info.judul), h("span", {}, `${info.n.toLocaleString("id-ID")} keping`)),
         h("button", { class: "waktuPuzzle", "aria-label": "Sembunyikan waktu", onclick: (e) => { const t = e.currentTarget as HTMLElement; t.classList.toggle("tutupWaktu"); t.blur(); } }, h("i", {}), this.jam), h("div", { class: "persenPuzzle" }, this.persen), this.jumlah),
       this.rakNampan, this.isiNampan, this.contekan, this.intip, this.peta, this.kabar,
       h("footer", { class: "barPuzzle bawahPuzzle" }, alat("pinggiran", "Pinggiran", "P", () => this.aturPinggiran(!this.meja.hanyaPinggir)), alat("ratakan", "Ratakan", "", () => this.ratakan()), alat("nampan", "Nampan", "", () => { this.rakNampan.hidden = !this.rakNampan.hidden; this.tekanAlat("nampan", !this.rakNampan.hidden); this.gambarNampan(); }),
@@ -75,10 +76,10 @@ export class LayarMain {
     this.kecil = kecilkan(b.gambar, b.gambar.width, b.gambar.height, 260).toDataURL("image/jpeg", 0.75);
     this.contekan.style.setProperty("--rasio", String(b.gambar.width / b.gambar.height));
     this.contekan.querySelector(".gambarContekan")!.append(kecil);
-    this.kain = kainTerbaik(rataWarna(b.gambar));
+    this.warnaKeping = this.hitungWarna(kecil);
+    this.kain = kainTerbaik(rataWarna(kecil));
     try { this.atlas = await panggangAtlas(b.potongan, b.gambar, { lapor: (v) => lapor(v * 0.96), batal: this.batal.signal }); } catch { return; }
     if (this.mati) return;
-    this.warnaKeping = this.hitungWarna(kecil);
     this.meja = new MejaPuzzle({
       pemain: z.pemain, potongan: b.potongan, atlas: this.atlas, gambar: b.gambar, tenang: z.o.tenang, kain: this.kain, bayangan: this.bayangan,
       onGerak: (x, y, d) => { if (!z.o.net.sesak()) z.kirim("gerak", { x, y, ...(d ? { d } : {}) }); }, onKamera: () => { this.petaVersi = -1; }, onSeret: (v) => this.seret(v),
@@ -102,7 +103,13 @@ export class LayarMain {
     if (this.status.info!.n >= 480 && this.status.waktu.lama === 0) this.beritahu("Yang ini lama. Tenang, otomatis tersimpan", 5_000);
     this.gambarNampan();
   }
-  private hitungWarna(g: HTMLCanvasElement) { const d = g.getContext("2d", { willReadFrequently: true })!.getImageData(0, 0, g.width, g.height).data; const s = g.width / this.b.potongan.w; return this.atlas!.garis.map((t) => { let [x, y] = [0, 0]; for (let i = 0; i < t.length; i += 2) { x += t[i]!; y += t[i + 1]!; } const o = (Math.min(g.height - 1, Math.round((y / (t.length / 2)) * s)) * g.width + Math.min(g.width - 1, Math.round((x / (t.length / 2)) * s))) * 4; return `rgb(${d[o]},${d[o + 1]},${d[o + 2]})`; }); }
+  /** Warna di tengah tiap keping, untuk peta kecil. Dibaca sebelum kepingnya dipanggang, supaya tidak menunggu antrean gambar yang panjang. */
+  private hitungWarna(g: HTMLCanvasElement) {
+    const k = kecilkan(g, g.width, g.height, 320);
+    const d = k.getContext("2d")!.getImageData(0, 0, k.width, k.height).data;
+    const s = k.width / this.b.potongan.w;
+    return pusatKeping(this.b.potongan).map(([x, y]) => { const o = (Math.min(k.height - 1, Math.round(y * s)) * k.width + Math.min(k.width - 1, Math.round(x * s))) * 4; return `rgb(${d[o]},${d[o + 1]},${d[o + 2]})`; });
+  }
 
   // ---- Mouse, trackpad, dan keyboard ----
   private pasangKendali() {
@@ -204,7 +211,9 @@ export class LayarMain {
     const m = this.z.pemain.meja!;
     const id = this.meja.lepasKe().filter((i) => m.kelompok.get(i)!.isi.length === 1);
     if (!id.length) return this.beritahu("Yang sudah menyatu tetap di meja");
-    for (let i = 0; i < id.length; i += 300) this.z.kirim("masuk", { g: id.slice(i, i + 300), n });
+    this.z.pemain.masuk(id, n);
+    this.meja.segarkanKelompok(id);
+    this.berubah();
     audio.emit("puzzle.taruh");
   }
   /** Yang menghalangi keping di tangan memudar selama didekati. */
@@ -230,7 +239,7 @@ export class LayarMain {
     const p = this.atlas!.petak[g.isi[0]!]!;
     const s = this.atlas!.skala;
     const [x, y] = keMeja({ k: g.k, x: 0, y: 0 }, p.ax + p.w / s / 2, p.ay + p.h / s / 2);
-    this.z.kirim("masuk", { g: [g.id], n: -1 });
+    this.z.pemain.masuk([g.id], -1);
     this.z.kirim("ratakan", { t: [[g.id, Math.round(cx - x), Math.round(cy - y)]] });
     audio.emit("puzzle.ambil");
   }
@@ -330,6 +339,18 @@ export class LayarMain {
       const el = h("div", { class: "tanyaPuzzle", role: "alertdialog", "aria-label": "Rak penuh" }, h("p", {}, `Rak simpananmu sudah berisi 8. Hapus yang paling lama, "${judul}" (${persen}%)?`), h("div", { class: "baris" }, h("button", { class: "tombol", onclick: () => jawab(false) }, "Jangan"), h("button", { class: "tombol utama", onclick: () => jawab(true) }, "Hapus yang itu")));
       this.el.append(el);
     });
+  }
+  /** Berhenti dulu: pulang ke lobby, atau ganti puzzle untuk pemegang kotak. Dua-duanya aman, karena progresnya tersimpan. */
+  private istirahat() {
+    if (this.el.querySelector(".tanyaPuzzle")) return;
+    this.meja?.jatuhkan();
+    const tutup = () => { document.removeEventListener("keydown", tombol, true); el.remove(); };
+    const tombol = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); tutup(); } };
+    const lakukan = (f: () => void) => () => { audio.emit("ui.tekan"); tutup(); f(); };
+    const el = h("div", { class: "tanyaPuzzle istirahatPuzzle", role: "dialog", "aria-label": "Berhenti dulu" }, h("h3", {}, "Istirahat dulu?"), h("p", {}, "Progresnya tersimpan di rak \"Belum selesai\", jadi bisa dilanjutkan kapan saja."),
+      h("button", { class: "tombol utama", onclick: lakukan(() => {}) }, "Lanjut main"), this.z.pemegang ? h("button", { class: "tombol", onclick: lakukan(() => { void this.simpan().finally(() => this.z.lagi()); }) }, "Ganti puzzle") : null, h("button", { class: "tombol", onclick: lakukan(() => this.keluar()) }, "Balik ke lobby"));
+    document.addEventListener("keydown", tombol, true);
+    this.el.append(el);
   }
   private keluar() { this.meja?.jatuhkan(); void this.simpan().finally(() => this.z.tutup()); }
   /** Semua keping sudah terpasang. */

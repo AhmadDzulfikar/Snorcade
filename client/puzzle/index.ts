@@ -360,7 +360,8 @@ export class Puzzle {
   async susunSampai(sisa: number, tiap = 12) {
     if (!import.meta.env.DEV && import.meta.env.MODE !== "uji") return;
     const { sisaKeping, susunSatu } = await import("../../shared/puzzle/otomatis");
-    while (!this.mati && this.pemain.meja && sisaKeping(this.pemain.meja) > sisa) {
+    for (let mentok = 0, tadi = -1; mentok < 12 && !this.mati && this.pemain.meja && sisaKeping(this.pemain.meja) > sisa; mentok = tadi === sisaKeping(this.pemain.meja!) ? mentok + 1 : 0) {
+      tadi = sisaKeping(this.pemain.meja);
       for (let i = 0; i < tiap && sisaKeping(this.pemain.meja) > sisa; i++) susunSatu(this.pemain);
       this.meja?.segarkan(); this.main?.berubah();
       await new Promise((ok) => setTimeout(ok, 420));

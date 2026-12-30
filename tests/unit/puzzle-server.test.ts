@@ -57,6 +57,40 @@ describe("meja puzzle di server", () => {
     o[2]!.kirim({ t: "mesin", id: null });
     expect(status(o[4]!).pemegang).not.toBe(s.pemegang);
   });
+  it("keping yang ditarik ke nampan benar-benar lepas dari tangan, dan bisa diambil orang lain lagi", () => {
+    const b = bahan(60, "garis");
+    const [x, y] = [0, 1].map((i) => new Pemain(r.orang(i), langsung, b.tetangga));
+    x!.o.kirim({ t: "mesin", id: "puzzle" }); y!.o.kirim({ t: "mesin", id: "puzzle" });
+    kirimMulai(x!.o, b);
+    x!.o.kirim({ t: "game", tipe: "nampan", isi: { n: 0, isi: { nama: "langit", warna: 0 } } });
+    expect(x!.m.ambil([4, 5])).toEqual([4, 5]);
+    x!.m.masuk([4, 5], 0);
+    for (const p of [x!, y!]) for (const i of [4, 5]) expect(p.m.meja!.kelompok.get(i)).toMatchObject({ pegang: null, nampan: 0 });
+    y!.m.masuk([4], -1);
+    expect(y!.m.ambil([4])).toEqual([4]);
+    expect(x!.m.meja!.kelompok.get(4)).toMatchObject({ pegang: y!.m.kursi, nampan: -1 });
+    expect(x!.m.ambil([4])).toEqual([]);
+  });
+  it("versi yang lebih jauh dari pemain lain dipakai, selama belum ada yang bergerak", () => {
+    const b = bahan(60, "garis");
+    const [x, y] = [0, 1].map((i) => new Pemain(r.orang(i), langsung, b.tetangga));
+    x!.o.kirim({ t: "mesin", id: "puzzle" }); y!.o.kirim({ t: "mesin", id: "puzzle" });
+    kirimMulai(x!.o, b, b.meja, 5_000);
+    const jauh = structuredClone(b.meja);
+    for (const i of [0, 1, 2]) Object.assign(jauh.kelompok.get(i)!, { x: 0, y: 0, kunci: true, z: -1 });
+    const usul = (o: Orang, m: Meja, lama: number) => { const q = ringkas(m); o.kirim({ t: "game", tipe: "usul", isi: { kunci: kunciPuzzle, lama, petunjuk: 1, z: q.z, nampan: q.nampan } }); o.kirim({ t: "game", tipe: "isiUsul", isi: { g: q.g } }); };
+    usul(y!.o, jauh, 90_000);
+    for (const p of [x!, y!]) expect([...p.m.meja!.kelompok.values()].filter((g) => g.kunci)).toHaveLength(3);
+    expect(status(x!.o).waktu.lama).toBe(90_000);
+    // Yang lebih sedikit, atau yang datang setelah permainan berjalan, tidak pernah menimpa.
+    usul(y!.o, b.meja, 1_000);
+    expect(status(x!.o).waktu.lama).toBe(90_000);
+    x!.m.ambil([9]); x!.m.taruh([9], 0);
+    const lagi = structuredClone(jauh);
+    for (const i of [3, 4, 5]) Object.assign(lagi.kelompok.get(i)!, { x: 0, y: 0, kunci: true, z: -1 });
+    usul(y!.o, lagi, 200_000);
+    expect([...x!.m.meja!.kelompok.values()].filter((g) => g.kunci)).toHaveLength(3);
+  });
   it("dua orang mengambil keping yang sama: hanya satu yang mendapatkannya, dan yang lain diberi tahu", () => {
     const b = bahan();
     const [x, y] = [0, 1].map((i) => new Pemain(r.orang(i).kirim({ t: "mesin", id: "puzzle" }), langsung, b.tetangga)) as [Pemain, Pemain];
@@ -169,7 +203,7 @@ describe("meja puzzle di server", () => {
     // Yang disimpan hanya posisi dan nomor. Tidak ada nama atau ID pemain.
     expect(JSON.stringify([...r.simpanan])).not.toMatch(/Ayam|Bebek|aaaaaaaa/);
   });
-  it("waktu mulai dari keping pertama, berhenti setelah 3 menit diam, dan saat semua keluar", () => {
+  it("waktu mulai dari keping pertama, berhenti setelah 3 menit diam dan saat semua terputus, lalu dibereskan setelah semua keluar", () => {
     const b = bahan();
     const x = new Pemain(r.orang(0).kirim({ t: "mesin", id: "puzzle" }), langsung, b.tetangga);
     x.o.kirim({ t: "game", tipe: "minta", isi: {} });
@@ -184,10 +218,15 @@ describe("meja puzzle di server", () => {
     expect(status(x.o).waktu).toEqual({ lama: 0, sejak: null });
     x.m.ambil([2]); x.m.taruh([2], 0);
     r.jalan(4_000);
-    x.o.kirim({ t: "mesin", id: null });
-    x.o.kirim({ t: "mesin", id: "puzzle" });
-    x.o.kirim({ t: "game", tipe: "minta", isi: {} });
-    expect(status(x.o)).toMatchObject({ tahap: "main", waktu: { lama: 4_000, sejak: null } });
+    // Terputus: mejanya ditahan, dan waktunya berhenti.
+    x.o.putus();
+    r.jalan(9_000);
+    const lagi = r.orang(0).kirim({ t: "mesin", id: "puzzle" }).kirim({ t: "game", tipe: "minta", isi: {} });
+    expect(status(lagi)).toMatchObject({ tahap: "main", waktu: { lama: 4_000, sejak: null } });
+    // Keluar baik-baik dan tidak ada siapa-siapa lagi: mejanya dibereskan, karena puzzlenya sudah tersimpan di rak pemain.
+    lagi.kirim({ t: "mesin", id: null });
+    lagi.kirim({ t: "mesin", id: "puzzle" }).kirim({ t: "game", tipe: "minta", isi: {} });
+    expect(status(lagi)).toMatchObject({ tahap: "pilih", info: null, waktu: { lama: 0, sejak: null } });
   });
   it("gambar hanya lewat: sampai ke tujuannya saja, tidak tersimpan, dan yang terlalu besar diputus", () => {
     const o = [0, 1, 2].map((i) => r.orang(i));

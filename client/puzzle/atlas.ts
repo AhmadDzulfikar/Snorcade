@@ -57,23 +57,45 @@ export async function panggangAtlas(p: Potongan, gambar: CanvasImageSource & { w
   while (!s || s.hal > 2) { skala *= 0.965; s = susun(kotak, skala, sisi); }
   // Potongan yang sedikit tidak perlu halaman penuh. Tingginya pangkat dua, karena tanpa itu GPU tidak membuat mipmap dan gambarnya bergerigi saat jauh.
   const halaman = Array.from({ length: s.hal }, (_, h) => { const c = document.createElement("canvas"); c.width = sisi; c.height = Math.min(sisi, pangkatDua(Math.max(...s.petak.filter((q) => q.hal === h).map((q) => q.y + q.h)))); return c; });
-  const k = halaman.map((c) => c.getContext("2d")!);
-  // Gambar sumbernya disiapkan sekali di ukuran yang dipakai, supaya tiap keping tinggal menyalin.
+  // Ribuan potongan kecil jauh lebih cepat dilukis CPU daripada GPU, dan hasilnya langsung siap dipakai tanpa ditunggu.
+  const k = halaman.map((c) => c.getContext("2d", { willReadFrequently: true })!);
+  let mulai = performance.now();
+  const jeda = async (v: number) => { if (performance.now() - mulai < 14) return; o.lapor?.(v); await new Promise((ok) => setTimeout(ok)); if (o.batal?.aborted) throw new DOMException("batal", "AbortError"); mulai = performance.now(); };
+  // Gambar sumbernya disiapkan sekali, lengkap dengan sisi terang dan gelap semua keping. Setelah itu tiap keping tinggal digunting.
+  // Garis yang digeser ke kanan bawah selalu jatuh di dalam keping sebelah kanan bawahnya, jadi satu garis cukup untuk dua keping.
   const sumber = document.createElement("canvas");
   sumber.width = Math.round(p.w * skala); sumber.height = Math.round(p.h * skala);
-  const ks = sumber.getContext("2d")!;
+  const ks = sumber.getContext("2d", { willReadFrequently: true })!;
   ks.imageSmoothingQuality = "high";
   ks.drawImage(gambar, 0, 0, sumber.width, sumber.height);
   const u = Math.sqrt((p.w * p.h) / p.keping.length) * skala;
   const tebal = Math.max(1.1, Math.min(4, u * 0.032));
-  let mulai = performance.now();
+  const SEKALI = 60;
+  const lapis = [["rgba(255,250,235,0.62)", tebal * 1.5, tebal * 0.62], ["rgba(20,26,40,0.55)", tebal * 1.5, -tebal * 0.62], ["rgba(24,28,36,0.72)", Math.max(1.1, tebal * 0.6), 0]] as const;
+  ks.lineJoin = "round"; ks.lineCap = "round";
+  for (const [n, [warna, lebar, geser]] of lapis.entries()) {
+    ks.strokeStyle = warna; ks.lineWidth = lebar;
+    for (let i = 0; i < p.sisi.length; i += SEKALI) {
+      ks.beginPath();
+      for (const { t } of p.sisi.slice(i, i + SEKALI)) for (let q = 0; q < t.length; q += 2) { const [x, y] = [t[q]! * skala + geser, t[q + 1]! * skala + geser]; if (q) ks.lineTo(x, y); else ks.moveTo(x, y); }
+      ks.stroke();
+      await jeda(((n + i / p.sisi.length) / 3) * 0.6);
+    }
+  }
   for (let i = 0; i < garis.length; i++) {
     const q = s.petak[i]!;
+    const c = k[q.hal]!;
     const [dx, dy] = [q.x - q.ax * skala, q.y - q.ay * skala];
     const jalur = new Path2D();
     jalurKeping(jalur, garis[i]!, skala, dx, dy);
-    lukisKeping(k[q.hal]!, sumber, jalur, dx, dy, tebal);
-    if (performance.now() - mulai > 14) { o.lapor?.((i + 1) / garis.length); await new Promise((ok) => setTimeout(ok)); if (o.batal?.aborted) throw new DOMException("batal", "AbortError"); mulai = performance.now(); }
+    c.save();
+    c.clip(jalur);
+    // Hanya bagian gambar di balik keping ini yang disalin.
+    const [x, y] = [Math.max(0, Math.floor(q.x - dx)), Math.max(0, Math.floor(q.y - dy))];
+    const [w, t] = [Math.min(sumber.width - x, q.w + 2), Math.min(sumber.height - y, q.h + 2)];
+    c.drawImage(sumber, x, y, w, t, x + dx, y + dy, w, t);
+    c.restore();
+    await jeda(0.6 + (i / garis.length) * 0.4);
   }
   sumber.width = sumber.height = 1;
   o.lapor?.(1);

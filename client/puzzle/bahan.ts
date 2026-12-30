@@ -1,14 +1,20 @@
 import type { Potongan } from "../../shared/puzzle/potong";
 import type { HasilPotong, TugasPotong } from "./pekerja";
 
+let senggang: Worker | null = null;
+let pulang = 0;
 /** Jalankan satu tugas potong di worker. */
 export function kerjakan(t: TugasPotong, batal?: AbortSignal): Promise<{ p: Potongan; b: Uint8Array<ArrayBuffer> }> {
   return new Promise((ok, gagal) => {
-    const w = new Worker(new URL("./pekerja.ts", import.meta.url), { type: "module" });
-    const tutup = () => { w.onmessage = null; w.onerror = null; w.terminate(); batal?.removeEventListener("abort", henti); };
+    // Pekerja yang sudah pernah memotong jauh lebih cepat, jadi satu disimpan untuk pekerjaan berikutnya.
+    const w = senggang ?? new Worker(new URL("./pekerja.ts", import.meta.url), { type: "module" });
+    senggang = null;
+    clearTimeout(pulang);
+    const tutup = (pakaiLagi = false) => { w.onmessage = null; w.onerror = null; batal?.removeEventListener("abort", henti); if (pakaiLagi && !senggang) { senggang = w; pulang = window.setTimeout(() => { senggang?.terminate(); senggang = null; }, 60_000); } else w.terminate(); };
     const henti = () => { tutup(); gagal(new DOMException("batal", "AbortError")); };
+    if (batal?.aborted) return henti();
     batal?.addEventListener("abort", henti);
-    w.onmessage = (e: MessageEvent<HasilPotong>) => { tutup(); if (e.data.ok) ok({ p: e.data.p, b: e.data.b }); else gagal(new Error(e.data.pesan)); };
+    w.onmessage = (e: MessageEvent<HasilPotong>) => { tutup(true); if (e.data.ok) ok({ p: e.data.p, b: e.data.b }); else gagal(new Error(e.data.pesan)); };
     w.onerror = (e) => { tutup(); gagal(new Error(e.message || "worker gagal")); };
     w.postMessage(t);
   });

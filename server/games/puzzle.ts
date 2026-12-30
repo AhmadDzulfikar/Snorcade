@@ -84,6 +84,8 @@ export const puzzle: BikinGame<number> = (k) => {
   const carikan = (s: number) => { const dari = LIMA.find((x) => x !== s && ada[x] && online[x] && punya[x] === 100); if (dari === undefined) return; antar[s] = dari; k.kirim(dari, "kirimKe", { ke: s }, null); };
   const samakan = (s: number) => { if (meja) k.kirim(s, "meja", ringkas(meja), null); };
   const lepasTangan = (s: number) => { if (meja && [...meja.kelompok.values()].some((g) => g.pegang === s)) ubah({ j: "lepas", s }); };
+  /** Balik ke rak. Progresnya sudah tersimpan di browser semua pemain. */
+  const kembali = () => { berhenti(); tahap = "pilih"; kini = null; meja = null; datang = null; lama = 0; petunjuk = 0; punya = LIMA.map(() => 0); catat(); };
   const usai = () => { berhenti(); tahap = "selesai"; catat(); kabari(); };
 
   // Server sempat tertidur atau dimulai ulang: lanjut dari posisi terakhir yang tersimpan.
@@ -177,15 +179,17 @@ export const puzzle: BikinGame<number> = (k) => {
     punya(s, d) { punya[s] = d.v; if (d.v === 100) antar[s] = null; kabari(); },
     butuh(s) { if (kini && punya[s] !== 100) carikan(s); },
     rekor(s, d) { semua("rekor", { daftar: d.daftar }, s); },
-    lagi(s) { if (s !== pemegang || (tahap !== "selesai" && tahap !== "main")) return; berhenti(); lepasTangan(s); tahap = "pilih"; kini = null; meja = null; datang = null; lama = 0; petunjuk = 0; punya = LIMA.map(() => 0); catat(); kabari(); },
+    lagi(s) { if (s !== pemegang || (tahap !== "selesai" && tahap !== "main")) return; lepasTangan(s); kembali(); kabari(); },
   };
   const pergi = (s: number) => {
+    /** Menekan Keluar, bukan sekadar terputus. */ const sengaja = online[s];
     ada[s] = online[s] = false;
     mau[s] = null; punya[s] = 0;
     lepasTangan(s);
     LIMA.forEach((x) => { if (antar[x] === s) { antar[x] = null; if (ada[x]) carikan(x); } });
     if (pemegang === s) { pemegang = -1; gantiPemegang(); if (tahap === "siap") { tahap = "pilih"; kini = null; datang = null; } }
-    if (!LIMA.some((x) => ada[x] && online[x])) { berhenti(); catat(); }
+    // Semua orang keluar baik-baik: mejanya dibereskan, dan puzzlenya menunggu di rak "Belum selesai". Kalau cuma terputus, mejanya ditahan.
+    if (!LIMA.some((x) => ada[x] && online[x])) { if (sengaja && !LIMA.some((x) => ada[x])) kembali(); else { berhenti(); catat(); } }
     kabari();
   };
   const masuk = (s: number) => { ada[s] = online[s] = true; punya[s] = 0; gantiPemegang(); aksi.minta(s, {}); kabari(); if (tahap === "main") carikan(s); };

@@ -125,23 +125,25 @@ function bedakan(g: Garis[], rata: number, r: Acak, lengkung: (g: Garis) => void
   const S = 0.015;
   const batas = batasMirip(g.length) * M;
   const petakKe = (c: Float64Array, n: 0 | 1 | 2) => 5000 + Math.floor((n === 2 ? c[2 * M - 2]! : c[M + n]!) / S);
+  /** Tiga nomor petak menjadi satu angka kecil. Kalau kebetulan sama, bentuknya tetap dibandingkan satu per satu. */
+  const nomor = (a: number, b: number, c: number) => (Math.imul(a, 73_856_093) ^ Math.imul(b, 19_349_663) ^ Math.imul(c, 83_492_791)) >> 2;
   let ulang = new Set(g.keys());
   const daftar = g.map((x) => (x.polos ? [] : ciri(x)));
   for (let putaran = 0; putaran < 10 && ulang.size; putaran++) {
     // Yang mirip pasti jatuh di petak yang sama atau di sebelahnya.
     const petak = new Map<number, number[]>();
-    for (let i = 0; i < daftar.length; i++) for (let k = 0; k < daftar[i]!.length; k++) { const c = daftar[i]![k]!; const n = petakKe(c, 0) * 1e8 + petakKe(c, 1) * 1e4 + petakKe(c, 2); const p = petak.get(n); if (p) p.push(i * 2 + k); else petak.set(n, [i * 2 + k]); }
+    for (let i = 0; i < daftar.length; i++) for (let k = 0; k < daftar[i]!.length; k++) { const c = daftar[i]![k]!; const n = nomor(petakKe(c, 0), petakKe(c, 1), petakKe(c, 2)); const p = petak.get(n); if (p) p.push(i * 2 + k); else petak.set(n, [i * 2 + k]); }
     const mirip = new Set<number>();
     for (const i of ulang) {
       const c = daftar[i]![0];
       if (!c) continue;
       const [a, b, d] = [petakKe(c, 0), petakKe(c, 1), petakKe(c, 2)];
-      cari: for (let q = 0; q < 27; q++) for (const id of petak.get((a + (q % 3) - 1) * 1e8 + (b + (Math.floor(q / 3) % 3) - 1) * 1e4 + d + Math.floor(q / 9) - 1) ?? KOSONG) {
+      cari: for (let q = 0; q < 27; q++) for (const id of petak.get(nomor(a + (q % 3) - 1, b + (Math.floor(q / 3) % 3) - 1, d + Math.floor(q / 9) - 1)) ?? KOSONG) {
         const m = id >> 1;
         if (m === i || mirip.has(m)) continue;
         const e = daftar[m]![id & 1]!;
         let s = 0;
-        for (let q = 0; q < M * 2 && s < batas; q += 2) s += Math.hypot(c[q]! - e[q]!, c[q + 1]! - e[q + 1]!);
+        for (let q = 0; q < M * 2 && s < batas; q += 2) { const u = c[q]! - e[q]!; const v = c[q + 1]! - e[q + 1]!; s += Math.sqrt(u * u + v * v); }
         if (s < batas) { mirip.add(i); break cari; }
       }
     }
@@ -202,6 +204,7 @@ function tabrakan(g: Garis[], ubah: Set<number> | null, w: number, h: number, ra
 }
 /** Berpotongan atau bersentuhan. Semua angkanya bulat, jadi jawabannya pasti. */
 function potongRuas(ax: number, ay: number, bx: number, by: number, cx: number, cy: number, dx: number, dy: number): boolean {
+  if ((cx < ax && cx < bx && dx < ax && dx < bx) || (cx > ax && cx > bx && dx > ax && dx > bx) || (cy < ay && cy < by && dy < ay && dy < by) || (cy > ay && cy > by && dy > ay && dy > by)) return false;
   const [a, b, c, d] = [sisi3(ax, ay, bx, by, cx, cy), sisi3(ax, ay, bx, by, dx, dy), sisi3(cx, cy, dx, dy, ax, ay), sisi3(cx, cy, dx, dy, bx, by)];
   if (((a > 0 && b < 0) || (a < 0 && b > 0)) && ((c > 0 && d < 0) || (c < 0 && d > 0))) return true;
   const di = (px: number, py: number, qx: number, qy: number, x: number, y: number) => Math.min(px, qx) <= x && x <= Math.max(px, qx) && Math.min(py, qy) <= y && y <= Math.max(py, qy);
@@ -315,9 +318,11 @@ function tanam(loop: Loop[], kotak: Kotak[], g: Loop, ukuran: number): { buang: 
       if (Math.min(r[0], r[2]) > kg[2] || Math.max(r[0], r[2]) < kg[0] || Math.min(r[1], r[3]) > kg[3] || Math.max(r[1], r[3]) < kg[1]) continue;
       if (bagi.has(kunciBalik(r))) { sentuh = true; continue; }
       const titik: { t: number; x: number; y: number }[] = [];
+      const [rx0, rx1, ry0, ry1] = [Math.min(r[0], r[2]), Math.max(r[0], r[2]), Math.min(r[1], r[3]), Math.max(r[1], r[3])];
       for (let q = 0; q < ruasG.length; q++) {
-        const [cx, cy, dx, dy] = ruasG[q]!;
-        if (Math.min(r[0], r[2]) > Math.max(cx, dx) || Math.max(r[0], r[2]) < Math.min(cx, dx) || Math.min(r[1], r[3]) > Math.max(cy, dy) || Math.max(r[1], r[3]) < Math.min(cy, dy)) continue;
+        const w = ruasG[q]!;
+        const cx = w[0], cy = w[1], dx = w[2], dy = w[3];
+        if ((cx < rx0 && dx < rx0) || (cx > rx1 && dx > rx1) || (cy < ry0 && dy < ry0) || (cy > ry1 && dy > ry1)) continue;
         const [a, b, c, d] = [sisi3(r[0], r[1], r[2], r[3], cx, cy), sisi3(r[0], r[1], r[2], r[3], dx, dy), sisi3(cx, cy, dx, dy, r[0], r[1]), sisi3(cx, cy, dx, dy, r[2], r[3])];
         if (a === 0 || b === 0 || c === 0 || d === 0) { if (potongRuas(...r, cx, cy, dx, dy)) return null; continue; }
         if (a > 0 === b > 0 || c > 0 === d > 0) continue;

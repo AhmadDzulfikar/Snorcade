@@ -81,7 +81,8 @@ export class MejaPuzzle extends Phaser.Scene {
   async muat() {
     const { atlas } = this.o;
     const t = this.textures;
-    atlas.halaman.forEach((c, h) => t.addCanvas(`atlas-${h}`, c));
+    // `addCanvas` milik Phaser menyalin semua pikselnya ke memori. `addImage` tidak, dan hasilnya sama.
+    atlas.halaman.forEach((c, h) => t.addImage(`atlas-${h}`, c as unknown as HTMLImageElement));
     atlas.petak.forEach((q, i) => t.get(`atlas-${q.hal}`).add(i, 0, q.x, q.y, q.w, q.h));
     t.addCanvas("kayu", kayuMeja());
     this.pasangKain(this.o.kain);
@@ -101,7 +102,7 @@ export class MejaPuzzle extends Phaser.Scene {
     const c = document.createElement("canvas");
     c.width = pangkatDua(isi.width); c.height = pangkatDua(isi.height);
     c.getContext("2d")!.drawImage(isi, 0, 0);
-    this.textures.addCanvas(kunci, c)!.add("isi", 0, 0, 0, isi.width, isi.height);
+    this.textures.addImage(kunci, c as unknown as HTMLImageElement)!.add("isi", 0, 0, 0, isi.width, isi.height);
     isi.width = isi.height = 1;
   }
   /** Bentuk semua keping di papan, digambar sekali saja. */
@@ -363,6 +364,7 @@ export class MejaPuzzle extends Phaser.Scene {
   bersihkanPilihan() { if (!this.pilihan.size) return; const l = [...this.pilihan]; this.pilihan.clear(); for (const i of l) { const g = this.m.kelompok.get(i); if (g) this.pasang(g); } this.o.onPilih(0); }
   /** Yang sedang dipegang, atau yang terpilih. */
   terpilih(): number[] { return (this.pegang?.id ?? [...this.pilihan]).filter((i) => this.m.kelompok.has(i)); }
+  segarkanKelompok(keping: readonly number[]) { for (const i of keping) { this.tampil.delete(this.m.di[i]!); this.pasang(kelompokDi(this.m, i)); } this.versi++; }
   /** Dipegang lalu dijatuhkan di sebuah nampan: lepas tanpa menempel. */
   lepasKe(): number[] { const l = this.terpilih(); if (this.pegang) { this.pegang = null; this.o.onSeret(false); } this.pilihan.clear(); this.o.onPilih(0); return l; }
 
@@ -745,7 +747,7 @@ export function mulaiMeja(meja: MejaPuzzle, induk: HTMLElement): { game: Phaser.
   const ukuran = () => ({ width: Math.max(1, Math.round(induk.clientWidth * dpr)), height: Math.max(1, Math.round(induk.clientHeight * dpr)) });
   const game = new Phaser.Game({
     type: Phaser.WEBGL, parent: induk, backgroundColor: "#4a2e1a", scene: meja, banner: false, scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr, ...ukuran() },
-    audio: { noAudio: true }, input: { keyboard: false, mouse: false, touch: false, gamepad: false }, render: { antialias: true, mipmapFilter: "LINEAR_MIPMAP_LINEAR", powerPreference: "high-performance" }, autoFocus: false,
+    audio: { noAudio: true }, input: { keyboard: false, mouse: false, touch: false, gamepad: false }, render: { antialias: true, mipmapFilter: "LINEAR_MIPMAP_LINEAR", powerPreference: "default" }, autoFocus: false,
   });
   const pantau = new ResizeObserver(() => { const u = ukuran(); game.scale.resize(u.width, u.height); });
   pantau.observe(induk);
