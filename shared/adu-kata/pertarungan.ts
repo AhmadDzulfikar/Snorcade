@@ -33,6 +33,7 @@ export interface Keadaan {
   /** Tantangan Profesor Uhu untuk ronde ini. */ tantangan: Tantangan | null;
   /** Dingin mengurangi waktu (berdua) atau kekuatan serangan (bot dan tanpa waktu). */ pakaiWaktu: boolean;
   selesai: 0 | 1 | "seri" | null;
+  /** Kata yang pernah dipakai bot melawan kita. Hanya ada saat main sendirian lawan bot Naik Kelas, dan tidak pernah dikirim ke server. */ curian?: readonly string[];
 }
 /** Kejutan tiap lawan di sebuah ronde. Selalu diumumkan satu ronde sebelumnya. */
 export type Niat = "pulih" | "tidur" | "bangun" | "curi" | "seruduk" | "cakar" | "tantangan";
@@ -80,7 +81,7 @@ export function bacaKiriman(p: Pemain, x: Kiriman): string | null {
   const kata = x.huruf.join("");
   return kata.length >= 3 && !p.dipakai.includes(kata) ? kata : null;
 }
-export interface Nilai { kata: string; panjang: number; dasar: number; langka: number; hidup: boolean; emas: boolean; tantangan: boolean; spesial: JenisUbin[]; total: number }
+export interface Nilai { kata: string; panjang: number; dasar: number; langka: number; hidup: boolean; emas: boolean; tantangan: boolean; /** Kata Curian: pernah dipakai bot. */ curian: boolean; spesial: JenisUbin[]; total: number }
 export const penuhiTantangan = (t: Tantangan | null, kata: string) => t !== null && (t.jenis === "huruf" ? kata.includes(t.huruf) : kata.length >= t.panjang);
 /** Kekuatan satu kata sebelum dikurangi perlindungan lawan. Dipakai juga untuk perkiraan di papan kata. */
 export function nilai(k: Keadaan, pemain: number, x: Kiriman): Nilai {
@@ -95,9 +96,10 @@ export function nilai(k: Keadaan, pemain: number, x: Kiriman): Nilai {
   const hidup = kataHidup(kata) !== null;
   const emas = ubin.some((u) => u.jenis === "emas");
   const tantangan = penuhiTantangan(k.tantangan, kata) && p.lawan === null;
+  const curian = p.lawan === null && (k.curian?.includes(kata) ?? false);
   const s = k.sisi[sisiDari(k, pemain)];
-  const total = (dasar + langka + (p.jimat === "pulpen" && kata.length === 5 ? JIMAT.pulpen : 0)) * (hidup ? 1 + EFEK.kataHidup : 1) * (emas ? EFEK.emas : 1) * (tantangan ? EFEK.tantangan : 1) * (s.dingin && !k.pakaiWaktu ? 1 - EFEK.dinginBot : 1);
-  return { kata, panjang: kata.length, dasar, langka, hidup, emas, tantangan, spesial: ubin.map((u) => u.jenis).filter((j) => j !== "biasa" && j !== "lumpur"), total: Math.round(total) };
+  const total = (dasar + langka + (p.jimat === "pulpen" && kata.length === 5 ? JIMAT.pulpen : 0)) * (hidup ? 1 + EFEK.kataHidup : 1) * (emas ? EFEK.emas : 1) * (tantangan ? EFEK.tantangan : 1) * (curian ? 1 + EFEK.curian : 1) * (s.dingin && !k.pakaiWaktu ? 1 - EFEK.dinginBot : 1);
+  return { kata, panjang: kata.length, dasar, langka, hidup, emas, tantangan, curian, spesial: ubin.map((u) => u.jenis).filter((j) => j !== "biasa" && j !== "lumpur"), total: Math.round(total) };
 }
 export const hadiah = (panjang: number): JenisUbin | null => (panjang >= 10 ? "pelangi" : (([null, null, null, null, null, "madu", "cabai", "es", "tempurung", "emas"] as const)[panjang] ?? null));
 
@@ -117,8 +119,11 @@ export interface Laporan {
   selesai: Keadaan["selesai"];
 }
 
-/** Satu ronde penuh. `kiriman` null berarti tidak menyerang. Kata yang salah harus sudah disaring sebelumnya. */
-export function adu(k: Keadaan, kiriman: readonly (Kiriman | null)[]): { k: Keadaan; laporan: Laporan } {
+/**
+ * Satu ronde penuh. `kiriman` null berarti tidak menyerang. Kata yang salah harus sudah disaring sebelumnya.
+ * `tanam`: papan baru pemain pertama diusahakan memuat salah satu kata ini.
+ */
+export function adu(k: Keadaan, kiriman: readonly (Kiriman | null)[], tanam: readonly string[] = []): { k: Keadaan; laporan: Laporan } {
   const r = acakDari(campur(k.seed, k.ronde, 991));
   const pakai = k.pemain.map((p, i) => { const x = kiriman[i]; return x && !p.lewat && bacaKiriman(p, x) ? x : null; });
   const kata = pakai.map((x, i) => (x ? nilai(k, i, x) : null));
@@ -140,7 +145,7 @@ export function adu(k: Keadaan, kiriman: readonly (Kiriman | null)[]): { k: Kead
   const dapat = kata.map((n) => (n ? hadiah(n.panjang) : null));
   const pemain = k.pemain.map((p, i): Pemain => {
     const x = pakai[i];
-    const papan = x ? isiUlang(p.papan, x.kotak, p.idBerikut, acakDari(campur(k.seed, k.ronde, i + 1)), dapat[i]!) : p.papan.map((u) => ({ ...u, kunci: false }));
+    const papan = x ? isiUlang(p.papan, x.kotak, p.idBerikut, acakDari(campur(k.seed, k.ronde, i + 1)), dapat[i]!, i === 0 ? tanam : []) : p.papan.map((u) => ({ ...u, kunci: false }));
     return { ...p, papan, idBerikut: Math.max(p.idBerikut, ...papan.map((u) => u.id + 1)), lewat: false, dipakai: x ? [...p.dipakai, x.huruf.join("")] : p.dipakai, simpan: p.simpan !== null && papan.some((u) => u.id === p.simpan) ? p.simpan : null };
   });
   const acakKotak = (i: number, boleh: (u: Ubin) => boolean) => { const c = pemain[i]!.papan.map((u, n) => [u, n] as const).filter(([u]) => boleh(u)); return c.length ? c[Math.floor(r() * c.length)]![1] : null; };

@@ -43,12 +43,13 @@ export function papanSah(huruf: readonly string[]): boolean {
 /**
  * Huruf pengganti sebanyak `n` untuk menemani huruf yang tersisa.
  * Caranya menanam satu kata umum 6 huruf, lalu mengisi sisanya dengan acak. Server tidak perlu tahu seluruh kamus.
+ * `tanam`: tanam salah satu kata ini sebagai gantinya. Aturan papannya tetap sama.
  */
-export function isiHuruf(sisa: readonly string[], n: number, r: Acak): string[] | null {
+export function isiHuruf(sisa: readonly string[], n: number, r: Acak, tanam?: readonly string[]): string[] | null {
   const punya = hitung(sisa);
   const boleh = (tambah: readonly string[]) => { const m = hitung([...sisa, ...tambah]); return tambah.every((h) => m.get(h)! <= batasHuruf(h)); };
   const vokal = sisa.filter((h) => VOKAL.includes(h)).length;
-  const calon = TANAMAN.map((k) => kurang(k, punya)).filter((k) => k.length <= n && vokal + k.filter((h) => VOKAL.includes(h)).length + (n - k.length) >= VOKAL_MIN && boleh(k));
+  const calon = (tanam ? tanam.map((k) => [...hitung(uraikan(k))]) : TANAMAN).map((k) => kurang(k, punya)).filter((k) => k.length <= n && vokal + k.filter((h) => VOKAL.includes(h)).length + (n - k.length) >= VOKAL_MIN && boleh(k));
   if (!calon.length) return null;
   for (let coba = 0; coba < 60; coba++) {
     const isi = [...pilih(calon, r)];
@@ -82,10 +83,19 @@ export function papanBaru(r: Acak, idAwal: number, dijaga: readonly (Ubin | null
 }
 
 /** Ganti ubin yang dipakai. Kalau sisa hurufnya tidak bisa menghasilkan kata bagus, beberapa ubin biasa ikut diganti. */
-export function isiUlang(papan: readonly Ubin[], dipakai: readonly number[], idAwal: number, r: Acak, spesial: JenisUbin | null): Ubin[] {
-  const ganti = new Set(dipakai);
+export function isiUlang(papan: readonly Ubin[], dipakai: readonly number[], idAwal: number, r: Acak, spesial: JenisUbin | null, tanam: readonly string[] = []): Ubin[] {
+  let ganti = new Set(dipakai);
   let isi: string[] | null = null;
-  for (;;) {
+  // Kata titipan dicoba dulu. Kalau huruf yang tersisa tidak cocok, beberapa ubin biasa boleh ikut diganti.
+  const coba = new Set(dipakai);
+  for (let n = 0; tanam.length && dipakai.length && n < 6; n++) {
+    isi = isiHuruf(papan.filter((_, i) => !coba.has(i)).map((u) => u.huruf), coba.size, r, tanam);
+    if (isi) { ganti = coba; break; }
+    const biasa = papan.map((u, i) => [u, i] as const).filter(([u, i]) => !coba.has(i) && u.jenis === "biasa");
+    if (!biasa.length) break;
+    coba.add(pilih(biasa, r)[1]);
+  }
+  while (!isi) {
     isi = isiHuruf(papan.filter((_, i) => !ganti.has(i)).map((u) => u.huruf), ganti.size, r);
     if (isi) break;
     const biasa = papan.map((u, i) => [u, i] as const).filter(([u, i]) => !ganti.has(i) && (u.jenis === "biasa" || u.jenis === "lumpur"));

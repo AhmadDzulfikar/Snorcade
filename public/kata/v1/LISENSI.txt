@@ -16,3 +16,19 @@ arti.txt
     https://github.com/hermitdave/FrequencyWords
   - Arti tambahan yang ditulis untuk Sepermainan
   Perubahan: disaring, dipendekkan jadi paling banyak dua arti, sebagian ditulis ulang.
+
+sulit.txt (kosakata B2 sampai C2 untuk lawan "Naik Kelas")
+  Lisensi: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+  Gabungan dari:
+  - CEFR-J Vocabulary Profile 1.5, untuk level B2
+    Disusun Yukio Tono, Tono Laboratory, Tokyo University of Foreign Studies
+  - Octanove Vocabulary Profile C1/C2 1.0, untuk level C1 dan C2
+    Octanove Labs, CC BY-SA 4.0
+  Keduanya dari https://github.com/openlanguageprofiles/olp-en-cefrj
+  - CMU Pronouncing Dictionary, untuk cara bacanya
+    Copyright (C) 1993-2015 Carnegie Mellon University. All rights reserved.
+    Lisensi BSD 2-Clause, https://github.com/cmusphinx/cmudict/blob/master/LICENSE
+  - Arti, contoh kalimat, dan terjemahannya ditulis untuk Sepermainan
+  Perubahan: ini hasil olahan. Kata yang tidak pantas dan yang tidak bisa dibentuk
+  di papan dikeluarkan. Level yang bertanda "?" adalah perkiraan kami sendiri.
+  Level CEFR sendiri adalah perkiraan, bukan nilai mutlak.

@@ -8,6 +8,7 @@ export const EFEK = {
   madu: 6, bakar: 3, lamaBakar: 2, /** Bagian kerusakan yang tetap kena saat berlindung. */ tempurung: 0.5, emas: 1.5,
   /** Melawan bot atau tanpa waktu, dingin mengurangi serangan berikutnya sebanyak ini. */ dinginBot: 0.2,
   lumpurMaks: 3, /** Kata sepanjang ini melempar lumpur. */ lumpurDari: 7, kataHidup: 0.1, tantangan: 1.5, samaHuruf: 0.25,
+  /** Memakai kata yang pernah dipakai bot melawan kita. */ curian: 0.2,
 };
 export const JIMAT = { teh: 110, pulpen: 3, tipex: 2 };
 export const KOCOK_GRATIS = 1;

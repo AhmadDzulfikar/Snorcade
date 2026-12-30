@@ -13,12 +13,15 @@ export interface KataSulit {
   /** Suku kata yang ditekan ditulis huruf besar. Kosong kalau tidak ada di kamus pengucapan. */ baca: string;
   tema: IdLawan | null;
 }
-/** Daftar kosakata sulit di memori. Satu baris per kata, dipisah tab. */
+/** Daftar kosakata sulit di memori. Satu baris per kata, dipisah tab. Sesudah baris "#" ada kata biasa yang artinya sudah ditulis sendiri. */
 export class Kosakata {
   private peta = new Map<string, KataSulit>();
   readonly jumlah: Record<Level, number> = { B1: 0, B2: 0, C1: 0, C2: 0 };
+  /** Kata biasa yang artinya sudah diperiksa. Tidak punya level. */ readonly biasa: readonly string[];
   constructor(teks: string) {
-    for (const b of teks.split("\n")) {
+    const [sulit, biasa = ""] = teks.split("\n#\n");
+    this.biasa = biasa ? biasa.split(" ") : [];
+    for (const b of sulit!.split("\n")) {
       const [kata, level, arti, contoh, artiContoh, baca = "", tema = ""] = b.split("\t");
       if (!kata || !level || !arti) continue;
       const lv = level.slice(0, 2) as Level;
@@ -28,6 +31,8 @@ export class Kosakata {
   }
   cari(k: string) { return this.peta.get(k) ?? null; }
   semua() { return [...this.peta.values()]; }
+  /** Semua kata yang boleh dipakai bot. */
+  diperiksa() { return [...this.peta.keys(), ...this.biasa]; }
 }
 /** Yang diketahui tentang kata yang pernah muncul, dari catatan belajar di browser. */
 export interface Riwayat { /** Berapa kali muncul akhir-akhir ini. */ akhir: number; /** Sudah waktunya diulang. */ ulang: boolean }

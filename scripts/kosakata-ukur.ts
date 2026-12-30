@@ -2,7 +2,7 @@
  * Mengukur bot Adu Kata lewat simulasi: kerusakan per ronde, lama pertarungan, dan level kata yang keluar.
  *   npx tsx scripts/kosakata-ukur.ts [jumlah pertarungan per tingkat]
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { TINGKAT, type Tingkat } from "../shared/adu-kata/balance";
 import { Kamus } from "../shared/adu-kata/kamus";
 import { Kosakata, kataNaikKelas } from "../shared/adu-kata/kosakata";
@@ -13,10 +13,8 @@ import { kataBot, Pencari } from "../shared/adu-kata/solver";
 const N = Number(process.argv[2] ?? 400);
 const kamus = new Kamus(readFileSync("public/kata/v1/kata.txt", "utf8"), readFileSync("public/kata/v1/arti.txt", "utf8"));
 const cari = new Pencari(kamus);
-const SULIT = "public/kata/v1/sulit.txt";
-const kos = new Kosakata(existsSync(SULIT) ? readFileSync(SULIT, "utf8") : readFileSync("content/kosakata/kosakata-sulit.csv", "utf8").split(/\r?\n/).slice(1).map((b) => { const [k, l] = b.split(","); return `${k}\t${l}\tx\tx\tx`; }).join("\n"));
-export const sendiri = readFileSync("content/arti-tambahan.csv", "utf8").split(/\r?\n/).slice(1).map((b) => b.split(",")[0]!).filter((k) => k && kamus.ada(k));
-cari.aturDiperiksa([...kos.semua().map((x) => x.kata), ...sendiri]);
+const kos = new Kosakata(readFileSync("public/kata/v1/sulit.txt", "utf8"));
+cari.aturDiperiksa(kos.diperiksa());
 const MENENGAH: Tingkat = { nama: "menengah", kosakata: 4_500, panjang: [1, 3, 4, 2.2, 0.7], pikir: [0, 0], buntu: 0.06, mujur: 0 };
 function ukur(naik: boolean, t: 0 | 1 | 2, lawan: IdLawan | undefined) {
   let [rusak, ronde, kata, menang] = [0, 0, 0, 0];

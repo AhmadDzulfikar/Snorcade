@@ -1,6 +1,6 @@
 import { EFEK, WAKTU } from "../../../shared/adu-kata/balance";
-import type { HasilArti } from "../../../shared/adu-kata/arti";
 import { gabungPilihan, type Pandangan, pisahPilihan } from "../../../shared/adu-kata/jaringan";
+import { type KataSulit, LEVEL } from "../../../shared/adu-kata/kosakata";
 import { type Ubin, UKURAN, VOKAL } from "../../../shared/adu-kata/papan";
 import { type IdLawan, type Kiriman, type Laporan, NAMA_JIMAT, nilai, niat, penuhiTantangan, type Serangan, sisiDari, URUT_LAWAN } from "../../../shared/adu-kata/pertarungan";
 import { kotakUntuk } from "../../../shared/adu-kata/solver";
@@ -11,21 +11,25 @@ import { dataUrl, lin } from "../../art/svg";
 import { audio } from "../../audio";
 import type { NamaSuara } from "../../audio/mix";
 import { h } from "../../ui/dom";
-import { barisKata, bukaBukuKata } from "./bukuKata";
+import { barisKata, bukaBukuKata, labelLevel } from "./bukuKata";
 import { type Otak, pinjamOtak } from "./data";
 import { Gerak } from "./gerak";
-import { type Pendengar, type Pengendali, lawanBot, lewatServer } from "./pengendali";
+import { type Belajar, type Pendengar, type Pengendali, lawanBot, lewatServer } from "./pengendali";
 import { Petarung } from "./petarung";
 import { gembok, hiasMeja, ikonEfek, ikonUbin, JIMAT_GAMBAR, latar, type Tema } from "./seni/latar";
 import { NAMA_LAWAN } from "./seni/lawan";
 import { mainkanSerangan, tingkatSerangan } from "./serangan";
-import { buku, petualangan } from "./simpanan";
+import { belajar, buku, petualangan } from "./simpanan";
 import { suaraKata } from "./suara";
-import { CELETUK, JIMAT_TEKS, type Saat, TANDA, TANDA_KINI, tulisTantangan } from "./teks";
+import { CELETUK, JIMAT_TEKS, KAGET, type Saat, TANDA, TANDA_KINI, tulisTantangan } from "./teks";
 import "./kata.css";
 
 const TEMA: Record<IdLawan, Tema> = { bebi: "rawa", tapi: "rawa", cici: "dapur", joni: "dapur", oyen: "rawa", uhu: "menara" };
 const besar = (k: string) => k.toUpperCase();
+/** Kata C1 dan C2 ditahan sedikit lebih lama, supaya artinya sempat dibaca. */
+const TAHAN_SULIT = 3_500;
+/** Kata yang pernah muncul: artinya ditutup dulu selama ini. */
+const TAHAN_INGAT = 1_500;
 interface Terpilih { kotak: number; huruf: string; el: HTMLElement }
 
 export function mount(ctx: GameContext): GameInstance {
@@ -37,6 +41,8 @@ export function mount(ctx: GameContext): GameInstance {
   const jimat = NAMA_JIMAT[ctx.bawaan[ctx.me.slot]] ?? null;
   const tenang = ctx.settings.reducedMotion;
   const tanpaWaktu = !berdua && p0.tanpaWaktu;
+  /** Lawannya memakai kata B2 sampai C2, dan kita belajar darinya. Tidak berlaku saat melawan pasangan. */
+  const naik = lawan !== null && !p0.biasa;
 
   // ---- Kerangka ----
   const jam = h("i", { class: "jamGerak" });
@@ -66,7 +72,8 @@ export function mount(ctx: GameContext): GameInstance {
   const panggung = h("div", { class: "panggungKata" }, h("div", { class: "pasukan sisiKi" }, ...kiri.map((x) => x.el).reverse()), h("div", { class: "pasukan sisiKa" }, kanan.el));
   const gelap = h("i", { class: "gelapkan" });
   const kamera = h("div", { class: "kameraKata" }, belakang, gelap, panggung, depan);
-  const arena = h("div", { class: "arenaKata" }, kamera, lapisEfek, h("div", { class: "barAtas" }, bars[0].el, h("div", { class: "tengahAtas" }, rondeEl, tandaEl), bars[1].el), ...aduEl, balon, balonKita, balonDia, papanKata);
+  const lanjutEl = h("p", { class: "lanjutSpasi", hidden: true }, h("kbd", {}, "Spasi"), "untuk lanjut");
+  const arena = h("div", { class: "arenaKata" }, kamera, lapisEfek, h("div", { class: "barAtas" }, bars[0].el, h("div", { class: "tengahAtas" }, rondeEl, tandaEl), bars[1].el), ...aduEl, balon, balonKita, balonDia, lanjutEl, papanKata);
   const nampan = h("div", { class: "nampan" }, ...Array.from({ length: UKURAN }, () => h("i", { class: "lubangUbin" })));
   const tombolKata = (teks: string, kunci: string, kelas: string, f: () => void) => h("button", { class: `tombol ${kelas}`, onclick: (e) => { (e.currentTarget as HTMLElement).blur(); f(); } }, h("span", {}, teks), h("kbd", {}, kunci));
   const serangEl = tombolKata("Serang", "Enter", "utama serang", () => kirim());
@@ -112,7 +119,9 @@ export function mount(ctx: GameContext): GameInstance {
   const nanti = (f: () => void, ms: number) => { const id = window.setTimeout(() => { timer.delete(id); if (!mati) f(); }, ms); timer.add(id); };
 
   const papanku = (): Ubin[] => p?.k.pemain[aku]?.papan ?? [];
-  const arti = (k: string): HasilArti | null => otak?.kamus.cari(k) ?? null;
+  const sulit = (k: string): KataSulit | null => otak?.kos.cari(k) ?? null;
+  /** Arti yang ditulis untuk daftar sulit selalu menang atas kamus. */
+  const arti = (k: string): string => sulit(k)?.arti ?? otak?.kamus.cari(k)?.teks ?? "";
   const kiriman = (): Kiriman => ({ kotak: pilih.map((x) => x.kotak), huruf: pilih.map((x) => x.huruf) });
   const kataKini = () => pilih.map((x) => x.huruf).join("");
   const sah = (k: string) => k.length >= 3 && otak !== null && otak.kamus.ada(k) && !p!.k.pemain[aku]!.dipakai.includes(k);
@@ -252,10 +261,9 @@ export function mount(ctx: GameContext): GameInstance {
     serangEl.disabled = !boleh || !ok;
     hapusEl.disabled = !boleh || !pilih.length;
     if (ok) {
-      const a = arti(k);
-      barisArti.textContent = a?.teks ?? "";
+      barisArti.textContent = arti(k);
       const n = nilai(p.k, aku, kiriman());
-      kerusakanEl.replaceChildren(h("b", {}, String(n.total)), " kerusakan", ...(n.hidup ? [h("em", {}, "Kata Hidup")] : []), ...(p.k.tantangan && penuhiTantangan(p.k.tantangan, k) ? [h("em", {}, "Tantangan")] : []));
+      kerusakanEl.replaceChildren(h("b", {}, String(n.total)), " kerusakan", ...(n.curian ? [h("em", { class: "curian" }, "Kata Curian")] : []), ...(n.hidup ? [h("em", {}, "Kata Hidup")] : []), ...(p.k.tantangan && penuhiTantangan(p.k.tantangan, k) ? [h("em", {}, "Tantangan")] : []));
       if (tadiSah !== k) suaraKata.sah(k.length);
       terakhirSah = { ronde: p.k.ronde, kiriman: kiriman() };
       tadiSah = k;
@@ -398,7 +406,10 @@ export function mount(ctx: GameContext): GameInstance {
   function celetuk(s: Saat, peluang = 1) {
     if (!lawan || Math.random() > peluang) return;
     const d = CELETUK[lawan][s];
-    const [en, id] = d[Math.floor(Math.random() * d.length)]!;
+    bicara(d[Math.floor(Math.random() * d.length)]!);
+  }
+  function bicara([en, id]: readonly [string, string]) {
+    if (!lawan) return;
     balon.replaceChildren(h("b", {}, en), h("small", {}, id));
     balon.hidden = false;
     suaraKata.celoteh(lawan);
@@ -420,7 +431,26 @@ export function mount(ctx: GameContext): GameInstance {
     lapisEfek.append(el);
     void gerak.main(el, [{ transform: "translate(-50%, 0) scale(0.4)", opacity: 0 }, { transform: "translate(-50%, -34px) scale(1.25)", opacity: 1, offset: 0.25 }, { transform: "translate(-50%, -26px) scale(1)", opacity: 1, offset: 0.75 }, { transform: "translate(-50%, -52px) scale(0.9)", opacity: 0 }], 950).then(() => el.remove());
   }
-  const papanAduIsi = (x: { kata: string; teks: string }) => h("div", { class: "kataAdu" }, h("b", {}, besar(x.kata)), h("span", {}, x.teks));
+  /** Papan kata di atas penyerang. Baris cara bacanya selalu ada di mode Naik Kelas, supaya tingginya tidak berubah. */
+  const papanAduIsi = (x: { kata: string; teks: string; ingat?: boolean }) => {
+    const s = sulit(x.kata);
+    return h("div", { class: `kataAdu${x.ingat ? " ingat" : ""}` }, h("b", {}, besar(x.kata), s && naik ? labelLevel(s.level) : null), h("span", {}, x.ingat ? "Ingat artinya?" : x.teks), naik ? h("small", {}, s?.baca ?? "") : null);
+  };
+  /** Kata lawan ditahan sampai sempat dibaca. Yang pernah muncul ditanyakan dulu, lalu artinya terbuka sendiri. */
+  async function tayangkan(kata: string, ingat: boolean, el: HTMLElement, biasanya: number) {
+    const lama = LEVEL.indexOf(sulit(kata)?.level ?? "B1") >= 2 ? TAHAN_SULIT : 0;
+    if (!ingat && !lama) return gerak.tunggu(biasanya);
+    lanjutEl.hidden = false;
+    if (ingat) {
+      await gerak.tahan(TAHAN_INGAT);
+      if (mati) return;
+      const papan = el.querySelector(".kataAdu.ingat");
+      papan?.classList.remove("ingat");
+      if (papan) papan.querySelector("span")!.textContent = arti(kata);
+    }
+    await gerak.tahan(Math.max(lama, biasanya));
+    lanjutEl.hidden = true;
+  }
 
   // ---- Satu ronde ----
   const dengar: Pendengar = {
@@ -485,21 +515,24 @@ export function mount(ctx: GameContext): GameInstance {
     modeJimat = null;
     tanya?.remove(); tanya = null;
     akar.classList.add("mengadu");
+    // Kata lawan dicatat sebelum ditampilkan, supaya ketahuan pernah muncul atau belum.
+    const katanya = naik && mode !== "bos" ? (kata[1]?.huruf.join("") ?? "") : "";
+    const ingat = katanya !== "" && belajar.catat(katanya) && sulit(katanya) !== null;
     const kelompok = ([0, 1] as const).map((s) => p!.k.sisi[s].anggota.map((i) => ({ i, k: kata[i] ?? null })));
     ([0, 1] as const).forEach((s) => {
       const el = aduEl[kiriKe(s)]!;
       const isi = kelompok[s]!.filter((x) => x.i < 2 || mode !== "bos" || x.k).sort((a, b) => Number(b.i === aku) - Number(a.i === aku)).map(({ i, k }) => {
         const t = k?.huruf.join("") ?? "";
-        const a = t ? (arti(t)?.teks ?? "") : "";
+        const a = t ? arti(t) : "";
         if (t && !catatan.some((c) => c.kata === t && c.kita === (i === aku))) catatan.push({ kata: t, arti: a, kita: i === aku || (mode === "bos" && i < 2), kuat: 0 });
-        return papanAduIsi({ kata: t || "...", teks: t ? a : "tidak menyerang" });
+        return papanAduIsi({ kata: t || "...", teks: t ? a : "tidak menyerang", ingat: ingat && t === katanya && i !== aku });
       });
       el.replaceChildren(...isi);
       el.hidden = false;
     });
     void gerak.main(aduEl[0], [{ transform: "translateY(-24px) scale(0.8)", opacity: 0 }, { transform: "none", opacity: 1 }], 260);
     void gerak.main(aduEl[1], [{ transform: "translateY(-24px) scale(0.8)", opacity: 0 }, { transform: "none", opacity: 1 }], 260);
-    await gerak.tunggu(mode === "bos" ? 1_500 : 1_250);
+    await tayangkan(katanya, ingat, aduEl[1], mode === "bos" ? 1_500 : 1_250);
   }
   async function tontonAdu(x: Pandangan) {
     if (mati || !x.laporan) return;
@@ -510,7 +543,14 @@ export function mount(ctx: GameContext): GameInstance {
     akar.classList.add("mengadu");
     ([0, 1] as const).forEach((s) => tulisDarah(s, r.sebelum[s], true));
     // Kosakata bos di mode berdua baru ketahuan dari laporan.
-    if (mode === "bos" && r.kata[2]) { const t = r.kata[2].kata; const a = arti(t)?.teks ?? ""; aduEl[1].replaceChildren(papanAduIsi({ kata: t, teks: a })); catatan.push({ kata: t, arti: a, kita: false, kuat: r.kata[2].total }); }
+    if (mode === "bos" && r.kata[2]) {
+      const t = r.kata[2].kata;
+      const ingat = naik && belajar.catat(t) && sulit(t) !== null;
+      aduEl[1].replaceChildren(papanAduIsi({ kata: t, teks: arti(t), ingat }));
+      catatan.push({ kata: t, arti: arti(t), kita: false, kuat: r.kata[2].total });
+      if (naik && sulit(t)) await tayangkan(t, ingat, aduEl[1], 900);
+      if (mati) return;
+    }
     r.kata.forEach((n) => { const c = n && catatan.findLast((y) => y.kata === n.kata); if (c) c.kuat = Math.max(c.kuat, n.total); });
     for (const s of r.serangan) { if (mati) return; await satuSerangan(s, r); }
     if (mati) return;
@@ -518,8 +558,7 @@ export function mount(ctx: GameContext): GameInstance {
     ([0, 1] as const).forEach((s) => tulisDarah(s, r.sesudah[s]));
     if (r.curi.some(([i]) => i === aku) || r.cakar.some(([i]) => i === aku)) await gerak.tunggu(250);
     const s = await Promise.race([mencari ?? Promise.resolve(null), new Promise<null>((ok) => setTimeout(() => ok(null), 400))]);
-    const a = s ? arti(s) : null;
-    saran = s && a ? { kata: s, arti: a.teks } : null;
+    saran = s && arti(s) ? { kata: s, arti: arti(s) } : null;
     if (x.k.selesai === null) await gerak.tunggu(420);
     if (mati) return;
     p = x;
@@ -538,6 +577,17 @@ export function mount(ctx: GameContext): GameInstance {
     const arah = kitaMenyerang ? 1 : -1;
     let sisa = total;
     if (!kitaMenyerang) celetuk("serang", 0.35);
+    if (kitaMenyerang && kata.some((x) => x.curian)) {
+      kanan.pose("kena", 900);
+      const t = titik(kanan, 0);
+      const el = h("b", { class: "angkaPukul kompak" }, `Kata Curian! +${EFEK.curian * 100}%`);
+      el.style.left = `${t.x - 40}px`;
+      el.style.top = `${t.y + 20}px`;
+      lapisEfek.append(el);
+      bicara(KAGET[p!.k.ronde % KAGET.length]!);
+      await gerak.main(el, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.25 }, { opacity: 1, transform: "none", offset: 0.75 }, { opacity: 0, transform: "translateY(-24px)" }], 1_000);
+      el.remove();
+    }
     for (const [n, k] of kata.entries()) {
       const t = tingkatSerangan(k.panjang);
       const siapa = penyerang[Math.min(n, penyerang.length - 1)]!;
@@ -558,7 +608,7 @@ export function mount(ctx: GameContext): GameInstance {
       });
       siapa.pose("siaga");
       gelap.classList.remove("aktif");
-      if (kitaMenyerang) celetuk(k.panjang >= 6 ? "puji" : "kena", k.panjang >= 6 ? 0.7 : 0.22);
+      if (kitaMenyerang && !k.curian) celetuk(k.panjang >= 6 ? "puji" : "kena", k.panjang >= 6 ? 0.7 : 0.22);
       await gerak.tunggu(160);
     }
     if (s.samaHuruf) { const t = titik(kiri[0]!, 0); const el = h("b", { class: "angkaPukul kompak" }, "Kompak! +25%"); el.style.left = `${t.x + 60}px`; el.style.top = `${t.y}px`; lapisEfek.append(el); await gerak.main(el, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "scale(1.1)", offset: 0.3 }, { opacity: 0, transform: "translateY(-30px)" }], 800); el.remove(); }
@@ -583,7 +633,11 @@ export function mount(ctx: GameContext): GameInstance {
     const terbaik = [...kitaPunya].sort((a, b) => b.kuat - a.kuat || b.kata.length - a.kata.length)[0];
     const unik = [...new Map(catatan.map((x) => [x.kata, x])).values()];
     const baru = buku.catat(unik.filter((x) => x.arti));
-    const daftar = (judul: string, d: typeof catatan) => h("section", {}, h("h3", {}, judul), h("ul", {}, ...[...new Map(d.map((x) => [x.kata, x])).values()].map((x) => barisKata(x.kata, x.arti, { baru: baru.has(x.kata) }))));
+    // Kata tersulit yang keluar. Yang baru pertama kali kita lihat didahulukan.
+    const sulitnya = naik ? unik.map((x) => ({ x, s: sulit(x.kata) })).filter((x): x is { x: (typeof unik)[number]; s: KataSulit } => x.s !== null)
+      .sort((a, b) => Number(baru.has(b.x.kata)) - Number(baru.has(a.x.kata)) || LEVEL.indexOf(b.s.level) - LEVEL.indexOf(a.s.level) || b.x.kata.length - a.x.kata.length).slice(0, 3) : [];
+    const kataBaru = sulitnya.length ? h("div", { class: "kataBaru" }, h("h3", {}, "Kata baru hari ini"), ...sulitnya.map(({ s }) => h("div", { class: "satuBaru" }, h("p", {}, h("b", {}, s.kata), labelLevel(s.level), kitaPunya.some((y) => y.kata === s.kata) ? h("em", {}, mode === "bos" ? "Kalian yang nemu ini" : "Kamu yang nemu ini") : null), h("span", {}, s.arti), h("small", { lang: "en" }, s.contoh), h("small", {}, s.artiContoh)))) : null;
+    const daftar = (judul: string, d: typeof catatan) => h("section", {}, h("h3", {}, judul), h("ul", {}, ...[...new Map(d.map((x) => [x.kata, x])).values()].map((x) => barisKata(x.kata, x.arti, { baru: baru.has(x.kata), level: naik ? sulit(x.kata)?.level : null }))));
     const judul = hasil.keluar ? `${ctx.partner?.name ?? "Pasanganmu"} pergi duluan` : seri ? "Seri!" : menang ? (mode === "bos" ? "Kalian menang!" : "Kamu menang!") : mode === "bos" ? "Profesor Uhu menang" : `${namaLawan} menang`;
     const berikut = mode === "petualangan" && menang && p0.lawan < 5 ? URUT_LAWAN[p0.lawan + 1]! : null;
     if (berikut) ctx.aturOpsi?.(gabungPilihan({ ...p0, lawan: p0.lawan + 1 }));
@@ -594,7 +648,7 @@ export function mount(ctx: GameContext): GameInstance {
       akar.append(h("div", { class: "layarAkhir" }, h("div", { class: "kartuAkhir" },
         h("div", { class: "kiriAkhir" }, pemenang.el, h("h2", {}, judul), tamat ? h("p", {}, "Menara Uhu sudah kamu taklukkan.") : berikut ? h("p", {}, `Berikutnya: ${NAMA_LAWAN[berikut]}`) : null),
         h("div", { class: "tengahAkhir" }, h("small", {}, "Kata terbaikmu"), h("b", { class: "kataBesar" }, terbaik ? besar(terbaik.kata) : "..."), h("span", { class: "artiBesar" }, terbaik?.arti ?? ""), h("button", { class: "tombol kecil", onclick: () => bukaBuku() }, "Buku Kata")),
-        h("div", { class: "kananAkhir" }, daftar(mode === "bos" ? "Kata kalian" : "Katamu", kitaPunya), daftar(`Kata ${namaLawan}`, catatan.filter((x) => !x.kita))))));
+        h("div", { class: "kananAkhir" }, daftar(mode === "bos" ? "Kata kalian" : "Katamu", kitaPunya), daftar(`Kata ${namaLawan}`, catatan.filter((x) => !x.kita))), kataBaru)));
       const papan = akar.querySelector(".kataBesar") as HTMLElement;
       papan.style.setProperty("--n", String(Math.max(6, papan.textContent!.length)));
       ctx.finish(hasil, { lagi: berikut ? `Lawan ${NAMA_LAWAN[berikut]}` : "Main lagi" });
@@ -630,8 +684,9 @@ export function mount(ctx: GameContext): GameInstance {
   pinjam.siap.then((o) => {
     if (mati) return;
     otak = o;
-    kendali = berdua ? lewatServer({ ctx, otak, bos: mode === "bos", dengar })
-      : lawanBot({ otak, seed: ctx.seed, jimat, lawan: lawan!, petualangan: mode === "petualangan", tingkat: p0.tingkat, tanpaWaktu, sekarang: ctx.serverNow, dengar });
+    const bahan: Belajar = naik ? belajar.mulai() : null;
+    kendali = berdua ? lewatServer({ ctx, otak, bos: mode === "bos", belajar: bahan, dengar })
+      : lawanBot({ otak, seed: ctx.seed, jimat, lawan: lawan!, petualangan: mode === "petualangan", tingkat: p0.tingkat, tanpaWaktu, belajar: bahan, sekarang: ctx.serverNow, dengar });
     if (berdua) { kendali.mulai(); nanti(bukaTirai, 1_500); } else nanti(() => { bukaTirai(); kendali!.mulai(); }, tenang ? 100 : 1_500);
     if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __kata: { get p() { return p; }, kendali, otak, get catatan() { return catatan; }, dengar, gerak, mainkanSerangan, uji: { pandangan: (f: (x: Pandangan) => Pandangan) => { p = f(p!); gambarPapan(false); berubah(); } } } });
   }).catch(() => { if (!mati) tirai.replaceChildren(h("div", { class: "kartuDepan" }, h("h2", {}, "Bukunya gagal dibuka"), h("p", {}, "Cek koneksimu, lalu coba lagi."), h("button", { class: "tombol utama", onclick: () => location.reload() }, "Muat ulang"))); });

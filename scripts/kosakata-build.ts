@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { brotliCompressSync } from "node:zlib";
+import { Kamus } from "../shared/adu-kata/kamus";
 import { bacaCmu, caraBaca } from "./kosakata-baca";
 
 const D = "content/kosakata";
@@ -58,12 +59,15 @@ for (const k of [...tema.keys(), ...pilihan.keys()]) if (!ada.has(k)) salah.push
 if (salah.length) throw new Error(`Perbaiki dulu:\n${salah.join("\n")}`);
 
 writeFileSync(`${D}/arti.csv`, `${[kepala, ...baris.map((x) => [x.kata, x.arti, x.contoh, x.artiContoh, x.suara, x.cek].map(bungkus).join(","))].join("\n")}\n`);
+/** Kata biasa yang artinya ditulis sendiri di arti-tambahan.csv. Dipakai bot untuk sasaran B1, tanpa label level. */
+const kamus = new Kamus(readFileSync("public/kata/v1/kata.txt", "utf8"), readFileSync("public/kata/v1/arti.txt", "utf8"));
+const biasa = [...new Set(readFileSync("content/arti-tambahan.csv", "utf8").split(/\r?\n/).slice(1).map((b) => b.split(",")[0]!))].filter((k) => k.length >= 3 && kamus.ada(k) && !level.has(k)).sort();
 /** Yang bertanda cek tidak ikut, jadi tidak mungkin dipakai bot. */
 const dipakai = baris.filter((x) => !x.cek);
-const teks = dipakai.map((x) => [x.kata, level.get(x.kata), x.arti, x.contoh, x.artiContoh, x.suara, tema.get(x.kata) ?? ""].join("\t").trimEnd()).join("\n");
+const teks = dipakai.map((x) => [x.kata, level.get(x.kata), x.arti, x.contoh, x.artiContoh, x.suara, tema.get(x.kata) ?? ""].join("\t").trimEnd()).join("\n") + `\n#\n${biasa.join(" ")}`;
 if (Buffer.byteLength(teks) > BATAS) throw new Error(`Terlalu besar: ${Buffer.byteLength(teks)} byte.`);
 writeFileSync("public/kata/v1/sulit.txt", teks);
 writeFileSync("shared/adu-kata/versi-sulit.ts", `/** Dibuat oleh npm run kosakata:build. */\nexport const VERSI_SULIT = "${createHash("sha256").update(teks).digest("hex").slice(0, 12)}";\n`);
 const n = (l: string) => dipakai.filter((x) => level.get(x.kata)!.startsWith(l)).length;
-console.log(`${dipakai.length} kata (B1 ${n("B1")}, B2 ${n("B2")}, C1 ${n("C1")}, C2 ${n("C2")}), ditahan ${baris.length - dipakai.length}, tanpa cara baca ${dipakai.filter((x) => !x.suara).map((x) => x.kata).join(" ")}`);
+console.log(`${dipakai.length} kata sulit dan ${biasa.length} kata biasa (B1 ${n("B1")}, B2 ${n("B2")}, C1 ${n("C1")}, C2 ${n("C2")}), ditahan ${baris.length - dipakai.length}, tanpa cara baca ${dipakai.filter((x) => !x.suara).map((x) => x.kata).join(" ")}`);
 console.log(`sulit.txt ${(Buffer.byteLength(teks) / 1e3).toFixed(0)} KB, terkompres ${(brotliCompressSync(teks).length / 1e3).toFixed(0)} KB`);

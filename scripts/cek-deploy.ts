@@ -74,7 +74,7 @@ try {
   // Photobooth: file AI-nya ada di project sendiri, WASM-nya boleh jalan, dan relay TURN mati selama rahasianya kosong.
   for (const f of ["vision_wasm_module_internal.wasm", "selfie_multiclass_256x256.tflite", "gesture_recognizer.task"]) cek(`File AI ${f} ada`, (await buka(`/foto/m1/${f}`)) === 200);
   // Adu Kata: datanya ikut terbit, versinya cocok, dan syarat lisensinya bisa dibaca.
-  for (const f of ["kata", "arti"]) cek(`Data kata ${f}.txt ada`, (await buka(`/kata/v1/${f}.txt`)) === 200);
+  for (const f of ["kata", "arti", "sulit"]) cek(`Data kata ${f}.txt ada`, (await buka(`/kata/v1/${f}.txt`)) === 200);
   const ada = await mf.dispatchFetch(`${UTAMA}/ada?room=KM5Y7T`, { headers: { "Sec-Fetch-Site": "same-origin" } });
   cek("Pengecekan kode room menjawab", ada.status === 200, JSON.stringify(await ada.json()));
   for (const p of ["/rahasia/", "/rahasia/foto", "/rahasia/info", ...rahasia.map((p) => p.slice(KLIEN.length)), "/privat/GAMBARR.jpg"]) cek(`${p.replace(/[0-9a-f]{32}/, "(nama acak)")} 404 untuk orang luar`, (await buka(p)) === 404);

@@ -79,8 +79,15 @@ Dua belas gambar dari Wikimedia Commons. Status dan pembuatnya dibaca dari halam
 | Arti Indonesia | [FreeDict + WikDict English-Indonesian](https://freedict.org/), edisi 2026.12.07 | Karl Bartel (WikDict), kontributor Wiktionary, lewat [DBnary](http://kaiko.getalp.org/about-dbnary/) (Gilles Sérasset) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Urutan umum tidaknya kata | [FrequencyWords](https://github.com/hermitdave/FrequencyWords), en 2018 | Hermit Dave, dari subtitle OpenSubtitles | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | Arti tambahan dan perbaikan, `content/arti-tambahan.csv` | Ditulis sendiri di project ini | Sepermainan | Ikut CC BY-SA 4.0 saat digabung |
+| Level B2 (dan tiga kata B1) di kosakata Naik Kelas | [CEFR-J Vocabulary Profile 1.5](https://github.com/openlanguageprofiles/olp-en-cefrj) | Yukio Tono, Tono Laboratory, Tokyo University of Foreign Studies | Bebas dipakai dengan menyebut sumbernya |
+| Level C1 dan C2 di kosakata Naik Kelas | [Octanove Vocabulary Profile C1/C2 1.0](https://github.com/openlanguageprofiles/olp-en-cefrj) | Octanove Labs | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Cara baca | [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict), ditulis ulang dengan huruf biasa | Carnegie Mellon University | BSD 2-Clause |
+| Pembanding saat memeriksa arti, isinya tidak ikut dibagikan | [Wordnet Bahasa](http://wn-msa.sourceforge.net/) dan Princeton WordNet | Francis Bond, Nurril Hirfana Mohamed Noor, dan lainnya | MIT dan lisensi WordNet |
+| Arti, contoh kalimat, dan terjemahannya, `content/kosakata/arti.csv` | Ditulis sendiri di project ini | Sepermainan | CC BY-SA 4.0 |
 
 Yang diubah dari aslinya: artinya disaring, dipendekkan jadi paling banyak dua, sebagian diganti dengan tulisan sendiri, dan kata kasar dikeluarkan. Hasil gabungannya, `public/kata/v1/arti.txt`, dibagikan dengan lisensi yang sama, **CC BY-SA 4.0**. Keterangan ini ikut terbit di `/kata/v1/LISENSI.txt` dan disebut di Buku Kata.
+
+Daftar kosakata Naik Kelas, `content/kosakata/` dan `public/kata/v1/sulit.txt`, adalah **hasil olahan** dari dua profil kosakata itu: hanya kata yang bisa dibentuk di papan yang diambil, kata yang tidak pantas dikeluarkan, lalu arti dan contohnya ditambahkan. Turunannya tetap **CC BY-SA 4.0**. Enam kata yang levelnya perkiraan kami sendiri ditandai di kolom `perkiraan`: compelling, deteriorate, juristic, allocate, validate, optimize.
 
 ## Kubah Laut
 

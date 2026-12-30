@@ -47,6 +47,8 @@ export const CELETUK: Record<IdLawan, Record<Saat, readonly Baris[]>> = {
     menang: [["Class dismissed.", "Pelajaran selesai."]], kalah: [["You pass with honors!", "Kamu lulus dengan pujian!"]],
   },
 };
+/** Kita memakai kata yang pernah dia pakai. Dia kaget, bukan marah. */
+export const KAGET: readonly Baris[] = [["Hey, that's my word!", "Hei, itu kataku!"], ["Wait, I said that first!", "Lho, itu kan kataku duluan!"], ["You remembered it?!", "Kok kamu ingat?!"]];
 export const TANDA: Record<Exclude<Niat, "tidur" | "seruduk">, string> = { pulih: "Dia akan memulihkan diri", bangun: "Dia bangun dan menyerang keras", curi: "Dia akan mencuri huruf spesial", cakar: "Dia akan mencakar satu huruf", tantangan: "Tantangan dari Profesor Uhu" };
 export const TANDA_KINI: Record<Niat, string> = { pulih: "Memulihkan diri", tidur: "Tidur, tidak menyerang", bangun: "Bangun! Serangan keras", curi: "Mencuri huruf spesial", seruduk: "Kata 4 huruf atau kurang diseruduk lebih keras", cakar: "Mencakar satu huruf", tantangan: "Tantangan" };
 export const tulisTantangan = (t: Tantangan) => (t.jenis === "huruf" ? `Pakai huruf ${t.huruf.toUpperCase()}` : `Kata ${t.panjang} huruf atau lebih`);

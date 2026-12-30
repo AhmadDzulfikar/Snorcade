@@ -3,6 +3,7 @@ import type { HasilKata, Pandangan } from "../../../shared/adu-kata/jaringan";
 import { acakDari, campur } from "../../../shared/adu-kata/papan";
 import { adu, type IdLawan, type Jimat, type Keadaan, type Kiriman, kocok, mulai, niat, pakaiKacamata, selipkan, tipex, waktuSusun } from "../../../shared/adu-kata/pertarungan";
 import { VERSI_KATA } from "../../../shared/adu-kata/versi";
+import type { Riwayat } from "../../../shared/adu-kata/kosakata";
 import type { GameContext } from "../../../shared/machines";
 import type { Otak } from "./data";
 
@@ -31,10 +32,17 @@ export interface Pengendali {
 }
 const terapkan = (k: Keadaan, i: number, a: Aksi) => (a.j === "kocok" ? kocok(k, i) : a.j === "kacamata" ? pakaiKacamata(k, i) : a.j === "tipex" ? tipex(k, i, a.kotak, a.vokal) : selipkan(k, i, a.kotak));
 
+/** Bahan bot Naik Kelas dari catatan belajar di browser ini. Null berarti botnya memakai cara lama. */
+export type Belajar = { curian: readonly string[]; riwayat: ReadonlyMap<string, Riwayat> } | null;
+/** Sesering ini papan kita dititipi satu kata yang pernah dipakai bot. */
+const TITIP = 3;
+
 /** Main sendirian lawan bot. Semua aturannya dijalankan di sini. */
-export function lawanBot(o: { otak: Otak; seed: number; jimat: Jimat | null; lawan: IdLawan; petualangan: boolean; tingkat: number; tanpaWaktu: boolean; sekarang: () => number; dengar: Pendengar }): Pengendali {
-  let k = mulai({ mode: o.petualangan ? "petualangan" : "bot", seed: o.seed, jimat: [o.jimat], lawan: o.lawan, pakaiWaktu: false });
-  const tingkat = TINGKAT[o.petualangan ? TINGKAT_LAWAN[o.lawan] : (o.tingkat as 0 | 1 | 2)];
+export function lawanBot(o: { otak: Otak; seed: number; jimat: Jimat | null; lawan: IdLawan; petualangan: boolean; tingkat: number; tanpaWaktu: boolean; belajar: Belajar; sekarang: () => number; dengar: Pendengar }): Pengendali {
+  let k: Keadaan = { ...mulai({ mode: o.petualangan ? "petualangan" : "bot", seed: o.seed, jimat: [o.jimat], lawan: o.lawan, pakaiWaktu: false }), ...(o.belajar ? { curian: o.belajar.curian } : {}) };
+  const nomor = o.petualangan ? TINGKAT_LAWAN[o.lawan] : (o.tingkat as 0 | 1 | 2);
+  const tingkat = TINGKAT[nomor];
+  let sejakTitip = 0;
   let fase: Pandangan["fase"] = "muat";
   let batas = Infinity;
   let kirimanku: Kiriman | null = null;
@@ -49,8 +57,12 @@ export function lawanBot(o: { otak: Otak; seed: number; jimat: Jimat | null; law
   const buka = () => {
     fase = "periksa";
     o.dengar.buka([kirimanku, bot]);
-    const x = adu(k, [kirimanku, bot]);
+    // Papan baru kita sesekali memuat kata yang pernah dia pakai, supaya ada kesempatan mencurinya. Pemainnya tidak diberi tahu.
+    const titip = ++sejakTitip >= TITIP && kirimanku ? (k.curian ?? []).filter((w) => w.length > 3 && !k.pemain[0]!.dipakai.includes(w)).slice(-300) : [];
+    if (titip.length) sejakTitip = 0;
+    const x = adu(k, [kirimanku, bot], titip);
     k = x.k;
+    if (k.curian && bot) { const w = bot.huruf.join(""); if (!k.curian.includes(w)) k = { ...k, curian: [...k.curian, w] }; }
     laporan = x.laporan;
     fase = "adu";
     o.dengar.adu(pandangan());
@@ -70,7 +82,8 @@ export function lawanBot(o: { otak: Otak; seed: number; jimat: Jimat | null; law
     o.dengar.ronde(pandangan());
     const n = niat(o.lawan, k.ronde);
     const p = k.pemain[1]!;
-    const jawab = n === "tidur" ? null : await o.otak.bot(p.papan, tingkat, p.dipakai, campur(o.seed, k.ronde, 17), n === "bangun" ? 1 : 0);
+    const seed = campur(o.seed, k.ronde, 17);
+    const jawab = n === "tidur" ? null : (o.belajar ? await o.otak.naik(k, 1, nomor, seed, o.belajar.riwayat) : null) ?? await o.otak.bot(p.papan, tingkat, p.dipakai, seed, n === "bangun" ? 1 : 0);
     if (mati || k.ronde !== ini) return;
     bot = jawab;
   };
@@ -103,7 +116,7 @@ export function lawanBot(o: { otak: Otak; seed: number; jimat: Jimat | null; law
 }
 
 /** Lawan pasangan, atau berdua lawan bos. Server yang menentukan semuanya. */
-export function lewatServer(o: { ctx: GameContext; otak: Otak; bos: boolean; dengar: Pendengar }): Pengendali {
+export function lewatServer(o: { ctx: GameContext; otak: Otak; bos: boolean; belajar: Belajar; dengar: Pendengar }): Pengendali {
   const { ctx, dengar } = o;
   const aku = ctx.me.slot;
   let p: Pandangan | null = null;
@@ -115,7 +128,9 @@ export function lewatServer(o: { ctx: GameContext; otak: Otak; bos: boolean; den
     // Dua laptop menghitung kata bos yang sama. Server memakai yang pertama sampai.
     if (!o.bos || x.fase !== "susun") return;
     const b = x.k.pemain[2]!;
-    void o.otak.bot(b.papan, TINGKAT[1], b.dipakai, campur(x.k.seed, x.k.ronde, 17), 0).then((kata) => { if (!mati) ctx.send("bos", { ronde: x.k.ronde, kata }); });
+    const seed = campur(x.k.seed, x.k.ronde, 17);
+    const lama = () => o.otak.bot(b.papan, TINGKAT[1], b.dipakai, seed, 0);
+    void (o.belajar ? o.otak.naik(x.k, 2, 1, seed, o.belajar.riwayat).then((kata) => kata ?? lama()) : lama()).then((kata) => { if (!mati) ctx.send("bos", { ronde: x.k.ronde, kata }); });
   };
   const dengarkan = <T,>(tipe: string, f: (isi: T) => void) => lepas.push(ctx.on(tipe, (isi) => { if (!mati) f(isi as T); }));
   dengarkan<Pandangan>("ronde", (x) => { p = x; dengar.ronde(x); kirimBos(x); });
