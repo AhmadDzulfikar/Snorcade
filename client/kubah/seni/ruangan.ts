@@ -47,10 +47,13 @@ export function rangka(): Gambar {
   }
   isi += `<ellipse cx="${D.x}" cy="${D.y}" rx="${D.rx}" ry="${D.ry}" fill="none" stroke="${C.tinta}" stroke-width="4"/>` + mutiara(D.x, D.y, 15).replace("<ellipse", '<ellipse transform="scale(1)"');
   for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; isi += `<circle cx="${(D.x + Math.cos(a) * (D.rx + 7)).toFixed(1)}" cy="${(D.y + Math.sin(a) * (D.ry + 3.500)).toFixed(1)}" r="3.600" fill="${W.biolum}"/>`; }
-  // Palka keluar di lantai.
-  isi += oval(1150, 700, 66, 25, EMAS_TUA) + oval(1150, 698, 57, 20, EMAS) + oval(1150, 698, 34, 12, "#0D2440") + `<ellipse cx="1150" cy="698" rx="26" ry="8" fill="${W.biolum}" opacity=".5"/>` + [0, 60, 120, 180, 240, 300].map((d) => { const a = (d * Math.PI) / 180; return oval(1150 + Math.cos(a) * 46, 698 + Math.sin(a) * 16, 3, 2.200, EMAS_TUA, false); }).join("");
   return { w, h, isi: `<g transform="translate(${-x} ${-y})">${isi}</g>` };
 }
+
+/** Papan kayu di atas pintu keluar. Tulisannya ditambahkan Phaser. */
+export const papanKeluar = (): Gambar => ({ w: 140, h: 62, isi: lin("M36 2V16M104 2V16", 5) + kotak(6, 14, 128, 42, 14, C.kunyit) + kotak(14, 21, 112, 28, 8, C.susu, false) });
+/** Jendela pintu keluar: lobby yang terang, dan katak yang mengintip ke dalam. */
+export const jendelaLobby = (): Gambar => ({ w: 80, h: 80, isi: `<clipPath id="jl"><circle cx="40" cy="40" r="32"/></clipPath><g clip-path="url(#jl)"><rect width="80" height="80" fill="#FFE3A1"/><rect y="52" width="80" height="28" fill="${C.karpet}"/>` + bentuk("M16 80C14 54 26 46 40 46S66 54 64 80z", C.mint) + oval(28, 44, 9, 9, C.mint) + oval(52, 44, 9, 9, C.mint) + oval(28, 44, 5, 5.500, C.susu, false) + oval(52, 44, 5, 5.500, C.susu, false) + oval(28, 45, 2.600, 3, C.tinta, false) + oval(52, 45, 2.600, 3, C.tinta, false) + lin("M32 62q8 6 16 0", 3.500) + `</g><circle cx="40" cy="40" r="33" fill="none" stroke="${C.tinta}" stroke-width="4"/><path d="M18 30A25 25 0 0 1 34 14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>` });
 
 /** Benda yang berdiri di lantai. `kaki` adalah garis lantainya. */
 export interface Berdiri extends Gambar { kaki: number }

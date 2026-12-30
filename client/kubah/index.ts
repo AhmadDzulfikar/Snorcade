@@ -244,8 +244,10 @@ export class KubahLaut {
     this.bangun();
     if (!this.dariKanvas(e) || this.dialog) return;
     if (this.panggung.lewati()) return;
-    if (this.panggung.menyender) return this.o.hud.beritahu("Tekan E untuk berdiri");
     const x = this.panggung.di(e.clientX, e.clientY);
+    // Pintu keluar selalu bisa diklik, juga saat sedang duduk. Saat berdansa tidak, supaya tidak kepencet.
+    if (x?.j === "pintu") { if (!this.k?.dansa) this.pergi(); return; }
+    if (this.panggung.menyender) return this.o.hud.beritahu("Tekan E untuk berdiri");
     if (!x) return;
     if (x.j === "musisi") {
       const now = performance.now();
@@ -291,12 +293,14 @@ export class KubahLaut {
       case "palka": return this.pergi();
     }
   }
-  /** Naik gelembung, lalu balik ke lobby. */
+  private sedangPergi = false;
+  /** Lewat pintu, lalu balik ke lobby. */
   pergi() {
-    if (this.mati) return;
+    if (this.mati || this.sedangPergi) return;
+    this.sedangPergi = true;
     this.tutupDialog();
     this.o.hud.setAksi(null);
-    this.panggung.gelembungNaik(this.o.warga.kamu, () => { this.o.net.kirim({ t: "mesin", id: null }); this.tutup(); });
+    this.panggung.lewatPintu(() => { this.o.net.kirim({ t: "mesin", id: null }); this.tutup(); });
   }
 
   // ---- Tampilan ----

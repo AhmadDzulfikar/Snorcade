@@ -81,6 +81,36 @@ test.describe("Kubah Laut di laptop", () => {
     await expect(p.locator(".ruang")).not.toHaveClass(/tenangKubah/);
   });
 
+  test("pintu keluar: didekati lalu E, atau diklik dari jauh dan saat duduk, selalu balik ke lobby", async ({ browser }) => {
+    test.setTimeout(80_000);
+    const p = await buka(browser, kodeAcak());
+    const keluar = async () => { await expect.poll(() => p.evaluate(() => Boolean(window.__kubah)), { timeout: 8_000 }).toBe(false); await expect(p.locator(".ruang")).not.toHaveClass(/diKubah/); await expect(p.locator(".kodeLobby")).toBeVisible(); };
+    const klikPintu = async () => { const b = await p.evaluate(() => window.__kubah!.panggung.kotakBenda().find((x) => x.id === "palka")!); await p.mouse.click(b.x + b.w / 2, b.y + b.h * 0.6); };
+    // Berjalan ke pintunya.
+    await masuk(p);
+    await p.waitForFunction(() => window.__kubah!.panggung.kotakBenda().length > 0);
+    await p.evaluate(() => { const q = window.__kubah!.panggung; q.lewati(); q.r.aku!.pindah(1432, 350, "atas", false); });
+    await expect(p.getByRole("button", { name: /^Keluar/ }).last()).toBeVisible();
+    await p.keyboard.press("e", { delay: 60 });
+    await keluar();
+    // Diklik dari jauh.
+    await masuk(p);
+    await p.waitForTimeout(600);
+    await p.evaluate(() => window.__kubah!.panggung.lewati());
+    await klikPintu();
+    await keluar();
+    // Diklik sambil duduk di bangku.
+    await masuk(p);
+    await p.waitForTimeout(600);
+    await p.evaluate(() => { const q = window.__kubah!.panggung; q.lewati(); q.r.aku!.pindah(1250, 480, "atas", false); });
+    await p.waitForTimeout(200);
+    await p.keyboard.press("e", { delay: 60 });
+    await p.waitForFunction(() => window.__kubah!.panggung.menyender);
+    await p.waitForTimeout(1_800);
+    await klikPintu();
+    await keluar();
+  });
+
   test("makan malam, refresh balik ke kursi, dan orang ketiga ditahan Guri", async ({ browser }) => {
     test.setTimeout(80_000);
     const room = kodeAcak();

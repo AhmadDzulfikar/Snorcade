@@ -339,6 +339,7 @@ Keputusan:
 - **Musik kuartet dimainkan langsung dari not dan sampel**, bukan rekaman, supaya gerak hewannya bisa mengikuti nada.
 - **Waktu sendirian, botol ditahan di browser** dan dilempar begitu temannya datang. Server tidak menyimpannya.
 - **Kartu, dialog, dan ajakan tidak ikut memudar** setelah 5 detik, karena masih menunggu jawaban.
+- **Keluar lewat pintu berpapan "Keluar" di dinding kanan**, atas permintaan Syafiq. Menggantikan palka di lantai yang tidak kelihatan sebagai jalan keluar. Bisa diklik dari mana saja, juga saat duduk, kecuali saat berdansa. Bangku dan kamera digeser sedikit ke kiri.
 
 # Puzzle (30 Desember 2026)
 
