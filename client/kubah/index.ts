@@ -3,7 +3,7 @@ import type { Barang } from "../../shared/barang";
 import { bunga } from "../../shared/barang";
 import { acakDari } from "../../shared/balap/supir";
 import { type AksiKubah, type KejadianKubah, type Kubah, LANGKAH_DANSA, terbuka } from "../../shared/kubah/aturan";
-import { type Benda, DUDUK, type IdBenda, type TempatDuduk } from "../../shared/kubah/denah";
+import { type Benda, DUDUK, type IdBenda, type TempatDuduk, UCAPAN } from "../../shared/kubah/denah";
 import { HARAPAN_MAKS, LAGU, MAKANAN, MINUMAN, PESAN_MAKS, TUMPUKAN } from "../../shared/kubah/menu";
 import type { Pid, SlotId } from "../../shared/protocol";
 import { dataUrl } from "../art/svg";
@@ -184,6 +184,53 @@ export class KubahLaut {
       case "harapan": return p.harapan(e.dari, e.teks);
       case "mekar": { const s = e.sampai - this.o.net.serverNow(); setTimeout(() => { if (!this.mati) p.mekar(10); }, Math.max(0, s - 10_000)); return; }
       case "foto": return this.hitungFoto(e.saat);
+      case "ucap": return e.f === 0 ? this.mulaiUcap(e.s) : e.f === 1 ? void this.lengkapiUcap(e.s) : this.tutupUcap(e.s);
+      case "ucapBareng": return p.ucapBareng();
+    }
+  }
+
+  // ---- Ucapan di depan foto ----
+  private ucapan = new Map<SlotId, { el: HTMLElement; terlihat: HTMLElement; sisa: HTMLElement; mulai: number; huruf: number; lengkap: number | null }>();
+  private mulaiUcap(s: SlotId) {
+    this.tutupUcap(s);
+    this.panggung.ucapMulai(s);
+    const [terlihat, sisa] = [h("span", {}), h("i", { "aria-hidden": "true" }, UCAPAN)];
+    const el = h("div", { class: "ucapKubah", role: "status", "aria-label": UCAPAN }, h("p", {}, terlihat, sisa));
+    this.lapis.append(el);
+    this.ucapan.set(s, { el, terlihat, sisa, mulai: performance.now() + 450, huruf: 0, lengkap: null });
+    this.perbaruiUcap();
+  }
+  private lengkapiUcap(s: SlotId) { const u = this.ucapan.get(s); if (u) { u.mulai = -Infinity; this.perbaruiUcap(); } }
+  private tutupUcap(s: SlotId) { const u = this.ucapan.get(s); if (!u) return; u.el.remove(); this.ucapan.delete(s); this.panggung.ucapSelesai(s); }
+  /** Sekitar 35 huruf per detik, lalu bertahan 4 detik. Huruf yang belum muncul sudah punya tempat, jadi balonnya tidak berubah ukuran. */
+  private perbaruiUcap() {
+    const now = performance.now();
+    for (const [s, u] of this.ucapan) {
+      if ((u.lengkap !== null && now - u.lengkap > 4_000) || (s === this.aku && this.panggung.ucapDitinggal(s)) || !this.k?.orang[s]) {
+        if (s === this.aku && u.lengkap === null) this.aksi({ j: "ucap", f: 2 });
+        this.tutupUcap(s);
+        continue;
+      }
+      const n = Math.min(UCAPAN.length, Math.max(0, Math.floor((now - u.mulai) * 0.035)));
+      if (n !== u.huruf) {
+        // Gumaman lembut, satu suku kata kira-kira tiap tiga huruf.
+        if (Math.floor(n / 3) !== Math.floor(u.huruf / 3) && n < UCAPAN.length && /\w/.test(UCAPAN[n]!)) audio.emit("kubah.gumam", { nada: (s ? 1.25 : 1) * (0.92 + Math.random() * 0.2) });
+        u.huruf = n;
+        u.terlihat.textContent = UCAPAN.slice(0, n);
+        u.sisa.textContent = UCAPAN.slice(n);
+        if (n === UCAPAN.length) u.lengkap = now;
+      }
+      const l = this.panggung.letakUcap(s);
+      u.el.hidden = l === null;
+      if (!l) continue;
+      // Di samping foto. Kalau layarnya terlalu sempit, turun ke bawah kakinya.
+      const [w, t] = [u.el.offsetWidth, u.el.offsetHeight];
+      const ruang = l.sisi < 0 ? l.foto.kiri - 16 : innerWidth - l.foto.kanan - 16;
+      const muat = ruang >= w;
+      const x = muat ? (l.sisi < 0 ? Math.min(l.foto.kiri - 8 - w, l.x - w * 0.42) : Math.max(l.foto.kanan + 8, l.x - w * 0.58)) : l.x - w / 2;
+      const y = muat ? l.atas - t - 16 : Math.max(l.foto.bawah + 10, l.bawah + 12);
+      u.el.classList.toggle("bawah", !muat);
+      u.el.style.transform = `translate(${Math.max(8, Math.min(innerWidth - w - 8, x)).toFixed(1)}px, ${Math.max(8, y).toFixed(1)}px)`;
     }
   }
 
@@ -291,6 +338,8 @@ export class KubahLaut {
       case "kamera": return this.aksi({ j: "foto" });
       case "periskop": audio.emit("kubah.periskop"); return this.aksi({ j: "pandang", n: k.pemandangan ? 0 : 1 });
       case "palka": return this.pergi();
+      // Tekan sekali mulai, sekali lagi langsung lengkap, sekali lagi menutup.
+      case "kami": { const u = this.ucapan.get(this.aku); return this.aksi({ j: "ucap", f: !u ? 0 : u.lengkap === null ? 1 : 2 }); }
     }
   }
   private sedangPergi = false;
@@ -482,6 +531,7 @@ export class KubahLaut {
 
   private tik() {
     this.perbaruiDansa();
+    if (this.ucapan.size) this.perbaruiUcap();
     // Audio baru hidup setelah sentuhan pertama, jadi lagunya menyusul.
     if (audio.jalan && this.orkestra.siap && this.laguKini && !this.orkestra.ada) { this.laguKini = ""; if (this.k) this.aturLagu(this.k, this.k); }
     if (audio.jalan && !this.laut) { this.laut = audio.loop("kubah.laut"); this.laut?.atur(0); }

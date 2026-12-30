@@ -24,6 +24,8 @@ export const RESEP_KUBAH: Partial<Record<NamaSuara, Resep>> = {
   "kubah.langkah": (_v, r) => new Kanvas(0.4, r).lonceng(0, 1047, 0.4, 0.35),
   "kubah.terinjak": (_v, r) => new Kanvas(0.34, r).nada({ f: 300, ke: 200, lama: 0.12, tipe: "triangle", vol: 0.6, serang: 0.006 }).nada({ f: 420, ke: 620, t: 0.15, lama: 0.14, tipe: "triangle", vol: 0.4, serang: 0.02 }),
   "kubah.putar": (_v, r) => { const k = new Kanvas(1.1, r); for (let i = 0; i < 12; i++) k.lonceng(i * 0.055, 784 * 2 ** (i / 12), 0.2, 0.4); return k; },
+  // Gumaman lembut dengan mulut tertutup.
+  "kubah.gumam": (v, r) => new Kanvas(0.16, r).nada({ f: 196 + v * 14, ke: 186 + v * 17, lama: 0.14, tipe: "triangle", vol: 0.5, serang: 0.02, lepas: 0.06, getar: 0.012, getarLaju: 7 }).nada({ f: 392 + v * 28, lama: 0.12, vol: 0.12, serang: 0.02, lepas: 0.05 }).saring("lp", 900),
   // Nyanyian paus: rendah, panjang, dan melengkung.
   "kubah.paus": (_v, r) => new Kanvas(3.6, r).nada({ f: 190, ke: 330, lama: 1.5, vol: 0.5, serang: 0.25, lepas: 0.4, getar: 0.012, getarLaju: 4 }).nada({ f: 330, ke: 150, t: 1.4, lama: 2, vol: 0.5, serang: 0.2, lepas: 0.8, getar: 0.015, getarLaju: 5 }),
   "kubah.periskop": (_v, r) => { const k = new Kanvas(0.8, r); for (let i = 0; i < 7; i++) k.bilah(i * 0.09, 330 + (i % 2) * 60, 0.3, 0.07, 0.5); return k; },

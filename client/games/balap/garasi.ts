@@ -1,4 +1,4 @@
-import { bacaOpsi, WARNA_KART } from "../../../shared/balap/lintasan";
+import { bacaBawaan, bacaOpsi, WARNA_KART } from "../../../shared/balap/lintasan";
 import type { Look } from "../../../shared/look";
 import type { BahanPanggung, KeadaanTunggu, PanggungTunggu } from "../../../shared/machines";
 import { HEWAN } from "../../art/hewan";
@@ -7,6 +7,7 @@ import { bentuk, C, dataUrl, type Gambar, garis, kotak, lin, oval } from "../../
 import { h } from "../../ui/dom";
 import { rekor, tulisLap } from "./rekor";
 import type { Garasi3D } from "./garasi3d";
+import { PanelGarasi } from "./panelGarasi";
 
 /** Bagian dalam tempurung: dinding kepingan, lantai, dan perkakas. Semuanya gambar diam, dibuat sekali. */
 const DINDING = "#8F5426";
@@ -71,6 +72,7 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
   const tempat3d = h("div", { class: "tempatKart" }, ...kartEl);
   el.append(tempat3d);
 
+  const panel = new PanelGarasi(o.aksi);
   let tiga: Garasi3D | null = null;
   let mati = false;
   let kini: KeadaanTunggu | null = null;
@@ -101,10 +103,11 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
     [s.aku, s.dia].forEach((p, i) => {
       // Pasangan yang masih di lobby belum punya warna, jadi kart-nya tetap ditutup kain.
       const ada = i === 0 || (p !== null && p.online && !p.solo && s.sesi.hadir[s.kamu === 0 ? 1 : 0]);
-      const c = ada ? w[i]! : -1;
+      const milik = bacaBawaan(ada ? w[i]! : 0);
+      const c = ada ? milik.warna : -1;
       if (warna[i] !== c && warna[i] !== -1 && c !== -1) lihatKe(i);
       warna[i] = c;
-      if (tiga) tiga.atur(i as 0 | 1, ada && p ? { look: p.look, warna: WARNA_KART[c] ?? WARNA_KART[0] } : null);
+      if (tiga) tiga.atur(i as 0 | 1, ada && p ? { look: p.look, warna: WARNA_KART[c] ?? WARNA_KART[0], bentuk: milik.bentuk } : null);
       else kartEl[i]!.src = dataUrl(kart2D(ada && p ? p.look : null, WARNA_KART[c] ?? WARNA_KART[0]));
       const masuk = s.sesi.siap[i === 0 ? s.kamu : s.kamu === 0 ? 1 : 0];
       if (masuk && !siap[i]) tiga?.senang(i as 0 | 1);
@@ -112,7 +115,7 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
     });
   }
   return {
-    latar: h("div", { class: "latarGarasi" }, dinding, alas), el,
+    latar: h("div", { class: "latarGarasi" }, dinding, alas), el, panel: panel.el,
     tampil(s) {
       kini = s;
       const p = bacaOpsi(s.opsi).peta;
@@ -120,6 +123,7 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
       const r = rekor(p);
       catatan.replaceChildren(h("small", {}, "Rekor kita"), h("b", {}, r ? tulisLap(r.ms) : "-:--,--"), h("span", {}, r ? r.nama : "Belum ada. Kejar!"));
       isi(s);
+      panel.tampil(s);
     },
     tutup() { mati = true; for (const id of timer) clearTimeout(id); tiga?.tutup(); tiga = null; },
   };

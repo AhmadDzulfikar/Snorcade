@@ -1,4 +1,4 @@
-import { NAMA_TINGKAT, PETA, WARNA_KART } from "../../shared/balap/lintasan";
+import { BANYAK_BAWAAN, NAMA_TINGKAT, PETA, WARNA_KART } from "../../shared/balap/lintasan";
 import { type MachineDefinition, MESIN } from "../../shared/machines";
 import { CARA, GAMBAR_PETA } from "./balap/gambar";
 import { garasi } from "./balap/garasi";
@@ -37,9 +37,10 @@ export const DAFTAR: Partial<Record<string, MachineDefinition>> = {
     label: { berdua: "Masukin koin", sendiri: "Main sendiri" },
     opsi: [
       { judul: "Peta", awal: 0, pilihan: PETA.map((p, i) => ({ nama: p.nama, gambar: GAMBAR_PETA[i]!, ket: p.ket })) },
-      { judul: "Bot lawan", awal: 1, pilihan: NAMA_TINGKAT.map((nama) => ({ nama })) },
+      { judul: "Bot lawan", awal: 1, pilihan: [...NAMA_TINGKAT, "Kejar Waktu"].map((nama) => ({ nama })) },
     ],
-    bawaan: { judul: "Warna kart", warna: WARNA_KART },
+    // Warna, bentuk kart, dan jurusnya digabung jadi satu nomor. Panelnya digambar garasi sendiri.
+    bawaan: { judul: "Warna kart", warna: WARNA_KART, banyak: BANYAK_BAWAAN },
     load: () => import("./balap/index"),
     panggung: garasi,
     catat: catatRekor,

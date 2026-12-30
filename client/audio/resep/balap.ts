@@ -78,6 +78,12 @@ export const RESEP_BALAP: Partial<Record<NamaSuara, Resep>> = {
   },
   "jalan.kayu": (_v, r) => { const k = new Kanvas(1.2, r, true); for (let i = 0; i < 8; i++) { const f = 175 + ((i * 37) % 60); k.nada({ f: f * 1.5, ke: f, tau: 0.01, t: i * 0.15, lama: 0.11, vol: 0.6 + r() * 0.3 }).nada({ f: f * 2.7, t: i * 0.15, lama: 0.05, vol: 0.25 }).desis({ f: 700, t: i * 0.15, lama: 0.03, vol: 0.3 }); } return k; },
 
+  "ghost.desir": (v, r) => new Kanvas(0.9, r).desis({ f: 700 + v * 120, ke: 1900, lama: 0.85, vol: 0.34, q: 2.2, serang: 0.14, lepas: 0.5 }).nada({ f: 880 + v * 90, ke: 700, lama: 0.8, vol: 0.05, serang: 0.25, lepas: 0.4, getar: 0.02, getarLaju: 5 }),
+
+  // Irama pendek: dua hentakan dan petikan.
+  "emote.joget": (_v, r) => { const k = new Kanvas(1.5, r); for (let i = 0; i < 4; i++) k.dentum(i * 0.32, 78, 0.5, 0.16).desis({ f: 5200, t: i * 0.32 + 0.16, lama: 0.05, vol: 0.2, mode: "hp" }); for (const [i, f] of [523.3, 659.3, 784, 659.3, 880, 784].entries()) k.dawai(i * 0.21, f, 0.34, 0.3, 0.4); return k; },
+  "emote.kejar": (_v, r) => { const k = new Kanvas(0.9, r); for (const [i, f] of [660, 880, 740, 990].entries()) k.nada({ f, ke: f * 1.12, t: i * 0.13, lama: 0.13, vol: 0.3, tipe: "triangle", serang: 0.008, lepas: 0.05 }); return k.desis({ f: 900, ke: 2600, t: 0.52, lama: 0.32, vol: 0.26, q: 1.6, serang: 0.05, lepas: 0.2 }); },
+  "emote.kembar": (_v, r) => { const k = new Kanvas(1.5, r); for (const [i, f] of [523.3, 659.3, 784, 1046.5, 1318.5].entries()) k.lonceng(i * 0.09, f, 0.24, 1); return k; },
   "nitro.kecil": nitro(0.62, 66, 0.9),
   "nitro.sedang": nitro(1, 56, 1),
   "nitro.besar": nitro(1.6, 46, 1.25),

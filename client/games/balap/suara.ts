@@ -162,6 +162,8 @@ export class SuaraBalap {
   }
 
   lap() { audio.emit("lap.baru"); }
+  /** Bersalipan dengan Ghost. */
+  desir() { audio.emit("ghost.desir"); }
   finish(posisi: number) {
     this.sejakFinish = 0;
     audio.mintaMusik(null, 0.25);

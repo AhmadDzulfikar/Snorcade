@@ -2,7 +2,8 @@ import { type Conn, RoomCore } from "../../server/core";
 import type { HasilBalap } from "../../server/games/balap";
 import { Balapan, DIAM } from "../../shared/balap/balapan";
 import type { KejadianItem } from "../../shared/balap/barang";
-import { Bareng, type KabarBareng, pesertaBerdua } from "../../shared/balap/bareng";
+import { Bareng, ID_ORANG, type KabarBareng, pesertaBerdua } from "../../shared/balap/bareng";
+import { type Rekaman, UrusGhost } from "../../shared/balap/bayangan";
 import { DT, type Setir } from "../../shared/balap/kart";
 import { bacaOpsi, DATA_PETA } from "../../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../../shared/balap/supir";
@@ -64,13 +65,18 @@ export class Klien {
   /** Posisi kart dari jaringan yang ditampilkan, dan waktu aslinya yang seharusnya. */
   tampil: { id: string; w: number; n: number; x: number; z: number }[] = [];
   host: SlotId[] = [];
+  /** Semua pesan game selain posisi. */ pesan: { tipe: string; isi: unknown }[] = [];
+  /** Ghost di "browser" klien ini, dan yang sempat dipakai balapan berjalan. */
+  ghost: Rekaman | null = null;
+  ghostDipakai: Rekaman | null = null;
+  private urus: UrusGhost | null = null;
   private conn: Conn | null = null;
   private tibaTerakhir = [0, 0];
   private supir: Supir | null = null;
   private sejak = 0;
   galat: string[] = [];
 
-  constructor(private d: Dunia, private id: string, private o: { fps?: number; muat?: number; salahJam?: number; tingkat?: 0 | 1 | 2 } = {}) { this.bingkai(); }
+  constructor(private d: Dunia, private id: string, private o: { fps?: number; muat?: number; salahJam?: number; tingkat?: 0 | 1 | 2; ghost?: Rekaman | null; nama?: string } = {}) { this.ghost = o.ghost ?? null; this.bingkai(); }
 
   /** Jam server menurut klien ini, dengan sedikit salah taksir. */
   private jam = () => (this.d.now + (this.o.salahJam ?? 0) - this.mulaiAt) / 1000;
@@ -107,14 +113,16 @@ export class Klien {
       for (const s of m.sesi) this.terimaSesi(s);
       this.bareng?.sambung();
     } else if (m.t === "sesi") this.terimaSesi(m.sesi);
-    else if (m.t === "game") { if (m.tipe === "host") this.host.push((m.isi as { slot: SlotId }).slot); this.bareng?.terima(m.tipe, m.isi); }
+    else if (m.t === "game") {
+      if (m.tipe !== "pos") this.pesan.push({ tipe: m.tipe, isi: m.isi });
+      if (m.tipe === "host") this.host.push((m.isi as { slot: SlotId }).slot); this.bareng?.terima(m.tipe, m.isi); this.urus?.terima(m.tipe, m.isi); }
   }
   private terimaSesi(s: Sesi) {
     const tadi = this.sesi?.status;
     this.sesi = s;
     if (s.pemain.includes(this.pid)) this.slot = s.pemain.indexOf(this.pid) as SlotId;
     this.mulaiAt = s.mulaiAt;
-    if (s.status === "result") this.hasil = s.hasil as HasilBalap;
+    if (s.status === "result" && !this.hasil) { this.hasil = s.hasil as HasilBalap; this.urus?.selesai(this.hasil.urutan); }
     if ((s.status === "countdown" && tadi !== "countdown") || (s.status === "playing" && !this.bareng)) this.d.nanti(this.o.muat ?? 900, () => this.mulai());
   }
   private mulai() {
@@ -126,6 +134,10 @@ export class Klien {
     this.bareng = new Bareng(r, this.slot, (tipe, isi) => this.kirim({ t: "game", tipe, isi }), this.jam);
     this.bareng.onKabar = (k) => this.kabar.push(k);
     this.bareng.sudahMuat();
+    const orang = (id: string) => (ID_ORANG as readonly string[]).includes(id);
+    this.ghostDipakai = this.ghost;
+    this.urus = new UrusGhost(r, { peta: bacaOpsi(s.opsi).peta, rupa: (p) => ({ bot: orang(p.id) ? null : p.id, look: orang(p.id) ? lookAcak("cowok", () => 0.5) : null, warna: 1, bentuk: 0 }), sekarang: () => this.d.now, kirim: (tipe, isi) => this.kirim({ t: "game", tipe, isi }), baca: () => this.ghost, simpan: (x) => { this.ghost = x; }, onSama: (x) => { this.ghostDipakai = x; } });
+    this.urus.mulai();
   }
   private setir(): Setir {
     const p = this.bareng!.aku;
@@ -142,6 +154,7 @@ export class Klien {
     for (let n = bareng.kejar(); n > 0; n--) {
       const tadi = r.peserta.map((p) => ({ x: p.kart.x, z: p.kart.z, v: Math.hypot(p.kart.vx, p.kart.vz), camar: p.kart.camar > 0 }));
       bareng.langkah(this.setir());
+      this.urus?.langkah();
       for (const e of r.barang?.kejadian ?? []) this.item.push({ ...e, w: r.waktu });
       r.peserta.forEach((p, i) => {
         const a = tadi[i]!;

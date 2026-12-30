@@ -5,6 +5,7 @@ import { BENDA, type Benda, DANSA, denahKubah, DUDUK, type IdBenda, KUBAH, MASUK
 import { SUAPAN } from "../../shared/kubah/menu";
 import type { PemainPublik, Pid, SlotId } from "../../shared/protocol";
 import { jepit } from "../../shared/denah";
+import { lapisKarakter, SEL } from "../art/karakter";
 import { raster } from "../art/raster";
 import { C, type Gambar } from "../art/svg";
 import { kunciBarang } from "../art/barang";
@@ -70,6 +71,78 @@ export class PanggungKubah extends Phaser.Scene {
   private mekarSampai = 0;
   private pijar: Img[] = [];
   private foto: { o: Img; b: { x: number; y: number; w: number; h: number } } | null = null;
+  // ---- Ucapan di depan foto ----
+  /** Yang sedang mengucapkan doa, dan di sisi mana dia berdiri. */
+  private pengucap = new Map<SlotId, { sisi: -1 | 1; x: number; sampai: boolean }>();
+  private hangat = 0;
+  /** Setengah lebar pigura, dalam satuan ruangan. */ private get setengahFoto() { return this.foto ? this.foto.b.w / 2 : 150; }
+  /** Bergeser sendiri ke samping bawah pigura, supaya fotonya tidak tertutup, lalu menghadap ke sana. */
+  ucapMulai(s: SlotId) {
+    const a = this.orangDi(s);
+    const p = this.pid[s];
+    if (!a || p === null) return;
+    const lain = this.pengucap.get(s === 0 ? 1 : 0);
+    const sisi: -1 | 1 = lain ? (lain.sisi === 1 ? -1 : 1) : a.x < 750 ? -1 : 1;
+    const x = 750 + sisi * (this.setengahFoto + 66);
+    this.pengucap.set(s, { sisi, x, sampai: false });
+    const arah = sisi < 0 ? "kanan" : "kiri";
+    const profil = p === this.r.pid ? this.r.profil : (this.r.lain.get(p)?.profil ?? null);
+    const tiba = () => {
+      const u = this.pengucap.get(s);
+      if (this.mati || !u || u.x !== x) return;
+      u.sampai = true;
+      a.pindah(a.x, a.y, arah, false);
+      const kunci = `dada-${s}-${this.umur.toFixed(2)}`;
+      if (profil) void raster({ w: SEL.w, h: SEL.h, isi: `<g transform="translate(6 16)">${lapisKarakter(profil.look, "samping", { tangan: [[10, 4], [13, 9]], merem: true })}</g>` }, 2).then((c) => { if (this.mati || this.pengucap.get(s) !== u) return; this.tambah(kunci, c); a.sikap(`kb-${kunci}`); });
+      for (let i = 0; i < 3; i++) this.time.delayedCall(350 + i * 700, () => { if (this.pengucap.get(s) === u) this.hatiPelan(a.x + sisi * (10 + i * 7), a.y - 178); });
+    };
+    if (p !== this.r.pid) { this.time.delayedCall(560, tiba); return; }
+    // Kita sendiri: berjalan pendek, sambil mengabarkan posisinya ke orang lain.
+    const dari = { x: a.x, y: a.y };
+    const j = { t: 0 };
+    let kirim = 0;
+    this.r.beku = true;
+    const lama = Math.min(700, 120 + Math.hypot(x - a.x, 356 - a.y) * 3);
+    this.tweens.add({ targets: j, t: 1, duration: this.o.tenang ? 1 : lama, ease: "Sine.inOut", onUpdate: () => {
+      a.pindah(dari.x + (x - dari.x) * j.t, dari.y + (356 - dari.y) * j.t, x < dari.x ? "kiri" : "kanan", j.t < 1);
+      if (this.umur - kirim > 0.09) { kirim = this.umur; this.o.net.kirim({ t: "gerak", x: Math.round(a.x), y: Math.round(a.y), arah: a.arah, jalan: true, at: Math.round(performance.now()) }); }
+    }, onComplete: () => { this.r.beku = false; a.pindah(x, 356, arah, false); this.r.kirimPosisi(); tiba(); } });
+  }
+  ucapSelesai(s: SlotId) { this.pengucap.delete(s); this.orangDi(s)?.sikap(null); }
+  /** Sudah berjalan menjauh dari tempatnya. */
+  ucapDitinggal(s: SlotId) { const u = this.pengucap.get(s); const a = this.orangDi(s); return !!u?.sampai && (!a || Math.hypot(a.x - u.x, a.y - 356) > 46); }
+  private hatiPelan(x: number, y: number) { const o = this.add.image(x, y, "hati-kecil").setScale(0.1).setDepth(2000); this.tweens.add({ targets: o, scale: 0.5, duration: 420, ease: "Back.out" }); this.tweens.add({ targets: o, y: y - 96, duration: this.o.tenang ? 1 : 2600, ease: "Sine.out" }); this.tweens.add({ targets: o, alpha: 0, delay: 1700, duration: 900, onComplete: () => o.destroy() }); }
+  /** Dua orang berdoa bersamaan: hati mereka bertemu di bawah pigura, menjadi satu yang besar. */
+  ucapBareng() {
+    const y = (this.foto ? this.foto.b.y + this.foto.b.h : 290) + 62;
+    for (const s of [0, 1] as const) { const a = this.orangDi(s); if (!a) continue; const o = this.add.image(a.x, a.y - 150, "hati-kecil").setScale(0.7).setDepth(2100); this.tweens.add({ targets: o, x: 750, y, delay: 700, duration: 900, ease: "Sine.inOut", onComplete: () => o.destroy() }); }
+    this.time.delayedCall(1_600, () => {
+      if (this.mati) return;
+      audio.emit("kubah.harapan");
+      const b = this.add.image(750, y, "hati-kecil").setScale(0.4).setDepth(2100);
+      this.tweens.add({ targets: b, scale: 1.9, duration: 520, ease: "Back.out" });
+      this.tweens.add({ targets: b, alpha: 0, scale: 2.2, delay: 2_400, duration: 900, onComplete: () => b.destroy() });
+    });
+  }
+  /** Badan dan label nama semua orang di layar, untuk tes "foto tidak tertutup". */
+  kotakOrang() {
+    return ([0, 1] as const).flatMap((s) => {
+      const a = this.orangDi(s);
+      if (!a) return [];
+      const k = SKALA_KUBAH;
+      const kotak = (x: number, y: number, w: number, h: number) => { const p = this.keLayar(x, y); return { x: p.x, y: p.y, w: w * p.k, h: h * p.k }; };
+      return [{ mengucap: this.pengucap.has(s), pudar: a.pudar, badan: kotak(a.x - 34 * k, a.y - 146 * k, 68 * k, 150 * k), label: kotak(a.x - 40 * k, a.y - 175 * k, 80 * k, 30 * k) }];
+    });
+  }
+  /** Kotak foto dan pengucapnya di layar, supaya balonnya duduk di samping foto. */
+  letakUcap(s: SlotId) {
+    const u = this.pengucap.get(s);
+    const a = this.orangDi(s);
+    if (!u || !a || !this.foto) return null;
+    const b = this.foto.b;
+    const [p, q, kepala, kaki] = [this.keLayar(b.x, b.y), this.keLayar(b.x + b.w, b.y + b.h), this.keLayar(a.x, a.y - 172 * SKALA_KUBAH), this.keLayar(a.x, a.y)];
+    return { sisi: u.sisi, foto: { kiri: p.x, atas: p.y, kanan: q.x, bawah: q.y }, x: kepala.x, atas: kepala.y, bawah: kaki.y };
+  }
   private lukisanB: { x: number; y: number; w: number; h: number }[] = [];
   private lewat: { o: Img; dari: number; ke: number; y: number; lama: number; t: number } | null = null;
   private lewatLagi = 14;
@@ -147,6 +220,8 @@ export class PanggungKubah extends Phaser.Scene {
     this.pintu = new PintuKeluar(this, this.teks(0, 0, "Keluar", 22, C.tinta, 0), this.o.tenang);
     this.garis = this.add.graphics().setDepth(-9);
     this.r = new Rombongan(this, { net: this.o.net, kendali: this.o.kendali, denah: denahKubah, laju: LAJU, tenang: this.o.tenang, skala: SKALA_KUBAH, onBerdiri: this.o.onBerdiri });
+    // Nomor kita harus benar sebelum orang lain dipasang. Kalau tidak, pemain nomor 0 dikira diri sendiri dan tidak pernah digambar.
+    this.r.pid = this.o.aku;
     this.aturKamera();
     this.scale.on("resize", this.aturKamera, this);
     this.jadi = true;
@@ -480,7 +555,15 @@ export class PanggungKubah extends Phaser.Scene {
     this.ikutiKamera(dt);
     this.redup?.setAlpha(this.redup.alpha + ((this.menyender ? 0.3 : 1) - this.redup.alpha) * Math.min(1, dt * 2));
     // Menyender: nama di atas kepala pun ikut hilang.
-    for (const p of [this.r.pid, ...this.r.lain.keys()]) this.r.avatar(p)!.lihatNama(!this.menyender);
+    for (const p of [this.r.pid, ...this.r.lain.keys()]) {
+      const a = this.r.avatar(p)!;
+      a.lihatNama(!this.menyender);
+      // Di depan foto, label namanya tinggal bayangan tipis.
+      a.pudarNama(a.y < 420 && Math.abs(a.x - 750) < this.setengahFoto + 90 ? 0.2 : 1);
+    }
+    // Lampu di atas pigura jadi lebih hangat selama ada yang mendoakan.
+    this.hangat += ((this.pengucap.size ? 1 : 0) - this.hangat) * Math.min(1, dt * 2.4);
+    this.sinar[2]?.o.setTint(campur(0xffc060, 0xff9a3c, this.hangat)).setAlpha((0.24 + this.hangat * 0.3) * kedip);
     this.sekitar(aku);
     this.pintu?.perbarui(dt, this.benda?.id === "palka");
   }

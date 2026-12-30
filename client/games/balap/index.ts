@@ -3,7 +3,8 @@ import { Balapan, type BahanPeserta, DIAM, type Peserta } from "../../../shared/
 import { selisihSudut } from "../../../shared/balap/jalur";
 import { DT, laju, pulihkan, type Setir, tingkatDrift } from "../../../shared/balap/kart";
 import { type BarisAkhir, Bareng, ID_ORANG, pesertaBerdua } from "../../../shared/balap/bareng";
-import { bacaOpsi, DATA_PETA, WARNA_KART } from "../../../shared/balap/lintasan";
+import { PerekamLap, type Rekaman, type RupaBayangan, selisihTeks, UrusGhost } from "../../../shared/balap/bayangan";
+import { bacaBawaan, bacaOpsi, DATA_PETA, dataKejar, WARNA_KART } from "../../../shared/balap/lintasan";
 import { acakDari, bentukBot, LAWAN, Supir } from "../../../shared/balap/supir";
 import type { GameContext, GameInstance } from "../../../shared/machines";
 import { HEWAN, hewanUtuh } from "../../art/hewan";
@@ -12,11 +13,14 @@ import { GACHA_TIK } from "../../audio/mix";
 import { h } from "../../ui/dom";
 import { EFEK_ITEM, type Item, INFO_ITEM } from "../../../shared/balap/itemTable";
 import { Barang3D } from "./barang3d";
+import { Hantu } from "./bayangan3d";
 import { bikinDunia } from "./dunia";
+import { bacaGhost, bacaRekorLap, ghostNyala, namaGhost, simpanGhost, simpanRekorLap } from "./ghost";
 import { bikinPulau } from "./pulau";
 import { Efek } from "./efek";
+import { EmoteBalap } from "./emote";
 import { HudBalap, JEDA_BARIS, layarHasil } from "./hud";
-import { hewan3D, Kart3D, pemain3D } from "./kart3d";
+import { bentukLawan, hewan3D, Kart3D, pemain3D } from "./kart3d";
 import { Masukan } from "./masukan";
 import { kabarSerangan, Pemberitahu } from "./notif";
 import { buang, Rakit } from "./rakit";
@@ -35,22 +39,29 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   const AKU = berdua ? ID_ORANG[me.slot] : "aku";
   const rnd = acakDari(ctx.seed);
 
-  const { tingkat, peta } = bacaOpsi(ctx.opsi);
-  const data = DATA_PETA[peta]!;
+  const { tingkat, peta, kejar: mauKejar } = bacaOpsi(ctx.opsi);
+  /** Kejar Waktu: sendirian, tanpa bot dan item, melawan lap terbaik sendiri tanpa henti. */
+  const kejar = mauKejar && !berdua && !latihan;
+  const data = kejar ? dataKejar(DATA_PETA[peta]!) : DATA_PETA[peta]!;
   const bentuk = bentukBot(ctx.seed, tingkat, data.kotak.length > 0);
 
   // Peserta: pemain start di belakang supaya ada serunya menyalip.
-  const bahan: BahanPeserta[] = latihan ? [] : [...LAWAN].sort(() => rnd() - 0.5).map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat, bentuk: bentuk[i], rnd: acakDari(ctx.seed + i + 1) }));
+  const bahan: BahanPeserta[] = latihan || kejar ? [] : [...LAWAN].sort(() => rnd() - 0.5).map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat, bentuk: bentuk[i], rnd: acakDari(ctx.seed + i + 1) }));
   const susunan = berdua ? pesertaBerdua(ctx.seed, ctx.opsi, me.slot, me.slot === 0 ? [me.name, partner.name] : [partner.name, me.name]) : [...bahan, { id: AKU, nama: me.name, manusia: true, lokal: true }];
   const r = new Balapan(latihan ? { ...data, lap: 999 } : data, susunan, latihan ? 0.1 : Math.max(3.2, (ctx.startAt - ctx.serverNow()) / 1000), ctx.seed);
   const j = r.jalur;
   const aku = r.peserta.find((p) => p.id === AKU)!;
-  const warna = (p: Peserta) => p.sifat?.warna ?? WARNA_KART[ctx.bawaan[p.id === AKU ? me.slot : (partner?.slot ?? 0)] ?? 0]!;
+  const milik = (p: Peserta) => bacaBawaan(ctx.bawaan[p.id === AKU ? me.slot : (partner?.slot ?? 0)] ?? 0);
+  const warna = (p: Peserta) => p.sifat?.warna ?? WARNA_KART[milik(p).warna]!;
+  /** Yang disimpan bersama rekaman, supaya Ghost-nya bisa digambar lagi. */
+  const rupa = (p: Peserta): RupaBayangan => (p.sifat ? { bot: p.id, look: null, warna: 0, bentuk: bentukLawan(p.id) } : { bot: null, look: p.id === AKU ? me.look : partner!.look, warna: milik(p).warna, bentuk: milik(p).bentuk });
 
   // Suara dibuat di belakang layar selagi arena disusun.
   const bunyi = new SuaraBalap(r, aku, latihan);
   const notif = new Pemberitahu(settings.reducedMotion);
 
+  const lepas: (() => void)[] = [];
+  const v3 = new THREE.Vector3();
   // Panggung
   const renderer = new THREE.WebGLRenderer({ antialias: settings.quality === "high", powerPreference: "high-performance" });
   let rasio = Math.min(settings.quality === "high" ? 2 : 1.6, window.devicePixelRatio || 1);
@@ -81,17 +92,50 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   if (barang) scene.add(barang.akar);
   const kart = new Map<string, Kart3D>(r.peserta.map((p, i) => {
     const bentuk = p.sifat ? hewan3D(p.sifat) : pemain3D(p.id === AKU ? me.look : partner!.look);
-    const k = new Kart3D(warna(p), bentuk, p.sifat ? i + 2 : p.id === AKU ? 1 : 7);
+    const k = new Kart3D(warna(p), bentuk, p.sifat ? i + 2 : p.id === AKU ? 1 : 7, p.sifat ? bentukLawan(p.id) : milik(p).bentuk);
     scene.add(k.akar);
     return [p.id, k] as const;
   }));
+  // Ghost: pembalap tercepat dari balapan terakhir. Tidak pernah masuk ke simulasinya.
+  let hantu: Hantu | null = null;
+  const pakaiHantu = (x: Rekaman | null) => {
+    if (hantu) { scene.remove(hantu.akar); buang(hantu.akar); hantu = null; }
+    if (!x || (!kejar && !ghostNyala())) return;
+    hantu = new Hantu(x, kejar ? `Rekor ${x.nama}` : namaGhost(x));
+    scene.add(hantu.akar);
+  };
+  if (!latihan) pakaiHantu(kejar ? bacaRekorLap(peta) : bacaGhost(peta));
+  const ghost = latihan || kejar ? null : new UrusGhost(r, { peta, rupa, sekarang: ctx.serverNow, kirim: berdua ? ctx.send : null, baca: () => bacaGhost(peta), simpan: simpanGhost, onSama: (x) => { if (selesai === "belum") pakaiHantu(x); } });
+  const perekamLap = kejar ? new PerekamLap(r, aku) : null;
   Rakit.kasar = 0;
   const masukan = new Masukan();
-  const hud = new HudBalap(j, r.peserta.map((p) => ({ id: p.id, warna: warna(p), utama: p.manusia })));
+  const hud = new HudBalap(j, r.peserta.map((p) => ({ id: p.id, warna: warna(p), utama: p.manusia })), { kejar });
   const putar = h("div", { class: "putarHp", hidden: true }, h("i", {}), h("p", {}, "Putar HP kamu dulu"));
   // Kamera masuk lewat layar di tempurung kura-kura.
   const pintu = latihan || settings.reducedMotion ? null : h("img", { class: "masukTempurung", src: dataUrl(hewanUtuh(HEWAN.kura, "bangun"), 4), alt: "" });
-  container.append(hud.el, notif.el, masukan.el, putar);
+  /** Letak kepala satu pembalap di layar, untuk balon emote dan celetukan. */
+  const letak = (id: string) => {
+    const g = kart.get(id);
+    if (!g) return null;
+    const w = container.clientWidth;
+    const tinggi = container.clientHeight;
+    v3.copy(g.akar.position);
+    v3.y += 2.9;
+    v3.project(kamera);
+    const belakang = v3.z > 1;
+    const x = ((belakang ? -v3.x : v3.x) * 0.5 + 0.5) * w;
+    const y = (-v3.y * 0.5 + 0.5) * tinggi;
+    const luar = belakang || x < 70 || x > w - 70 || y < 70 || y > tinggi - 10;
+    return { x: luar ? (x < w / 2 ? 78 : w - 78) : x, y: luar ? tinggi * 0.5 : y, luar };
+  };
+  const emote = latihan ? null : new EmoteBalap({
+    aku: AKU, letak, kirim: (n) => { if (berdua) ctx.send("emote", { n }); },
+    aksi: (id, a, lama) => kart.get(id)?.gerakkan(a, lama),
+    dekat: () => r.peserta.filter((p) => !p.manusia && Math.hypot(p.kart.x - aku.kart.x, p.kart.z - aku.kart.z) < 25).map((p) => p.id),
+    berdekatan: () => bareng !== null && (selesai === "tampil" || Math.hypot(bareng.dia.kart.x - aku.kart.x, bareng.dia.kart.z - aku.kart.z) < 16),
+  }, masukan.hp);
+  if (emote && berdua) lepas.push(ctx.on("emote", (isi) => emote.tampil(ID_ORANG[me.slot === 0 ? 1 : 0], (isi as { n: number }).n)));
+  container.append(hud.el, notif.el, masukan.el, ...(emote ? [emote.el] : []), putar);
   if (pintu) { container.append(pintu); pintu.addEventListener("animationend", () => pintu.remove()); }
 
   const ukur = () => {
@@ -140,9 +184,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   let pelan = 0;
   let t = 0;
   const tadi = new Map<string, Rupa>();
-  const lepas: (() => void)[] = [];
   const tunda: number[] = [];
-  const uji = { bareng, otomatis: false, cepat: 1, /** Hentikan simulasi, gambar tetap jalan. */ beku: false, r, renderer, notif, bunyi, /** Kamera tetap untuk menilai gambar. */ sudut: null as { dari: [number, number, number]; ke: [number, number, number] } | null };
+  const uji = { get hantu() { return hantu; }, bareng, otomatis: false, cepat: 1, /** Hentikan simulasi, gambar tetap jalan. */ beku: false, r, renderer, notif, bunyi, /** Kamera tetap untuk menilai gambar. */ sudut: null as { dari: [number, number, number]; ke: [number, number, number] } | null };
   if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __balap: uji });
   const supirku = new Supir(undefined, 1, rnd);
 
@@ -168,6 +211,10 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     lepas.push(ctx.on("diundur", (isi) => { mulaiAt = isi as number; notif.kabari("info", `Nunggu ${partner!.name} siap...`, { lama: 1.8 }); }));
     lepas.push(ctx.on("putus", () => { if (!putusku) notif.kabari("info", "Koneksi kamu putus, nyambung lagi...", { lama: 12 }); putusku = true; }));
     lepas.push(ctx.on("sambung", () => { if (putusku) notif.kabari("info", "Nyambung lagi!"); putusku = false; bareng.sambung(); }));
+    // Dua laptop menyamakan Ghost sebelum start: yang tanggalnya paling baru yang dipakai.
+    ghost!.mulai();
+    for (const tipe of ["punyaGhost", "rekaman"]) lepas.push(ctx.on(tipe, (isi) => ghost!.terima(tipe, isi)));
+    lepas.push(ctx.on("hasil", (isi) => ghost!.selesai((isi as { urutan: BarisAkhir[] }).urutan)));
     // Kalau tabelnya datang tepat setelah finish, biarkan momen finish-nya terlihat dulu.
     lepas.push(ctx.on("hasil", (isi) => { tunda.push(window.setTimeout(() => tampilHasil((isi as { urutan: BarisAkhir[] }).urutan), Math.max(0, saatFinish + 2300 - performance.now()))); }));
   }
@@ -183,6 +230,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     const s = aku.total === null ? setirku() : null;
     if (s) { remku = s.rem; setir.set(AKU, s); }
     if (bareng) bareng.langkah(s ?? DIAM); else r.langkah(setir);
+    ghost?.langkah();
+    if (perekamLap) { const x = perekamLap.langkah({ peta, rupa: rupa(aku), tgl: Date.now() }); if (x) lapKejar(x); }
     if (aku.total !== null && selesai === "belum" && !latihan) finish();
     // Menyusul ratusan langkah sekaligus setelah layar tertidur: tidak perlu bunyi dan percikannya.
     if (bareng?.menyusul) return;
@@ -243,6 +292,16 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   const WARNA_DEBU: Partial<Record<string, string>> = { pasir: "#F3D49A", gembur: "#F6DFB0", kayu: "#D9B98C", tanah: "#C39A6B", batu: "#B9C1C4", lumpur: "#7D5A3A", air: "#CFF5EE", rumput: "#6DB796", aspal: C.susu };
   const debu = (p: Peserta) => WARNA_DEBU[p.kart.medan] ?? C.susu;
 
+  /** Satu lap Kejar Waktu selesai. Rekor baru langsung jadi bayangan berikutnya. */
+  function lapKejar(x: Rekaman) {
+    const lama = hantu?.rek.ms ?? null;
+    if (lama !== null) hud.selisih(selisihTeks(x.ms - lama), x.ms < lama);
+    if (lama !== null && x.ms >= lama) return;
+    simpanRekorLap(x);
+    pakaiHantu(x);
+    notif.kabari("mantap", lama === null ? "Rekor pertama!" : "Rekor baru!");
+    kart.get(AKU)!.gerakkan("sorak", 1.4);
+  }
   function finish() {
     selesai = "menunggu";
     saatFinish = performance.now();
@@ -260,6 +319,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   function tampilHasil(server: BarisAkhir[] | null) {
     if (selesai === "tampil" || !hidup) return;
     selesai = "tampil";
+    if (!server) ghost?.selesai(r.peserta);
     const terbaik = (l: number[]) => (l.length ? Math.min(...l) : null);
     const baris = server
       ? server.map((x) => ({ nama: namaDari(x.id), total: x.total, lap: terbaik(x.lap), kita: (ID_ORANG as readonly string[]).includes(x.id), perkiraan: x.perkiraan }))
@@ -282,8 +342,16 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     notif.el.hidden = true;
     masukan.el.hidden = true;
     bunyi.hasil(baris.length, hadiah.length, JEDA_BARIS);
-    container.append(layarHasil(judul, baris, hadiah));
+    container.append(layarHasil(judul, baris, hadiah, lawanGhost()));
     ctx.finish(baris);
+  }
+
+  /** Kalimat di layar hasil tentang Ghost yang tadi menemani. */
+  function lawanGhost(): string | null {
+    if (!hantu || aku.total === null || aku.perkiraan) return null;
+    const beda = hantu.rek.ms - aku.total;
+    const d = (Math.abs(beda) / 1000).toFixed(1).replace(".", ",");
+    return beda > 0 ? `Kamu ngalahin ${hantu.nama}, lebih cepat ${d} detik!` : beda === 0 ? `Sama persis dengan ${hantu.nama}!` : `Kurang ${d} detik lagi dari ${hantu.nama}`;
   }
 
   function kabar() {
@@ -303,7 +371,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       const lap = aku.lap[n - 1]!;
       const terbaikSemua = Math.min(...r.peserta.flatMap((p) => p.lap));
       if (n === r.data.lap - 1) notif.kabari("info", "Lap terakhir!");
-      else if (lap <= terbaikSemua && lap < rekorLap && n > 0) notif.kabari("info", "Lap tercepat!");
+      else if (!kejar && lap <= terbaikSemua && lap < rekorLap && n > 0) notif.kabari("info", "Lap tercepat!");
+      if (hantu && !kejar && n <= hantu.rek.lap.length) { const beda = aku.lap.reduce((a, b) => a + b, 0) - hantu.pemutar.saatLap(n); hud.selisih(`${hantu.nama}  ${selisihTeks(beda)}`, beda < 0); }
       rekorLap = Math.min(rekorLap, lap);
       bunyi.lap();
     }
@@ -321,7 +390,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       const g = kart.get(p.id)!;
       const lereng = j.semua[k.di.r]!.lereng[k.di.i]!;
       g.perbarui(dt, {
-        x, y, z, arah, v, setir: k.setir, drift: k.drift, boost: k.boost > 0, t, udara: k.udara || k.camar > 0, tanah: j.tanah(k.di) ?? (data.air > -50 ? data.air : -99),
+        x, y, z, arah, v, medan: k.medan, camarPegang: k.camar > 0, setir: k.setir, drift: k.drift, boost: k.boost > 0, t, udara: k.udara || k.camar > 0, tanah: j.tanah(k.di) ?? (data.air > -50 ? data.air : -99),
         lereng: k.udara ? Math.max(-0.5, Math.min(0.5, k.vy / Math.max(6, v))) : lereng, pusing: k.pusing, gaya: k.gaya, kasar: k.medan === "kayu" ? 0.035 : k.medan === "gembur" || k.medan === "rumput" ? 0.05 : k.medan === "batu" ? 0.028 : 0.018,
         rem: p === aku ? remku && v > 1 : v < (lajuTadi.get(p.id) ?? 0) - 0.12,
       });
@@ -362,9 +431,26 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       g.tembus(o);
     }
     if (dia) tandaiDia();
+    emote?.perbarui();
+    gambarHantu(dt, f);
     renderer.render(scene, kamera);
   }
-  const v3 = new THREE.Vector3();
+  let sisiHantu = 0;
+  function gambarHantu(dt: number, f: number) {
+    if (!hantu) { hud.titikGhost(null); return; }
+    // Waktunya sama dengan waktu balapan, jadi dia berangkat tepat saat GO.
+    const ms = (r.waktu - DT + f * DT) * 1000 - (kejar ? aku.lapMulai : 0);
+    hantu.perbarui(dt, ms, t, kamera.position, selesai === "belum" ? efek : null);
+    const s = hantu.kini;
+    if (selesai === "tampil") hantu.akar.visible = false;
+    hud.titikGhost(s.selesai ? null : s);
+    // Desir halus hanya saat saling menyalip dalam jarak dekat.
+    const k = aku.kart;
+    const depan = (s.x - k.x) * Math.cos(k.arah) + (s.z - k.z) * Math.sin(k.arah);
+    const dekat = Math.hypot(s.x - k.x, s.z - k.z) < 9;
+    if (dekat && !s.selesai && r.waktu > 2 && sisiHantu !== 0 && Math.sign(depan) !== sisiHantu) bunyi.desir();
+    sisiHantu = dekat ? Math.sign(depan) : 0;
+  }
   const kanan = new THREE.Vector3();
   const arahSurya = dunia.surya.position.clone().normalize();
   function tandaiDia() {
@@ -467,6 +553,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       lepas.forEach((f) => f());
       pantau.disconnect();
       masukan.hancur();
+      emote?.hancur();
       bunyi.hancur();
       hud.hancur();
       buang(scene);

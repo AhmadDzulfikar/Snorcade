@@ -30,8 +30,11 @@ export class HudBalap {
   private isiSlot = "";
   private laju = h("div", { class: "lajuBalap", hidden: true }, h("b", {}, "0"), " km/jam");
   private lampuTadi = -1;
+  private hantu!: SVGElement;
+  private beda = h("span", { class: "bedaGhost", hidden: true, role: "status" });
+  private bedaSampai = 0;
 
-  constructor(j: Jalur, peserta: readonly { id: string; warna: string; utama: boolean }[]) {
+  constructor(j: Jalur, peserta: readonly { id: string; warna: string; utama: boolean }[], private o: { /** Lap tanpa henti, tanpa urutan. */ kejar?: boolean } = {}) {
     this.jumlah.textContent = `/ ${peserta.length}`;
     this.barisLampu = h("div", { class: "lampuStart" }, ...this.lampu, this.gas);
     const xs = [...j.x];
@@ -51,22 +54,32 @@ export class HudBalap {
       this.titik.set(p.id, c);
       peta.append(c);
     }
+    // Ghost: titik hijau berongga, di atas semua titik lain.
+    this.hantu = elSvg("circle", { r: 5 * tebal, fill: "none", stroke: "#4FE08A", "stroke-width": 3 * tebal, visibility: "hidden" });
+    peta.append(this.hantu);
     this.el = h("div", { class: "hudBalap" },
-      h("div", { class: "posisiBalap" }, this.posisi, this.jumlah),
-      h("div", { class: "lapBalap" }, h("div", {}, "Lap ", this.lap), this.waktu, this.terbaik),
+      h("div", { class: "posisiBalap", hidden: o.kejar === true }, this.posisi, this.jumlah),
+      h("div", { class: "lapBalap" }, h("div", {}, "Lap ", this.lap), this.waktu, this.terbaik, this.beda),
       peta as unknown as HTMLElement, this.barisLampu, this.balik, this.nama, this.laju, this.slot);
   }
 
   perbarui(r: Balapan, aku: Peserta, laju: number | null) {
     const tulis = (e: HTMLElement, t: string) => { if (e.textContent !== t) e.textContent = t; };
     tulis(this.posisi, String(aku.posisi));
-    tulis(this.lap, `${r.lapKe(aku)} / ${r.data.lap}`);
-    tulis(this.waktu, waktuTeks(aku.total ?? Math.max(0, r.waktu * 1000)));
+    tulis(this.lap, this.o.kejar ? String(aku.lap.length + 1) : `${r.lapKe(aku)} / ${r.data.lap}`);
+    tulis(this.waktu, waktuTeks(aku.total ?? Math.max(0, r.waktu * 1000 - (this.o.kejar ? aku.lapMulai : 0))));
+    if (!this.beda.hidden && performance.now() > this.bedaSampai) this.beda.hidden = true;
     tulis(this.terbaik, aku.lap.length ? `Terbaik ${waktuTeks(Math.min(...aku.lap))}` : "");
     this.laju.hidden = laju === null;
     if (laju !== null) tulis(this.laju.firstElementChild as HTMLElement, String(laju));
     this.balik.hidden = aku.terbalik < 1;
     for (const p of r.peserta) this.titik.get(p.id)?.setAttribute("transform", `translate(${p.kart.x.toFixed(1)} ${p.kart.z.toFixed(1)})`);
+  }
+  /** Selisih dengan Ghost di garis lap, tampil dua detik. */
+  selisih(teks: string, menang: boolean) { this.beda.textContent = teks; this.beda.className = `bedaGhost ${menang ? "menang" : "kalah"}`; this.beda.hidden = false; this.bedaSampai = performance.now() + 2_000; }
+  titikGhost(p: { x: number; z: number } | null) {
+    this.hantu.setAttribute("visibility", p ? "visible" : "hidden");
+    if (p) this.hantu.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.z.toFixed(1)})`);
   }
   /** Dua slot item. `undian` menampilkan gambar yang berganti cepat. */
   aturSlot(isi: readonly Item[], undian: Item | null, hp: HTMLButtonElement | null) {
@@ -108,9 +121,9 @@ export interface BarisHasil { nama: string; total: number | null; lap: number | 
 /** Jeda antar baris tabel hasil, dalam detik. Bunyi "tik" memakai angka yang sama. */
 export const JEDA_BARIS = 0.13;
 /** Tabel urutan dan tiga penghargaan kecil. */
-export function layarHasil(judul: string, baris: BarisHasil[], hadiah: [string, string][]) {
+export function layarHasil(judul: string, baris: BarisHasil[], hadiah: [string, string][], ghost: string | null = null) {
   const nanti = (el: HTMLElement, urutan: number) => { el.style.animationDelay = `${0.05 + urutan * JEDA_BARIS}s`; return el; };
-  return h("div", { class: "hasilBalap" }, h("h2", {}, judul),
+  return h("div", { class: "hasilBalap" }, h("h2", {}, judul), ghost ? h("p", { class: "ghostHasil" }, ghost) : null,
     h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, ""), h("th", {}, "Nama"), h("th", {}, "Waktu"), h("th", {}, "Lap terbaik"))),
       h("tbody", {}, ...baris.map((b, i) => nanti(h("tr", { class: b.kita ? "masukBaris kita" : "masukBaris" }, h("td", {}, String(i + 1)), h("td", {}, b.nama),
         h("td", {}, b.total === null ? "Belum finish" : `${b.perkiraan ? "± " : ""}${waktuTeks(b.total)}`), h("td", {}, b.lap === null ? "" : waktuTeks(b.lap))), i)))),

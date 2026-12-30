@@ -114,6 +114,7 @@ export const SUARA = {
   "kubah.langkah": a("Kubah Laut", "efek", 4, -15),
   "kubah.terinjak": a("Kubah Laut", "karakter", 3, -10),
   "kubah.putar": a("Kubah Laut", "info", 2, -8),
+  "kubah.gumam": a("Kubah Laut", "karakter", 4, -15, { variasi: 4, acak: 0.03 }),
   "kubah.paus": a("Kubah Laut", "karakter", 2, -8),
   "kubah.periskop": a("Kubah Laut", "efek", 3, -9),
   "kubah.buntal": a("Kubah Laut", "karakter", 3, -11),
@@ -145,6 +146,9 @@ export const SUARA = {
   "emote.4": a("Emote", "karakter", 4, -8, s),
   "emote.5": a("Emote", "karakter", 4, -7, s),
   "emote.6": a("Emote", "karakter", 4, -7, s),
+  "emote.joget": a("Emote", "karakter", 4, -7),
+  "emote.kejar": a("Emote", "karakter", 4, -7),
+  "emote.kembar": a("Emote", "info", 3, -6),
 
   // 4.1 Mulai
   "mulai.musik": a("Mulai", "musik", 3, 3, { acak: 0 }),
@@ -192,6 +196,9 @@ export const SUARA = {
   "cebur": a("Mendarat", "efek", 3, 2),
   "makhluk.camar": a("Mendarat", "suasana", 5, 2),
   "bentur": a("Mendarat", "efek", 5, -3, { variasi: 5 }),
+
+  // Ghost tidak bersuara, kecuali desir halus saat bersalipan.
+  "ghost.desir": a("Mendarat", "suasana", 4, -12, { variasi: 2 }),
 
   // 4.5 Gacha
   "gacha.buka": a("Gacha", "info", 3, -4, { variasi: 4 }),

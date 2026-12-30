@@ -37,14 +37,16 @@ export type AksiKubah =
   | { j: "lagu"; n: number | null } | { j: "solo"; hewan: number; kali: number }
   | { j: "ajakDansa"; santai: boolean } | { j: "jawabDansa"; v: boolean } | { j: "langkah"; n: number; tepat: boolean } | { j: "berhentiDansa" }
   | { j: "kartu"; tumpukan: number } | { j: "giliran" } | { j: "tutupKartu" }
-  | { j: "botol"; teks: string } | { j: "harapan"; teks: string } | { j: "foto" } | { j: "pandang"; n: number };
+  | { j: "botol"; teks: string } | { j: "harapan"; teks: string } | { j: "foto" } | { j: "pandang"; n: number }
+  | { j: "ucap"; /** 0 mulai, 1 langsung lengkap, 2 tutup. */ f: 0 | 1 | 2 };
 /** Hal yang terjadi sekali dan tidak perlu diingat. `untuk` kosong berarti dua-duanya. */
 export type KejadianKubah =
   | { j: "suap"; s: SlotId } | { j: "disuapin"; dari: SlotId } | { j: "angkatGelas"; s: SlotId } | { j: "cheers" } | { j: "samaan" }
   | { j: "bunga"; s: SlotId; bunga: Bunga } | { j: "solo"; hewan: number; kali: number }
   | { j: "sambung"; n: number; kali: number; /** Putaran di 6, diangkat di 12. */ hadiah: "putar" | "angkat" | null } | { j: "terinjak"; n: number }
   | { j: "botol"; teks: string; dari: SlotId } | { j: "botolBalik" } | { j: "harapan"; teks: string; dari: SlotId } | { j: "mekar"; sampai: number }
-  | { j: "foto"; saat: number; dari: SlotId } | { j: "dansaSelesai" };
+  | { j: "foto"; saat: number; dari: SlotId } | { j: "dansaSelesai" }
+  | { j: "ucap"; s: SlotId; f: 0 | 1 | 2 } | { j: "ucapBareng" };
 export interface Hasil { k: Kubah; jadi: { k: KejadianKubah; untuk?: SlotId }[] }
 export interface Bantuan { now: number; acak: () => number; /** Ambil bunga dari tangan pemain, atau null kalau dia tidak membawa bunga. */ ambilBunga: (s: SlotId) => Bunga | null }
 
@@ -86,6 +88,8 @@ export function aksiKubah(k: Kubah, s: SlotId, a: AksiKubah, b: Bantuan, gelas: 
   const ubah = (x: Partial<Kubah>, ...jadi: Hasil["jadi"]): Hasil => ({ k: { ...k, ...x }, jadi });
   const cuma = (...x: KejadianKubah[]): Hasil => ({ k, jadi: x.map((y) => ({ k: y })) });
   switch (a.j) {
+    // Hanya sambil berdiri. Yang duduk atau berdansa tidak ada di depan fotonya.
+    case "ucap": return o.duduk || k.dansa ? null : cuma({ j: "ucap", s, f: a.f });
     case "duduk": {
       if (a.di === o.duduk) return null;
       if (a.di !== null && k.orang[l]?.duduk === a.di) return null;

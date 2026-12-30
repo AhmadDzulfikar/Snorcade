@@ -36,6 +36,7 @@ export interface GameServer<S extends number = SlotId> {
   /** Kursi yang keluar sebentar tetap disimpan, jadi orang lain belum boleh menggantikan. */ terkunci?(): boolean;
   /** Mesin yang punya lantai sendiri: posisi pemain tidak lagi berarti posisi di lobby. */ gerak?(s: S, p: Posisi): void;
   /** Pesan biner. Byte pertamanya kursi tujuan. */ biner?(dari: S, d: Uint8Array): boolean;
+  /** Pesan yang menyusul selagi layar hasilnya masih terbuka, misalnya rekaman Ghost. */ susulan?(dari: S, tipe: string, isi: unknown): boolean;
   detak(): void;
   berikutnya(): number | null;
 }

@@ -101,9 +101,9 @@ export class Garasi3D {
   }
 
   /** `orang` null berarti kart-nya masih ditutup kain. */
-  atur(i: 0 | 1, orang: { look: Look; warna: string } | null) {
+  atur(i: 0 | 1, orang: { look: Look; warna: string; bentuk: number } | null) {
     const t = this.tempat[i];
-    const kunci = orang ? JSON.stringify([orang.look, orang.warna]) : "kain";
+    const kunci = orang ? JSON.stringify([orang.look, orang.warna, orang.bentuk]) : "kain";
     if (t.kunci === kunci) return;
     const tadi = t.kunci;
     t.kunci = kunci;
@@ -115,7 +115,7 @@ export class Garasi3D {
     }
     const pasang = () => {
       this.lepasKart(t);
-      t.kart = new Kart3D(orang.warna, pemain3D(orang.look), i ? 7 : 1);
+      t.kart = new Kart3D(orang.warna, pemain3D(orang.look), i ? 7 : 1, orang.bentuk);
       // Benderanya dibuat untuk dilihat dari belakang. Di sini kita melihatnya dari depan.
       t.kart.akar.traverse((o) => { if ((o as THREE.Mesh).geometry instanceof THREE.PlaneGeometry) o.scale.x = -1; });
       this.scene.add(t.kart.akar);

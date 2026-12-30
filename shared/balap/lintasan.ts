@@ -170,10 +170,20 @@ export const PULAU: DataLintasan = {
   air: 0,
   lapMin: 36_000,
 };
+/** Naikkan setiap kali bentuk trek atau pengaturan fisika berubah. Rekaman Ghost dari versi lain dibuang diam-diam. */
+export const VERSI_TREK = 1;
 /** Urutan peta di waiting room. Nomor pilihannya: peta + 2 x tingkat bot. */
 export const PETA = [{ nama: "Pulau Tempurung", ket: "Loncat, cabang, item" }, { nama: "Tempurung Mini", ket: "Main cepat" }] as const;
 export const DATA_PETA = [PULAU, MINI] as const;
-export const bacaOpsi = (n: number) => ({ peta: (n % 2) as 0 | 1, tingkat: (Math.floor(n / 2) % 3) as 0 | 1 | 2 });
+/** Pilihan keempat di bawah "Bot lawan" adalah Kejar Waktu: sendirian, tanpa bot dan tanpa item. Berdua, itu dianggap tingkat Seru. */
+export const bacaOpsi = (n: number) => { const t = Math.floor(n / 2) % 4; return { peta: (n % 2) as 0 | 1, tingkat: (t === 3 ? 1 : t) as 0 | 1 | 2, kejar: t === 3 }; };
+/** Pilihan masing-masing pemain dalam satu nomor: warna, bentuk kart, dan jurus. */
+export const BANYAK_BAWAAN = 8 * 3 * 4;
+export const bacaBawaan = (n: number) => ({ warna: n % 8, bentuk: Math.floor(n / 8) % 3, jurus: Math.floor(n / 24) % 4 });
+export const gabungBawaan = (x: { warna: number; bentuk: number; jurus: number }) => x.warna + 8 * (x.bentuk + 3 * x.jurus);
+/** Lintasan yang sama tanpa item dan dengan lap tanpa henti, untuk Kejar Waktu. */
+const kejar = new Map<DataLintasan, DataLintasan>();
+export const dataKejar = (d: DataLintasan): DataLintasan => { const x = kejar.get(d) ?? { ...d, lap: 999, kotak: [] }; kejar.set(d, x); return x; };
 export const NAMA_TINGKAT = ["Santai", "Seru", "Ngebut"] as const;
 /** Delapan warna kart. Nomor dan benderanya ikut warna ini. */
 export const WARNA_KART = ["#C93A24", "#F6B73C", "#5FB597", "#F7A6B8", "#35607A", "#8C6BA8", "#F08A3C", "#FFFDF6"] as const;

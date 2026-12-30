@@ -24,6 +24,7 @@ const skema: z.ZodType<AksiKubah> = z.discriminatedUnion("j", [
   z.strictObject({ j: z.literal("botol"), teks: teks(PESAN_MAKS) }),
   z.strictObject({ j: z.literal("harapan"), teks: teks(HARAPAN_MAKS) }),
   z.strictObject({ j: z.literal("pandang"), n: pilih(2) }),
+  z.strictObject({ j: z.literal("ucap"), f: pilih(3) }),
 ]) as z.ZodType<AksiKubah>;
 const DUA = [0, 1] as const;
 
@@ -32,6 +33,8 @@ export const kubah: BikinGame = (g) => {
   let k: Kubah = kubahBaru((g.ingat.vas as Bunga[] | undefined) ?? []);
   /** Kapan gelas terakhir diangkat. */
   const gelas: [number, number] = [-Infinity, -Infinity];
+  /** Kapan masing-masing mulai mengucapkan doa di depan foto. */
+  const ucap: [number, number] = [-Infinity, -Infinity];
   const putusSejak: [number | null, number | null] = [null, null];
   const kabari = () => { g.ingat.vas = k.vas; for (const s of DUA) if (k.orang[s]) g.kirim(s, "keadaan", k, null); };
   const jalankan = (h: Hasil) => {
@@ -50,6 +53,11 @@ export const kubah: BikinGame = (g) => {
       if (!a.success) return false;
       const h = aksiKubah(k, s, a.data, bantu(), gelas);
       if (a.data.j === "cheers" && h) { const sama = h.jadi.some((x) => x.k.j === "cheers"); gelas[0] = sama ? -Infinity : gelas[0]; gelas[1] = sama ? -Infinity : gelas[1]; if (!sama) gelas[s] = g.now(); }
+      if (h && a.data.j === "ucap" && a.data.f === 0) {
+        ucap[s] = g.now();
+        // Dua orang dalam dua detik: hatinya menyatu.
+        if (Math.abs(ucap[0] - ucap[1]) <= 2_000) { h.jadi.push({ k: { j: "ucapBareng" } }); ucap[0] = ucap[1] = -Infinity; }
+      }
       if (h) jalankan(h);
       return true;
     },

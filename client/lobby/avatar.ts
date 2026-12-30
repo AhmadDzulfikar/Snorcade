@@ -101,6 +101,17 @@ export class Avatar {
   online(v: boolean) { this.c.setAlpha(v ? 1 : 0.45); }
   /** Warna cahaya yang jatuh ke badannya. */ sinari(w: number) { this.sprite?.setTint(w); }
   /** Tambahan geser tampilan, misalnya saat diangkat. Tidak mengubah posisi aslinya. */ angkat = 0;
+  /** Label nama yang memudar, misalnya di depan foto. */ pudar = 1;
+  pudarNama(v: number) { this.pudar = v; this.nama.setAlpha(v); this.label.setAlpha(v); }
+  /** Gambar pengganti badannya selama satu sikap khusus. Null mengembalikan badan biasanya. */
+  private ganti: Phaser.GameObjects.Image | null = null;
+  sikap(kunci: string | null) {
+    this.ganti?.destroy();
+    this.ganti = null;
+    if (!kunci || !this.sprite) return;
+    this.ganti = this.scene.add.image(0, 0, kunci).setOrigin(SEL.kakiX / SEL.w, SEL.kakiY / SEL.h).setScale(1 / SKALA);
+    this.c.addAt(this.ganti, this.c.getIndex(this.sprite) + 1);
+  }
   lihatNama(v: boolean) { this.nama.setVisible(v); this.label.setVisible(v); }
   lihat(v: boolean) { this.tampak = v; this.c.setVisible(v); }
 
@@ -150,6 +161,8 @@ export class Avatar {
     const napas = this.tenang || this.jalan ? 0 : Math.sin(this.umur * 2.6) * 0.012;
     const s = (this.tenang ? 1 : this.pegas.perbarui(dt)) + napas;
     this.sprite.setScale((2 - s) / SKALA, s / SKALA);
+    if (this.ganti) this.ganti.setFlipX(this.arah === "kiri").setScale((2 - s) / SKALA, s / SKALA).setTint(this.sprite.tintTopLeft);
+    this.sprite.setAlpha(this.ganti ? 0 : 1);
 
     this.tangan.perbarui(dt, naik);
 

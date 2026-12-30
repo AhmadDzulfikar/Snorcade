@@ -24,7 +24,7 @@ export interface MachineDefinition extends InfoMesin {
   /** Pilihan bersama, misalnya peta dan tingkat bot. Digabung jadi satu nomor saat dikirim ke server. */
   opsi: KelompokOpsi[];
   /** Pilihan masing-masing, misalnya warna kart. */
-  bawaan: { judul: string; warna: readonly string[] } | null;
+  bawaan: { judul: string; warna: readonly string[]; /** Banyaknya nomor kalau isinya lebih dari warna. */ banyak?: number } | null;
   load: () => Promise<{ mount: (ctx: GameContext) => GameInstance }>;
   /** Isi ruang tunggunya. Tata letak dan tombolnya sama untuk semua mesin. */
   panggung: (o: BahanPanggung) => PanggungTunggu;

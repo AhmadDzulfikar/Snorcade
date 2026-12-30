@@ -11,7 +11,7 @@ import { skemaClient } from "./skema";
 export interface Conn { send(data: string | ArrayBuffer | ArrayBufferView): void; close(kode: number, alasan: string): void }
 
 interface Slot { id: string; profile: Profile; pos: Posisi; conn: Conn | null; hilangSejak: number; kursi: SlotId | null; mesin: string | null; solo: boolean; hp: boolean; /** Kabar barang terakhir yang dikirim ke dia. */ kabarBarang: string; /** Posisi di ruangan yang punya lantai sendiri. */ posDalam: Posisi | null }
-interface Berjalan { sesi: Sesi; game: GameServer<number> | null; /** Paling lama menunggu yang masih memuat. */ batasMuat: number }
+interface Berjalan { sesi: Sesi; game: GameServer<number> | null; /** Game yang baru selesai, selama layar hasilnya masih terbuka. */ tamat: GameServer<number> | null; /** Paling lama menunggu yang masih memuat. */ batasMuat: number }
 interface Info { slot: Pid | null; terakhir: number; token: number; diisi: number; pelanggaran: number }
 
 export const BATAS = {
@@ -159,7 +159,7 @@ export class RoomCore {
     this.aturBarang(batalkan(this.barang, (t) => t.dari === s || t.ke === s));
     const baru = !b;
     if (!b) {
-      b = { sesi: { mesin: id, pemain: Array.from({ length: bikin.kapasitas ?? 2 }, () => null), status: "waiting", hadir: [false, false], siap: [false, false], opsi: 2, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null }, game: null, batasMuat: 0 };
+      b = { sesi: { mesin: id, pemain: Array.from({ length: bikin.kapasitas ?? 2 }, () => null), status: "waiting", hadir: [false, false], siap: [false, false], opsi: 2, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null }, game: null, tamat: null, batasMuat: 0 };
       this.sesi.set(id, b);
     }
     const k = this.cariKursi(b, s);
@@ -194,7 +194,7 @@ export class RoomCore {
     this.kirimSesi(b);
   }
   private kembaliMenunggu(b: Berjalan) {
-    b.game = null;
+    b.game = b.tamat = null;
     Object.assign(b.sesi, { status: "waiting", siap: [false, false], mulaiAt: 0, hasil: null });
     this.rapikanKursi(b);
   }
@@ -231,6 +231,7 @@ export class RoomCore {
       usir: (k) => { const p = di(k); const slot = p === null ? null : this.slots[p]; if (p !== null && slot?.mesin === mesin) this.tinggalkanMesin(p, slot); },
       selesai: (hasil, pemenang) => {
         const juara = pemenang === null ? null : di(pemenang);
+        b.tamat = b.game;
         b.game = null;
         b.sesi.status = "result";
         b.sesi.siap = [false, false];
@@ -370,7 +371,7 @@ export class RoomCore {
         return this.kirimSesi(b);
       }
       case "game": {
-        if (b?.game && kursi >= 0 && !b.game.pesan(kursi, msg.tipe, msg.isi)) this.tegur(conn, this.conns.get(conn)!, "pesan-tidak-sah");
+        if (b && kursi >= 0 && !(b.game ? b.game.pesan(kursi, msg.tipe, msg.isi) : (b.tamat?.susulan?.(kursi, msg.tipe, msg.isi) ?? true))) this.tegur(conn, this.conns.get(conn)!, "pesan-tidak-sah");
         return;
       }
       case "turun":

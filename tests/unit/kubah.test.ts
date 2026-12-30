@@ -214,3 +214,34 @@ describe("dansa, kartu, botol, dan harapan", () => {
     expect(keadaan(a).harapan).toEqual([false, false]);
   });
 });
+
+describe("doa di depan foto", () => {
+  it("sampai ke dua-duanya, dan dua orang dalam dua detik menyatukan hatinya", () => {
+    for (const o of [a, b]) o.bersih();
+    aksi(a, { j: "ucap", f: 0 });
+    expect(jadi(a)).toEqual([{ j: "ucap", s: 0, f: 0 }]);
+    expect(jadi(b)).toEqual([{ j: "ucap", s: 0, f: 0 }]);
+    r.jalan(1_500, 500);
+    aksi(b, { j: "ucap", f: 0 });
+    expect(jadi(a).map((x) => x.j)).toEqual(["ucap", "ucap", "ucapBareng"]);
+    expect(jadi(b).map((x) => x.j)).toEqual(["ucap", "ucap", "ucapBareng"]);
+    aksi(a, { j: "ucap", f: 1 });
+    aksi(a, { j: "ucap", f: 2 });
+    expect(jadi(b).slice(-2)).toEqual([{ j: "ucap", s: 0, f: 1 }, { j: "ucap", s: 0, f: 2 }]);
+  });
+  it("lebih dari dua detik tidak menyatu, yang sedang duduk tidak bisa, dan orang luar tidak mendengar", () => {
+    const c = r.orang(2);
+    for (const o of [a, b, c]) o.bersih();
+    aksi(a, { j: "ucap", f: 0 });
+    r.jalan(2_500, 500);
+    aksi(b, { j: "ucap", f: 0 });
+    expect(jadi(a).map((x) => x.j)).toEqual(["ucap", "ucap"]);
+    aksi(a, { j: "duduk", di: "meja0" });
+    a.bersih();
+    aksi(a, { j: "ucap", f: 0 });
+    expect(jadi(a)).toEqual([]);
+    aksi(b, { j: "ucap", f: 3 });
+    expect(b.dapat("error")).toHaveLength(1);
+    expect(game(c, "jadi")).toEqual([]);
+  });
+});

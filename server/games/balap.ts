@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type BarisAkhir, botBerdua, type CatatanLap, ID_ORANG, type KabarLengkap, type Keadaan, PANJANG_KEADAAN } from "../../shared/balap/bareng";
+import { ISI_POTONG, MAKS_POTONG, tercepat } from "../../shared/balap/bayangan";
 import { EFEK_ITEM, INFO_ITEM, type Item } from "../../shared/balap/itemTable";
 import { bacaOpsi, DATA_PETA } from "../../shared/balap/lintasan";
 import type { SlotId } from "../../shared/protocol";
@@ -34,6 +35,12 @@ const pesanItem = z.discriminatedUnion("j", [
   z.strictObject({ j: z.literal("habis"), siapa, id: nomor }),
   z.strictObject({ j: z.literal("ayam"), siapa, n: bulat(9), ke: bulat(9999), w: detik }),
 ]);
+/** Rekaman Ghost, dipotong-potong. Isinya diperiksa laptop penerima sebelum dipakai. */
+const potongan = z.strictObject({ ke: bulat(MAKS_POTONG - 1), dari: bulat(MAKS_POTONG), isi: z.string().min(1).max(ISI_POTONG) }).refine((x) => x.ke < x.dari);
+const emote = z.strictObject({ n: bulat(5) });
+/** Jeda antar emote, dijaga juga di sini. Sedikit lebih longgar daripada di layar, karena jaringannya tidak rata. */
+const JEDA_EMOTE = 1_700;
+const punyaGhost = z.strictObject({ tgl: z.number().min(0).max(1e14).nullable() });
 const kosong = z.strictObject({});
 const lain = (s: SlotId): SlotId => (s === 0 ? 1 : 0);
 
@@ -56,6 +63,10 @@ export const balap: BikinGame = (k) => {
   const kotak: number[] = data.kotak.flatMap((x) => x.geser.map(() => 0));
   let batas: number | null = null;
   let tutup = false;
+  /** Yang boleh mengirim rekaman setelah balapan: laptop yang menghitung pembalap tercepat. */
+  let perekam: SlotId | null = null;
+  /** Rekaman paling banyak dikirim dua kali per orang: saat menyamakan di awal, dan setelah finish. */
+  const potong: [number, number] = [0, 0];
 
   const jam = () => k.now() - k.mulaiAt();
   const keSemua = (tipe: string, isi: unknown) => { for (const s of [0, 1] as const) k.kirim(s, tipe, isi, null); };
@@ -79,6 +90,8 @@ export const balap: BikinGame = (k) => {
     }).sort((a, b) => a.kira - b.kira);
     const urutan: BarisAkhir[] = baris.map((b) => ({ id: b.id, lap: b.lap, total: b.total ?? (b.orang ? null : b.kira), perkiraan: b.total === null && !b.orang }));
     const juara = baris.find((b) => b.orang && b.total !== null);
+    const cepat = tercepat(urutan);
+    if (cepat) { const o = ID_ORANG.indexOf(cepat.id as "p0"); perekam = o >= 0 ? (o as SlotId) : host; }
     k.selesai({ urutan } satisfies HasilBalap, juara ? (ID_ORANG.indexOf(juara.id as "p0") as SlotId) : null);
   };
 
@@ -102,10 +115,31 @@ export const balap: BikinGame = (k) => {
     return true;
   };
 
+  const emoteTerakhir: [number, number] = [-Infinity, -Infinity];
+  const terimaEmote = (dari: SlotId, isi: unknown) => {
+    const p = emote.safeParse(isi);
+    if (p.success && k.now() - emoteTerakhir[dari] >= JEDA_EMOTE) { emoteTerakhir[dari] = k.now(); k.kirim(lain(dari), "emote", p.data, dari); }
+    return p.success;
+  };
+  const teruskanRekaman = (dari: SlotId, isi: unknown) => {
+    const p = potongan.safeParse(isi);
+    if (!p.success || ++potong[dari] > MAKS_POTONG * 2) return false;
+    k.kirim(lain(dari), "rekaman", p.data, dari);
+    return true;
+  };
   return {
+    susulan: (dari, tipe, isi) => (tipe === "emote" ? terimaEmote(dari, isi) : tipe !== "rekaman" ? true : dari === perekam ? teruskanRekaman(dari, isi) : true),
     pesan(dari, tipe, isi) {
       if (tutup) return true;
       switch (tipe) {
+        // Menyamakan Ghost sebelum start: yang tanggalnya lebih baru mengirim punyanya.
+        case "punyaGhost": {
+          const p = punyaGhost.safeParse(isi);
+          if (p.success) k.kirim(lain(dari), "punyaGhost", p.data, dari);
+          return p.success;
+        }
+        case "rekaman": return teruskanRekaman(dari, isi);
+        case "emote": return terimaEmote(dari, isi);
         case "pos": {
           const p = pos.safeParse(isi);
           if (!p.success) return false;

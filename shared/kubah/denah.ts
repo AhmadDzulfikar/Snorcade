@@ -26,7 +26,10 @@ export const BENDA: Benda[] = [
   { id: "periskop", x: 1370, y: 662, alas: { w: 80, h: 34 }, berdiri: { x: 0, y: 34 }, jangkau: 40 },
   { id: "kamera", x: 1060, y: 482, alas: { w: 60, h: 24 }, berdiri: { x: 0, y: 40 }, jangkau: 40 },
   { id: "palka", ...PINTU_KELUAR, berdiri: { x: 0, y: 44 }, jangkau: 64 },
+  { id: "kami", x: 750, y: 304, berdiri: { x: 0, y: 48 }, jangkau: 245 },
 ];
+/** Kalimat di depan foto. Persis seperti ini. */
+export const UCAPAN = "Sungguh romantis mereka. Kudoakan mereka akan terus bersama selamanya.";
 /** Lingkaran lantai dansa. */
 export const DANSA = { x: 750, y: 640, rx: 230, ry: 74 };
 /** Tempat mendarat dari gelembung, urut kursi. */
