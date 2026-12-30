@@ -117,10 +117,10 @@ type V = readonly [number, number, number];
 /** Bot juga tidak semuanya memakai Buggy. */
 export const bentukLawan = (id: string): number => ({ joni: 1, cici: 1, bebi: 2 })[id] ?? 0;
 /** Tiga bentuk kart. Performanya sama persis, yang beda cuma tampilan dan suara mesinnya. */
-export const BENTUK: readonly { nama: string; badan: (warna: string) => THREE.BufferGeometry; /** x, z, jari-jari, lebar. */ roda: readonly (readonly [number, number, number, number])[]; api: readonly V[]; rem: readonly V[] }[] = [
-  { nama: "Buggy", badan: badanBuggy, roda: [[0.86, 0.74, 0.37, 0.3], [0.86, -0.74, 0.37, 0.3], [-0.8, 0.8, 0.45, 0.42], [-0.8, -0.8, 0.45, 0.42]], api: [[-1.58, 0.85, 0.24], [-1.58, 0.85, -0.24]], rem: [[-1.34, 0.62, 0.4], [-1.34, 0.62, -0.4]] },
-  { nama: "Bemo", badan: badanBemo, roda: [[1.14, 0, 0.38, 0.3], [-0.8, 0.8, 0.42, 0.34], [-0.8, -0.8, 0.42, 0.34]], api: [[-1.6, 0.54, 0.4], [-1.6, 0.54, -0.4]], rem: [[-1.38, 0.92, 0.5], [-1.38, 0.92, -0.5]] },
-  { nama: "Bak Mandi", badan: badanBak, roda: [[0.84, 0.72, 0.34, 0.26], [0.84, -0.72, 0.34, 0.26], [-0.82, 0.76, 0.4, 0.34], [-0.82, -0.76, 0.4, 0.34]], api: [[-1.7, 0.9, 0.24], [-1.7, 0.9, -0.24]], rem: [[-1.62, 1.18, 0.4], [-1.62, 1.18, -0.4]] },
+export const BENTUK: readonly { nama: string; badan: (warna: string) => THREE.BufferGeometry; /** x, z, jari-jari, lebar. */ roda: readonly (readonly [number, number, number, number])[]; api: readonly V[]; rem: readonly V[]; /** Geser bendera ke samping. */ bendera: number }[] = [
+  { nama: "Buggy", badan: badanBuggy, roda: [[0.86, 0.74, 0.37, 0.3], [0.86, -0.74, 0.37, 0.3], [-0.8, 0.8, 0.45, 0.42], [-0.8, -0.8, 0.45, 0.42]], api: [[-1.58, 0.85, 0.24], [-1.58, 0.85, -0.24]], rem: [[-1.34, 0.62, 0.4], [-1.34, 0.62, -0.4]], bendera: 1.0 },
+  { nama: "Bemo", badan: badanBemo, roda: [[1.14, 0, 0.38, 0.3], [-0.8, 0.8, 0.42, 0.34], [-0.8, -0.8, 0.42, 0.34]], api: [[-1.6, 0.54, 0.4], [-1.6, 0.54, -0.4]], rem: [[-1.38, 0.92, 0.5], [-1.38, 0.92, -0.5]], bendera: 1.24 },
+  { nama: "Bak Mandi", badan: badanBak, roda: [[0.84, 0.72, 0.34, 0.26], [0.84, -0.72, 0.34, 0.26], [-0.82, 0.76, 0.4, 0.34], [-0.82, -0.76, 0.4, 0.34]], api: [[-1.7, 0.9, 0.24], [-1.7, 0.9, -0.24]], rem: [[-1.62, 1.18, 0.4], [-1.62, 1.18, -0.4]], bendera: 1.04 },
 ];
 /** Badan, pengemudi, dan rodanya di tempat masing-masing. Dipakai Ghost, yang digambar sebagai satu bentuk. */
 export function kartUtuh(bentuk: number, orang: THREE.BufferGeometry): THREE.BufferGeometry[] {
@@ -284,32 +284,14 @@ function bikinRoda(besar: number, lebar: number) {
   return r.geometri();
 }
 
-/** Bendera kecil dengan nomor. */
-function bikinBendera(nomor: number, warna: string) {
-  const c = document.createElement("canvas");
-  c.width = 96;
-  c.height = 64;
-  const x = c.getContext("2d")!;
-  x.fillStyle = warna;
-  x.fillRect(0, 0, 96, 64);
-  x.lineWidth = 8;
-  x.strokeStyle = C.tinta;
-  x.strokeRect(4, 4, 88, 56);
-  x.font = '46px "Lilita One"';
-  x.textAlign = "center";
-  x.textBaseline = "middle";
-  x.lineWidth = 10;
-  x.lineJoin = "round";
-  x.strokeText(String(nomor), 48, 35);
-  x.fillStyle = C.susu;
-  x.fillText(String(nomor), 48, 35);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.48), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
-  // Menghadap ke belakang, karena dari situlah lawan melihatnya.
-  m.position.set(-1.18, 2.02, 1.0);
-  m.rotation.y = -Math.PI / 2;
-  return m;
+/** Bendera kecil dengan nomor yang tersusun dari tujuh batang, jadi tidak butuh tekstur sendiri. Terbaca dari depan dan belakang. */
+function bikinBendera(nomor: number, warna: string, z: number) {
+  const r = new Rakit().kotak(0.05, 0.54, 0.78, C.tinta, { di: [-1.18, 2.02, z] }, 0.02).kotak(0.06, 0.44, 0.68, warna, { di: [-1.18, 2.02, z] }, 0.02);
+  // Urutan batang: atas, kanan atas, kanan bawah, bawah, kiri bawah, kiri atas, tengah.
+  const nyala = ["1111110", "0110000", "1101101", "1111001", "0110011", "1011011", "1011111", "1110000", "1111111", "1111011"][nomor % 10]!;
+  const batang = [[0, 0.14, 1], [0.09, 0.07, 0], [0.09, -0.07, 0], [0, -0.14, 1], [-0.09, -0.07, 0], [-0.09, 0.07, 0], [0, 0, 1]] as const;
+  for (const muka of [-1, 1]) batang.forEach(([kanan, y, datar], k) => { if (nyala[k] === "1") r.kotak(0.02, datar ? 0.055 : 0.17, datar ? 0.2 : 0.055, C.susu, { di: [-1.18 + muka * 0.035, 2.02 + y, z - muka * kanan] }, 0.01); });
+  return r.geometri();
 }
 
 /** Gerakan pendek pengemudi, dipakai suara, emote, dan podium. */
@@ -320,14 +302,76 @@ export interface Gerak3D {
   x: number; y: number; z: number; arah: number; v: number; setir: number; drift: number; boost: boolean; t: number;
   /** Permukaan jalannya, supaya badan kotor setelah lumpur. */ medan?: string; udara: boolean; lereng: number; /** Tinggi tanah di bawahnya, untuk bayangan. */ tanah: number; pusing: number; gaya: boolean; /** Getaran permukaan jalan. */ kasar: number; rem: boolean;
 }
-/** Kart lengkap: badan, roda, pengemudi, bendera, bayangan, dan api boost. */
+/** Bagian kart di dalam satu geometry. Shader menggerakkan tiap bagian sendiri-sendiri. */
+const BADAN = 0;
+const SUPIR = 5;
+const REM = 6;
+const API = 7;
+/** Menyatukan semua bagian, dengan nomor bagian di tiap titik dan sikap lengan sebagai morph. */
+function satukan(isi: readonly (readonly [THREE.BufferGeometry, number])[]): THREE.BufferGeometry {
+  const n = isi.reduce((a, [g]) => a + g.attributes.position!.count, 0);
+  const [pos, nor, rona, no] = [new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n)];
+  const morph = [0, 1, 2].map(() => new Float32Array(n * 3));
+  let o = 0;
+  for (const [g, bagian] of isi) {
+    const p = g.attributes.position!.array as Float32Array;
+    pos.set(p, o * 3);
+    nor.set(g.attributes.normal!.array as Float32Array, o * 3);
+    rona.set(g.attributes.color!.array as Float32Array, o * 3);
+    no.fill(bagian, o, o + p.length / 3);
+    g.morphAttributes.position?.forEach((m, k) => { for (let q = 0; q < p.length; q++) morph[k]![o * 3 + q] = (m.array[q] as number) - p[q]!; });
+    o += p.length / 3;
+  }
+  for (const g of new Set(isi.map(([x]) => x))) g.dispose();
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  g.setAttribute("color", new THREE.BufferAttribute(rona, 3));
+  g.setAttribute("bagian", new THREE.BufferAttribute(no, 1));
+  g.morphTargetsRelative = true;
+  g.morphAttributes.position = morph.map((m) => new THREE.BufferAttribute(m, 3));
+  // Badannya bisa berguling dan melompat, jadi batasnya sedikit dilonggarkan.
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.3, 0), 3);
+  return g;
+}
+const GERAK_KART = `attribute float bagian;
+uniform mat4 bodiM; uniform mat4 supirM; uniform vec4 poros[4]; uniform vec4 naikRoda; uniform float putarRoda; uniform float belokRoda; uniform float nyalaRem; uniform vec3 apiDi[2]; uniform float apiBesar;
+vec3 pasangKart(vec3 p, float titik) {
+  int b = int(bagian + 0.5);
+  if (b >= 1 && b <= 4) {
+    vec4 q = poros[b - 1];
+    float s = sin(putarRoda), c = cos(putarRoda);
+    p = vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z);
+    if (q.w > 0.5) { s = sin(belokRoda); c = cos(belokRoda); p = vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x); }
+    return p + titik * vec3(q.x, q.y + naikRoda[b - 1], q.z);
+  }
+  if (b >= 7) p = p * vec3(apiBesar, step(0.01, apiBesar), step(0.01, apiBesar)) + titik * apiDi[b - 7];
+  mat4 m = b == 5 ? supirM : bodiM;
+  return (m * vec4(p, titik)).xyz;
+}
+`;
+interface NilaiKart { bodiM: { value: THREE.Matrix4 }; supirM: { value: THREE.Matrix4 }; poros: { value: THREE.Vector4[] }; naikRoda: { value: THREE.Vector4 }; putarRoda: { value: number }; belokRoda: { value: number }; nyalaRem: { value: number }; apiDi: { value: THREE.Vector3[] }; apiBesar: { value: number } }
+function bahanKart(u: NilaiKart) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = GERAK_KART + s.vertexShader
+      .replace("#include <color_vertex>", "#include <color_vertex>\n if (int(bagian + 0.5) == 6 && nyalaRem > 0.5) vColor.rgb = vec3(3.2, 0.5, 0.24); if (bagian > 6.5) vColor.rgb = vec3(2.6, 1.35, 0.16);")
+      .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n objectNormal = pasangKart(objectNormal, 0.0);")
+      .replace("#include <morphtarget_vertex>", "#include <morphtarget_vertex>\n transformed = pasangKart(transformed, 1.0);");
+  };
+  return m;
+}
+
+/** Kart lengkap: badan, roda, pengemudi, bendera, lampu rem, dan api boost, semuanya satu draw call. */
 export class Kart3D {
   readonly akar = new THREE.Group();
-  private bodi = new THREE.Group();
-  private roda: THREE.Mesh[] = [];
-  private supir: THREE.Mesh;
-  private api: THREE.Mesh[] = [];
-  private bahan = new THREE.MeshLambertMaterial({ vertexColors: true });
+  /** Tidak ikut digambar. Hanya tempat menghitung letak badan dan pengemudinya. */
+  private bodi = new THREE.Object3D();
+  private supir = new THREE.Object3D();
+  private mesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>;
+  private bahan: THREE.MeshLambertMaterial;
+  private u: NilaiKart;
   private putar = 0;
   private miring = 0;
   private lompat = 0;
@@ -338,52 +382,35 @@ export class Kart3D {
   private lajuPegas = 0;
   private buram = 1;
   private bayang: THREE.Mesh;
-  private lampuRem: THREE.MeshBasicMaterial;
   private suspensi = [0, 0, 0, 0];
-  private tinggiRoda: number[] = [];
   private kotor = 0;
   private bersih = new THREE.Color("#ffffff");
-  /** Kuatnya tiap sikap lengan sekarang, dan yang dituju: atas, satu, depan. */
+  /** Kuatnya tiap sikap lengan sekarang: atas, satu, depan. */
   private sikap: [number, number, number] = [0, 0, 0];
   private aksi: { apa: AksiSupir; sisa: number } | null = null;
+  private roda: number;
+  /** Bayangan oval di bawah kart. Tidak perlu kalau bayangan aslinya menyala. */
+  oval = true;
 
   constructor(warna: string, pengemudi: THREE.BufferGeometry, nomor: number, bentuk = 0) {
     const b = BENTUK[bentuk] ?? BENTUK[0]!;
-    this.supir = new THREE.Mesh(pengemudi, this.bahan);
-    this.bodi.add(new THREE.Mesh(b.badan(warna), this.bahan), this.supir, bikinBendera(nomor, warna));
-    const jadi = new Map<number, THREE.BufferGeometry>();
-    for (const [x, z, besar, lebar] of b.roda) {
-      const g = jadi.get(besar) ?? jadi.set(besar, bikinRoda(besar, lebar)).get(besar)!;
-      const o = new THREE.Mesh(g, this.bahan);
-      o.position.set(x, besar, z);
-      o.rotation.order = "YXZ";
-      this.tinggiRoda.push(besar);
-      this.roda.push(o);
-      this.akar.add(o);
-    }
-    const nyala = new THREE.ConeGeometry(0.13, 0.75, 7);
-    nyala.rotateZ(Math.PI / 2);
-    nyala.translate(-0.37, 0, 0);
-    const bahanApi = new THREE.MeshBasicMaterial({ color: C.kunyit });
-    for (const di of b.api) {
-      const o = new THREE.Mesh(nyala, bahanApi);
-      o.position.set(...di);
-      o.rotation.z = -0.32;
-      o.visible = false;
-      this.api.push(o);
-      this.bodi.add(o);
-    }
+    const nyala = () => { const g = new Rakit().kerucut(0.13, 0.75, C.kunyit, { putar: [0, 0, Math.PI / 2] }, 7).geometri(); g.translate(-0.37, 0, 0); return g; };
+    const lampu = (di: V) => new Rakit().bola(0.1, "#8E2B1C", { di, skala: [0.6, 1, 1.3] }, 1).geometri();
+    this.roda = b.roda.length;
+    this.u = {
+      bodiM: { value: new THREE.Matrix4() }, supirM: { value: new THREE.Matrix4() }, naikRoda: { value: new THREE.Vector4() }, putarRoda: { value: 0 }, belokRoda: { value: 0 }, nyalaRem: { value: 0 }, apiBesar: { value: 0 },
+      poros: { value: [0, 1, 2, 3].map((i) => { const r = b.roda[i]; return r ? new THREE.Vector4(r[0], r[2], r[1], r[0] > 0 ? 1 : 0) : new THREE.Vector4(); }) }, apiDi: { value: b.api.map((x) => new THREE.Vector3(...x)) },
+    };
+    this.bahan = bahanKart(this.u);
+    this.mesh = new THREE.Mesh(satukan([[b.badan(warna), BADAN], [bikinBendera(nomor, warna, b.bendera), BADAN], ...b.rem.map((x) => [lampu(x), REM] as const), ...b.api.map((_, i) => [nyala(), API + i] as const), ...b.roda.map(([, , besar, lebar], i) => [bikinRoda(besar, lebar), i + 1] as const), [pengemudi, SUPIR]]), this.bahan);
+    this.mesh.castShadow = true;
     const bayang = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: C.tinta, transparent: true, opacity: 0.28, depthWrite: false }));
     bayang.rotation.x = -Math.PI / 2;
     bayang.scale.set(1.7, 1.08, 1);
     bayang.position.y = 0.08;
-    // Lampu rem menyala terang saat mengerem.
-    this.lampuRem = new THREE.MeshBasicMaterial({ color: "#8E2B1C" });
-    for (const di of b.rem) { const o = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 1), this.lampuRem); o.position.set(...di); o.scale.set(0.6, 1, 1.3); this.bodi.add(o); }
-    this.bodi.traverse((o) => { o.castShadow = true; });
-    for (const o of this.roda) o.castShadow = false;
     this.bayang = bayang;
-    this.akar.add(this.bodi, bayang);
+    this.bodi.add(this.supir);
+    this.akar.add(this.mesh, bayang);
   }
 
   senang() { this.lompat = 0.6; }
@@ -408,16 +435,18 @@ export class Kart3D {
     this.lajuPegas += (-this.pegas * 210 - this.lajuPegas * 11) * dt;
     this.pegas = Math.max(-0.2, Math.min(0.24, this.pegas + this.lajuPegas * dt));
     this.bayang.position.y = g.tanah - y + 0.09;
-    this.bayang.visible = g.tanah > -50;
-    this.putar -= (v * dt) / 0.42;
-    this.lampuRem.color.set(g.rem ? "#FF5A3D" : "#8E2B1C");
-    this.roda.forEach((o, i) => {
-      o.rotation.set(0, o.position.x > 0 ? -setir * 0.45 : 0, this.putar);
+    this.bayang.visible = this.oval && g.tanah > -50;
+    this.putar = (this.putar - (v * dt) / 0.42) % (Math.PI * 2);
+    this.u.putarRoda.value = this.putar;
+    this.u.belokRoda.value = -setir * 0.45;
+    this.u.nyalaRem.value = g.rem ? 1 : 0;
+    this.u.apiBesar.value = boost ? 0.8 + Math.sin(t * 55) * 0.3 : 0;
+    for (let i = 0; i < this.roda; i++) {
       // Roda menggantung saat terbang, dan naik turun mengikuti jalan.
       const mau = g.udara ? -0.13 : Math.sin(t * 23 + i * 2.1) * g.kasar * 0.8 * Math.min(1, v / 10);
       this.suspensi[i]! += (mau - this.suspensi[i]!) * Math.min(1, dt * 18);
-      o.position.y = this.tinggiRoda[i]! + this.suspensi[i]!;
-    });
+      this.u.naikRoda.value.setComponent(i, this.suspensi[i]!);
+    }
     // Badan miring keluar tikungan, dan pantatnya ikut terbuang saat drift.
     this.miring += (setir * Math.min(1, v / 14) * 0.09 - this.miring) * Math.min(1, dt * 9);
     this.bodi.rotation.set(this.miring + (drift ? drift * 0.05 : 0), 0, (boost ? 0.07 : 0) + Math.sin(t * 38) * 0.004 * Math.min(1, 0.3 + v / 20));
@@ -430,7 +459,9 @@ export class Kart3D {
     this.bahan.color.copy(this.bersih).lerp(LUMPUR, this.kotor * 0.62);
     this.lengan(dt, t, g);
     this.supir.rotation.y = -setir * 0.22 - this.lirik * 0.6 + this.toleh;
-    for (const a of this.api) { a.visible = boost; if (boost) a.scale.set(0.8 + Math.sin(t * 55) * 0.3, 1, 1); }
+    this.bodi.updateMatrixWorld(true);
+    this.u.bodiM.value.copy(this.bodi.matrixWorld);
+    this.u.supirM.value.copy(this.supir.matrixWorld);
   }
   private toleh = 0;
   private lengan(dt: number, t: number, g: Gerak3D) {
@@ -441,7 +472,7 @@ export class Kart3D {
     const mau: [number, number, number] = apa === "sorak" ? [0.85 + kepak * 0.15, 0, 0] : apa === "lambai" ? [0, 0.8 + kepak * 0.2, 0] : apa === "tunjuk" || apa === "kepal" ? [0, 0.92, 0] : apa === "tepuk" ? [0, 0, 0.6 + kepak * 0.4] : apa === "hati" ? [0, 0, 1] : apa === "joget" ? (Math.sin(t * 6) > 0 ? [0, 1, 0] : [0.7, 0, 0]) : apa === "lemas" ? [0, 0, 0.25] : [g.udara && g.camarPegang !== true ? 0.8 : 0, 0, 0];
     const cepat = Math.min(1, dt * 14);
     for (const i of [0, 1, 2] as const) this.sikap[i] += (mau[i] - this.sikap[i]) * cepat;
-    const m = this.supir.morphTargetInfluences;
+    const m = this.mesh.morphTargetInfluences;
     if (m) for (const i of [0, 1, 2] as const) m[i] = this.sikap[i];
     const toleh = apa === "toleh" ? Math.PI * 0.72 : apa === "ngambek" ? 1.1 : apa === "joget" ? Math.sin(t * 6) * 0.5 : apa === "ngakak" ? Math.sin(t * 30) * 0.05 : 0;
     this.toleh += (toleh - this.toleh) * Math.min(1, dt * 11);
@@ -456,12 +487,9 @@ export class Kart3D {
   tembus(o: number) {
     if (Math.abs(o - this.buram) < 0.01) return;
     this.buram = o;
-    this.akar.traverse((x) => {
-      const m = (x as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
-      if (!m || x === this.bayang) return;
-      if (m.transparent !== o < 1) { m.transparent = o < 1; m.needsUpdate = true; }
-      m.opacity = o;
-      m.depthWrite = o > 0.5;
-    });
+    const m = this.bahan;
+    if (m.transparent !== o < 1) { m.transparent = o < 1; m.needsUpdate = true; }
+    m.opacity = o;
+    m.depthWrite = o > 0.5;
   }
 }

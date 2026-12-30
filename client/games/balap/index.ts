@@ -93,6 +93,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   const kart = new Map<string, Kart3D>(r.peserta.map((p, i) => {
     const bentuk = p.sifat ? hewan3D(p.sifat) : pemain3D(p.id === AKU ? me.look : partner!.look);
     const k = new Kart3D(warna(p), bentuk, p.sifat ? i + 2 : p.id === AKU ? 1 : 7, p.sifat ? bentukLawan(p.id) : milik(p).bentuk);
+    // Bayangan aslinya sudah ada di laptop, jadi ovalnya hanya untuk HP dan peta kecil.
+    k.oval = !dunia.surya.castShadow;
     scene.add(k.akar);
     return [p.id, k] as const;
   }));
@@ -185,7 +187,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   let t = 0;
   const tadi = new Map<string, Rupa>();
   const tunda: number[] = [];
-  const uji = { get hantu() { return hantu; }, bareng, otomatis: false, cepat: 1, /** Hentikan simulasi, gambar tetap jalan. */ beku: false, r, renderer, notif, bunyi, /** Kamera tetap untuk menilai gambar. */ sudut: null as { dari: [number, number, number]; ke: [number, number, number] } | null };
+  const uji = { get hantu() { return hantu; }, scene, kamera, bareng, otomatis: false, cepat: 1, /** Hentikan simulasi, gambar tetap jalan. */ beku: false, r, renderer, notif, bunyi, /** Kamera tetap untuk menilai gambar. */ sudut: null as { dari: [number, number, number]; ke: [number, number, number] } | null };
   if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __balap: uji });
   const supirku = new Supir(undefined, 1, rnd);
 

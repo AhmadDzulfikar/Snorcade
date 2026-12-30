@@ -116,8 +116,6 @@ export class Garasi3D {
     const pasang = () => {
       this.lepasKart(t);
       t.kart = new Kart3D(orang.warna, pemain3D(orang.look), i ? 7 : 1, orang.bentuk);
-      // Benderanya dibuat untuk dilihat dari belakang. Di sini kita melihatnya dari depan.
-      t.kart.akar.traverse((o) => { if ((o as THREE.Mesh).geometry instanceof THREE.PlaneGeometry) o.scale.x = -1; });
       this.scene.add(t.kart.akar);
     };
     // Pasangan baru datang: kart-nya sudah ada di bawah kain, lalu kainnya ditarik.

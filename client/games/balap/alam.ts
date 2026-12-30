@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { C } from "../../art/svg";
+import { Gabung } from "./gabung";
 import { Rakit } from "./rakit";
 
 const HITAM = "#2A343B";
@@ -95,8 +96,8 @@ function perahu() {
   for (const x of [-1, 1]) r.tabung(0.06, 0.06, 3.6, "#C98A4B", { di: [x, 0.7, 0], putar: [Math.PI / 2, 0, 0] }, 6);
   return r.bola(0.16, C.susu, { di: [2.15, 0.72, 0.42] }, 1).bola(0.16, C.susu, { di: [2.15, 0.72, -0.42] }, 1).bola(0.08, C.tinta, { di: [2.28, 0.74, 0.46] }, 1).bola(0.08, C.tinta, { di: [2.28, 0.74, -0.46] }, 1).redup(0, 0.6, 0.3).geometri();
 }
-const bintangLaut = () => { const r = new Rakit(); for (let k = 0; k < 5; k++) { const a = k * 1.257; r.bola(0.13, "#F2805A", { di: [Math.cos(a) * 0.16, 0.05, Math.sin(a) * 0.16], putar: [0, -a, 0], skala: [1.5, 0.42, 0.62] }, 1); } return r.bola(0.12, "#F79B78", { di: [0, 0.07, 0], skala: [1, 0.5, 1] }, 1).geometri(); };
-const kerang = (w: string) => new Rakit().kubah(0.24, Math.PI / 2, w, { skala: [1, 0.55, 1.15] }).kubah(0.15, Math.PI / 2, C.susu, { di: [0.02, 0.06, 0], skala: [1, 0.55, 1.15] }).geometri();
+const bintangLaut = () => { const r = new Rakit(); for (let k = 0; k < 5; k++) { const a = k * 1.257; r.kerucut(0.1, 0.36, "#F2805A", { di: [Math.cos(a) * 0.19, 0.05, Math.sin(a) * 0.19], putar: [0, -a, -Math.PI / 2], skala: [0.5, 1, 1] }, 4); } return r.bola(0.12, "#F79B78", { di: [0, 0.06, 0], skala: [1, 0.5, 1] }, 0).geometri(); };
+const kerang = (w: string) => new Rakit().tambah(new THREE.SphereGeometry(0.24, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2), w, { skala: [1, 0.55, 1.15] }).tambah(new THREE.SphereGeometry(0.15, 6, 2, 0, Math.PI * 2, 0, Math.PI / 2), C.susu, { di: [0.02, 0.06, 0], skala: [1, 0.55, 1.15] }).geometri();
 const bolaPantai = () => { const r = new Rakit(); [C.tomat, C.susu, C.kunyit, C.susu, "#35607A", C.susu].forEach((w, k) => r.tambah(new THREE.SphereGeometry(0.55, 4, 9, (k / 6) * Math.PI * 2, Math.PI / 3), w, { di: [0, 0.55, 0], putar: [0.4, 0, 0.3] })); return r.geometri(); };
 const papanSelancar = (a: string, b: string) => new Rakit().bola(1, a, { di: [0, 1.25, 0], skala: [0.42, 1.45, 0.09] }, 2).bola(1, b, { di: [0, 1.25, 0.03], skala: [0.1, 1.3, 0.09] }, 2).geometri();
 
@@ -122,82 +123,69 @@ export const BENDA = {
 export type NamaBenda = keyof typeof BENDA;
 
 /** Jarak pandang benda kecil, dalam meter. */
-const JAUH: Partial<Record<NamaBenda, number>> = { rumputA: 70, rumputPasir: 70, bungaA: 60, bungaB: 60, bintangLaut: 45, kerangA: 45, kerangB: 45, semakA: 130, semakB: 130, ban: 150, katak: 110, kudanil: 110, hantu: 110, bolaPantai: 90 };
-const BERLOD: ReadonlySet<NamaBenda> = new Set(["kelapaA", "kelapaB", "kelapaC", "rimbunA", "rimbunB"]);
-interface Isi { x: number; y: number; z: number; putar: number; skala: number; warna?: string }
-/** Menanam banyak benda. Dibagi per petak supaya yang di luar pandangan tidak ikut digambar. */
+const JAUH: Partial<Record<NamaBenda, number>> = { rumputA: 62, rumputPasir: 62, bungaA: 55, bungaB: 55, bintangLaut: 36, kerangA: 36, kerangB: 36, semakA: 130, semakB: 130, ban: 150, katak: 120, kudanil: 120, hantu: 120, bolaPantai: 80, istanaPasir: 110, payungA: 190, payungB: 190, payungC: 190, papanA: 90, papanB: 90, batuA: 90, batuB: 90 };
+/** Dari jarak ini memakai bentuk sederhana. */
+const LOD: Partial<Record<NamaBenda, number>> = { kelapaA: 48, kelapaB: 48, kelapaC: 48, rimbunA: 40, rimbunB: 40, semakA: 34, semakB: 34, katak: 24, kudanil: 24, hantu: 24, papanA: 24, papanB: 24, perahu: 60, payungA: 60, payungB: 60, payungC: 60 };
+const PENONTON: ReadonlySet<NamaBenda> = new Set(["katak", "kudanil", "hantu"]);
+interface Isi { jenis: NamaBenda; x: number; y: number; z: number; putar: number; skala: number; warna?: string }
+/** Menanam banyak benda. Semuanya digabung ke tiga kelompok: yang berbayangan, yang tidak, dan penonton yang bergerak. */
 export class Tanam {
   readonly akar = new THREE.Group();
-  private isi = new Map<string, Isi[]>();
-  private bahanAwan: THREE.Material | null = null;
-  private gerak: { mesh: THREE.InstancedMesh; isi: Isi[] }[] = [];
-  constructor(private bahan: THREE.Material, private hemat: boolean, private petak = hemat ? 95 : 70) {}
+  private isi: Isi[] = [];
+  private kelompok: Gabung[] = [];
+  private gerak: { i: number; b: Isi }[] = [];
+  private hidup: Gabung | null = null;
+  constructor(private bahan: THREE.Material, private hemat: boolean) {}
 
   /** Bentuk satu benda, untuk yang perlu digerakkan sendiri. */
   bentuk(jenis: NamaBenda) { return BENDA[jenis](this.hemat); }
-  taruh(jenis: NamaBenda, x: number, y: number, z: number, putar = 0, skala = 1, warna?: string) {
-    const k = `${jenis}|${Math.floor(x / this.petak)}|${Math.floor(z / this.petak)}`;
-    const a = this.isi.get(k) ?? [];
-    this.isi.set(k, a);
-    a.push({ x, y, z, putar, skala, warna });
-  }
+  taruh(jenis: NamaBenda, x: number, y: number, z: number, putar = 0, skala = 1, warna?: string) { this.isi.push({ jenis, x, y, z, putar, skala, warna }); }
   bangun(bayangan: ReadonlySet<NamaBenda> = new Set()) {
-    const geo = new Map<string, THREE.BufferGeometry>();
-    const ambil = (jenis: NamaBenda, sederhana: boolean) => {
-      const k = `${jenis}${sederhana}`;
-      let g = geo.get(k);
-      if (!g) { const tadi = Rakit.kasar; Rakit.kasar = sederhana ? 1 : 0; g = BENDA[jenis](sederhana); Rakit.kasar = tadi; geo.set(k, g); }
+    const { hemat, bahan } = this;
+    const skalaJauh = hemat ? 0.62 : 1;
+    const [teduh, polos, hidup] = [new Gabung(bahan, { bayangan: true, skalaJauh }), new Gabung(bahan, { skalaJauh }), new Gabung(bahan, { skalaJauh })];
+    const awan = new Gabung(new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), { terima: false });
+    const geo = new Map<NamaBenda, [THREE.BufferGeometry, THREE.BufferGeometry | undefined]>();
+    const ambil = (jenis: NamaBenda) => {
+      let g = geo.get(jenis);
+      if (!g) {
+        const tadi = Rakit.kasar;
+        Rakit.kasar = 1;
+        const kecil = LOD[jenis] !== undefined || hemat ? BENDA[jenis](true) : undefined;
+        Rakit.kasar = 0;
+        g = hemat ? [kecil!, undefined] : [BENDA[jenis](false), kecil];
+        Rakit.kasar = tadi;
+        geo.set(jenis, g);
+      }
       return g;
     };
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const atas = new THREE.Vector3(0, 1, 0);
-    for (const [k, isi] of this.isi) {
-      const jenis = k.split("|")[0] as NamaBenda;
-      const dasar = jenis === "awan" ? (this.bahanAwan ??= new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })) : this.bahan;
-      const o = new THREE.InstancedMesh(ambil(jenis, this.hemat), dasar, isi.length);
-      isi.forEach((b, i) => {
-        o.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, b.y, b.z), q.setFromAxisAngle(atas, b.putar), new THREE.Vector3(b.skala, b.skala, b.skala)));
-        if (b.warna) o.setColorAt(i, new THREE.Color(b.warna));
-      });
-      o.castShadow = bayangan.has(jenis);
-      o.computeBoundingSphere();
-      o.userData.jauh = JAUH[jenis] === undefined ? (this.hemat ? 130 : 260) : JAUH[jenis]! * (this.hemat ? 0.55 : 1);
-      this.akar.add(o);
-      // Pohon yang jauh memakai bentuk sederhana.
-      if (BERLOD.has(jenis) && !this.hemat) {
-        const jauh = new THREE.InstancedMesh(ambil(jenis, true), dasar, isi.length);
-        jauh.instanceMatrix = o.instanceMatrix;
-        jauh.boundingSphere = o.boundingSphere;
-        jauh.userData.jauh = o.userData.jauh;
-        jauh.userData.mulai = o.userData.jauh = 62;
-        jauh.userData.jauh = 330;
-        this.akar.add(jauh);
-      }
-      if (jenis === "katak" || jenis === "kudanil" || jenis === "hantu") { o.boundingSphere!.radius += 2; this.gerak.push({ mesh: o, isi }); }
+    for (const b of this.isi) {
+      const [g, kecil] = ambil(b.jenis);
+      const k = b.jenis === "awan" ? awan : PENONTON.has(b.jenis) ? hidup : bayangan.has(b.jenis) ? teduh : polos;
+      const i = k.taruh(k.daftar(g, { jauh: b.jenis === "awan" ? 1e4 : (JAUH[b.jenis] ?? 260), sederhana: kecil, lod: LOD[b.jenis] }), m.compose(new THREE.Vector3(b.x, b.y, b.z), q.setFromAxisAngle(atas, b.putar), new THREE.Vector3(b.skala, b.skala, b.skala)), b.warna);
+      if (k === hidup) this.gerak.push({ i, b });
     }
-    this.isi.clear();
+    this.kelompok = [teduh, polos, hidup, awan];
+    this.hidup = hidup;
+    for (const k of this.kelompok) this.akar.add(k.bangun());
+    this.isi = [];
     return this.akar;
   }
   /** Benda kecil yang jauh tidak digambar. Penonton melompat-lompat dengan irama masing-masing. */
   perbarui(t: number, dekat: THREE.Vector3) {
-    for (const o of this.akar.children as THREE.InstancedMesh[]) {
-      const b = o.boundingSphere!;
-      const d = b.center.distanceTo(dekat) - b.radius;
-      o.visible = d < (o.userData.jauh as number) && d >= ((o.userData.mulai as number | undefined) ?? -1e9);
-    }
+    for (const k of this.kelompok) k.perbarui(dekat);
     const m = new THREE.Matrix4();
     const q = new THREE.Quaternion();
     const e = new THREE.Euler();
-    for (const { mesh, isi } of this.gerak) {
-      if (mesh.boundingSphere!.center.distanceTo(dekat) > 130) continue;
-      isi.forEach((b, i) => {
-        const f = t * (5 + (i % 3)) + i * 1.7;
-        const l = Math.max(0, Math.sin(f));
-        const s = 1 - Math.max(0, -Math.sin(f)) * 0.12;
-        mesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, b.y + l * 0.45, b.z), q.setFromEuler(e.set(0, b.putar + Math.sin(f * 0.5) * 0.2, Math.sin(f) * 0.08)), new THREE.Vector3(b.skala * (2 - s), b.skala * s, b.skala * (2 - s))));
-      });
-      mesh.instanceMatrix.needsUpdate = true;
+    for (const { i, b } of this.gerak) {
+      if (Math.abs(b.x - dekat.x) + Math.abs(b.z - dekat.z) > 90) continue;
+      const f = t * (5 + (i % 3)) + i * 1.7;
+      const l = Math.max(0, Math.sin(f));
+      const s = 1 - Math.max(0, -Math.sin(f)) * 0.12;
+      this.hidup!.atur(i, m.compose(new THREE.Vector3(b.x, b.y + l * 0.45, b.z), q.setFromEuler(e.set(0, b.putar + Math.sin(f * 0.5) * 0.2, Math.sin(f) * 0.08)), new THREE.Vector3(b.skala * (2 - s), b.skala * s, b.skala * (2 - s))));
     }
   }
 }

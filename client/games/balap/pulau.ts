@@ -5,6 +5,7 @@ import { acakDari } from "../../../shared/balap/supir";
 import { C } from "../../art/svg";
 import { langit, Tanam } from "./alam";
 import type { Dunia } from "./dunia";
+import { Gabung } from "./gabung";
 import { bikinGerbang } from "./gerbang";
 import { riasPantai } from "./pantai";
 import { Rakit } from "./rakit";
@@ -88,14 +89,25 @@ export class Tanah {
   jarakJalan(x: number, z: number) { return this.ambil(this.jalan, x, z); }
 }
 
+/** Bahan bersama untuk merias satu bagian pulau. Hampir semua benda masuk ke salah satu kelompok, jadi menambah benda tidak menambah draw call. */
+export interface Alat {
+  j: Jalur;
+  t: Tanah;
+  tanam: Tanam;
+  /** Benda yang berbayangan. */ tegak: Gabung;
+  /** Benda datar atau jauh, tanpa bayangan. */ datar: Gabung;
+  /** Yang bergerak sendiri. */ gerak: THREE.Group;
+  bahan: THREE.Material;
+  hemat: boolean;
+}
+
 const PASIR = new THREE.Color("#FBE6BE");
 const PASIR_BASAH = new THREE.Color("#E0BC8A");
 const HIJAU = [new THREE.Color("#7CC27F"), new THREE.Color("#5FAF6E"), new THREE.Color("#8FCB79")];
 const CADAS = new THREE.Color("#A8957F");
 
 /** Tanah dibagi beberapa petak supaya yang tidak terlihat tidak digambar. */
-function bikinTanah(t: Tanah, bahan: THREE.Material) {
-  const akar = new THREE.Group();
+function bikinTanah(t: Tanah, datar: Gabung) {
   const P = 18;
   const warna = new THREE.Color();
   const normal = (i: number, k: number) => {
@@ -129,15 +141,12 @@ function bikinTanah(t: Tanah, bahan: THREE.Material) {
     const ind: number[] = [];
     for (let k = 0; k < nk; k++) for (let i = 0; i < ni; i++) { const a = k * (ni + 1) + i; ind.push(a, a + ni + 1, a + 1, a + 1, a + ni + 1, a + ni + 2); }
     const g = new THREE.BufferGeometry();
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(rona, 3));
-    g.setIndex(ind);
-    const o = new THREE.Mesh(g, bahan);
-    o.receiveShadow = true;
-    akar.add(o);
+    const urai = (a: number[]) => new THREE.Float32BufferAttribute(ind.flatMap((i) => [a[i * 3]!, a[i * 3 + 1]!, a[i * 3 + 2]!]), 3);
+    g.setAttribute("position", urai(pos));
+    g.setAttribute("normal", urai(nor));
+    g.setAttribute("color", urai(rona));
+    datar.satu(g);
   }
-  return akar;
 }
 
 /** Laut: warna mengikuti kedalaman, ombak bergerak, dan buih di tepi pantai. */
@@ -216,11 +225,11 @@ const GAYA: Record<string, GayaJalan> = {
 };
 
 /** Badan jalan. Tiap potong punya tekstur sesuai medannya, dengan bahu dan garis tepi berwarna. */
-function bikinJalan(j: Jalur) {
+function bikinJalan(j: Jalur, datar: Gabung) {
   const akar = new THREE.Group();
-  const bahan = new Map<Medan, THREE.MeshLambertMaterial>();
-  const bahanTepi = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const jalan = (m: Medan) => { let b = bahan.get(m); if (!b) { b = new THREE.MeshLambertMaterial({ map: teksturJalan(m) }); bahan.set(m, b); } return b; };
+  /** Satu kelompok per medan, karena teksturnya berbeda. */
+  const kelompok = new Map<Medan, Gabung>();
+  const jalan = (m: Medan) => kelompok.get(m) ?? kelompok.set(m, new Gabung(new THREE.MeshLambertMaterial({ map: teksturJalan(m) }))).get(m)!;
   for (const u of [...j.semua].reverse()) {
     const angkat = u.nomor === 0 ? 0.05 : 0.025;
     const akhir = u.tutup ? u.n : u.n - 1;
@@ -275,23 +284,22 @@ function bikinJalan(j: Jalur) {
           w.set(b.id === "dermaga" ? "#6E4526" : "#8F7D69");
           for (let k = 0; k < 6; k++) tr.push(w.r, w.g, w.b);
         }
-        const pasang = (p: number[], rona: number[] | null, uvs: number[] | null, m: THREE.Material) => {
+        const pasang = (p: number[], rona: number[] | null, uvs: number[] | null, m: Gabung) => {
           if (!p.length) return;
           const g = new THREE.BufferGeometry();
           g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
           if (rona) g.setAttribute("color", new THREE.Float32BufferAttribute(rona, 3));
           if (uvs) g.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
           g.computeVertexNormals();
-          const o = new THREE.Mesh(g, m);
-          o.receiveShadow = true;
-          akar.add(o);
+          m.satu(g);
         };
         pasang(pos, null, uv, jalan(b.medan));
-        pasang(tp, tr, null, bahanTepi);
+        pasang(tp, tr, null, datar);
       }
       dari = Math.max(sampai, dari + 1);
     }
   }
+  for (const k of kelompok.values()) akar.add(k.bangun());
   return akar;
 }
 function dekatCabang(j: Jalur, i: number) {
@@ -304,8 +312,7 @@ export function dijalanLain(j: Jalur, u: Ruas, x: number, z: number, longgar = 1
 }
 
 /** Pagar tiap bagian: tiang instanced dengan palang di antaranya. */
-function bikinPagar(j: Jalur, bahan: THREE.Material) {
-  const akar = new THREE.Group();
+function bikinPagar(j: Jalur, tegak: Gabung, hemat: boolean) {
   const bentuk: Record<string, () => Rakit> = {
     pantai: () => new Rakit().tabung(0.13, 0.16, 1.15, "#C98A4B", { di: [0, 0.55, 0] }, 7).bola(0.19, C.krem, { di: [0, 1.15, 0] }, 1).tabung(0.055, 0.055, 2.6, "#EED9A8", { di: [0, 0.72, 1.25], putar: [Math.PI / 2 + 0.14, 0, 0] }, 5).tabung(0.055, 0.055, 0.6, "#EED9A8", { di: [0, 0.72, 2.3], putar: [Math.PI / 2 - 0.3, 0, 0] }, 5),
     dermaga: () => new Rakit().kotak(0.24, 1.25, 0.24, "#8A5A33", { di: [0, 0.6, 0] }, 0.05).kotak(0.14, 0.16, 2.6, "#A9744A", { di: [0, 1.02, 1.25] }, 0.04).kotak(0.12, 0.12, 2.6, "#A9744A", { di: [0, 0.55, 1.25] }, 0.04).tabung(0.26, 0.3, 5, "#7A4E2B", { di: [-0.1, -2.6, 0] }, 7),
@@ -317,29 +324,15 @@ function bikinPagar(j: Jalur, bahan: THREE.Material) {
   bentuk.sirip = bentuk.pantai!;
   bentuk.akar = bentuk.hutan!;
   bentuk.gang = bentuk.becek = bentuk.kampung!;
-  const geo = new Map<string, THREE.BufferGeometry>();
+  const geo = new Map<string, number>();
+  const nomor = (nama: string) => geo.get(nama) ?? geo.set(nama, tegak.daftar(bentuk[nama]!().redup(-0.1, 0.8, 0.3).geometri(), { jauh: hemat ? 75 : 150 })).get(nama)!;
   const m = new THREE.Matrix4();
   for (const u of j.semua) {
-    let kini: THREE.Matrix4[] = [];
-    let nama = "";
-    const tuang = () => {
-      if (kini.length) {
-        let g = geo.get(nama);
-        if (!g) { g = bentuk[nama]!().redup(-0.1, 0.8, 0.3).geometri(); geo.set(nama, g); }
-        const o = new THREE.InstancedMesh(g, bahan, kini.length);
-        kini.forEach((q, i) => o.setMatrixAt(i, q));
-        o.castShadow = true;
-        o.computeBoundingSphere();
-        akar.add(o);
-      }
-      kini = [];
-    };
     for (const sisi of [-1, 1]) {
       let sisa = 0;
       for (let i = 0; i < u.n; i++) {
         const b = u.bagian[i]!;
-        if (!b.pagar || u.lubang[i]) { tuang(); continue; }
-        if (b.id !== nama || kini.length > 26) { tuang(); nama = b.id; }
+        if (!b.pagar || u.lubang[i]) continue;
         sisa -= u.jarak;
         if (sisa > 0) continue;
         sisa = 2.5;
@@ -347,12 +340,10 @@ function bikinPagar(j: Jalur, bahan: THREE.Material) {
         const [x, z] = [u.x[i]! - u.tz[i]! * d, u.z[i]! + u.tx[i]! * d];
         if (dijalanLain(j, u, x, z)) continue;
         // Bentuknya memanjang ke +Z, diputar supaya mengikuti arah jalan.
-        kini.push(m.clone().makeRotationY(Math.atan2(u.tx[i]!, u.tz[i]!)).setPosition(x, u.y[i]!, z));
+        tegak.taruh(nomor(b.id), m.makeRotationY(Math.atan2(u.tx[i]!, u.tz[i]!)).setPosition(x, u.y[i]!, z));
       }
-      tuang();
     }
   }
-  return akar;
 }
 
 /** Goa: lengkung batu di atas jalan, dengan kristal yang menerangi dari dalam. */
@@ -434,18 +425,25 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
   scene.add(surya, surya.target);
 
   const tanah = new Tanah(j, hemat ? 6 : 5);
-  const pagar = bikinPagar(j, bahan);
-  akar.add(bikinTanah(tanah, bahan), bikinJalan(j), pagar, bikinGoa(j, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: "#3D4A78", emissiveIntensity: 0.75 })), bikinRambu(j, bahan));
+  const tegak = new Gabung(bahan, { bayangan: true });
+  const datar = new Gabung(bahan);
+  const gerak = new THREE.Group();
+  const alat: Alat = { j, t: tanah, tanam: new Tanam(bahan, hemat), tegak, datar, gerak, bahan, hemat };
+  bikinPagar(j, tegak, hemat);
+  bikinTanah(tanah, datar);
+  bikinRambu(j, tegak, datar);
+  const goa = bikinGoa(j, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: "#3D4A78", emissiveIntensity: 0.75 }));
+  akar.add(bikinJalan(j, datar), goa, gerak);
   const laut = bikinLaut(tanah, hemat);
   akar.add(laut.mesh);
   const kepala = bikinKepala(bahan);
   kepala.position.set(-372, 14, 172);
   kepala.rotation.y = Math.PI;
   akar.add(kepala);
-  const tanam = new Tanam(bahan, hemat);
-  const pantai = riasPantai(j, tanah, tanam, akar, bahan, hemat);
+  const { tanam } = alat;
+  const riasan = [riasPantai(alat)];
   polos(j, tanah, tanam, hemat);
-  akar.add(tanam.bangun(new Set(["kelapaA", "kelapaB", "kelapaC", "rimbunA", "rimbunB", "payungA", "payungB", "payungC", "istanaPasir", "katak", "kudanil", "hantu"])));
+  akar.add(tanam.bangun(new Set(["kelapaA", "kelapaB", "kelapaC", "rimbunA", "rimbunB", "payungA", "payungB", "payungC", "istanaPasir", "katak", "kudanil", "hantu"])), tegak.bangun(), datar.bangun());
   const gerbang = bikinGerbang(j);
   akar.add(gerbang.akar);
   const kubah = langit("#45A9CC", "#B9DDD6", "#FFD3AC", SURYA, 500);
@@ -455,9 +453,11 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
     perbarui(t, kamera) {
       laut.waktu.value = t;
       gerbang.perbarui(t);
-      pantai.perbarui(t, kamera);
+      for (const r of riasan) r.perbarui(t, kamera);
       tanam.perbarui(t, kamera);
-      for (const o of pagar.children as THREE.InstancedMesh[]) o.visible = o.boundingSphere!.center.distanceTo(kamera) - o.boundingSphere!.radius < (hemat ? 75 : 150);
+      tegak.perbarui(kamera);
+      datar.perbarui(kamera);
+      goa.visible = Math.hypot(kamera.x + 77, kamera.z - 166) < (hemat ? 190 : 330);
       kubah.position.copy(kamera);
       const n = Math.sin(t * 0.7);
       kepala.position.y = 14 + n * 0.9;

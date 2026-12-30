@@ -1,9 +1,9 @@
 import * as THREE from "three";
-import type { Jalur } from "../../../shared/balap/jalur";
 import { acakDari } from "../../../shared/balap/supir";
 import { C } from "../../art/svg";
-import type { NamaBenda, Tanam } from "./alam";
-import { dijalanLain, type Tanah } from "./pulau";
+import type { NamaBenda } from "./alam";
+import { Gabung } from "./gabung";
+import { type Alat, dijalanLain } from "./pulau";
 import { Rakit } from "./rakit";
 
 const KAYU = "#C98A4B";
@@ -82,17 +82,17 @@ function umbul(r: Rakit, a: THREE.Vector3, b: THREE.Vector3, n: number) {
 export interface Riasan { perbarui: (t: number, kamera: THREE.Vector3) => void }
 
 /** Bagian Pantai versi final: 1.090 m sampai 155 m, melewati garis start. */
-export function riasPantai(j: Jalur, t: Tanah, tanam: Tanam, akar: THREE.Group, bahan: THREE.Material, hemat: boolean): Riasan {
+export function riasPantai({ j, t, tanam, tegak, datar, gerak, bahan, hemat }: Alat): Riasan {
   const rnd = acakDari(77);
   const L = j.panjang;
   const pasang = (g: THREE.BufferGeometry, s: number, d: number, putar: number, skala = 1, turun = 0) => {
     const p = j.titik((s + L) % L, d);
-    const o = new THREE.Mesh(g, bahan);
+    const o = new THREE.Object3D();
     o.position.set(p.x, t.tinggi(p.x, p.z) - turun, p.z);
     o.rotation.y = -p.arah + putar;
     o.scale.setScalar(skala);
-    o.castShadow = o.receiveShadow = true;
-    akar.add(o);
+    o.updateMatrix();
+    tegak.satu(g, o.matrix);
     return o;
   };
   const tabur = (jenis: NamaBenda, s: number, d: number, skala = 1, putar = rnd() * 6, dy = 0) => {
@@ -157,12 +157,12 @@ export function riasPantai(j: Jalur, t: Tanah, tanam: Tanam, akar: THREE.Group, 
   const kering = (x: number, z: number) => { while (z > 13.5 && t.tinggi(x, z) < 0.7) { z -= 0.7; x -= 0.45; } return [x, z] as const; };
   const darat = (g: THREE.BufferGeometry, x0: number, z0: number, putar: number, skala = 1, naik = 0) => {
     const [x, z] = kering(x0, z0);
-    const o = new THREE.Mesh(g, bahan);
+    const o = new THREE.Object3D();
     o.position.set(x, t.tinggi(x, z) + naik, z);
     o.rotation.y = putar;
     o.scale.setScalar(skala);
-    o.castShadow = o.receiveShadow = true;
-    akar.add(o);
+    o.updateMatrix();
+    tegak.satu(g, o.matrix);
   };
   darat(tanam.bentuk("perahu"), 97, 21.5, 0.5, 1.25, 0.05);
   darat(tanam.bentuk("perahu"), 84, 24.5, -0.25, 1.15, 0.05);
@@ -193,38 +193,38 @@ export function riasPantai(j: Jalur, t: Tanah, tanam: Tanam, akar: THREE.Group, 
     for (const v of [a, b]) kain.tabung(0.11, 0.15, 7.2, KAYU, { di: [v.x, v.y - 3.3, v.z] }, 7).bola(0.24, C.kunyit, { di: [v.x, v.y + 0.35, v.z] }, 1);
     umbul(kain, a, b, 22);
   }
-  const bendera = new THREE.Mesh(kain.geometri(), bahan);
-  bendera.castShadow = true;
-  akar.add(bendera);
+  tegak.satu(kain.geometri());
 
   // Perahu cadik terombang-ambing, dan pulau kecil di kejauhan.
-  const kapal: { o: THREE.Mesh; y: number; f: number }[] = [];
+  const kapal: { i: number; o: THREE.Object3D; y: number; f: number }[] = [];
   const g = new Rakit();
   for (const [x, z, s] of [[60, -210, 1.5], [-120, -250, 2.1], [215, -150, 1.2], [-230, -190, 1.1]] as const) {
     g.bola(16 * s, "#EFD49C", { di: [x, -5.4 * s, z], skala: [1.5, 0.46, 1] }, 2).bola(11 * s, "#6FB56B", { di: [x, -1.2 * s, z], skala: [1.3, 0.62, 0.95] }, 2).bola(6 * s, "#5FAF6E", { di: [x + 6 * s, 2.4 * s, z], skala: [1.1, 0.8, 1] }, 1);
     for (let k = 0; k < 4; k++) { const [px, pz] = [x + (k - 1.5) * 5 * s, z + Math.sin(k * 2) * 3 * s]; g.tabung(0.35 * s, 0.5 * s, 7 * s, "#9A683D", { di: [px, 6.5 * s, pz], putar: [0, 0, (k - 1.5) * 0.1] }, 5); for (let m = 0; m < 5; m++) g.tambah(new THREE.IcosahedronGeometry(2.3 * s, 0), "#3E9A63", { di: [px + Math.cos(m * 1.257) * 2 * s, 9.9 * s, pz + Math.sin(m * 1.257) * 2 * s], putar: [0, -m * 1.257, -0.45], skala: [1.1, 0.14, 0.42] }); }
   }
-  akar.add(new THREE.Mesh(g.geometri(), bahan));
-  const perahu = tanam.bentuk("perahu");
+  datar.satu(g.geometri());
+  const armada = new Gabung(bahan);
+  const perahu = armada.daftar(tanam.bentuk("perahu"));
   for (const [x, z, a] of [[18, -46, 0.4], [70, -62, 2.4], [-52, -54, 1.2], [118, -38, 0.1], [-104, -66, 2.9]] as const) {
-    const o = new THREE.Mesh(perahu, bahan);
+    const o = new THREE.Object3D();
     o.position.set(x, 0.1, z);
     o.rotation.y = a;
     o.scale.setScalar(1.55);
-    akar.add(o);
-    kapal.push({ o, y: a, f: x });
+    o.updateMatrix();
+    kapal.push({ i: armada.taruh(perahu, o.matrix), o, y: a, f: x });
   }
+  gerak.add(armada.bangun());
   // Camar berputar pelan di atas pantai.
   const camar = new THREE.InstancedMesh(new Rakit().bola(0.3, C.susu, { skala: [1.8, 0.7, 0.8] }, 1).kerucut(0.09, 0.26, C.kunyit, { di: [0.6, 0, 0], putar: [0, 0, -Math.PI / 2] }, 5).kotak(0.42, 0.06, 1.3, C.susu, { di: [0, 0.14, 0.75], putar: [-0.35, 0.18, 0] }, 0.02).kotak(0.42, 0.06, 1.3, C.susu, { di: [0, 0.14, -0.75], putar: [0.35, -0.18, 0] }, 0.02).kotak(0.3, 0.06, 0.4, "#8FA0A3", { di: [-0.05, 0.36, 1.4], putar: [-0.35, 0.3, 0] }, 0.02).kotak(0.3, 0.06, 0.4, "#8FA0A3", { di: [-0.05, 0.36, -1.4], putar: [0.35, -0.3, 0] }, 0.02).geometri(), bahan, 9);
   camar.frustumCulled = false;
-  akar.add(camar);
+  gerak.add(camar);
 
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   return {
     perbarui(w) {
-      for (const k of kapal) { k.o.position.y = 0.1 + Math.sin(w * 0.9 + k.f) * 0.16; k.o.rotation.set(Math.sin(w * 0.8 + k.f) * 0.05, k.y, Math.sin(w * 1.1 + k.f) * 0.04); }
+      for (const k of kapal) { k.o.position.y = 0.1 + Math.sin(w * 0.9 + k.f) * 0.16; k.o.rotation.set(Math.sin(w * 0.8 + k.f) * 0.05, k.y, Math.sin(w * 1.1 + k.f) * 0.04); k.o.updateMatrix(); armada.atur(k.i, k.o.matrix); }
       for (let i = 0; i < 9; i++) {
         const a = w * (0.16 + (i % 3) * 0.03) + i * 0.75;
         const jari = 26 + (i % 4) * 7;
