@@ -222,6 +222,8 @@ test("bunga: diambil dengan angka, dikasih dengan F, bertukar, lalu disimpan, da
   await expect(b.getByRole("button", { name: /Terima/ })).toBeVisible();
   await b.keyboard.press("f");
   await expect.poll(pegang).toEqual([null, "matahari", null]);
+  // Orang ketiga bisa menerima kabarnya lebih dulu daripada layar B sendiri.
+  await expect(b.getByRole("button", { name: /Simpan/ })).toBeVisible();
   await b.keyboard.press("x");
   await expect.poll(pegang).toEqual([null, null, null]);
   expect(c.dapat("simpan")).toHaveLength(1);
