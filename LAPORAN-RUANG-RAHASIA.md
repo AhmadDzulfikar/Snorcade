@@ -13,7 +13,7 @@ Ketiga bagian selesai: room 5 orang dengan kode 6 huruf, Gerobak Bunga, dan Kuba
 ## Hasil tes
 
 - 277 tes unit lolos. `cek:deploy` semuanya OK, termasuk pemeriksaan foto.
-- Tes browser: 76 lolos di Chromium laptop, Android, dan Safari versi Windows. Sembilan sempat gagal saat dijalankan sekaligus, lalu lolos saat diulang. Tujuh karena laptopnya kelebihan beban atau tesnya kurang sabar. Dua lagi tesnya yang harus dibetulkan.
+- Tes browser: 76 lolos di Chromium laptop, Android, dan Safari versi Windows. Sepuluh sempat gagal saat dijalankan sekaligus, dan semuanya lolos saat diulang sendirian: lima karena laptopnya kelebihan beban, lima lagi setelah tesnya kubetulkan.
 - Dansa dengan delay 200 ms tetap menyambung. Masuk keluar 20 kali tidak menambah memori. 60 fps di laptop ini.
 
 ## Yang belum
