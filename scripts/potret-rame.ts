@@ -16,11 +16,14 @@ const NAMA = ["Dia", "Kai", "Zhafif", "Kirana", "Oyen"];
 async function buka(b: Browser, room: string, w: number, h: number, nama = "Delf"): Promise<Page> {
   const p = await (await b.newContext({ viewport: { width: w, height: h } })).newPage();
   p.on("pageerror", (e) => console.log("GALAT", e.message));
+  await namaKamera(p);
   await p.addInitScript((v) => { try { localStorage.setItem("kd.profil", v!); for (const id of ["balap", "kata"]) localStorage.setItem(`kd.cara.${id}`, "1"); } catch { /* about:blank */ } }, JSON.stringify({ name: nama, look: lookAcak("cowok", () => 0.3) }));
   await p.goto(`http://localhost:4173/?room=${room}`);
   await p.waitForFunction(() => window.__kd?.lobby?.aku);
   return p;
 }
+/** Kamera palsu Playwright memakai alamat filenya sebagai nama, dan itu ikut terpotret. */
+const namaKamera = (p: Page) => p.addInitScript(() => { const m = navigator.mediaDevices; if (!m) return; const asli = m.enumerateDevices.bind(m); m.enumerateDevices = async () => (await asli()).map((d) => ({ deviceId: d.deviceId, groupId: d.groupId, kind: d.kind, label: d.kind === "videoinput" ? "Kamera laptop" : d.label, toJSON: () => "" })); });
 const jepret = async (p: Page, nama: string, tujuan = folder) => { const [w, h] = [p.viewportSize()!.width, p.viewportSize()!.height]; mkdirSync(`${tujuan}/${w}x${h}`, { recursive: true }); await p.screenshot({ path: `${tujuan}/${w}x${h}/${nama}.jpg`, quality: 82, type: "jpeg" }); };
 
 /** Dari halaman booth sampai kameranya siap. */
@@ -135,6 +138,7 @@ const BAGIAN: Record<string, (b: Browser, w: number, h: number) => Promise<void>
       const p: Page[] = [];
       for (let i = 0; i < n; i++) {
         const x = await (await b.newContext({ viewport: i ? { width: 760, height: 480 } : { width: w, height: h }, screen: { width: 1920, height: 1080 } })).newPage();
+        await namaKamera(x);
         await x.addInitScript((v) => { if (!localStorage.getItem("kd.profil")) localStorage.setItem("kd.profil", v); }, JSON.stringify({ name: i ? NAMA[i - 1] : "Delf", look: lookAcak(i % 2 ? "cewek" : "cowok", () => 0.3) }));
         await x.goto(`http://localhost:4173/?room=${room}&ke=foto`);
         await x.getByRole("button", { name: "Siapin kamera" }).waitFor({ timeout: 60_000 }).catch(async (e: unknown) => { await x.screenshot({ path: "test-results/potret-gagal.png" }); throw e; });

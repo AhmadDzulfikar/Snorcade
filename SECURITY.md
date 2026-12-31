@@ -6,7 +6,7 @@ Keadaan per 31 Desember 2026, sesuai code yang ada di repo ini. Ini permainan ke
 
 - **Siapa pun yang tahu alamatnya.** Tidak ada akun dan tidak ada kata sandi. Halamannya diminta tidak muncul di mesin pencari (`noindex`), tapi itu hanya permintaan
 - Siapa pun bisa membuat room baru dan bermain di sana. Room kita hanya bisa dimasuki orang yang punya kodenya
-- Satu room paling banyak lima orang. **Kodenya adalah kuncinya**: siapa pun yang memegang link atau kode bisa masuk selama masih ada tempat. Tidak ada tombol untuk mengusir orang
+- Satu room paling banyak enam orang. **Kodenya adalah kuncinya**: siapa pun yang memegang link atau kode bisa masuk selama masih ada tempat. Tidak ada tombol untuk mengusir orang
 - Kode room ikut tertulis di alamat sambungannya, jadi log server dimatikan
 
 ## Kode room
@@ -21,11 +21,14 @@ Keadaan per 31 Desember 2026, sesuai code yang ada di repo ini. Ini permainan ke
 | Data | Disimpan server? |
 |---|---|
 | Nama, karakter, posisi di lobby, emote, skor | Hanya di memori, hilang saat room kosong |
-| Balapan: posisi kart, item, jurus, lap, dan rekaman Ghost | Tidak. Rekaman Ghost hanya diteruskan ke pasangan |
+| Balapan: posisi kart, item, jurus, lap, dan rekaman Ghost | Tidak. Rekaman Ghost hanya diteruskan ke pemain lain di balapan itu |
 | Adu Kata: papan dan kata yang dikirim | Hanya di memori |
 | Puzzle: posisi tiap keping | **Ya**, satu-satunya yang ditulis. Dihapus setelah room kosong 24 jam. Gambarnya tidak ikut |
 | Gambar puzzle unggahan sendiri | Diteruskan ke teman semeja, tidak disimpan |
-| Photobooth: video, suara, dan foto | Langsung antar laptop lewat WebRTC. Kalau jaringannya memblokir itu, fotonya lewat server dan tidak disimpan |
+| Photobooth: video, suara, dan foto | Langsung antar laptop lewat WebRTC, sampai empat laptop. Kalau jaringan memblokir salah satu pasang, foto pasangan itu lewat server dan tidak disimpan |
+| Photobooth: gambar bergerak cadangan | **Server hanya meneruskan, tidak membuka dan tidak menyimpannya.** Hanya dipakai pasangan yang sambungan langsungnya gagal, dan hanya dikirim ke laptop yang dituju |
+| Hompimpa dan suit | Hanya di memori. Pilihan orang lain baru dikirim setelah semua memilih, jadi tidak bisa diintip lewat pesan jaringan |
+| Kubah Laut: Kartu Ngobrol dan pesan dalam botol | Hanya di memori. Isi kartu hanya dikirim ke dua orang yang duduk di meja, dan isi botol hanya ke penerimanya. Yang lain cuma melihat botolnya lewat |
 
 Semua pesan diperiksa bentuknya, dibatasi ukurannya (16 KB) dan jumlahnya (40 per detik), dan server menolak pemain yang mengaku sebagai orang lain. Waktu balapan dicocokkan dengan jam server. Catatan belajar di Adu Kata tidak pernah dikirim.
 
@@ -41,7 +44,7 @@ Orang lain yang memakai browser yang sama bisa melihat semuanya. Di komputer umu
 
 ## Foto di Kubah Laut
 
-**Foto itu bisa dilihat siapa pun yang masuk ke sana.** Karena siapa pun bisa membuat room, artinya siapa pun yang tahu alamat situsnya.
+**Foto itu bisa dilihat siapa pun yang masuk ke sana**, dan sekarang semua orang di room boleh masuk, bukan hanya dua. Karena siapa pun bisa membuat room, artinya siapa pun yang tahu alamat situsnya. Ini pilihan yang disengaja (31 Desember 2026).
 
 Yang sudah dijaga: file fotonya tidak ada di repo GitHub, tidak ada di dalam code, lokasi dan data kameranya dibuang, nama filenya acak, dan alamat langsungnya selalu menjawab 404. File itu hanya keluar untuk browser yang masuk lewat Kubah Laut, dengan tiket sekali pakai dan cookie 12 jam. Tapi semua itu melindungi filenya, bukan membatasi pengunjungnya. Siapa pun yang sudah melihat juga bisa mengambil tangkapan layar.
 
@@ -54,5 +57,5 @@ Kalau file di `audio-source/players/` diisi suara sendiri, suaranya ikut terbit 
 1. Foto di Kubah Laut terbuka untuk semua pengunjung. Jalan keluarnya: kode rahasia di pintunya, atau foto itu dikeluarkan dari situs
 2. Orang yang mendapat kode room bisa masuk, dan tidak bisa diusir. Jalan keluarnya: buat room baru
 3. Di balapan, tiap laptop menghitung kart-nya sendiri. Orang yang mengutak-atik browsernya bisa curang. Server hanya menolak waktu yang mustahil
-4. Lewat WebRTC, dua laptop bisa melihat alamat IP satu sama lain selama photobooth
+4. Lewat WebRTC, semua laptop di booth yang sama bisa melihat alamat IP satu sama lain, sekarang sampai empat laptop
 5. Belum pernah diperiksa orang luar. Pemeriksaannya hanya dari tes di repo ini dan `npm run cek:deploy`

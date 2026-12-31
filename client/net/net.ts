@@ -94,7 +94,8 @@ export class Net {
 
   private sambung() {
     clearTimeout(this.tunggu);
-    this.ubah("menyambung");
+    // Layar kuota habis tetap tampil selama dicoba lagi, tidak berkedip tiap menit.
+    if (this.status !== "kuota") this.ubah("menyambung");
     if (Date.now() < this.paksaPutus) return this.cobaLagi();
     const ws = new WebSocket(`${location.origin.replace(/^http/, "ws")}/ws?room=${this.room}`);
     ws.binaryType = "arraybuffer";

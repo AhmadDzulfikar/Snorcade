@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { BAR_WALTZ, type KejadianKubah, type Kubah, WAKTU_KUBAH } from "../../shared/kubah/aturan";
+import { ROOM_MAX } from "../../shared/config";
+import { MESIN } from "../../shared/mesin";
+import { GAME } from "../../server/games/daftar";
 import { type Orang, RuangPalsu } from "./ruangPalsu";
 
 let r: RuangPalsu;
@@ -13,6 +16,12 @@ beforeEach(() => { r = new RuangPalsu(); o = [0, 1, 2, 3, 4, 5].map((i) => r.ora
 const dansa = (a: number, b: number, santai = false) => { aksi(o[a]!, { j: "ajakDansa", santai, ke: b }); aksi(o[b]!, { j: "jawabDansa", v: true }); };
 
 describe("Kubah Laut untuk semua orang", () => {
+  it("ruangannya tidak punya angka batas sendiri, jadi ikut isi room", () => {
+    expect(MESIN.kubah).toBeUndefined();
+    expect(GAME.kubah!.kapasitas).toBeUndefined();
+    expect(o[0]!.dapat("sesi").filter((m) => m.sesi.mesin === "kubah").at(-1)?.sesi.pemain).toHaveLength(ROOM_MAX);
+    for (const x of o) expect(keadaan(x).orang.filter(Boolean)).toHaveLength(ROOM_MAX);
+  });
   it("meja dan bangku tetap dua kursi: dua orang berebut kursi terakhir, hanya satu yang mendapatkannya", () => {
     aksi(o[0]!, { j: "duduk", di: "meja0" });
     aksi(o[1]!, { j: "duduk", di: "meja1" });

@@ -10,11 +10,22 @@ Spesifikasinya `PROMPT-RAME-RAME.md`, penjelasannya `docs/rame-rame-dialog.md`. 
 
 - [x] Tahap 1: kart menumpuk di Garasi. Tag `perbaikan-kart`, bisa di-deploy duluan.
 - [x] Tahap 2: rekaman perilaku berdua, room 6 orang, dan Puzzle 6.
-- [ ] Tahap 3: Balapan sampai 6 orang.
-- [ ] Tahap 4: Photobooth sampai 4 laptop.
-- [ ] Tahap 5: hompimpa.
-- [ ] Tahap 6: Kubah Laut untuk semua orang.
-- [ ] Tahap 7: pengukuran, screenshot, semua tes, dokumen, dan laporan.
+- [x] Tahap 3: Balapan sampai 6 orang.
+- [x] Tahap 4: Photobooth sampai 4 laptop.
+- [x] Tahap 5: hompimpa.
+- [x] Tahap 6: Kubah Laut untuk semua orang.
+- [ ] Tahap 7: pengukuran, screenshot, semua tes, dokumen, dan laporan. **Berhenti di sini, 31 Desember 2026 sore.**
+
+Sisa Tahap 7, urut:
+
+1. Uji ketahanan 30 menit, `npx tsx scripts/awet.ts 30`, dari awal. Yang tadi dihentikan di menit ke-7, jadi belum dihitung. **Yang perlu diperhatikan:** browser diam di 16,5 sampai 17,5 MB, tapi memori server naik terus, 188, 196, 208, 225, 229 MB. Belum tahu apakah itu bocor atau hanya belum dibersihkan. Kalau masih naik sampai menit ke-30, cari sebabnya.
+2. Build ulang, lalu tes baru yang **belum pernah dijalankan**: dua tes "kuota habis" di `tests/e2e/depan.spec.ts`.
+3. `npx tsx scripts/ukur-kuota.ts` (belum pernah dijalankan), lalu perbarui tabel "Perkiraan pemakaian free plan" di `README.md`, yang masih angka lama.
+4. Screenshot `npx tsx scripts/potret-rame.ts lobby|garasi|balap|undian|foto` ke `docs/visual/rame-rame/`. Kubah Laut sudah ada di `privat/rame-rame/`.
+5. Satu putaran penuh semua tes. Sejak perubahan besar, tesnya baru dijalankan per bagian. `ramai-balap` (unit) belum diulang setelah dua tesnya dibetulkan. Setelah itu `npm run cek:deploy`, tanpa deploy.
+6. Dialog Tahap 7, `LAPORAN-RAME-RAME.md`, dan commit akhir.
+
+Untuk laporan, soal TURN: 1.000 GB pertama gratis, lalu $0,05 per GB. Empat laptop yang semuanya lewat TURN memakai sekitar 2,2 GB per jam. Belum pasti apakah akunnya harus punya kartu pembayaran.
 
 Yang diputuskan sendiri:
 
@@ -22,6 +33,17 @@ Yang diputuskan sendiri:
 - **Kapasitas room ditulis sekali di `shared/config.ts`, kapasitas mesin di `shared/mesin.ts`.** Kubah Laut tidak punya angka sendiri.
 - **Label nama yang kalah tempat hilang sepenuhnya**, bukan setengah pudar, karena dua label yang samar-samar bertumpuk tetap tidak terbaca. Hanya berlaku mulai dari tiga orang.
 - **Papan skor lebih dari empat orang memakai dua kolom**, supaya hurufnya tetap terbaca tanpa membesarkan papannya.
+- **Hitungan 20 detik di garasi hanya untuk tiga orang ke atas.** Berdua tetap menunggu dua-duanya siap, seperti dulu.
+- **Yang tidak siap ditinggal di garasi**, dan langsung ikut di balapan berikutnya tanpa masuk ulang.
+- **Kart yang diam mengirim kabar tiap 0,6 detik**, bukan berhenti total, supaya server tidak mengira dia putus.
+- **Host dipilih tepat sebelum lampu hijau** dari kabar yang paling teratur. Berdua, hostnya tetap kursi pertama.
+- **Kalau semua memilih frame yang sama, tidak ada undian.** Latarnya yang paling banyak dipilih, dan kalau seri diambil acak.
+- **Menyiapkan kamera dibatasi 90 detik**, karena unduhan pertama model pemotong latar bisa lama. Yang belum siap ikut di sesi foto berikutnya.
+- **Pasangan yang memakai gambar cadangan tetap mencoba video langsung tiap 15 detik.** Laptop yang sedang sibuk terbukti bisa gagal sekali padahal jaringannya tidak memblokir.
+- **Tombol Gantian hanya muncul kalau booth-nya penuh empat orang.** Berdua, layar hasilnya sama seperti dulu.
+- **Joget sendiri dianggap santai**: tidak ada panah, tidak ada hitungan, dan tidak memanggil paus.
+- **Jeda periskop 15 detik dan paus 60 detik hanya berlaku mulai dari tiga orang.**
+- **Botol tanpa memilih penerima hanya bisa saat berdua.** Kalau penerimanya sudah pergi, botolnya kembali ke pengirim.
 
 
 ## Adu Kata (branch `lobby-adu-kata`)

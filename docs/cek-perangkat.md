@@ -38,3 +38,21 @@ Kalau ada yang gagal: foto layarnya, lalu tulis nama perangkat, browser, dan nom
 | 5 | Finish dua-duanya di tiga besar | Kalian tos di depan podium | Podiumnya |
 | 6 | Puzzle, cubit trackpad | Mejanya membesar dan mengecil, bukan halamannya | Layarnya |
 | 7 | Balapan lagi | Ghost-nya sama di dua laptop, dengan nama yang sama | Layar garasi keduanya |
+
+## Bareng teman, 3 sampai 6 laptop asli (15 menit)
+
+Ini yang **belum pernah terbukti**. Semua tes otomatis memakai beberapa browser di satu laptop, jadi tidak ada internet, WiFi, atau kamera sungguhan di antaranya. Paling bagus kalau minimal satu orang ada di rumah lain.
+
+| Ke | Menit | Lakukan | Yang harus terlihat | Kalau gagal, foto |
+|---|---|---|---|---|
+| 1 | 0 | Semua masuk satu room, jalan ke titik yang sama | Label nama tidak bertumpuk. Orang ketujuh melihat "Room-nya sudah penuh, isinya 6 orang" | Lobby-nya |
+| 2 | 1 | Balapan. Satu orang sengaja tidak menekan Siap | Hitungan 20 detik jalan, yang lain berangkat, dia tetap di garasi | Garasi orang yang ditinggal |
+| 3 | 3 | Tiga lap penuh | Kart teman bergerak halus, posisi di tabel hasil sama di semua layar | Tabel hasil dua layar |
+| 4 | 5 | Balapan lagi. Di lap 2, orang yang masuk garasi pertama menutup tab-nya | Bot tetap jalan, balapan tetap selesai | Layar yang macet |
+| 5 | 8 | Photobooth, 3 atau 4 laptop | Titik di samping nama hijau. Kalau kuning, gambarnya patah-patah tapi fotonya tetap jadi | Titik kuning atau abu-abu, dan sebutkan WiFi-nya |
+| 6 | 9 | Pilih frame yang berbeda-beda, lalu hompimpa | Tangan terbuka serentak di semua layar, pemenangnya sama | Layar yang beda |
+| 7 | 11 | Jepret sampai selesai, semua menekan Download | Hasilnya sama persis, wajah tidak ada yang tertutup di posisi awal | Hasil dari dua laptop |
+| 8 | 13 | Semua masuk Kubah Laut. Dua orang makan, sisanya berdansa | Yang makan kameranya mendekat, layar yang lain tidak berubah | Dua layar berdampingan |
+| 9 | 14 | Yang makan membuka Kartu Ngobrol | Isinya hanya muncul di dua layar itu | Layar orang ketiga |
+
+Kalau di langkah 5 titiknya selalu kuning untuk orang yang sama, jaringannya memblokir video langsung. Fotonya tetap jadi, tapi kalau mau videonya mulus, itu gunanya TURN (caranya di `README.md`).

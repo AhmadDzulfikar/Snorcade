@@ -43,3 +43,103 @@
 🧑🏻‍🚀 Syafiq: Kalau enam orang ngumpul di satu titik, namanya numpuk nggak?
 
 🧛🏻‍♂ Gw: Nggak. Label lu selalu tampil. Yang lain rebutan tempat, dan yang lebih jauh dari lu ngalah, namanya hilang sampai ada ruang lagi.
+
+## Tahap 3: balapan sampai 6 orang
+
+🧑🏻‍🚀 Syafiq: Garasinya muat enam kart?
+
+🧛🏻‍♂ Gw: Muat, tapi nggak rata. Kart lu besar di depan, yang lain berjajar kecil di belakang. Semuanya digambar satu "tukang gambar" ke satu kanvas, dan yang di belakang cuma digambar ulang kalau orangnya ganti sesuatu. Berdua tetap dua podium besar kayak dulu.
+
+🧑🏻‍🚀 Syafiq: Yang milih map siapa? Bisa ribut.
+
+🧛🏻‍♂ Gw: Orang pertama yang masuk. Yang lain klik gambar map buat ngusulin, terus muncul usulnya di map itu. Yang milih tetap satu orang.
+
+🧑🏻‍🚀 Syafiq: Kalau ada yang ketiduran nggak mencet Siap?
+
+🧛🏻‍♂ Gw: Begitu dua orang siap, jalan hitungan 20 detik. Habis itu berangkat. Yang belum siap ditinggal di garasi, kursinya dipinjam bot, dan dia ikut di balapan berikutnya.
+
+🧑🏻‍🚀 Syafiq: Bot-nya siapa yang ngitung? Kan server nggak ngitung.
+
+🧛🏻‍♂ Gw: Satu laptop jadi **host**, dia yang nyetirin semua bot. Kalau bertiga ke atas, server memperhatikan dulu siapa yang kabarnya paling teratur sebelum lampu hijau, itu yang dipilih. Kalau dia putus, server langsung nunjuk yang paling teratur berikutnya. Enam pemain berarti nggak ada bot, jadi nggak perlu host.
+
+🧑🏻‍🚀 Syafiq: Dua orang putus bareng?
+
+🧛🏻‍♂ Gw: Kart dua-duanya jalan sendiri 20 detik, terus dipegang lagi sama orangnya begitu balik. Dites dengan dua browser yang diputus barengan.
+
+🧑🏻‍🚀 Syafiq: Kotak item diambil dua orang barengan dapetnya siapa?
+
+🧛🏻‍♂ Gw: Yang kabarnya duluan sampai di server. Yang satunya nggak dapat apa-apa, kotaknya kelihatan pecah di semua layar.
+
+🧑🏻‍🚀 Syafiq: Kuotanya aman?
+
+🧛🏻‍♂ Gw: Yang dihitung cuma pesan masuk, jadi enam orang tiga kali lipat berdua. Makanya kart yang diam cuma ngabarin tiap 0,6 detik, dan di garasi nggak ngirim posisi sama sekali.
+
+## Tahap 4: photobooth sampai 4 laptop
+
+🧑🏻‍🚀 Syafiq: Kenapa cuma empat, room-nya kan enam?
+
+🧛🏻‍♂ Gw: Videonya langsung antarlaptop. Berdua itu satu kabel. Berempat jadi enam kabel, dan tiap laptop ngirim video tiga kali. Lebih dari itu, WiFi rumah mulai megap-megap.
+
+🧑🏻‍🚀 Syafiq: Satu kabel putus, bubar semua?
+
+🧛🏻‍♂ Gw: Nggak. Dihitung per pasang. Dicoba dua kali, dan kalau tetap diblokir WiFi, cuma pasangan itu yang ganti ke gambar bergerak 4 kali per detik lewat server. Kalau itu juga gagal, yang tampil siluet karakternya. Fotonya tetap jadi, karena foto aslinya dikirim terpisah.
+
+🧑🏻‍🚀 Syafiq: Kalau tadi gagal gara-gara laptop lagi sibuk doang?
+
+🧛🏻‍♂ Gw: Kejadian beneran waktu dites. Jadi sambil pakai gambar cadangan, dia diam-diam nyoba lagi tiap 15 detik. Begitu nyambung, balik ke video.
+
+🧑🏻‍🚀 Syafiq: Wajahnya nggak ketutupan orang lain?
+
+🧛🏻‍♂ Gw: Ini gw hitung, bukan kira-kira. Tesnya memeriksa kotak kepala tiap orang di semua frame, tiga dan empat orang. Kalau frame-nya sempit, semuanya dikecilin bareng, jadi nggak ada yang kepalanya raksasa sendiri.
+
+🧑🏻‍🚀 Syafiq: Kok foto rame lebih kecil dari foto berdua?
+
+🧛🏻‍♂ Gw: Tiap orang di foto grup memang tercetak lebih kecil. Ngirim lebih besar dari yang tercetak cuma bikin nunggu. Yang dikirim maksimal 1.400 piksel.
+
+🧑🏻‍🚀 Syafiq: Orang kelima gimana?
+
+🧛🏻‍♂ Gw: Dia dibilangin booth-nya penuh dan tetap bebas main di lobby. Di layar hasil ada tombol **Gantian**, buat ngasih kursi lu ke yang nunggu. Kalau lu belum download, diingetin dulu.
+
+## Tahap 5: hompimpa
+
+🧑🏻‍🚀 Syafiq: Aturannya sama kayak waktu kecil?
+
+🧛🏻‍♂ Gw: Persis. Telapak atau punggung, kelompok paling sedikit yang lolos. Beda sendiri langsung menang. Sisa dua orang lanjut suit.
+
+🧑🏻‍🚀 Syafiq: Terus yang kalah dapat apa?
+
+🧛🏻‍♂ Gw: Rebutan latar. Yang menang dapat frame-nya, peringkat kedua dapat latarnya. Kalau yang menang langsung dari hompimpa, sisanya hompimpa sekali lagi buat latar.
+
+🧑🏻‍🚀 Syafiq: Bisa ngintip nggak? Buka console terus lihat pilihan orang.
+
+🧛🏻‍♂ Gw: Nggak bisa. Sebelum semua milih, server cuma ngabarin "si A sudah milih", bukan milih apa. Isinya memang belum dikirim ke laptop siapa pun. Tesnya membaca semua pesan yang sampai dan mencari bocorannya.
+
+🧑🏻‍🚀 Syafiq: Kalau seri terus?
+
+🧛🏻‍♂ Gw: Lima putaran, habis itu kuda nil kesal: "Lama ah, aku yang pilih!" Gw simulasikan 10.000 kali buat tiga dan empat orang, selalu ada satu pemenang dan peluangnya rata.
+
+## Tahap 6: Kubah Laut untuk semua orang
+
+🧑🏻‍🚀 Syafiq: Berarti dinner gua ditonton orang?
+
+🧛🏻‍♂ Gw: Ditonton iya, diganggu nggak. Kursinya tetap dua. Yang mendekat dibisikin pelayan "Mejanya lagi dipakai, dansa dulu yuk". Kamera cuma mendekat di layar kalian berdua, dan Kartu Ngobrol cuma dikirim ke kalian. Laptop yang lain memang nggak pernah nerima isinya.
+
+🧑🏻‍🚀 Syafiq: Terus "Sst, lagi pada dinner" ke mana?
+
+🧛🏻‍♂ Gw: Dihapus, bareng gaya Guri yang nutup pintu dan suaranya. Sekarang dia selalu bukain pintu.
+
+🧑🏻‍🚀 Syafiq: Dansa barengan nggak tabrakan?
+
+🧛🏻‍♂ Gw: Tiap pasangan dapat tempat sendiri di lantai mutiara, dengan jejak kaki dan hitungan sendiri. Lantainya gw besarin sedikit waktu ramai, tapi nggak nyentuh karpet meja.
+
+🧑🏻‍🚀 Syafiq: Musiknya?
+
+🧛🏻‍♂ Gw: Satu buat semua, karena dansanya ngikutin ketukan. Pasangan kedua masuk di tengah waltz yang sama, nggak ngulang dari awal. Selama ada yang dansa, papan lagu cuma bisa ngantriin lagu berikutnya.
+
+🧑🏻‍🚀 Syafiq: Yang jomblo?
+
+🧛🏻‍♂ Gw: Joget sendiri, tanpa panah, nggak dinilai siapa-siapa.
+
+🧑🏻‍🚀 Syafiq: Kalau room-nya nanti jadi delapan?
+
+🧛🏻‍♂ Gw: Kubah Laut ikut sendiri. Di kodenya memang nggak ada angka batas buat ruangan ini, dan ada tes yang menjaganya.

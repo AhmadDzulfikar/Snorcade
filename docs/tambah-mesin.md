@@ -1,6 +1,6 @@
 # Menambah mesin baru
 
-Lobby, ruang tunggu, koin, skor, dan room berlima sudah diurus. Mesin baru cukup membawa dua hal: aturannya di server, dan layarnya di browser.
+Lobby, ruang tunggu, koin, skor, dan room berenam sudah diurus. Mesin baru cukup membawa dua hal: aturannya di server, dan layarnya di browser.
 
 Contoh yang jalan ada di `docs/contoh-mesin/`, namanya **Tepuk Cepat**: siapa yang duluan menekan tombol 20 kali, menang. Untuk membuktikan panduan ini masih benar:
 

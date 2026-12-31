@@ -1,6 +1,6 @@
 # Sepermainan
 
-Arcade kecil untuk berdua, muat sampai lima orang. Lihat `SPEC-ARCADE.md` untuk spec lengkapnya.
+Arcade kecil untuk berdua, muat sampai enam orang. Lihat `SPEC-ARCADE.md` untuk spec lengkapnya.
 
 ## Menjalankan
 
@@ -18,7 +18,8 @@ npm run dev                              # http://localhost:5173
 | `npm run test:e2e` | tes dua pemain di browser |
 | `npm run bot` | pasangan palsu, bikin room sendiri |
 | `npm run bot -- KODE` | pasangan palsu di room kamu (bisa juga tempel linknya). Ikut masuk mesin, memasukkan koin, balapan, dan bertarung di Adu Kata (lawan pasangan maupun berdua lawan bos) |
-| `npm run bot -- KODE --puzzle` | bot yang langsung duduk di puzzle dan ikut menyusun. Jalankan sampai empat kali untuk mengisi 5 kursi |
+| `npm run bot -- KODE --jumlah 5` | satu sampai lima teman palsu sekaligus. Ikut balapan, hompimpa, puzzle, dan berfoto dengan siluet buatan sendiri |
+| `npm run bot -- KODE --puzzle` | bot yang langsung duduk di puzzle dan ikut menyusun. Bisa digabung dengan `--jumlah` |
 | `npm run kata:build` | menyusun ulang data kata dan arti untuk Adu Kata. Sumbernya diunduh ke `kata-source/` |
 | `npm run kubah:build` | menyusun ulang lagu, sampel alat musik, dan lukisan untuk Kubah Laut |
 | `npm run puzzle:gambar` | menyusun ulang 16 gambar puzzle: 12 dari Wikimedia Commons, 4 digambar dari `scripts/ilustrasi/`. Tambahkan ID di belakangnya untuk satu gambar saja |
@@ -51,6 +52,21 @@ Tambahkan ke alamat, hanya jalan di `npm run dev`:
 - `/dev/puzzle/`: semua gaya potongan dengan keping direnggangkan, seed, dan tombol "Selesaikan sampai tersisa 5"
 - `&rtc=mati`: photobooth dua laptop tanpa video langsung, untuk mencoba mode cadangannya
 
+## Main rame-rame
+
+Spesifikasinya di `PROMPT-RAME-RAME.md`, dan penjelasannya di `docs/rame-rame-dialog.md`.
+
+| Tempat | Paling banyak |
+|---|---|
+| Room, Balapan, Puzzle | 6 |
+| Photobooth | 4 laptop |
+| Adu Kata, meja makan, bangku kaca, sofa lobby | 2 |
+| Kubah Laut | tidak punya batas sendiri, ikut isi room |
+
+- Kapasitas room ditulis sekali di `ROOM_MAX`, `shared/config.ts`. Kapasitas mesin ada di datanya masing-masing, `shared/mesin.ts`.
+- Aturan dan tampilan baru hanya muncul mulai dari tiga orang. `tests/unit/rekaman-berdua.test.ts` memastikan pesan jaringan saat berdua tidak berubah. Kalau perubahannya memang disengaja, rekam ulang sesuai petunjuk di file itu.
+- `npx tsx scripts/awet.ts 30`: enam orang bermain 30 menit sambil mengukur memori. `npx tsx scripts/ukur-kuota.ts`: menghitung pesan yang benar-benar dikirim. Dua-duanya butuh server mode uji di port 4173.
+
 ## Adu Kata
 
 Hanya untuk laptop. Dibuka dari katak di lobby. Spesifikasinya di `PROMPT-ADU-KATA.md`.
@@ -62,7 +78,7 @@ Hanya untuk laptop. Dibuka dari katak di lobby. Spesifikasinya di `PROMPT-ADU-KA
 
 ## Puzzle
 
-Hanya untuk laptop, satu sampai lima orang. Dibuka dari gajah di lobby. Spesifikasinya di `PROMPT-PUZZLE.md`, dan penjelasannya di `docs/puzzle-dialog.md`.
+Hanya untuk laptop, satu sampai enam orang. Dibuka dari gajah di lobby. Spesifikasinya di `PROMPT-PUZZLE.md`, dan penjelasannya di `docs/puzzle-dialog.md`.
 
 - Aturannya fungsi murni di `shared/puzzle/`: memotong, menempel, waktu, dan rekor. Tampilannya di `client/puzzle/`.
 - Pemegang kotak yang memotong, lalu hasilnya dikirim ke yang lain. Gambar unggahan hanya lewat server, tidak disimpan.
@@ -72,7 +88,7 @@ Hanya untuk laptop, satu sampai lima orang. Dibuka dari gajah di lobby. Spesifik
 
 ## Kubah Laut dan foto kalian
 
-Ruang rahasia di balik pintu palka di lobby. Tidak ada password, dan paling banyak dua orang di dalam.
+Ruang rahasia di balik pintu palka di lobby. Tidak ada password, dan semua orang di room boleh masuk. Yang tetap berdua hanya meja makan dan bangku kaca.
 
 - Fotonya `privat/GAMBARR.jpg`. Untuk menggantinya, timpa file itu lalu build ulang. Kalau filenya tidak ada, piguranya bertuliskan "Fotonya nyusul".
 - Isi `privat/kami.json` dengan `{ "tanggalJadian": "2025-08-17" }` untuk memunculkan "Hari ke-..." di bawah foto.
@@ -84,6 +100,8 @@ Ruang rahasia di balik pintu palka di lobby. Tidak ada password, dan paling bany
 Hanya untuk laptop. Dibuka dari kuda nil di lobby, atau langsung lewat link ajakannya (`/?room=KODE&ke=foto`). Spesifikasinya di `PROMPT-PHOTOBOOTH.md`.
 
 - Kamera hanya jalan di `https` atau `localhost`. Dari laptop lain lewat `npm run dev:hp` kameranya ditolak browser, jadi mode dua laptop dites di alamat hasil deploy. Untuk mencobanya sendirian di satu laptop, buka link ajakannya di jendela Incognito.
+- Satu laptop, atau dua sampai empat laptop. Mulai dari tiga orang, frame-nya ditentukan lewat hompimpa.
+- `&rtc=tanpa-2` memblokir video langsung dengan kursi nomor 2 saja, untuk mencoba satu pasang yang gagal nyambung.
 - Foto tidak pernah disimpan di server. Yang belum selesai disimpan di browser masing-masing.
 - Saat pertama dibuka, sampai 43 MB file AI (sebelum dikompres) diunduh dari alamat yang sama dengan websitenya.
 
