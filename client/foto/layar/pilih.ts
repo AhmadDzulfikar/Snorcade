@@ -6,14 +6,14 @@ import { kepala, klik, type Layar, tombol } from "./umum";
 export const NAMA_FOTO = 14;
 export const rapikanNamaFoto = (s: string) => [...s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}♥]/gu, "").replace(/\s+/g, " ").trimStart()].slice(0, NAMA_FOTO).join("");
 
-/** Kartu pertama: pakai satu laptop atau dua laptop. */
+/** Kartu pertama: pakai satu laptop atau banyak laptop. */
 export function layarPilih(o: { nunggu: string | null; kembali: () => void; satu: () => void; dua: () => void }): Layar {
   const kartu = (gambar: string, judul: string, ket: string, aksi: () => void) => h("button", { class: "kartuPerangkat", "aria-label": `${judul}. ${ket}`, onclick: () => { klik(); aksi(); } }, h("img", { src: gambar, alt: "", draggable: "false" }), h("b", {}, judul), h("span", {}, ket));
   return { el: h("section", { class: "halamanFoto" }, kepala("Photobooth", o.kembali),
-    h("div", { class: "tengahFoto" }, h("p", { class: "ajakanFoto" }, o.nunggu ? `${o.nunggu} lagi nunggu di Dua laptop!` : "Masuk aja, dia sudah gosok gigi."),
+    h("div", { class: "tengahFoto" }, h("p", { class: "ajakanFoto" }, o.nunggu ? `${o.nunggu} lagi nunggu di Banyak laptop!` : "Masuk aja, dia sudah gosok gigi."),
       h("div", { class: "duaPerangkat" },
         kartu(dataUrl(gambarSatuLaptop(), 2), "Satu laptop", "Sendiri, atau berdua di depan satu kamera", o.satu),
-        kartu(dataUrl(gambarDuaLaptop(), 2), "Dua laptop", "Masing-masing pakai laptopnya, walaupun berjauhan", o.dua)))) };
+        kartu(dataUrl(gambarDuaLaptop(), 2), "Banyak laptop", "Dua sampai empat orang, masing-masing pakai laptopnya", o.dua)))) };
 }
 
 /** Satu isian nama, maksimal 14 huruf. */

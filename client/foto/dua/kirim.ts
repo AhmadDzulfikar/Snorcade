@@ -49,9 +49,12 @@ export class Kiriman {
       for (const i of n) {
         const j = this.jalur();
         if (!j || this.mati || !this.keluar.has(k.id)) break;
+        // Jalurnya berganti di tengah jalan: ukuran bagiannya beda, jadi diulang dari awal lewat jalur yang baru.
+        if (j.ukuran !== k.ukuran) { k.ukuran = 0; break; }
         await j.bagian(k.id, i, k.data.subarray(i * k.ukuran, (i + 1) * k.ukuran));
       }
     } catch { /* jalurnya putus, nanti ditanya lagi */ } finally { k.sedang = false; }
+    if (k.ukuran === 0 && !this.mati && this.keluar.has(k.id)) return void this.semua(k);
     this.jalur()?.kabar({ j: "habis", id: k.id });
     this.tanya(k);
   }
@@ -67,6 +70,9 @@ export class Kiriman {
   }
   /** Jalurnya baru tersambung lagi atau berganti: langsung lanjutkan yang belum selesai. */
   lanjutkan() { for (const k of this.keluar.values()) { k.coba = 0; if (k.jam) clearTimeout(k.jam); if (k.sedang) continue; if (k.ukuran === 0) void this.semua(k); else { const j = this.jalur(); j?.kabar({ j: "mulai", id: k.id, besar: k.data.length, ukuran: k.ukuran, meta: k.meta }); j?.kabar({ j: "habis", id: k.id }); this.tanya(k); } } }
+
+  /** Berkas ini terlalu lama di jalan. Diulang lewat jalur yang sekarang berlaku. */
+  ulangi(id: number) { const k = this.keluar.get(id); if (!k) return; k.coba = 0; if (k.jam) clearTimeout(k.jam); if (k.sedang) return; k.ukuran = 0; void this.semua(k); }
 
   terimaKabar(m: Kabar) {
     if (m.j === "utuh") { const k = this.keluar.get(m.id); if (k) { if (k.jam) clearTimeout(k.jam); this.keluar.delete(m.id); k.ok(true); } return; }

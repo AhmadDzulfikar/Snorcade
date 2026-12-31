@@ -141,7 +141,7 @@ export class KubahLaut {
   segarkanBarang() { if (this.k) this.tampil(); }
 
   // ---- Pesan dari server ----
-  private get aku(): SlotId { return this.o.warga.kursi("kubah"); }
+  private get aku(): SlotId { return this.o.warga.kursi("kubah") === 1 ? 1 : 0; }
   private get dia(): SlotId { return this.aku === 0 ? 1 : 0; }
   private get adaDia() { return this.k?.orang[this.dia]?.online === true; }
   private get namaDia() { const p = this.o.warga.sesi.get("kubah")?.pemain[this.dia]; return p === null || p === undefined ? "Dia" : this.o.warga.nama(p); }

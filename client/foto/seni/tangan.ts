@@ -34,6 +34,22 @@ export const BENTUK = {
 
 export const gambarSuit = (t: 0 | 1 | 2, kulit?: string, lengan?: string): Gambar => ({ w: 220, h: 230, isi: g(gambarTangan(BENTUK[(["batu", "gunting", "kertas"] as const)[t]], kulit, lengan), 112, 118) });
 
+const campur = (a: string, b: string, k: number) => `#${[1, 3, 5].map((i) => Math.round(Number.parseInt(a.slice(i, i + 2), 16) * (1 - k) + Number.parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("")}`;
+/**
+ * Dua sisi tangan untuk hompimpa. Bedanya bukan cuma warna: telapak punya garis tangan dan bantalan, punggung punya kuku dan buku jari.
+ */
+export function gambarSisi(sisi: 0 | 1, kulit = KULIT, lengan = LENGAN): Gambar {
+  const w = sisi ? campur(kulit, "#3A2418", 0.2) : campur(kulit, "#FFFFFF", 0.42);
+  const jari = BENTUK.kertas.jari;
+  const isi = sisi
+    ? jari.map((u, i) => (u ? g(b("M-7 7V-3Q-7 -10 0 -10T7 -3V7Q0 10 -7 7z", campur(w, "#FFE7E0", 0.75), C.tinta, 3), u[0], u[1] - 1, Math.atan2(u[0] - PANGKAL[i]![0], -(u[1] - PANGKAL[i]![1])) * 57.3) : "")).join("") +
+      g(b("M-6 6V-3Q-6 -9 0 -9T6 -3V6Q0 9 -6 6z", campur(w, "#FFE7E0", 0.75), C.tinta, 3), -80, -23, -50) + PANGKAL.map(([x, y]) => lin(`M${x - 7} ${y + 5}q7 -7 14 0`, 3.5, campur(w, "#3A2418", 0.45))).join("")
+    : lin("M-32 -4Q-8 8 30 -10", 4, "#D98A78") + lin("M-34 10Q-2 20 26 6", 4, "#D98A78") + lin("M-30 -14Q-26 22 -10 42", 4, "#D98A78") + PANGKAL.map(([x, y]) => o(x * 0.92, y + 8, 7, 5, "#F6B8AE", "", 0)).join("") + o(-24, 30, 11, 9, "#F6B8AE", "", 0);
+  return { w: 220, h: 230, isi: g(gambarTangan(BENTUK.kertas, w, lengan) + isi, 112, 118) };
+}
+/** Kepalan yang bergoyang sebelum dibuka. */
+export const gambarKepal = (kulit = KULIT, lengan = LENGAN): Gambar => ({ w: 220, h: 230, isi: g(gambarTangan(BENTUK.batu, kulit, lengan), 112, 118) });
+
 const zap = (x: number, y: number, s: number, d = 0) => g(b("M8 -34L-18 4H-2L-10 34L20 -8H4z", C.kunyit, C.tinta, 5), x, y, d, s);
 const kepala = (x: number, y: number, bibir: "kerucut" | "senyum") => g(o(0, 0, 44, 46, KULIT, C.tinta, 5) + b("M-46 -6C-50 -62 50 -62 46 -6Q30 -34 0 -34T-46 -6z", "#4B2E2B", C.tinta, 5) + o(-15, 2, 4, 6, C.tinta, "", 0) + o(15, 2, 4, 6, C.tinta, "", 0) + o(-27, 16, 8, 5, C.permen, "", 0) + o(27, 16, 8, 5, C.permen, "", 0) + (bibir === "kerucut" ? o(0, 24, 7, 8, "#D9485F", C.tinta, 4) : lin("M-10 20q10 10 20 0", 4)), x, y);
 /** Gambar gestur di kartu efek. */

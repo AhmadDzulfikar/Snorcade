@@ -87,16 +87,16 @@ function pasangNyala(milik: MilikEfek[], gl: OrangGL[], nyala: ReturnType<typeof
   });
 }
 let kanvasCetak: Kanvas4 | null = null;
-/** Lukis efek ke satu foto di ukuran cetak. `gl` urut slot. */
-export function efekCetak(a: AdeganGL, gl: OrangGL[], r: RekamEfek | null, w: number, t: number) {
+/** Lukis efek ke satu foto di ukuran cetak. `kursi` menyebut kursi tiap orang di `gl`, sama urutannya dengan paketnya. */
+export function efekCetak(a: AdeganGL, gl: OrangGL[], r: RekamEfek | null, w: number, t: number, kursi: readonly number[] = gl.map((_, i) => i)) {
   if (!r) return;
-  const milik = gl.flatMap((g, slot): MilikEfek[] => { const p = r.paket[slot]; return p ? [{ slot, paket: p, orang: g.orang, sumber: g.sumber.w / g.sumber.h }] : []; });
+  const milik = gl.flatMap((g, i): MilikEfek[] => { const p = r.paket[i]; return p ? [{ slot: kursi[i]!, paket: p, orang: g.orang, sumber: g.sumber.w / g.sumber.h }] : []; });
   if (!milik.length) return;
   kanvasCetak ??= new Kanvas4(true);
   const x = kanvasCetak.lukis(w, t, { x: 0, y: 0, w, h: t }, milik, r.t);
   a.efekBelakang = x.belakang ? x.kanvasB : null;
   a.efekDepan = x.depan ? x.kanvasD : null;
-  pasangNyala(milik, milik.map((m) => gl[m.slot]!), x.nyala);
+  pasangNyala(milik, milik.map((m) => gl[kursi.indexOf(m.slot)]!), x.nyala);
 }
 export function buangCetak() { kanvasCetak?.buang(); kanvasCetak = null; }
 
@@ -120,8 +120,8 @@ export class EfekFoto {
   readonly atur: Pengaturan = { hidup: {}, gaya: {}, aks: [null, null], ag: "k" };
   readonly amat: Pengamat;
   private halus = new Halus();
-  private halusDia = new Halus();
-  private dia: { paket: PaketEfek; orang: () => OrangGL["orang"]; sumber: () => number; slot: number } | null = null;
+  /** Efek dari laptop lain, menurut kursinya. */
+  readonly lain = new Map<number, { paket: PaketEfek; halus: Halus; orang: () => OrangGL["orang"]; sumber: () => number }>();
   private kanvas = new Kanvas4();
   private terakhir = 0;
   private bacaAt = 0;
@@ -190,7 +190,7 @@ export class EfekFoto {
   private adegan(): AdeganEfek {
     const { p } = this;
     const tokoh = this.amat.paket.kepala.flatMap((q, o) => (q ? [tokohDari(q, kunciOrang(this.slot, o), p.orang, p.aspekSumber, p.aspek)] : []));
-    if (this.dia) { const d = this.dia; d.paket.kepala.forEach((q, o) => { if (q) tokoh.push(tokohDari(q, kunciOrang(d.slot, o), d.orang(), d.sumber(), p.aspek)); }); }
+    for (const [kursi, d] of this.lain) d.paket.kepala.forEach((q, o) => { if (q) tokoh.push(tokohDari(q, kunciOrang(kursi, o), d.orang(), d.sumber(), p.aspek)); });
     return { orang: p.orang, sumber: p.aspekSumber, aspek: p.aspek, tokoh };
   }
   /** Dipanggil untuk tiap frame kamera yang sudah dipotong. */
@@ -216,13 +216,13 @@ export class EfekFoto {
       if (r.tangan) this.amat.lihatTangan(r.tangan, aspek, kini, this.adegan());
     }).catch(() => {});
   }
-  // ---- Pasangan di laptop lain ----
-  dariDia(slot: number, paket: PaketEfek, orang: () => OrangGL["orang"], sumber: () => number) { this.dia = { paket, orang, sumber, slot }; for (const x of paket.aks) if (x) void muatAksesori(x); }
+  // ---- Orang di laptop lain ----
+  dariDia(slot: number, paket: PaketEfek, orang: () => OrangGL["orang"], sumber: () => number) { this.lain.set(slot, { paket, orang, sumber, halus: this.lain.get(slot)?.halus ?? new Halus() }); for (const x of paket.aks) if (x) void muatAksesori(x); }
   get perluKirim() { return !this.amat.sepi; }
 
   // ---- Melukis ----
   /** `gl` urut slot; yang pertama selalu milik laptop ini di mode satu laptop. */
-  lukis(a: AdeganGL, aku: OrangGL, dia: OrangGL | null) {
+  lukis(a: AdeganGL, aku: OrangGL, lain: readonly { kursi: number; gl: OrangGL }[]) {
     const t = this.jam();
     const kini = performance.now();
     const dt = Math.min(100, kini - this.terakhir);
@@ -231,7 +231,7 @@ export class EfekFoto {
     this.halus.ikuti(this.amat.paket, dt);
     const milik: MilikEfek[] = [{ slot: this.slot, paket: this.halus.paket, orang: aku.orang, sumber: this.p.aspekSumber }];
     const gl = [aku];
-    if (this.dia && dia) { this.halusDia.ikuti(this.dia.paket, dt); milik.push({ slot: this.dia.slot, paket: this.halusDia.paket, orang: dia.orang, sumber: this.dia.sumber() }); gl.push(dia); }
+    for (const x of lain) { const e = this.lain.get(x.kursi); if (!e) continue; e.halus.ikuti(e.paket, dt); milik.push({ slot: x.kursi, paket: e.halus.paket, orang: x.gl.orang, sumber: e.sumber() }); gl.push(x.gl); }
     const ada = milik.some((m) => m.paket.aktif.length || m.paket.tembak.length || m.paket.cium.length || m.paket.aks.some(Boolean));
     if (!ada && !this.pasang) return;
     this.pasang = ada;
@@ -264,5 +264,5 @@ export class EfekFoto {
   }
   /** Ada efek yang perlu digambar ulang walau kameranya belum memberi frame baru. */
   get bergerak() { return this.pasang || !this.amat.sepi; }
-  tutup() { this.kanvas.buang(); this.dia = null; this.onUbah = null; }
+  tutup() { this.kanvas.buang(); this.lain.clear(); this.onUbah = null; }
 }

@@ -344,6 +344,9 @@ function saranghae(c: Ctx, e: Aktif, x: number, y: number, s: number, t: number,
   hati(c, x, y - s * (0.62 + 0.08 * Math.sin(u * 3)), s * 0.62 * m * denyut, C.tomat, Math.sin(u * 2) * 0.08, alfa);
   for (let i = 0; i < 3; i++) { const v = (u * 0.7 + i / 3) % 1; hati(c, x + Math.sin(i * 2.4 + v * 5) * s * 0.5, y - s * (1.1 + v * 1.5), s * 0.17 * Math.sin(v * Math.PI), C.permen, 0, alfa); }
 }
+/** Efek yang memenuhi layar. */
+const BESAR: ReadonlySet<string> = new Set(["petir", "konfeti", "gelembung", "bintang"]);
+export const EFEK_BESAR_MAKS = 3;
 /** Gambar semua efek dan aksesori. Hasilnya hanya bergantung pada paket dan jam, jadi dua laptop dan cetakannya sama. */
 export function lukisEfek(k: { belakang: Ctx; depan: Ctx; kecilB: Ctx; kecilD: Ctx }, milik: MilikEfek[], t: number, aspek: number, gambar: (id: string) => CanvasImageSource | null): HasilEfek & { pixelB: boolean; pixelD: boolean } {
   const nyala: HasilEfek["nyala"] = new Map();
@@ -352,6 +355,12 @@ export function lukisEfek(k: { belakang: Ctx; depan: Ctx; kecilB: Ctx; kecilD: C
   // Lapisan belakang hanya dipakai beberapa efek. Yang tidak dipakai tidak perlu dikirim ke GPU.
   const ctx = (g: Gaya, belakang = false): [Ctx, Ctx] => { adaD = true; if (belakang) adaB = true; if (g === "p") { pD = true; if (belakang) pB = true; return [k.kecilB, k.kecilD]; } return [k.belakang, k.depan]; };
   const setengah: SetengahHati[] = [];
+  // Ramai-ramai: paling banyak tiga efek besar sekaligus, yang lebih dulu muncul. Hasilnya sama di semua laptop.
+  if (milik.length > 2) {
+    const besar = milik.flatMap((m) => m.paket.aktif.filter((e) => e.t1 === null && BESAR.has(e.j))).sort((a, b) => a.t0 - b.t0 || a.id - b.id);
+    const lewat = new Set(besar.slice(EFEK_BESAR_MAKS).map((e) => e.id));
+    if (lewat.size) milik = milik.map((m) => ({ ...m, paket: { ...m.paket, aktif: m.paket.aktif.filter((e) => !lewat.has(e.id)) } }));
+  }
   // Aksesori dulu, supaya efek lewat di depannya.
   for (const m of milik) m.paket.aks.forEach((id, o) => {
     const q = tokoh.find((x) => x.kunci === kunciOrang(m.slot, o));

@@ -4,7 +4,7 @@ import { dataUrl } from "../../art/svg";
 import { cariFrame, type DataFrame, lapisFrame, SKALA, type TeksFrame, UKURAN } from "../data/frame";
 import { JALUR_HATI } from "../seni/alat";
 
-export interface IsiTeks { nama: [string, string]; tanggal: string | null; merek: boolean }
+export interface IsiTeks { nama: readonly string[]; tanggal: string | null; merek: boolean }
 const HURUF = { judul: ["400", '"Lilita One"', 0.78], tulisan: ["700", "Caveat", 0.72], badan: ["800", "Nunito", 0.74] } as const;
 export const muatHuruf = () => Promise.all([document.fonts.load('40px "Lilita One"'), document.fonts.load("700 40px Caveat"), document.fonts.load("800 40px Nunito")]).catch(() => {});
 
@@ -13,11 +13,14 @@ const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "O
 export const tanggalKini = (d = new Date()) => `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
 const hariDari = (t: string) => { const [d, b, y] = t.split(" "); const x = new Date(Number(y), BULAN.indexOf(b ?? ""), Number(d)); return HARI[x.getDay()] ?? ""; };
 /** Satu nama tetap satu nama. Hati hanya muncul kalau memang ada dua nama. */
-export const gabungNama = ([a, b]: [string, string]) => [a, b].map((s) => s.trim()).filter(Boolean).join(" ♥ ");
+export const gabungNama = (nama: readonly string[]) => {
+  const n = nama.map((s) => s.trim()).filter(Boolean);
+  return n.length < 3 ? n.join(" ♥ ") : `${n.slice(0, -1).join(", ")} & ${n.at(-1)}`;
+};
 export function isiTeks(t: string, i: IsiTeks): string {
   const nama = gabungNama(i.nama);
   const tg = i.tanggal ?? "";
-  const inisial = i.nama.map((s) => [...s.trim()][0]?.toUpperCase() ?? "").filter(Boolean).join("♥");
+  const inisial = i.nama.map((s) => [...s.trim()][0]?.toUpperCase() ?? "").filter(Boolean).join(i.nama.filter((s) => s.trim()).length < 3 ? "♥" : " ");
   const [d = "", b = "", y = ""] = tg.split(" ");
   // Baris yang tempatnya untuk tanggal ikut hilang kalau tanggalnya dimatikan.
   if (/\{(tanggal|hari|nomor)\}/.test(t) && !tg) return "";
@@ -148,7 +151,7 @@ export async function kePng(k: HTMLCanvasElement): Promise<Blob> {
   const b = await new Promise<Blob>((ok, gagal) => k.toBlob((x) => (x ? ok(x) : gagal(new Error("PNG gagal dibuat"))), "image/png"));
   return new Blob([pngBersih(new Uint8Array(await b.arrayBuffer()))], { type: "image/png" });
 }
-export const namaBerkas = (nama: [string, string], d = new Date()) => {
+export const namaBerkas = (nama: readonly string[], d = new Date()) => {
   const n = nama.map((s) => s.trim().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")).filter(Boolean).join("-") || "kita";
   return `${APP_NAME.toLowerCase()}-${n}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.png`;
 };

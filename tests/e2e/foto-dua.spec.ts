@@ -64,15 +64,9 @@ const isi = (p: Page) => p.evaluate(() => { const d = window.__foto.booth.dua!; 
 
 test("dua laptop: link ajakan, hitung mundur bersamaan, video langsung, dan PNG sama persis @berat", async ({ browser }) => {
   test.setTimeout(150_000);
-  const { a, b, ca, cb, room } = await keStudio(browser);
+  const { a, b, ca, cb } = await keStudio(browser);
   // Link ajakan langsung ke photobooth: lobby (Phaser) dan balapan (Three.js) tidak ikut dimuat.
   expect(cb.url.filter((u) => /lobby|phaser|ruang|balap|three/i.test(u))).toEqual([]);
-  // Orang ketiga masuk room, tapi kursi photobooth-nya habis. Dia diantar ke lobby dan diberi tahu alasannya.
-  const c = await laptop(browser, "Cicak", { masalah: [], url: [], ws: [] });
-  await c.goto(`/?room=${room}&ke=foto`);
-  await expect(c.locator(".kabar")).toHaveText(/^Photobooth lagi dipakai /, { timeout: 20_000 });
-  await expect(c.locator(".foto")).toHaveCount(0);
-  await c.context().close();
 
   for (const p of [a, b]) await expect(p.locator(".mutuFoto")).toHaveText(/Bagus|Kurang stabil/, { timeout: 25_000 });
   await expect.poll(() => a.evaluate(() => window.__foto.booth.dua!.dia.sumber?.jadi !== null && window.__foto.booth.dua!.dia.ada), { timeout: 15_000 }).toBe(true);

@@ -1,4 +1,3 @@
-import type { SlotId } from "../../shared/protocol";
 import { type Orang, sesuaikanAspek } from "./adegan";
 import { cariFrame, SKALA } from "./data/frame";
 import { efekCetak, type RekamEfek, siapkanAksesori } from "./efek";
@@ -8,15 +7,16 @@ import type { Panggung, Potongan } from "./panggung";
 
 /** Satu foto: potongan orang yang masih terpisah dari latarnya, jadi frame dan latar bisa diganti tanpa foto ulang. */
 export interface Jepretan {
-  /** Urut slot. Satu laptop hanya mengisi yang pertama. */ orang: { potongan: Potongan; orang: Orang }[];
-  /** Yang digambar paling depan. */ depan: SlotId;
+  /** Urut dari kiri. Satu laptop hanya mengisi yang pertama. */ orang: { potongan: Potongan; orang: Orang }[];
+  /** Urutan menggambarnya, dari belakang ke depan. Isinya nomor urut di `orang`. */ urut: number[];
+  /** Kursi tiap orang, supaya efeknya mengenai orang yang benar. */ kursi: number[];
   /** Keadaan efek persis saat dijepret. */ efek: RekamEfek | null;
 }
 
 /** Isi sesi foto yang sedang berjalan. */
 export class Sesi {
   mode: "satu" | "dua" = "satu";
-  nama: [string, string] = ["", ""];
+  /** Nama yang tercetak. Satu laptop: paling banyak dua. */ nama: string[] = ["", ""];
   frame = "lidah";
   tanggal: string | null = tanggalKini();
   merek = true;
@@ -43,9 +43,9 @@ export async function lukisSel(p: Panggung, s: Sesi, i: number, skala = SKALA): 
   const sumber = await Promise.all(j.orang.map((o) => p.sumberDari(o.potongan)));
   try {
     const orang: OrangGL[] = j.orang.map((o, n) => ({ sumber: sumber[n]!, orang: sesuaikanAspek(o.orang, o.potongan.aspek, k.w / k.h) }));
-    const a = p.adegan(j.depan === 0 ? [...orang].reverse() : orang);
+    const a = p.adegan(j.urut.map((n) => orang[n]!));
     await siapkanAksesori(j.efek);
-    efekCetak(a, orang, j.efek, w, h);
+    efekCetak(a, orang, j.efek, w, h, j.kursi);
     const c = document.createElement("canvas");
     c.width = w;
     c.height = h;

@@ -1,3 +1,4 @@
+import { KURSI_FOTO } from "../../../shared/foto";
 import { keAdegan, type Orang } from "../adegan";
 import type { MukaTerukur } from "../otak/potong";
 import type { TanganMentah, WajahMentah } from "../otak/pesan";
@@ -109,9 +110,9 @@ export class Pengamat {
   private ciumLalu = [-1e9, -1e9];
   private love: (Aktif | null)[] = [null, null];
   private nomor = 1;
-  /** `slot` membuat nomor efek dua laptop tidak pernah sama. */
+  /** `slot` membuat nomor efek tiap laptop tidak pernah sama. */
   constructor(private slot: number, readonly atur: Pengaturan) {}
-  private id() { return this.nomor++ * 2 + this.slot; }
+  private id() { return this.nomor++ * KURSI_FOTO + this.slot; }
   private hidup(j: JenisEfek) { return this.atur.hidup[j] === true; }
   private gaya(j: JenisEfek): Gaya { return this.atur.gaya[j] ?? "k"; }
 

@@ -1,6 +1,7 @@
 import { APP_NAME } from "../../shared/config";
 import type { Look, Profile } from "../../shared/look";
-import type { SlotId } from "../../shared/protocol";
+import type { Pid } from "../../shared/protocol";
+import type { OrangDuduk } from "../../shared/machines";
 import { dataUrl } from "../art/svg";
 import { audio } from "../audio";
 import type { NamaSuara } from "../audio/mix";
@@ -34,9 +35,11 @@ export interface KonteksFoto {
   induk: HTMLElement;
   net: Net;
   room: string;
-  kamu: () => SlotId;
+  /** Kursi kita di booth. */ kamu: () => number;
   profil: () => Profile;
-  dia: () => OrangFoto | null;
+  /** Pasangan, walau dia masih di lobby. */ dia: () => OrangFoto | null;
+  /** Orang lain yang sedang di booth, urut kursi. */ teman: () => OrangDuduk[];
+  /** Nomor pemain di sebuah kursi, untuk warnanya. */ pid: (kursi: number) => Pid;
   tenang: boolean;
   /** Langsung ke mode dua laptop: dari link ajakan, atau balik setelah refresh. */ dua: boolean;
   onTutup: () => void;
@@ -116,7 +119,7 @@ export class Photobooth {
   selesaiDua() { this.dua?.tutup(); this.dua = null; this.s.foto = []; this.s.antre.clear(); this.s.mode = "satu"; this.halamanPilih(); }
   private halamanNama() {
     this.siapkanStudio();
-    this.ganti(() => layarNama({ nama: this.s.nama, kembali: () => this.halamanPilih(), lanjut: (n) => { this.s.nama = n; this.halamanKamera(); } }));
+    this.ganti(() => layarNama({ nama: [this.s.nama[0] ?? "", this.s.nama[1] ?? ""], kembali: () => this.halamanPilih(), lanjut: (n) => { this.s.nama = [...n]; this.halamanKamera(); } }));
   }
   panggung() { return (this.p ??= new Panggung()); }
   /** Unduh dan siapkan AI lebih awal, selagi nama diisi dan kamera dicek. */
@@ -164,11 +167,11 @@ export class Photobooth {
   }
   private halamanStudio(mulai = Math.max(0, this.s.kosong)) {
     const p = this.panggung();
-    const efek = this.pasangEfek(0, () => performance.now(), () => (this.s.nama[1].trim() ? [...this.s.nama] : [this.s.nama[0]]));
+    const efek = this.pasangEfek(0, () => performance.now(), () => (this.s.nama[1]?.trim() ? [...this.s.nama] : [this.s.nama[0]!]));
     const st: Studio = this.ganti(() => layarStudio({ p, s: this.s, efek: efek.panel, mulai, dua: false, kembali: () => this.halamanRak(), selesai: () => this.halamanHasil(false), jepret: (i, d) => this.hitungMundur(i, d), batal: () => { clearInterval(this.jam); st.hitung(null, -1); }, keluar: () => pastikanKeluar(st.el, this.s.foto.some(Boolean) && !this.s.diunduh, () => this.tutup()) }), true);
     this.studio = st;
     p.onFrame = (bm) => efek.frame(bm);
-    p.onLukis = (a) => efek.lukis(a, a.orang[0]!, null);
+    p.onLukis = (a) => efek.lukis(a, a.orang[0]!, []);
     p.bergerak = () => efek.bergerak;
   }
   private hitungMundur(i: number, detik: number) {
@@ -193,7 +196,7 @@ export class Photobooth {
     const efek = paket && { t: paket.t, paket: [paket] };
     const siap = p.potret();
     this.studio?.kilat();
-    const kerja = siap.then(({ jadi }) => jadi).then((potongan) => { if (s.antre.get(i) === kerja) { s.foto[i] = { orang: [{ potongan, orang }], depan: 0, efek }; s.diunduh = false; } });
+    const kerja = siap.then(({ jadi }) => jadi).then((potongan) => { if (s.antre.get(i) === kerja) { s.foto[i] = { orang: [{ potongan, orang }], urut: [0], kursi: [0], efek }; s.diunduh = false; } });
     s.antre.set(i, kerja);
     void kerja.catch(() => { s.foto[i] = null; }).finally(() => { if (s.antre.get(i) === kerja) s.antre.delete(i); this.studio?.segar(); });
     this.studio?.tersimpan(i);

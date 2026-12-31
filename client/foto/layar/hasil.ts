@@ -21,6 +21,7 @@ export interface OpsiHasil {
   baru: () => void;
   keluar: () => void;
   pajang?: () => Promise<string> | string;
+  /** Berikan kursi kita ke orang yang menunggu di luar. */ gantian?: () => void;
   ajak?: () => Promise<boolean>;
   tambahan?: Node[];
 }
@@ -110,6 +111,7 @@ export function layarHasil(o: OpsiHasil): Layar & { kabari: (t: string) => void 
   const pastikan = (f: () => void) => pastikanKeluar(el, !s.diunduh, f, () => void simpan());
   const panel = h("div", { class: "panelFoto panelHasil" }, h("h3", {}, "Ini dia fotonya!"), unduh, kabar,
     alat("ulang", "Foto ulang", bukaUlang), pilihUlang, alat("bingkai", "Ganti frame atau latar", o.gantiFrame),
+    o.gantian ? alat("tukar", "Gantian", () => pastikan(o.gantian!)) : null,
     o.pajang ? alat("paku", "Pajang di lobby", () => { void Promise.resolve(o.pajang!()).then((t) => { kabar.textContent = t; }); }) : null,
     o.ajak ? alat("salin", "Salin ajakan", () => { void o.ajak!().then((ok) => { kabar.textContent = ok ? "Ajakannya tersalin. Kirim ke pasanganmu!" : "Gagal menyalin."; }); }) : null,
     tgl.el, merek.el, ...(o.tambahan ?? []),

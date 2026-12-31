@@ -225,3 +225,24 @@
   .arenaSuit { width: min(100%, 1240px); } .namaSuit { font-size: 30px; padding: 6px 28px 9px; } .kataWasit { font-size: 28px; } .wasitSuit { max-width: 400px; } .pilihanSuit { gap: 24px; } .pilihanSuit button { width: 186px; font-size: 28px; padding: 10px 10px 13px; } .pilihanSuit img { height: 118px; } .halamanFoto > .tengahFoto > .tombol.kecil { min-height: 60px; font-size: 24px; padding: 6px 30px; }
   .kananAtasStudio .tombol.kecil { min-height: 50px; font-size: 21px; } .mutuFoto { min-height: 48px; font-size: 20px; } .saranStudio { font-size: 20px; } .tempelBawah { font-size: 22px; min-height: 52px; } .posePita b { font-size: 28px; }
 }
+/* Hompimpa: tangan melingkar di atas lidah kuda nil */
+.halamanUndian .tengahFoto { gap: 6px; } .arenaUndian { position: relative; width: min(100%, 860px); flex: 1; min-height: 0; container-type: size; }
+.lidahUndi { position: absolute; left: 50%; top: 50%; height: 100%; max-width: 100%; transform: translate(-50%, -50%); object-fit: contain; }
+.kataUndian { position: absolute; z-index: 3; left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap; max-width: 100%; }
+.orangUndi { position: absolute; z-index: 1; left: var(--x); top: var(--y); width: 0; height: 0; } .orangUndi.kita { z-index: 2; }
+.tanganUndi { position: absolute; left: 0; top: 0; height: 46cqh; translate: -50% -56%; rotate: var(--putar); pointer-events: none; transition: opacity 0.3s, transform 0.45s; }
+.arenaUndian[data-tahap="goyang"] .orangUndi[data-keadaan="main"] .tanganUndi { animation: goyangUndi 0.62s var(--jeda) ease-in-out infinite; } .arenaUndian[data-tahap="buka"] .tanganUndi { animation: bukaTangan 0.3s cubic-bezier(0.3, 1.7, 0.5, 1); }
+@keyframes goyangUndi { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9%) rotate(5deg); } }
+.orangUndi.sudah .tanganUndi { filter: drop-shadow(0 0 0.5cqh var(--kunyit)) drop-shadow(0 0 1.6cqh var(--kunyit)); }
+.orangUndi[data-keadaan="lolos"] .tanganUndi { transform: scale(1.14); filter: drop-shadow(0 0 1.4cqh var(--kunyit)); } .orangUndi[data-keadaan="kalah"] .tanganUndi { transform: translateY(26%) scale(0.86); opacity: 0.62; }
+.orangUndi[data-keadaan="duduk"] .tanganUndi { display: none; } .tepukUndi { display: none; position: absolute; left: 0; top: 0; height: 32cqh; aspect-ratio: 1; translate: -50% -50%; } .orangUndi[data-keadaan="duduk"] .tepukUndi { display: block; }
+.tepukUndi img { position: absolute; left: 50%; height: 100%; transform: translateX(-50%); } .tepukUndi i { position: absolute; left: 50%; top: 62%; width: 14%; height: 17%; border: 3px solid var(--tinta); border-radius: 45%; background: #f8cba6; animation: tepukKiri 0.42s ease-in-out infinite alternate; } .tepukUndi i + i { animation-name: tepukKanan; }
+@keyframes tepukKiri { from { transform: translateX(-150%) rotate(14deg); } to { transform: translateX(-96%); } } @keyframes tepukKanan { from { transform: translateX(50%) rotate(-14deg); } to { transform: translateX(-4%); } }
+.namaUndi { position: absolute; left: 0; top: 13cqh; transform: translateX(-50%); padding: 1px 13px 3px; border: 3px solid var(--tinta); border-radius: 13px; background: var(--warna); color: var(--susu); font: 400 18px/1.2 var(--judul); white-space: nowrap; text-shadow: 0 1px 0 rgb(22 48 61 / 0.55); }
+.bawahUndian { display: grid; justify-items: center; gap: 8px; } .jamUndian { width: 320px; height: 14px; border: 3px solid var(--tinta); border-radius: 9px; background: var(--susu); overflow: hidden; } .jamUndian i { display: block; height: 100%; background: var(--tomat); transform-origin: 0 50%; }
+.pilihanUndian kbd { font: 700 13px var(--badan, inherit); opacity: 0.7; } .pilihanUndian.nonton { opacity: 0.4; } .pilihanUndian button { width: 148px; } .pilihanUndian img { height: clamp(58px, 11vh, 118px); }
+@media (prefers-reduced-motion: reduce) { .tanganUndi, .tepukUndi i { animation: none !important; } }
+/* Banyak laptop */
+.banyakKursi { grid-template-columns: repeat(4, 1fr); gap: clamp(10px, 1.6vw, 30px); width: min(100%, 980px); } .banyakKursi .gambarKursi { width: clamp(96px, 18vh, 210px); } .banyakKursi .labelKursi { padding: 3px 10px; font-size: 15px; }
+.mutuFoto.ramai { gap: 4px 12px; flex-wrap: wrap; max-width: 420px; } .mutuFoto.ramai span { display: inline-flex; align-items: center; gap: 6px; } .mutuFoto.ramai i { background: #b9b2a6; } .mutuFoto.ramai span[data-mutu="hijau"] i { background: var(--mint); } .mutuFoto.ramai span[data-mutu="kuning"] i { background: var(--kunyit); }
+.sisaFoto { font-weight: 800; }

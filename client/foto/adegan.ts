@@ -141,4 +141,52 @@ export function rapikanDua(slot: 0 | 1, muka: readonly (Pick<MukaTerukur, "x" | 
   hasil.setelan.hangat = hangatMuka(m.kulit);
   return hasil;
 }
+
+/** Tempat satu orang di foto ramai-ramai. Semua ukurannya dalam tinggi muka baris depan. */
+interface TempatFoto { x: number; /** Mata lebih tinggi dari baris depan. */ naik: number; skala: number; /** 0 digambar paling dulu. */ baris: number }
+/**
+ * Seperti foto grup, urut dari kiri. Bertiga satu baris, yang di tengah sedikit di depan.
+ * Berempat dua di belakang dan dua di depan, dan kepala yang di belakang terlihat di antara bahu baris depan.
+ */
+const TEMPAT: Record<number, readonly TempatFoto[]> = {
+  1: [{ x: 0, naik: 0, skala: 1, baris: 1 }],
+  2: [{ x: -0.72, naik: 0, skala: 1, baris: 0 }, { x: 0.72, naik: 0, skala: 1, baris: 1 }],
+  3: [{ x: -1.22, naik: 0, skala: 1, baris: 0 }, { x: 0, naik: -0.05, skala: 1, baris: 1 }, { x: 1.22, naik: 0, skala: 1, baris: 0 }],
+  4: [{ x: -1.38, naik: 0, skala: 1, baris: 1 }, { x: -0.46, naik: 0.42, skala: 0.9, baris: 0 }, { x: 0.46, naik: 0.42, skala: 0.9, baris: 0 }, { x: 1.38, naik: 0, skala: 1, baris: 1 }],
+};
+export const tempatFoto = (n: number) => TEMPAT[Math.max(1, Math.min(4, n))]!;
+/** Tinggi muka baris depan untuk foto selebar ini. Frame yang sempit mengecilkan semua orang bersama-sama. */
+export const tinggiRamai = (n: number, aspek: number) => Math.min(0.3, (aspek * 0.97) / (2 * (Math.max(...tempatFoto(n).map((t) => t.x + 0.45 * t.skala)))));
+type MukaRingkas = Pick<MukaTerukur, "x" | "y" | "w" | "h" | "terang" | "puncak" | "kulit">;
+/**
+ * Posisi awal satu orang di foto tiga orang ke atas. `muka` urut dari kiri. Semua laptop memakai hitungan dan data yang sama,
+ * jadi susunannya cocok walau masing-masing hanya mengatur dirinya sendiri.
+ */
+export function rapikanRamai(posisi: number, muka: readonly (MukaRingkas | null)[], sumber: number, aspek: number, o: Orang): Orang {
+  const tempat = tempatFoto(muka.length);
+  const T = tempat[posisi] ?? tempat[0]!;
+  const t = tinggiRamai(muka.length, aspek);
+  const m = muka[posisi] ?? null;
+  const hasil: Orang = { ...o, letak: { ...o.letak }, setelan: { ...o.setelan, terang: 0, kontras: 0.06, hangat: 0 }, gain: [1, 1] };
+  if (!m) { hasil.letak = { x: T.x * t, y: 0, z: 1 }; return hasil; }
+  /** Panjang badan yang terlihat kamera di bawah mata, dalam tinggi muka. */
+  const badan = (q: MukaRingkas) => (1 - mataDi(q)) / q.h;
+  // Yang duduk terlalu dekat kamera badannya pendek. Seluruh barisan turun, supaya tidak ada yang melayang.
+  const E = Math.max(0.42, ...muka.map((q, i) => (q && tempat[i]!.naik <= 0 ? 1 - badan(q) * t : 0)));
+  // Badan baris belakang harus sampai ke balik bahu baris depan.
+  const mata = T.naik > 0 ? E - t * Math.max(0.02, Math.min(T.naik, badan(m) * T.skala - 1.1)) : E - T.naik * t;
+  const z = jepit((t * T.skala) / m.h, 0.2, Z_MAKS);
+  const y = mata - 0.5 - (mataDi(m) - 0.5) * z;
+  const u = m.x + m.w / 2;
+  hasil.letak = { x: T.x * t - ((o.mirror ? 1 - u : u) - 0.5) * z * sumber, y: o.jungkir ? -y : y, z };
+  hasil.gain = [gainMuka(m), gainMuka(m)];
+  hasil.setelan.hangat = hangatMuka(m.kulit);
+  return hasil;
+}
+/** Urutan menggambar, dari belakang ke depan. Isinya nomor posisi dari kiri. `depan` minta digambar paling akhir. */
+export function urutLukis(n: number, depan: number): number[] {
+  const T = tempatFoto(n);
+  const dasar = Array.from({ length: n }, (_, i) => i).sort((a, b) => (T[a]?.baris ?? 0) - (T[b]?.baris ?? 0) || a - b);
+  return depan < 0 ? dasar : [...dasar.filter((i) => i !== depan), depan];
+}
 export { kurva };

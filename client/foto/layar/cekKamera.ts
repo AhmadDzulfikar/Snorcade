@@ -11,8 +11,8 @@ import { kepala, klik, type Layar, satuDua, tombol } from "./umum";
 
 const LAMPU = 14;
 /** Saran dari jumlah muka. Tidak pernah menghalangi, cuma mengingatkan. */
-export function saranMuka(m: readonly MukaTerukur[], nama: [string, string], satuKamera: boolean): string | null {
-  const berdua = satuKamera && nama[1].trim() !== "";
+export function saranMuka(m: readonly MukaTerukur[], nama: readonly string[], satuKamera: boolean): string | null {
+  const berdua = satuKamera && (nama[1] ?? "").trim() !== "";
   if (m.length === 0) return "Mukanya belum kelihatan. Geser ke tengah, ya";
   const potong = m.some((x) => x.x < 0.012 || x.x + x.w > 0.988 || x.y < 0 || x.y + x.h > 0.99);
   if (berdua && m.length === 1) return "Ajak dia masuk frame dong";
@@ -22,7 +22,7 @@ export function saranMuka(m: readonly MukaTerukur[], nama: [string, string], sat
 }
 export const cukupTerang = (m: readonly MukaTerukur[]) => m.length > 0 && Math.min(...m.map((x) => Math.max(x.terang, x.puncak * 0.78))) > 0.27;
 
-export function layarKamera(o: { p: Panggung; nama: [string, string]; satuKamera: boolean; progres: () => Progres & { siap: boolean; gagal: boolean }; pantau: (f: () => void) => () => void; ulangUnduh: () => void; kembali: () => void; lanjut: () => void; namaKedua: (n: string) => void }): Layar {
+export function layarKamera(o: { p: Panggung; nama: readonly string[]; satuKamera: boolean; progres: () => Progres & { siap: boolean; gagal: boolean }; pantau: (f: () => void) => () => void; ulangUnduh: () => void; kembali: () => void; lanjut: () => void; namaKedua: (n: string) => void }): Layar {
   const { p } = o;
   const kaca = h("div", { class: "kaca" });
   const lampu = Array.from({ length: LAMPU }, (_, i) => { const e = h("i", { class: "bohlam" }); const a = (i / LAMPU) * Math.PI * 2 - Math.PI / 2; e.style.left = `${50 + Math.sign(Math.cos(a)) * Math.min(50, Math.abs(Math.cos(a)) * 62)}%`; e.style.top = `${50 + Math.sign(Math.sin(a)) * Math.min(50, Math.abs(Math.sin(a)) * 68)}%`; return e; });
@@ -98,7 +98,7 @@ export function layarKamera(o: { p: Panggung; nama: [string, string]; satuKamera
     lanjut.disabled = !hidup;
     const siap = o.progres().siap;
     saran.textContent = !hidup ? "" : !siap ? (o.progres().gagal ? "" : "Muka dan cahaya dicek setelah studionya siap.") : wajah && !terang ? "Agak gelap. Coba hadap jendela atau nyalain lampu di depan muka" : saranMuka(m, o.nama, o.satuKamera) ?? "Cakep! Tinggal lanjut.";
-    if (o.satuKamera && hidup && m.length === 2 && !o.nama[1].trim() && !ditawar) {
+    if (o.satuKamera && hidup && m.length === 2 && !(o.nama[1] ?? "").trim() && !ditawar) {
       ditawar = true;
       const i = h("input", { class: "isian", placeholder: "Nama dia", maxlength: 28, "aria-label": "Nama pasangan" });
       tawar.replaceChildren(h("p", {}, "Eh, berdua ya? Mau tambah namanya?"), h("div", { class: "barisTombol" }, i, tombol("Tambah", () => { if (i.value.trim()) o.namaKedua(i.value); tawar.hidden = true; }), tombol("Nggak usah", () => { tawar.hidden = true; })));

@@ -34,10 +34,10 @@ const keStudio = () => { for (const x of [a, b]) x.game("siap", { v: true }); fo
 
 describe("photobooth dua laptop di server", () => {
   test("langsung hidup tanpa koin, dan tidak masuk papan skor", () => {
-    expect(a.status).toMatchObject({ langkah: "kamera", nama: ["Delf", "Kirana"], siap: [false, false] });
+    expect(a.status).toMatchObject({ langkah: "kamera", nama: ["Delf", "Kirana", "", ""], siap: [false, false, false, false] });
     expect(a.pesan.filter((m) => m.t === "skor")).toHaveLength(0);
     a.game("siap", { v: true });
-    expect(b.status).toMatchObject({ langkah: "kamera", siap: [true, false] });
+    expect(b.status).toMatchObject({ langkah: "kamera", siap: [true, false, false, false] });
     b.game("siap", { v: true });
     expect(a.status.langkah).toBe("pilih");
   });

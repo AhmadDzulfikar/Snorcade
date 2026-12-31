@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
-import { botBerdua, PANJANG_KEADAAN } from "../../shared/balap/bareng";
+import { botBareng, PANJANG_KEADAAN } from "../../shared/balap/bareng";
 import { DATA_PETA } from "../../shared/balap/lintasan";
 import type { ServerMsg } from "../../shared/protocol";
 import { type Orang, RuangPalsu } from "./ruangPalsu";
@@ -13,7 +13,7 @@ const FILE = new URL("./rekaman/berdua.json", import.meta.url);
 
 /** Daftar per kursi boleh jadi lebih panjang, asal tambahannya kosong. */
 const rapi = (x: unknown): unknown => {
-  if (Array.isArray(x)) { const r = x.map(rapi); while (r.length && (r.at(-1) === null || r.at(-1) === false || r.at(-1) === 0)) r.pop(); return r; }
+  if (Array.isArray(x)) { const r = x.map(rapi); while (r.length && (r.at(-1) === null || r.at(-1) === false || r.at(-1) === 0 || r.at(-1) === "")) r.pop(); return r; }
   if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, rapi(v)]));
   return x;
 };
@@ -37,7 +37,7 @@ function balapan() {
   const { mulaiAt, seed, opsi } = a.akhir("sesi")!.sesi;
   const jam = () => r.now - mulaiAt;
   const k = (x: number) => { const p = Array.from({ length: PANJANG_KEADAAN }, () => 0); p[0] = x; p[9] = x; return p; };
-  const bot = botBerdua(seed, opsi);
+  const bot = botBareng(seed, opsi, 2);
   for (let i = 0; i < 6; i++) {
     game(a, "pos", { w: jam(), k: k(10 + i), b: bot.map((_, n) => k(i + n)) });
     game(b, "pos", { w: jam(), k: k(20 + i) });
@@ -102,6 +102,6 @@ it("bermain berdua: Balapan dan Photobooth mengirim pesan yang sama persis denga
   for (const [mesin, x] of Object.entries(dulu)) for (const [siapa, daftar] of Object.entries(x)) {
     const baru = kini[mesin]![siapa]!;
     expect(baru.map((m) => (m as { t: string; tipe?: string }).tipe ?? (m as { t: string }).t), `${mesin} ${siapa}`).toEqual(daftar.map((m) => (m as { t: string; tipe?: string }).tipe ?? (m as { t: string }).t));
-    daftar.forEach((m, i) => expect(baru[i], `${mesin} ${siapa} pesan ke-${i}`).toMatchObject(m as object));
+    daftar.forEach((m, i) => expect(rapi(baru[i]), `${mesin} ${siapa} pesan ke-${i}`).toMatchObject(rapi(m) as object));
   }
 });

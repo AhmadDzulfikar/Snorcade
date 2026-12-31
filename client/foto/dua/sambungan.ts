@@ -1,30 +1,40 @@
 import { POTONG_RTC, POTONG_WS } from "../../../shared/foto";
-import type { SlotId } from "../../../shared/protocol";
 import type { Net } from "../../net/net";
 import { idRahasia } from "../../simpanan";
 import { dari64, type Jalur, type Kabar, ke64 } from "./kirim";
+import type { Pengemas } from "./pengemas";
 
 export type Mutu = "bagus" | "kurang" | "putus" | "tanpa-video" | "menyambung";
 export const TEKS_MUTU: Record<Mutu, string> = { bagus: "Bagus", kurang: "Kurang stabil", putus: "Terputus", "tanpa-video": "Tanpa video", menyambung: "Menyambung..." };
-/** Lebar gambar yang dikirim. Tingginya dua kali: gambar di atas, mask di bawah. */
-const W = 640;
-const H = 360;
 const TUNGGU_SAMBUNG = 9_000;
 const COBA_MAKS = 3;
+/** Ramai-ramai: coba, ulangi satu kali, lalu pasangan ini saja yang memakai jalur cadangan. */
+const COBA_RAMAI = 2;
+/** Mulai dari tiga laptop, tiap orang mengirim ke semua orang, jadi tiap kirimannya harus kecil. */
+const LAJU_RAMAI = 400_000;
+const COBA_DIAM = 15_000;
+/** Kalau tersendat, ukurannya turun dulu, baru jumlah gambarnya. */
+const TINGKAT_KIRIM = [{ kecil: 1, fps: 24 }, { kecil: 1.5, fps: 24 }, { kecil: 2, fps: 24 }, { kecil: 2, fps: 15 }, { kecil: 2, fps: 10 }] as const;
+/** Gambar cadangan yang lebih tua dari ini dianggap berhenti. */
+const GAMBAR_BASI = 5_000;
 const STUN: RTCIceServer[] = [{ urls: "stun:stun.cloudflare.com:3478" }];
 
 export interface OpsiSambungan {
   net: Net;
   room: string;
-  kamu: () => SlotId;
+  kamu: () => number;
+  /** Kursi laptop di seberang. */ kursi: number;
+  pengemas: Pengemas;
+  /** Ada tiga laptop atau lebih. */ ramai: () => boolean;
+  /** Menunggu giliran mengirim lewat server, dipakai bersama semua sambungan supaya tidak melebihi jatah pesan. */ gerbang: () => Promise<void>;
   onMutu: (m: Mutu) => void;
   /** Pesan cepat: posisi, muka, dan efek. */ onRt: (isi: unknown) => void;
   onKabar: (k: Kabar) => void;
   onBagian: (id: number, n: number, d: Uint8Array) => void;
   onJalur: () => void;
 }
-/** Alat tes: `?rtc=mati` meniru jaringan yang memblokir WebRTC. */
-const diblokir = () => (import.meta.env.DEV || import.meta.env.MODE === "uji") && new URLSearchParams(location.search).get("rtc") === "mati";
+/** Alat tes: `?rtc=mati` meniru jaringan yang memblokir WebRTC, dan `?rtc=tanpa-2` hanya ke kursi itu. */
+const diblokir = (kursi: number) => { if (!import.meta.env.DEV && import.meta.env.MODE !== "uji") return false; const x = new URLSearchParams(location.search).get("rtc"); return x === "mati" || x === `tanpa-${kursi}`; };
 
 /** Video langsung antar laptop. WebSocket hanya untuk mempertemukan, dan jadi cadangan kalau jalur langsungnya gagal. */
 export class Sambungan {
@@ -34,12 +44,6 @@ export class Sambungan {
   tanpaVideo = false;
   private pc: RTCPeerConnection | null = null;
   private dc: RTCDataChannel | null = null;
-  private kemas = document.createElement("canvas");
-  private kc = this.kemas.getContext("2d")!;
-  private mask = document.createElement("canvas");
-  private mc = this.mask.getContext("2d")!;
-  private masker = document.createElement("canvas");
-  private aliran: MediaStream | null = null;
   private suara: MediaStream | null = null;
   private pengirimSuara: RTCRtpSender | null = null;
   private percobaan = 0;
@@ -53,29 +57,33 @@ export class Sambungan {
   private dengar = new Audio();
   private turn: RTCIceServer[] | null = null;
   private terakhirWs = 0;
+  private gambarAt = -Infinity;
+  /** Kotak hitam putih karakternya, kalau tidak ada gambar yang bisa lewat. */ siluet: HTMLCanvasElement | null = null;
+  /** Foto lewat server walau jalur langsungnya ada, karena terlalu lama tidak sampai. */ lewatServer = false;
+  private pengirimVideo: RTCRtpSender | null = null;
+  private tingkat = 0;
+  private lancar = 0;
+  /** Bentuk sambungan yang sedang dipakai. Berubah begitu orang ketiga datang. */ private untukRamai = false;
 
   constructor(private o: OpsiSambungan) {
     this.video.muted = true;
     this.video.playsInline = true;
-    this.kemas.width = W;
-    this.kemas.height = H * 2;
-    this.mask.width = this.mask.height = 256;
-    this.masker.width = W;
-    this.masker.height = H;
-    this.kc.fillStyle = "#777";
-    this.kc.fillRect(0, 0, W, H * 2);
-    this.lepas.push(o.net.on("game", (m) => { if (m.dari === null || m.dari === o.kamu()) return; if (m.tipe === "sdp") void this.sdp(m.isi as { d?: RTCSessionDescriptionInit; mulai?: boolean }); else if (m.tipe === "ice") void this.ice(m.isi as RTCIceCandidateInit); else if (m.tipe === "rt") this.rt(m.isi as Record<string, unknown>); else if (m.tipe === "berkas") this.berkas(m.isi as { k?: Kabar; id?: number; n?: number; d?: string }); }));
+    this.lepas.push(o.net.on("game", (m) => { if (m.dari !== o.kursi) return; if (m.tipe === "sdp") void this.sdp(m.isi as { d?: RTCSessionDescriptionInit; u?: number; mulai?: boolean }); else if (m.tipe === "ice") void this.ice(m.isi as RTCIceCandidateInit); else if (m.tipe === "rt") this.rt(m.isi as Record<string, unknown>); else if (m.tipe === "berkas") this.berkas(m.isi as { k?: Kabar; id?: number; n?: number; d?: string }); }));
     this.pantau = setInterval(() => void this.ukur(), 2000);
   }
-  /** Slot pertama selalu yang memanggil, jadi tidak pernah bertabrakan. */
-  private get pemanggil() { return this.o.kamu() === 0; }
+  /** Kursi yang lebih depan selalu yang memanggil, jadi tidak pernah bertabrakan. */
+  private get pemanggil() { return this.o.kamu() < this.o.kursi; }
+  /** Berdua, pesannya persis seperti dulu. Lebih dari itu, tiap pesan menyebut kursi tujuannya. */
+  private kirim(tipe: string, isi: object) { this.o.net.kirim({ t: "game", tipe, isi: this.o.ramai() ? { ...isi, tuju: this.o.kursi } : isi }); }
+  /** Orang ketiga datang atau pergi: videonya disambung ulang dengan ukuran yang cocok. */
+  sesuaikan() { if (this.untukRamai !== this.o.ramai() && !this.tanpaVideo && this.pc) this.mulai(); }
 
   /** Dipanggil saat dua-duanya sudah di photobooth, dan lagi setiap kali pasangan baru tersambung. */
   mulai() {
     if (this.mati) return;
     this.percobaan = 0;
-    this.tanpaVideo = false;
-    if (this.pemanggil) void this.panggil(); else this.o.net.kirim({ t: "game", tipe: "sdp", isi: { mulai: true } });
+    this.tanpaVideo = this.lewatServer = false;
+    if (this.pemanggil) void this.panggil(); else this.kirim("sdp", { mulai: true });
     this.jagaWaktu();
   }
   private atur(m: Mutu) { if (this.mutu !== m) { this.mutu = m; this.o.onMutu(m); } }
@@ -83,12 +91,19 @@ export class Sambungan {
     if (this.jam) clearTimeout(this.jam);
     this.jam = setTimeout(() => {
       if (this.mati || this.pc?.connectionState === "connected") return;
-      if (++this.percobaan < COBA_MAKS) { if (this.pemanggil) void this.panggil(); this.jagaWaktu(); return; }
+      if (++this.percobaan < (this.o.ramai() ? COBA_RAMAI : COBA_MAKS)) { if (this.pemanggil) void this.panggil(); this.jagaWaktu(); return; }
       this.cadangan();
     }, this.percobaan === 0 ? TUNGGU_SAMBUNG : 6_000);
   }
   /** Jalur langsung tidak bisa: countdown tetap sama, dan foto lewat WebSocket. */
-  private cadangan() { this.tanpaVideo = true; this.bongkar(); this.atur("tanpa-video"); this.o.onJalur(); }
+  private cadangan() { this.tanpaVideo = true; this.bongkar(); this.atur("tanpa-video"); this.o.onJalur(); this.cobaDiam(); }
+  private diam: ReturnType<typeof setTimeout> | null = null;
+  /** Ramai-ramai: gagalnya sering karena laptopnya sedang sibuk. Dicoba lagi di belakang, tanpa mengganggu gambar cadangannya. */
+  private cobaDiam() {
+    if (!this.o.ramai()) return;
+    if (this.diam) clearTimeout(this.diam);
+    this.diam = setTimeout(() => { if (this.mati || !this.tanpaVideo || !this.o.ramai()) return; if (this.pemanggil) void this.panggil(); this.cobaDiam(); }, COBA_DIAM);
+  }
 
   private async server(): Promise<RTCIceServer[]> {
     // TURN mati secara default, dan servernya menjawab daftar kosong. Baru diminta kalau jalur langsung pernah gagal.
@@ -96,70 +111,96 @@ export class Sambungan {
     if (!this.turn) try { const r = await fetch(`/turn?room=${this.o.room}`, { headers: { "X-Kd-Id": idRahasia() } }); this.turn = r.ok ? ((await r.json()) as { iceServers: RTCIceServer[] }).iceServers : []; } catch { this.turn = []; }
     return [...STUN, ...(this.turn ?? [])];
   }
-  private async buat() {
+  /** Nomor panggilan yang sedang berlaku. Jawaban dan kandidat dari panggilan lama diabaikan. */
+  private nomor = 0;
+  private async buat(nomor: number) {
     this.bongkar();
-    const pc = new RTCPeerConnection({ iceServers: await this.server(), bundlePolicy: "max-bundle" });
-    if (this.mati) { pc.close(); return null; }
-    this.pc = pc;
+    this.nomor = nomor;
+    this.untukRamai = this.o.ramai();
+    this.tingkat = this.lancar = 0;
+    // Dikosongkan sebelum menunggu, supaya kandidat yang datang selagi menunggu tidak ikut terbuang.
     this.antreIce = [];
-    pc.onicecandidate = (e) => { if (e.candidate && !diblokir()) this.o.net.kirim({ t: "game", tipe: "ice", isi: e.candidate.toJSON() }); };
+    const iceServers = await this.server();
+    if (this.mati || this.nomor !== nomor) return null;
+    const pc = new RTCPeerConnection({ iceServers, bundlePolicy: "max-bundle" });
+    this.pc = pc;
+    pc.onicecandidate = (e) => { if (e.candidate && !diblokir(this.o.kursi)) this.kirim("ice", { ...e.candidate.toJSON(), u: nomor }); };
     pc.ontrack = (e) => {
       if (e.track.kind === "video") { this.video.srcObject = new MediaStream([e.track]); void this.video.play().catch(() => {}); } else { this.dengar.srcObject = new MediaStream([e.track]); void this.dengar.play().catch(() => {}); }
     };
     pc.onconnectionstatechange = () => {
       if (this.pc !== pc) return;
       const s = pc.connectionState;
+      if (this.tanpaVideo && s !== "connected") return;
       if (s === "connected") { if (this.jam) clearTimeout(this.jam); this.percobaan = 0; this.tanpaVideo = false; this.atur("bagus"); this.o.onJalur(); } else if (s === "failed" || s === "disconnected") {
         this.atur("putus");
         // Beri waktu untuk pulih sendiri, lalu sambung dari awal.
         if (this.jam) clearTimeout(this.jam);
-        this.jam = setTimeout(() => { if (this.pc === pc && pc.connectionState !== "connected") { this.percobaan = 1; if (this.pemanggil) void this.panggil(); else this.o.net.kirim({ t: "game", tipe: "sdp", isi: { mulai: true } }); this.jagaWaktu(); } }, s === "failed" ? 300 : 3500);
+        this.jam = setTimeout(() => { if (this.pc === pc && pc.connectionState !== "connected") { this.percobaan = 1; if (this.pemanggil) void this.panggil(); else this.kirim("sdp", { mulai: true }); this.jagaWaktu(); } }, s === "failed" ? 300 : 3500);
       }
     };
     return pc;
   }
   private pasangJalur(pc: RTCPeerConnection) {
-    this.aliran ??= this.kemas.captureStream(24);
-    const v = this.aliran.getVideoTracks()[0]!;
-    if ("contentHint" in v) v.contentHint = "motion";
-    return { v, suara: this.suara?.getAudioTracks()[0] ?? null, pc };
+    const { v, aliran } = this.o.pengemas.video();
+    return { v, aliran, suara: this.suara?.getAudioTracks()[0] ?? null, pc };
   }
-  private async batasi(s: RTCRtpSender) { try { const p = s.getParameters(); if (p.encodings[0]) { p.encodings[0].maxBitrate = 2_200_000; p.encodings[0].maxFramerate = 24; } await s.setParameters(p); } catch { /* memakai bawaan browser */ } }
+  private async batasi(s: RTCRtpSender) {
+    this.pengirimVideo = s;
+    try {
+      const p = s.getParameters();
+      const e = p.encodings[0];
+      if (e && this.untukRamai) { const t = TINGKAT_KIRIM[this.tingkat]!; Object.assign(e, { maxBitrate: LAJU_RAMAI, maxFramerate: t.fps, scaleResolutionDownBy: t.kecil }); } else if (e) { e.maxBitrate = 2_200_000; e.maxFramerate = 24; }
+      await s.setParameters(p);
+    } catch { /* memakai bawaan browser */ }
+  }
+  /** Encoder H.264 di banyak laptop hanya kuat tiga atau empat kiriman sekaligus. VP8 dihitung prosesor, jadi tidak ada batas itu. */
+  private pakaiVp8(t: RTCRtpTransceiver) {
+    if (!this.untukRamai) return;
+    try { const c = RTCRtpSender.getCapabilities("video")?.codecs ?? []; const vp8 = (x: { mimeType: string }) => x.mimeType.toLowerCase() === "video/vp8"; if (c.some(vp8)) t.setCodecPreferences([...c.filter(vp8), ...c.filter((x) => !vp8(x))]); } catch { /* Safari lama: memakai urutan bawaannya */ }
+  }
   private async panggil() {
-    if (!this.mutu.startsWith("putus")) this.atur("menyambung");
-    const pc = await this.buat();
+    if (!this.mutu.startsWith("putus") && !this.tanpaVideo) this.atur("menyambung");
+    const nomor = 1 + Math.floor(Math.random() * 1e9);
+    const pc = await this.buat(nomor);
     if (!pc) return;
-    const { v, suara } = this.pasangJalur(pc);
-    const t = pc.addTransceiver(v, { direction: "sendrecv", streams: [this.aliran!] });
+    const { v, suara, aliran } = this.pasangJalur(pc);
+    const t = pc.addTransceiver(v, { direction: "sendrecv", streams: [aliran] });
+    this.pakaiVp8(t);
     const a = pc.addTransceiver(suara ?? "audio", { direction: "sendrecv" });
     this.pengirimSuara = a.sender;
     this.pasangKanal(pc.createDataChannel("kd", { ordered: true }));
     await pc.setLocalDescription(await pc.createOffer());
+    if (this.pc !== pc) return;
     void this.batasi(t.sender);
-    this.o.net.kirim({ t: "game", tipe: "sdp", isi: { d: pc.localDescription!.toJSON() } });
+    this.kirim("sdp", { d: pc.localDescription!.toJSON() as object, u: nomor });
   }
-  private async sdp(m: { d?: RTCSessionDescriptionInit; mulai?: boolean }) {
+  private async sdp(m: { d?: RTCSessionDescriptionInit; u?: number; mulai?: boolean }) {
     if (m.mulai) { if (this.pemanggil) { this.percobaan = 0; this.tanpaVideo = false; void this.panggil(); this.jagaWaktu(); } return; }
     if (!m.d) return;
     try {
       if (m.d.type === "offer") {
-        const pc = await this.buat();
+        const nomor = m.u ?? 0;
+        const pc = await this.buat(nomor);
         if (!pc) return;
         pc.ondatachannel = (e) => this.pasangKanal(e.channel);
         await pc.setRemoteDescription(m.d);
         const { v, suara } = this.pasangJalur(pc);
         for (const t of pc.getTransceivers()) {
           t.direction = "sendrecv";
-          if (t.receiver.track.kind === "video") { await t.sender.replaceTrack(v); void this.batasi(t.sender); } else { this.pengirimSuara = t.sender; if (suara) await t.sender.replaceTrack(suara); }
+          if (t.receiver.track.kind === "video") { this.pakaiVp8(t); await t.sender.replaceTrack(v); void this.batasi(t.sender); } else { this.pengirimSuara = t.sender; if (suara) await t.sender.replaceTrack(suara); }
         }
         await pc.setLocalDescription(await pc.createAnswer());
-        this.o.net.kirim({ t: "game", tipe: "sdp", isi: { d: pc.localDescription!.toJSON() } });
-      } else if (this.pc?.signalingState === "have-local-offer") await this.pc.setRemoteDescription(m.d);
+        if (this.pc !== pc) return;
+        this.kirim("sdp", { d: pc.localDescription!.toJSON() as object, u: nomor });
+      } else if (m.u !== undefined && m.u !== this.nomor) return;
+      else if (this.pc?.signalingState === "have-local-offer") await this.pc.setRemoteDescription(m.d);
       for (const c of this.antreIce.splice(0)) await this.pc?.addIceCandidate(c).catch(() => {});
     } catch { /* percobaan berikutnya mulai dari awal */ }
   }
-  private async ice(c: RTCIceCandidateInit) {
-    if (diblokir()) return;
+  private async ice(c: RTCIceCandidateInit & { u?: number }) {
+    if (c.u !== undefined && c.u !== this.nomor) return;
+    if (diblokir(this.o.kursi)) return;
     if (!this.pc?.remoteDescription) { this.antreIce.push(c); return; }
     await this.pc.addIceCandidate(c).catch(() => {});
   }
@@ -184,18 +225,20 @@ export class Sambungan {
     const t = performance.now();
     if (!penting && t - this.terakhirWs < 80) return false;
     this.terakhirWs = t;
-    this.o.net.kirim({ t: "game", tipe: "rt", isi });
+    this.kirim("rt", isi as object);
     return true;
   }
   private rt(m: Record<string, unknown>) {
-    if (typeof m.gambar === "string") { void createImageBitmap(new Blob([dari64(m.gambar)], { type: "image/jpeg" })).then((b) => { this.gambarPelan?.close(); this.gambarPelan = b; }, () => {}); return; }
+    if (typeof m.gambar === "string") return this.terimaGambar(dari64(m.gambar));
     this.o.onRt(m);
   }
+  /** Gambar bergerak cadangan dari server. */
+  terimaGambar(d: Uint8Array<ArrayBuffer>) { void createImageBitmap(new Blob([d], { type: "image/jpeg" })).then((b) => { if (this.mati) return b.close(); this.gambarPelan?.close(); this.gambarPelan = b; this.gambarAt = performance.now(); }, () => {}); }
   private berkas(m: { k?: Kabar; id?: number; n?: number; d?: string }) { if (m.k) this.o.onKabar(m.k); else if (m.id !== undefined && m.n !== undefined && m.d) this.o.onBagian(m.id, m.n, dari64(m.d)); }
   /** Jalur untuk foto: data channel kalau ada, kalau tidak WebSocket. */
   jalur(): Jalur | null {
     const dc = this.dc;
-    if (dc && dc.readyState === "open") return {
+    if (dc && dc.readyState === "open" && !this.lewatServer) return {
       ukuran: POTONG_RTC,
       kabar: (k) => { if (dc.readyState === "open") dc.send(JSON.stringify({ k })); },
       bagian: async (id, n, d) => {
@@ -208,56 +251,33 @@ export class Sambungan {
       },
     };
     // Selama masih mencoba jalur langsung, fotonya ditahan dulu supaya tidak lewat jalan yang lambat.
-    if (this.o.net.status !== "tersambung" || (!this.tanpaVideo && this.mutu === "menyambung")) return null;
+    if (this.o.net.status !== "tersambung" || (!this.tanpaVideo && !this.lewatServer && this.mutu === "menyambung")) return null;
     return {
       ukuran: POTONG_WS,
-      kabar: (k) => this.o.net.kirim({ t: "game", tipe: "berkas", isi: { k } }),
+      kabar: (k) => this.kirim("berkas", { k }),
       // Server menerima 40 pesan per detik. Sisakan ruang untuk posisi dan ping.
-      bagian: async (id, n, d) => { if (this.o.net.status !== "tersambung") throw new Error("putus"); this.o.net.kirim({ t: "game", tipe: "berkas", isi: { id, n, d: ke64(d) } }); await new Promise((ok) => setTimeout(ok, 45)); },
+      bagian: async (id, n, d) => { if (this.o.net.status !== "tersambung") throw new Error("putus"); this.kirim("berkas", { id, n, d: ke64(d) }); await this.o.gerbang(); },
     };
   }
 
-  // ---- Gambar yang dikirim ----
-  /** Kemas satu frame: orangnya di atas, mask-nya di bawah. Latar kamar tidak ikut terkirim. */
-  frame(bm: ImageBitmap, m: Uint8Array | null) {
-    const c = this.kc;
-    if (!m) return;
-    const px = this.mc.createImageData(256, 256);
-    for (let i = 0; i < m.length; i++) { const p = i * 4; const a = m[i]!; px.data[p] = px.data[p + 1] = px.data[p + 2] = a; px.data[p + 3] = 255; }
-    this.mc.putImageData(px, 0, 0);
-    c.globalCompositeOperation = "source-over";
-    // Bagian yang jelas bukan orang ditutup abu-abu: lebih hemat, dan kamarnya tidak kelihatan pasangan.
-    const k = this.masker.getContext("2d")!;
-    for (let i = 0; i < m.length; i++) px.data[i * 4 + 3] = Math.min(255, m[i]! * 6);
-    this.mc.putImageData(px, 0, 0);
-    k.globalCompositeOperation = "copy";
-    k.drawImage(this.mask, 0, 0, W, H);
-    k.globalCompositeOperation = "source-in";
-    k.drawImage(bm, 0, 0, W, H);
-    c.fillStyle = "#777";
-    c.fillRect(0, 0, W, H);
-    c.drawImage(this.masker, 0, 0);
-    for (let i = 0; i < m.length; i++) px.data[i * 4 + 3] = 255;
-    this.mc.putImageData(px, 0, 0);
-    c.imageSmoothingQuality = "high";
-    c.drawImage(this.mask, 0, H, W, H);
-    if (this.tanpaVideo) this.pelan();
-  }
-  /** Tanpa video langsung, pasangan tetap melihat gambar diam yang berganti tiap detik. */
-  private pelan() {
+  // ---- Gambar cadangan ----
+  /** Berdua tanpa video langsung: gambar diam yang berganti tiap detik, lewat pesan biasa. */
+  pelan() {
     const t = performance.now();
-    if (t - this.pelanTerakhir < 1100 || this.o.net.status !== "tersambung" || this.o.net.sesak()) return;
+    if (!this.tanpaVideo || this.o.ramai() || t - this.pelanTerakhir < 1100 || this.o.net.status !== "tersambung" || this.o.net.sesak()) return;
     this.pelanTerakhir = t;
     const k = document.createElement("canvas");
     k.width = 256; k.height = 288;
-    k.getContext("2d")!.drawImage(this.kemas, 0, 0, 256, 288);
-    k.toBlob((b) => { if (b && b.size < 11_000 && !this.mati) void b.arrayBuffer().then((a) => this.o.net.kirim({ t: "game", tipe: "rt", isi: { gambar: ke64(new Uint8Array(a)) } })); }, "image/jpeg", 0.6);
+    k.getContext("2d")!.drawImage(this.o.pengemas.kanvas, 0, 0, 256, 288);
+    k.toBlob((b) => { if (b && b.size < 11_000 && !this.mati) void b.arrayBuffer().then((a) => this.kirim("rt", { gambar: ke64(new Uint8Array(a)) })); }, "image/jpeg", 0.6);
   }
-  /** Gambar pasangan yang siap dilukis, atau null. */
-  sumber(): { g: TexImageSource; w: number; h: number } | null {
-    if (this.tanpaVideo) return this.gambarPelan && { g: this.gambarPelan, w: this.gambarPelan.width, h: this.gambarPelan.height / 2 };
+  /** Gambar orangnya yang siap dilukis, atau null. Ramai-ramai tanpa gambar sama sekali: siluetnya. */
+  sumber(): { g: TexImageSource; w: number; h: number; siluet?: boolean } | null {
     const v = this.video;
-    return v.readyState >= 2 && v.videoWidth ? { g: v, w: v.videoWidth, h: v.videoHeight / 2 } : null;
+    if (!this.tanpaVideo && v.readyState >= 2 && v.videoWidth) return { g: v, w: v.videoWidth, h: v.videoHeight / 2 };
+    const g = this.tanpaVideo ? this.gambarPelan : null;
+    if (g && (!this.o.ramai() || performance.now() - this.gambarAt < GAMBAR_BASI)) return { g, w: g.width, h: g.height / 2 };
+    return this.o.ramai() && this.tanpaVideo && this.siluet ? { g: this.siluet, w: this.siluet.width, h: this.siluet.height / 2, siluet: true } : null;
   }
 
   // ---- Mic ----
@@ -277,23 +297,37 @@ export class Sambungan {
     let hilang = 0;
     let diterima = 0;
     let fps = -1;
+    let kirim = { fps: -1, sempit: false };
     try {
       (await pc.getStats()).forEach((r: Record<string, unknown>) => {
         if (r.type === "candidate-pair" && r.nominated && typeof r.currentRoundTripTime === "number") rtt = r.currentRoundTripTime;
         if (r.type === "inbound-rtp" && r.kind === "video") { hilang = Number(r.packetsLost) || 0; diterima = Number(r.packetsReceived) || 0; if (typeof r.framesPerSecond === "number") fps = r.framesPerSecond; }
+        if (r.type === "outbound-rtp" && r.kind === "video") kirim = { fps: typeof r.framesPerSecond === "number" ? r.framesPerSecond : -1, sempit: r.qualityLimitationReason === "bandwidth" || r.qualityLimitationReason === "cpu" };
       });
     } catch { return; }
     const d = Math.max(0, hilang - this.statTadi.hilang);
     const n = Math.max(1, diterima - this.statTadi.diterima);
     this.statTadi = { hilang, diterima };
     if (this.pc === pc && pc.connectionState === "connected") this.atur(rtt > 0.4 || d / (d + n) > 0.06 || (fps >= 0 && fps < 6) ? "kurang" : "bagus");
+    if (this.untukRamai && this.pc === pc) this.sesuaikanKiriman(kirim);
+  }
+  /** Turun satu tingkat begitu tersendat, dan baru naik lagi setelah lancar dua puluh detik. */
+  private sesuaikanKiriman(k: { fps: number; sempit: boolean }) {
+    const target = TINGKAT_KIRIM[this.tingkat]!.fps;
+    const tersendat = k.sempit || (k.fps >= 0 && k.fps < Math.min(20, target * 0.84));
+    this.lancar = tersendat ? 0 : this.lancar + 1;
+    const baru = tersendat ? Math.min(TINGKAT_KIRIM.length - 1, this.tingkat + 1) : this.lancar >= 10 ? Math.max(0, this.tingkat - 1) : this.tingkat;
+    if (baru === this.tingkat) return;
+    this.tingkat = baru;
+    this.lancar = 0;
+    if (this.pengirimVideo) void this.batasi(this.pengirimVideo);
   }
 
   private bongkar() {
     const pc = this.pc;
     this.pc = null;
     this.dc = null;
-    this.pengirimSuara = null;
+    this.pengirimSuara = this.pengirimVideo = null;
     if (pc) { pc.onicecandidate = pc.ontrack = pc.onconnectionstatechange = pc.ondatachannel = null; pc.close(); }
   }
   /** Tes: putuskan jalur langsung seolah jaringannya hilang. */
@@ -301,14 +335,14 @@ export class Sambungan {
   tutup() {
     this.mati = true;
     if (this.jam) clearTimeout(this.jam);
+    if (this.diam) clearTimeout(this.diam);
     clearInterval(this.pantau);
     for (const f of this.lepas) f();
     this.bongkar();
-    for (const t of [...(this.aliran?.getTracks() ?? []), ...(this.suara?.getTracks() ?? [])]) t.stop();
-    this.aliran = this.suara = null;
+    for (const t of this.suara?.getTracks() ?? []) t.stop();
+    this.suara = null;
     this.video.srcObject = this.dengar.srcObject = null;
     this.gambarPelan?.close();
     this.gambarPelan = null;
-    this.kemas.width = this.mask.width = this.masker.width = 1;
   }
 }
