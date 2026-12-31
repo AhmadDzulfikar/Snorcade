@@ -4,7 +4,11 @@ import { acakDari } from "../../../shared/balap/supir";
 import { C } from "../../art/svg";
 import { langit, Tanam } from "./alam";
 import { bikinGerbang } from "./gerbang";
+import type { KartLihat } from "./pantai";
 import { Rakit } from "./rakit";
+
+/** Keadaan pulau: `air` 0 surut sampai 1 pasang, `sirip` 0 turun sampai 1 terangkat, `goyang` kuatnya guncangan. */
+export interface BabakPulau { air: number; sirip: number; goyang: number; bangun: boolean }
 
 const RUMPUT = "#8FD3B6";
 const RUMPUT_TUA = "#79C4A4";
@@ -30,7 +34,7 @@ function pita(j: Jalur, a: number, b: number, y: number, warna: (i: number) => s
   return g;
 }
 
-export interface Dunia { akar: THREE.Group; perbarui: (t: number, kamera: THREE.Vector3) => void; lampu: (nyala: number) => void; /** Matahari, bayangannya mengikuti pemain. */ surya: THREE.DirectionalLight }
+export interface Dunia { akar: THREE.Group; perbarui: (t: number, kamera: THREE.Vector3, kart?: readonly KartLihat[]) => void; /** Lap pembalap terdepan mengubah pulaunya. */ babak?: (b: BabakPulau) => void; lampu: (nyala: number) => void; /** Matahari, bayangannya mengikuti pemain. */ surya: THREE.DirectionalLight }
 
 export function bikinDunia(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia {
   const akar = new THREE.Group();

@@ -390,9 +390,14 @@ export class Kart3D {
   private aksi: { apa: AksiSupir; sisa: number } | null = null;
   private roda: number;
   /** Bayangan oval di bawah kart. Tidak perlu kalau bayangan aslinya menyala. */
-  oval = true;
+  set oval(v: boolean) { this.pakaiOval = v; this.teduh.visible = !v; }
+  private pakaiOval = true;
+  private teduh: THREE.Mesh;
 
-  constructor(warna: string, pengemudi: THREE.BufferGeometry, nomor: number, bentuk = 0) {
+  /** Bentuk penuh dan bentuk ringan, ditukar menurut jarak ke kamera. */
+  private geo: [THREE.BufferGeometry, THREE.BufferGeometry];
+  /** `pengemudi` dipanggil dua kali: untuk bentuk penuh, dan untuk yang dilihat dari jauh. */
+  constructor(warna: string, pengemudi: () => THREE.BufferGeometry, nomor: number, bentuk = 0) {
     const b = BENTUK[bentuk] ?? BENTUK[0]!;
     const nyala = () => { const g = new Rakit().kerucut(0.13, 0.75, C.kunyit, { putar: [0, 0, Math.PI / 2] }, 7).geometri(); g.translate(-0.37, 0, 0); return g; };
     const lampu = (di: V) => new Rakit().bola(0.1, "#8E2B1C", { di, skala: [0.6, 1, 1.3] }, 1).geometri();
@@ -402,15 +407,28 @@ export class Kart3D {
       poros: { value: [0, 1, 2, 3].map((i) => { const r = b.roda[i]; return r ? new THREE.Vector4(r[0], r[2], r[1], r[0] > 0 ? 1 : 0) : new THREE.Vector4(); }) }, apiDi: { value: b.api.map((x) => new THREE.Vector3(...x)) },
     };
     this.bahan = bahanKart(this.u);
-    this.mesh = new THREE.Mesh(satukan([[b.badan(warna), BADAN], [bikinBendera(nomor, warna, b.bendera), BADAN], ...b.rem.map((x) => [lampu(x), REM] as const), ...b.api.map((_, i) => [nyala(), API + i] as const), ...b.roda.map(([, , besar, lebar], i) => [bikinRoda(besar, lebar), i + 1] as const), [pengemudi, SUPIR]]), this.bahan);
-    this.mesh.castShadow = true;
+    const rakit = () => satukan([[b.badan(warna), BADAN], [bikinBendera(nomor, warna, b.bendera), BADAN], ...b.rem.map((x) => [lampu(x), REM] as const), ...b.api.map((_, i) => [nyala(), API + i] as const), ...b.roda.map(([, , besar, lebar], i) => [bikinRoda(besar, lebar), i + 1] as const), [pengemudi(), SUPIR]]);
+    const kasar = Rakit.kasar;
+    const penuh = rakit();
+    Rakit.kasar = 2;
+    this.geo = [penuh, rakit()];
+    Rakit.kasar = kasar;
+    this.mesh = new THREE.Mesh(penuh, this.bahan);
+    // Bayangannya dari bentuk sederhana: silhuetnya sama, segitiganya dua puluh kali lebih sedikit.
+    const siluet = new Rakit().kotak(2.7, 0.62, 1.3, C.tinta, { di: [0, 0.72, 0] }, 0.05).bola(0.62, C.tinta, { di: [-0.34, 1.75, 0] }, 1).kotak(0.5, 0.8, 0.7, C.tinta, { di: [-0.4, 1.1, 0] }, 0.05);
+    for (const [x, z, besar, lebar] of b.roda) siluet.tabung(besar, besar, lebar, C.tinta, { di: [x, besar, z], putar: [Math.PI / 2, 0, 0] }, 8);
+    if (bentuk === 1) for (const z of [-0.72, 0.72]) siluet.kotak(2, 0.12, 0.5, C.tinta, { di: [-0.4, 2.62, z] }, 0.05).kotak(0.1, 1.6, 0.1, C.tinta, { di: [0.42, 1.8, z] }, 0.02).kotak(0.1, 1.6, 0.1, C.tinta, { di: [-1.2, 1.8, z] }, 0.02);
+    const teduh = new THREE.Mesh(siluet.geometri(), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+    teduh.castShadow = true;
+    this.teduh = teduh;
     const bayang = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: C.tinta, transparent: true, opacity: 0.28, depthWrite: false }));
     bayang.rotation.x = -Math.PI / 2;
     bayang.scale.set(1.7, 1.08, 1);
     bayang.position.y = 0.08;
     this.bayang = bayang;
     this.bodi.add(this.supir);
-    this.akar.add(this.mesh, bayang);
+    teduh.visible = false;
+    this.akar.add(this.mesh, bayang, teduh);
   }
 
   senang() { this.lompat = 0.6; }
@@ -435,7 +453,7 @@ export class Kart3D {
     this.lajuPegas += (-this.pegas * 210 - this.lajuPegas * 11) * dt;
     this.pegas = Math.max(-0.2, Math.min(0.24, this.pegas + this.lajuPegas * dt));
     this.bayang.position.y = g.tanah - y + 0.09;
-    this.bayang.visible = this.oval && g.tanah > -50;
+    this.bayang.visible = this.pakaiOval && g.tanah > -50;
     this.putar = (this.putar - (v * dt) / 0.42) % (Math.PI * 2);
     this.u.putarRoda.value = this.putar;
     this.u.belokRoda.value = -setir * 0.45;
@@ -483,6 +501,10 @@ export class Kart3D {
     this.supir.rotation.x = -g.setir * Math.min(1, g.v / 14) * 0.12 + (g.pusing > 0 ? Math.sin(t * 16) * 0.14 : 0);
   }
   private condong = 0;
+  /** Lebih dari 30 meter, bentuk ringannya sudah tidak bisa dibedakan. */
+  jarak(d: number) { const g = this.geo[d > 30 ? 1 : 0]; if (this.mesh.geometry !== g) this.mesh.geometry = g; }
+  /** Bentuk yang sedang tidak dipakai juga harus dilepas. */
+  lepas() { for (const g of this.geo) g.dispose(); }
   /** Memudar saat terlalu dekat dengan kamera, atau saat kart pasangan berdekatan. */
   tembus(o: number) {
     if (Math.abs(o - this.buram) < 0.01) return;

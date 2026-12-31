@@ -19,7 +19,7 @@ function tribun(panjang: number) {
   return r.redup(0, 1.2, 0.35).geometri();
 }
 /** Warung es kelapa: meja, atap daun, papan nama, dan tumpukan kelapa hijau. */
-function warung() {
+export function warung() {
   const r = new Rakit().kotak(4.6, 1.15, 1.5, "#5FB597", { di: [0, 0.6, 0.6] }, 0.12).kotak(4.9, 0.16, 1.9, "#E4B376", { di: [0, 1.24, 0.6] }, 0.06).kotak(4.4, 2.6, 0.16, "#D79C5E", { di: [0, 1.4, -1.5] }, 0.05);
   for (const x of [-2.2, 2.2]) for (const z of [-1.45, 1.3]) r.tabung(0.1, 0.12, 3.2, KAYU_TUA, { di: [x, 1.6, z] }, 7);
   // Atap daun kelapa berlapis
@@ -60,7 +60,7 @@ function istanaRaksasa() {
   return r.redup(-0.3, 2.4, 0.34).geometri();
 }
 /** Umbul-umbul segitiga di antara dua tiang, melengkung karena beratnya. */
-function umbul(r: Rakit, a: THREE.Vector3, b: THREE.Vector3, n: number) {
+export function umbul(r: Rakit, a: THREE.Vector3, b: THREE.Vector3, n: number) {
   const W = [C.tomat, C.kunyit, "#5FB597", C.permen, C.susu];
   const arah = Math.atan2(b.x - a.x, b.z - a.z);
   for (let k = 0; k < n; k++) {
@@ -79,7 +79,9 @@ function umbul(r: Rakit, a: THREE.Vector3, b: THREE.Vector3, n: number) {
   }
 }
 
-export interface Riasan { perbarui: (t: number, kamera: THREE.Vector3) => void }
+/** Kart yang sedang ada di arena, supaya pulaunya bisa bereaksi. */
+export interface KartLihat { x: number; y: number; z: number; udara: boolean }
+export interface Riasan { perbarui: (t: number, kamera: THREE.Vector3, kart: readonly KartLihat[]) => void }
 
 /** Bagian Pantai versi final: 1.090 m sampai 155 m, melewati garis start. */
 export function riasPantai({ j, t, tanam, tegak, datar, gerak, bahan, hemat }: Alat): Riasan {

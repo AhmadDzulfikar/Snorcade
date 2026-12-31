@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /** `jauh`: lebih jauh dari ini tidak digambar. `sederhana`: bentuk pengganti mulai jarak `lod`. */
-export interface AturanBenda { jauh?: number; sederhana?: THREE.BufferGeometry; lod?: number }
+export interface AturanBenda { jauh?: number; sederhana?: THREE.BufferGeometry; lod?: number; /** Bentuk paling ringan, mulai jarak `lod2`. */ titik?: THREE.BufferGeometry; lod2?: number }
 interface Isi { bentuk: number; m: THREE.Matrix4; warna?: THREE.Color }
 interface Bentuk { g: THREE.BufferGeometry; jauh: number; kecil: number; lod: number; jari: number; pusat: THREE.Vector3 }
 
@@ -16,7 +16,8 @@ export class Gabung {
   private isi: Isi[] = [];
   private id: number[] = [];
   private letak = new Float32Array(0);
-  private keadaan = new Int8Array(0);
+  /** Nomor bentuk yang sedang dipakai. -1 disembunyikan, -2 belum diatur. */
+  private keadaan = new Int16Array(0);
   private idBentuk: number[] = [];
   private giliran = 0;
 
@@ -25,7 +26,7 @@ export class Gabung {
   daftar(g: THREE.BufferGeometry, a: AturanBenda = {}): number {
     const ada = this.sudah.get(g);
     if (ada !== undefined) return ada;
-    const kecil = a.sederhana ? this.daftar(a.sederhana, { jauh: a.jauh }) : -1;
+    const kecil = a.sederhana ? this.daftar(a.sederhana, { jauh: a.jauh, sederhana: a.titik, lod: a.lod2 }) : -1;
     g.computeBoundingSphere();
     const s = g.boundingSphere!;
     this.bentuk.push({ g, jauh: (a.jauh ?? 1e4) * (this.o.skalaJauh ?? 1), kecil, lod: a.lod ?? 1e9, jari: s.radius, pusat: s.center.clone() });
@@ -51,7 +52,7 @@ export class Gabung {
     if (this.o.urut !== undefined) mesh.renderOrder = this.o.urut;
     this.idBentuk = dipakai.map((b) => { const id = mesh.addGeometry(b.g); b.g.dispose(); return id; });
     this.letak = new Float32Array(this.isi.length * 4);
-    this.keadaan = new Int8Array(this.isi.length).fill(-1);
+    this.keadaan = new Int16Array(this.isi.length).fill(-2);
     const p = new THREE.Vector3();
     this.isi.forEach((x, i) => {
       const id = mesh.addInstance(this.idBentuk[x.bentuk]!);
@@ -65,6 +66,8 @@ export class Gabung {
     this.mesh = mesh;
     return mesh;
   }
+  /** Kalikan warna satu benda, misalnya kristal yang menyala. */
+  warnai(i: number, w: THREE.Color) { this.mesh?.setColorAt(this.id[i]!, w); }
   /** Pindahkan satu benda, misalnya penonton yang melompat. */
   atur(i: number, m: THREE.Matrix4) { this.mesh?.setMatrixAt(this.id[i]!, m); }
   /** Saring menurut jarak. Dikerjakan bergiliran, seperdelapan setiap frame, jadi tidak pernah terasa. */
@@ -75,14 +78,15 @@ export class Gabung {
     const langkah = semua || this.giliran === 0 ? 1 : 8;
     for (let i = langkah === 1 ? 0 : this.giliran % 8; i < n; i += langkah) {
       const d = Math.hypot(letak[i * 4]! - kamera.x, letak[i * 4 + 1]! - kamera.y, letak[i * 4 + 2]! - kamera.z) - letak[i * 4 + 3]!;
-      const b = this.bentuk[this.isi[i]!.bentuk]!;
-      const mau = d > b.jauh ? 0 : d > b.lod && b.kecil >= 0 ? 2 : 1;
+      let mau = this.isi[i]!.bentuk;
+      if (d > this.bentuk[mau]!.jauh) mau = -1;
+      else while (this.bentuk[mau]!.kecil >= 0 && d > this.bentuk[mau]!.lod) mau = this.bentuk[mau]!.kecil;
       const tadi = this.keadaan[i]!;
       if (mau === tadi) continue;
       this.keadaan[i] = mau;
       const id = this.id[i]!;
-      if ((mau === 0) !== (tadi === 0) || tadi === -1) mesh.setVisibleAt(id, mau !== 0);
-      if (mau !== 0) mesh.setGeometryIdAt(id, this.idBentuk[mau === 2 ? b.kecil : this.isi[i]!.bentuk]!);
+      if ((mau === -1) !== (tadi === -1)) mesh.setVisibleAt(id, mau !== -1);
+      if (mau !== -1) mesh.setGeometryIdAt(id, this.idBentuk[mau]!);
     }
     this.giliran++;
   }

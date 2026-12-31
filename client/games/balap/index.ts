@@ -91,7 +91,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   const barang = r.barang ? new Barang3D(r, efek) : null;
   if (barang) scene.add(barang.akar);
   const kart = new Map<string, Kart3D>(r.peserta.map((p, i) => {
-    const bentuk = p.sifat ? hewan3D(p.sifat) : pemain3D(p.id === AKU ? me.look : partner!.look);
+    const bentuk = () => (p.sifat ? hewan3D(p.sifat) : pemain3D(p.id === AKU ? me.look : partner!.look));
     const k = new Kart3D(warna(p), bentuk, p.sifat ? i + 2 : p.id === AKU ? 1 : 7, p.sifat ? bentukLawan(p.id) : milik(p).bentuk);
     // Bayangan aslinya sudah ada di laptop, jadi ovalnya hanya untuk HP dan peta kecil.
     k.oval = !dunia.surya.castShadow;
@@ -416,7 +416,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     if (uji.sudut) { kamera.position.set(...uji.sudut.dari); kamera.lookAt(...uji.sudut.ke); }
     efek.perbarui(dt);
     barang?.perbarui(dt, t, kart);
-    dunia.perbarui(t, kamera.position);
+    dunia.perbarui(t, kamera.position, r.peserta.map((p) => ({ x: p.kart.x, y: p.kart.y, z: p.kart.z, udara: p.kart.udara })));
     if (dunia.surya.castShadow) {
       // Kotak bayangan digeser per kelipatan supaya tepinya tidak berkedip.
       const pusat = uji.sudut ? { x: uji.sudut.ke[0], y: uji.sudut.ke[1], z: uji.sudut.ke[2] } : kart.get(AKU)!.akar.position;
@@ -425,8 +425,9 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       dunia.surya.position.set(cx, pusat.y, cz).addScaledVector(arahSurya, 130);
     }
     for (const p of r.peserta) {
-      if (p === aku) continue;
       const g = kart.get(p.id)!;
+      g.jarak(g.akar.position.distanceTo(kamera.position));
+      if (p === aku) continue;
       // Kart yang menempel ke kamera memudar, supaya jalan tetap kelihatan.
       let o = Math.max(0.1, Math.min(1, (g.akar.position.distanceTo(kamera.position) - 3) / 3.2));
       if (p === dia && aku.total === null && Math.hypot(p.kart.x - aku.kart.x, p.kart.z - aku.kart.z) < 3.2) o = Math.min(o, 0.45);
@@ -558,6 +559,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       emote?.hancur();
       bunyi.hancur();
       hud.hancur();
+      for (const k of kart.values()) k.lepas();
       buang(scene);
       renderer.dispose();
       renderer.forceContextLoss();

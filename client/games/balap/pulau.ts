@@ -8,6 +8,7 @@ import type { Dunia } from "./dunia";
 import { Gabung } from "./gabung";
 import { bikinGerbang } from "./gerbang";
 import { riasPantai } from "./pantai";
+import { riasDermaga, riasGoa, riasHutan, riasKampung, riasSirip, riasTebing } from "./rias";
 import { Rakit } from "./rakit";
 import { bikinRambu } from "./rambu";
 import { teksturJalan } from "./tekstur";
@@ -96,6 +97,7 @@ export interface Alat {
   tanam: Tanam;
   /** Benda yang berbayangan. */ tegak: Gabung;
   /** Benda datar atau jauh, tanpa bayangan. */ datar: Gabung;
+  /** Yang menyala sendiri: kristal, lampion, jendela. */ terang: Gabung;
   /** Yang bergerak sendiri. */ gerak: THREE.Group;
   bahan: THREE.Material;
   hemat: boolean;
@@ -152,7 +154,7 @@ function bikinTanah(t: Tanah, datar: Gabung) {
 /** Laut: warna mengikuti kedalaman, ombak bergerak, dan buih di tepi pantai. */
 function bikinLaut(t: Tanah, hemat: boolean) {
   const S = 1100;
-  const n = hemat ? 90 : 150;
+  const n = hemat ? 40 : 64;
   const g = new THREE.PlaneGeometry(S, S, n, n);
   g.rotateX(-Math.PI / 2);
   g.translate(-60, 0, 80);
@@ -324,8 +326,10 @@ function bikinPagar(j: Jalur, tegak: Gabung, hemat: boolean) {
   bentuk.sirip = bentuk.pantai!;
   bentuk.akar = bentuk.hutan!;
   bentuk.gang = bentuk.becek = bentuk.kampung!;
+  /** Dari jauh pagarnya cukup dua balok. */
+  const ringan = (nama: string) => { const w = { pantai: ["#C98A4B", "#EED9A8"], sirip: ["#C98A4B", "#EED9A8"], dermaga: ["#8A5A33", "#A9744A"], goa: ["#77838C", "#8B979E"], tebing: ["#77838C", "#8B979E"], kampung: ["#CDAE52", "#E0C36A"], gang: ["#CDAE52", "#E0C36A"], becek: ["#CDAE52", "#E0C36A"] }[nama] ?? ["#7A4E2B", "#9A683D"]; const batu = nama === "goa" || nama === "tebing"; return new Rakit().kotak(0.22, 1.1, 0.24, w[0]!, { di: [0, 0.5, 0] }, 0.02).kotak(batu ? 1 : 0.14, batu ? 0.95 : nama === "kampung" ? 0.75 : 0.34, 2.5, w[1]!, { di: [0.05, batu ? 0.35 : 0.65, 1.25] }, 0.02).geometri(); };
   const geo = new Map<string, number>();
-  const nomor = (nama: string) => geo.get(nama) ?? geo.set(nama, tegak.daftar(bentuk[nama]!().redup(-0.1, 0.8, 0.3).geometri(), { jauh: hemat ? 75 : 150 })).get(nama)!;
+  const nomor = (nama: string) => geo.get(nama) ?? geo.set(nama, tegak.daftar(bentuk[nama]!().redup(-0.1, 0.8, 0.3).geometri(), { jauh: hemat ? 120 : 150, sederhana: ringan(nama), lod: hemat ? 26 : 46 })).get(nama)!;
   const m = new THREE.Matrix4();
   for (const u of j.semua) {
     for (const sisi of [-1, 1]) {
@@ -425,10 +429,12 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
   scene.add(surya, surya.target);
 
   const tanah = new Tanah(j, hemat ? 6 : 5);
-  const tegak = new Gabung(bahan, { bayangan: true });
-  const datar = new Gabung(bahan);
+  const skalaJauh = hemat ? 0.62 : 1;
+  const tegak = new Gabung(bahan, { bayangan: true, skalaJauh });
+  const datar = new Gabung(bahan, { skalaJauh });
   const gerak = new THREE.Group();
-  const alat: Alat = { j, t: tanah, tanam: new Tanam(bahan, hemat), tegak, datar, gerak, bahan, hemat };
+  const terang = new Gabung(new THREE.MeshBasicMaterial({ vertexColors: true }), { terima: false });
+  const alat: Alat = { j, t: tanah, tanam: new Tanam(bahan, hemat), tegak, datar, terang, gerak, bahan, hemat };
   bikinPagar(j, tegak, hemat);
   bikinTanah(tanah, datar);
   bikinRambu(j, tegak, datar);
@@ -437,37 +443,40 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
   const laut = bikinLaut(tanah, hemat);
   akar.add(laut.mesh);
   const kepala = bikinKepala(bahan);
-  kepala.position.set(-372, 14, 172);
+  // Sedekat ini supaya memenuhi pandangan saat melayang di Tebing.
+  kepala.position.set(-352, 22, 176);
   kepala.rotation.y = Math.PI;
   akar.add(kepala);
   const { tanam } = alat;
-  const riasan = [riasPantai(alat)];
-  polos(j, tanah, tanam, hemat);
-  akar.add(tanam.bangun(new Set(["kelapaA", "kelapaB", "kelapaC", "rimbunA", "rimbunB", "payungA", "payungB", "payungC", "istanaPasir", "katak", "kudanil", "hantu"])), tegak.bangun(), datar.bangun());
+  const sirip = riasSirip(alat);
+  const riasan = [riasPantai(alat), riasDermaga(alat), riasHutan(alat), riasGoa(alat), riasTebing(alat), riasKampung(alat), sirip];
+  latarHijau(j, tanah, tanam, hemat);
+  akar.add(tanam.bangun(new Set(["kelapaA", "kelapaB", "kelapaC", "rimbunA", "rimbunB", "payungA", "payungB", "payungC", "istanaPasir", "katak", "kudanil", "hantu"])), tegak.bangun(), datar.bangun(), terang.bangun());
   const gerbang = bikinGerbang(j);
   akar.add(gerbang.akar);
   const kubah = langit("#45A9CC", "#B9DDD6", "#FFD3AC", SURYA, 500);
   scene.add(kubah, akar);
   return {
     akar, tanah, surya, lampu: gerbang.lampu,
-    perbarui(t, kamera) {
+    perbarui(t, kamera, kart = []) {
       laut.waktu.value = t;
       gerbang.perbarui(t);
-      for (const r of riasan) r.perbarui(t, kamera);
+      for (const r of riasan) r.perbarui(t, kamera, kart);
+      terang.perbarui(kamera);
       tanam.perbarui(t, kamera);
       tegak.perbarui(kamera);
       datar.perbarui(kamera);
       goa.visible = Math.hypot(kamera.x + 77, kamera.z - 166) < (hemat ? 190 : 330);
       kubah.position.copy(kamera);
       const n = Math.sin(t * 0.7);
-      kepala.position.y = 14 + n * 0.9;
-      kepala.scale.setScalar(1 + n * 0.008);
+      kepala.position.y = 22 + n * 1.3;
+      kepala.scale.setScalar(1.62 * (1 + n * 0.008));
     },
   };
 }
 
-/** Tanaman sederhana di semua bagian, sebelum tiap bagian dirias. */
-function polos(j: Jalur, t: Tanah, tanam: Tanam, hemat: boolean) {
+/** Pohon dan semak di bukit tengah dan di sela-sela, supaya latarnya penuh. Tiap bagian menambahkan riasannya sendiri. */
+function latarHijau(j: Jalur, t: Tanah, tanam: Tanam, hemat: boolean) {
   const rnd = acakDari(23);
   const kali = hemat ? 0.36 : 1;
   for (let i = 0, ada = 0; i < 6000 && ada < 520 * kali; i++) {

@@ -27,15 +27,15 @@ export class Rakit {
     return this;
   }
   /** Sudut membulat hanya untuk balok yang cukup besar. Yang tipis dan kecil cukup balok biasa. */
-  kotak(x: number, y: number, z: number, warna: string, t: Taruh = {}, r = 0.08) { return this.tambah(r <= 0.05 ? new THREE.BoxGeometry(x, y, z) : new RoundedBoxGeometry(x, y, z, 1, Math.min(r, x / 2.1, y / 2.1, z / 2.1)), warna, t); }
+  kotak(x: number, y: number, z: number, warna: string, t: Taruh = {}, r = 0.08) { return this.tambah(r <= [0.05, 0.12, 9][Rakit.kasar]! ? new THREE.BoxGeometry(x, y, z) : new RoundedBoxGeometry(x, y, z, 1, Math.min(r, x / 2.1, y / 2.1, z / 2.1)), warna, t); }
   bola(r: number, warna: string, t: Taruh = {}, detail = 2) { return this.tambah(new THREE.IcosahedronGeometry(r, Math.max(0, detail - Rakit.kasar)), warna, t); }
-  /** Turunkan detail bola untuk HP. */
+  /** 0 penuh, 1 untuk HP, 2 untuk benda yang jauh: bola lebih bersudut, dan sudut balok tidak dibulatkan. */
   static kasar = 0;
-  tabung(ra: number, rb: number, t: number, warna: string, taruh: Taruh = {}, sisi = 14) { return this.tambah(new THREE.CylinderGeometry(ra, rb, t, sisi), warna, taruh); }
+  tabung(ra: number, rb: number, t: number, warna: string, taruh: Taruh = {}, sisi = 14) { return this.tambah(new THREE.CylinderGeometry(ra, rb, t, Rakit.kasar === 2 ? Math.min(6, sisi) : sisi), warna, taruh); }
   kerucut(r: number, t: number, warna: string, taruh: Taruh = {}, sisi = 10) { return this.tambah(new THREE.ConeGeometry(r, t, sisi), warna, taruh); }
   /** Potongan bola, misalnya rambut atau helm. `buka` adalah sudut dari puncak. */
-  kubah(r: number, buka: number, warna: string, t: Taruh = {}) { return this.tambah(new THREE.SphereGeometry(r, 14, 7, 0, Math.PI * 2, 0, buka), warna, t); }
-  cincin(r: number, tebal: number, warna: string, t: Taruh = {}, busur = Math.PI * 2) { return this.tambah(new THREE.TorusGeometry(r, tebal, 5, 14, busur), warna, t); }
+  kubah(r: number, buka: number, warna: string, t: Taruh = {}) { return this.tambah(new THREE.SphereGeometry(r, [14, 10, 7][Rakit.kasar], [7, 5, 3][Rakit.kasar], 0, Math.PI * 2, 0, buka), warna, t); }
+  cincin(r: number, tebal: number, warna: string, t: Taruh = {}, busur = Math.PI * 2) { return this.tambah(new THREE.TorusGeometry(r, tebal, [5, 4, 3][Rakit.kasar], [14, 10, 7][Rakit.kasar], busur), warna, t); }
 
   /** Gelapkan bagian bawah dan dalam, sebagai bayangan permanen yang murah. */
   redup(bawah: number, atas: number, kuat = 0.4): this { this.ao = [bawah, atas, kuat]; return this; }

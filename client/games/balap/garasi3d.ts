@@ -115,7 +115,7 @@ export class Garasi3D {
     }
     const pasang = () => {
       this.lepasKart(t);
-      t.kart = new Kart3D(orang.warna, pemain3D(orang.look), i ? 7 : 1, orang.bentuk);
+      t.kart = new Kart3D(orang.warna, () => pemain3D(orang.look), i ? 7 : 1, orang.bentuk);
       this.scene.add(t.kart.akar);
     };
     // Pasangan baru datang: kart-nya sudah ada di bawah kain, lalu kainnya ditarik.
@@ -124,7 +124,7 @@ export class Garasi3D {
   }
   senang(i: 0 | 1) { this.tempat[i].kart?.senang(); }
 
-  private lepasKart(t: Tempat) { if (t.kart) { this.scene.remove(t.kart.akar); buang(t.kart.akar); t.kart = null; } }
+  private lepasKart(t: Tempat) { if (t.kart) { this.scene.remove(t.kart.akar); t.kart.lepas(); buang(t.kart.akar); t.kart = null; } }
   private ukur() {
     const [w, h] = [this.wadah.clientWidth, this.wadah.clientHeight];
     if (!w || !h || this.mati) return;
