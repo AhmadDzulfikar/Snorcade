@@ -162,6 +162,14 @@
 
 🧛🏻‍♂ Gw: Bot-nya. Lu keluar dari Kubah Laut, kelima bot betah di dalam, jadi garasinya sepi selamanya. Itu cuma bot tes, bukan game-nya, tapi udah gw betulin. Sama panduan nambah mesin, langkah pertamanya nunjuk file yang salah gara-gara gw pindahin.
 
+🧑🏻‍🚀 Syafiq: Itu doang?
+
+🧛🏻‍♂ Gw: Ada satu lagi, dan ini di game-nya. Tes empat laptop sekali lolos, terus gw ulang empat kali, eh dua kali gagal. Waktu AI kameranya memanas, halamannya beku belasan detik. Server ngira dia putus, terus tiga orang lainnya langsung berangkat tanpa dia.
+
+🧑🏻‍🚀 Syafiq: Itu kan gara-gara lu jalanin empat AI di satu laptop.
+
+🧛🏻‍♂ Gw: Yang bikin sering kejadian iya. Tapi WiFi lu tersendat dua detik pas lagi nyiapin kamera, hasilnya sama: lu ditinggal. Sekarang yang putus sebentar tetap dihitung ada. Yang masih ngunduh juga ditunggu, paling lama 3 menit. Yang beneran diam tetap ditinggal setelah 90 detik.
+
 🧑🏻‍🚀 Syafiq: Kuotanya beneran cukup?
 
 🧛🏻‍♂ Gw: Gw hitung pesan yang beneran dikirim browser. Balapan berenam tanpa berhenti 16.300 permintaan sejam, jadi 6 jam sehari. Berdua sekitar 18 jam. Kalau habis, layarnya bilang balik lagi jam 7 pagi, terus nyambung sendiri.

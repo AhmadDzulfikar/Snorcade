@@ -35,6 +35,7 @@ export interface StatusFoto {
 }
 export const WAKTU_FOTO = {
   /** Sudah ada dua yang siap, yang lain masih menyiapkan kamera. */ kamera: 90_000,
+  /** Laptop yang masih mengunduh bukan orang yang diam: tiap kabarnya menambah waktu, sampai batas ini. */ memuat: 20_000, kameraMaks: 180_000,
   /** Memilih frame dan latar diam-diam. */ pilih: 40_000,
   /** Memilih tangan. */ tangan: 5_000,
   /** Melihat hasil satu putaran, dan hasil akhirnya. */ buka: 3_000, menang: 4_200,

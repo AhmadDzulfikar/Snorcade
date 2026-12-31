@@ -14,6 +14,7 @@ const SKEMA = {
   minta: z.strictObject({}),
   nama: z.strictObject({ nama }),
   siap: z.strictObject({ v }),
+  memuat: z.strictObject({}),
   pilih: pilih,
   terserah: z.strictObject({}),
   tangan: z.strictObject({ t: z.union([z.literal(0), z.literal(1), z.literal(2)]) }),
@@ -31,7 +32,7 @@ const SKEMA = {
   gantian: z.strictObject({}),
 };
 /** Boleh dari siapa pun di booth. Sisanya hanya dari yang ikut di sesi ini. */
-const UMUM = new Set(["minta", "nama", "siap"]);
+const UMUM = new Set(["minta", "nama", "siap", "memuat"]);
 /** Diteruskan apa adanya: pertemuan WebRTC, posisi, dan potongan foto cadangan. Server tidak membuka, menyimpan, atau mencatatnya. */
 const TERUS = new Set(["sdp", "ice", "rt", "berkas"]);
 const SEMUA = Array.from({ length: KURSI_FOTO }, (_, i) => i);
@@ -78,13 +79,23 @@ export const foto: BikinGame<number> = (k) => {
   const terkunci = () => langkah === "studio" || langkah === "hasil";
   const keStudio = (p: PilihanFoto, m: StatusFoto["milik"]) => { pilihan = p; milik = m; langkah = "studio"; suit = undian = null; tenggat = null; siap = tiap(false); isi = []; isiFoto = []; depan = ramai ? -1 : peserta[0]!; };
   const kePilih = () => { langkah = "pilih"; dilepas.clear(); siap = tiap(false); mau = tiap(null); suit = undian = null; jepret = null; isi = []; isiFoto = []; pilihan = null; cetakAt = null; pajang = tiap(false); tenggat = ramai ? k.now() + WAKTU_FOTO.pilih : null; };
+  /** Kapan laptop di tiap kursi terakhir mengabarkan masih memuat. */
+  const memuat = tiap(-Infinity);
+  let mulaiTunggu = 0;
   /** Semua kamera siap, atau batas waktunya habis dan minimal dua orang siap. */
   const cekKamera = () => {
     if (langkah !== "kamera") return;
-    const orang = hadir().filter((s) => online[s]);
-    const jadi = orang.filter((s) => siap[s]);
+    // Yang sambungannya putus sebentar tetap dihitung: halaman bisa beku belasan detik selagi AI-nya memanas. Batas waktunya yang menentukan.
+    const orang = hadir();
+    const jadi = orang.filter((s) => online[s] && siap[s]);
     if (jadi.length < 2) { tenggat = null; return; }
-    if (jadi.length < orang.length && !(tenggat !== null && k.now() >= tenggat)) { tenggat ??= k.now() + WAKTU_FOTO.kamera; return; }
+    if (jadi.length < orang.length) {
+      const now = k.now();
+      if (tenggat === null) { mulaiTunggu = now; tenggat = now + WAKTU_FOTO.kamera; return; }
+      if (now < tenggat) return;
+      const akhir = mulaiTunggu + WAKTU_FOTO.kameraMaks;
+      if (now < akhir && orang.some((s) => !siap[s] && now - memuat[s]! < WAKTU_FOTO.memuat)) { tenggat = Math.min(now + WAKTU_FOTO.memuat, akhir); return; }
+    }
     peserta = jadi;
     ramai = jadi.length > 2;
     for (const [s, n] of namaBaru) namaKita[s] = n;
@@ -195,6 +206,8 @@ export const foto: BikinGame<number> = (k) => {
       switch (tipe as keyof typeof SKEMA) {
         case "minta": k.kirim(s, "status", status(), null); return true;
         case "nama": { const n = (d as { nama: string }).nama; if (langkah !== "kamera" && !peserta.includes(s)) { namaBaru.set(s, n); return true; } namaKita[s] = n; break; }
+        // Tidak mengubah apa pun yang terlihat, jadi tidak perlu dikabarkan ke siapa pun.
+        case "memuat": memuat[s] = k.now(); return true;
         case "siap":
           if (langkah !== "kamera") return true;
           siap[s] = (d as { v: boolean }).v;

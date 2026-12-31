@@ -6,11 +6,11 @@ import { berdiriDi, kodeAcak, Tamu } from "../tests/e2e/bantu";
 
 /**
  * Screenshot bermain ramai-ramai, di dua ukuran laptop. Butuh server mode uji di 4173.
- * npx tsx scripts/potret-rame.ts <bagian> [folder]. Bagian: lobby, garasi, balap, undian, foto, kubah, atau semua.
+ * npx tsx scripts/potret-rame.ts <bagian> [folder] [lebar]. Bagian: lobby, garasi, balap, undian, foto, kubah, atau semua.
  * Kubah Laut memuat foto pribadi, jadi hasilnya selalu ke privat/, yang tidak pernah masuk git.
  */
-const [bagian = "lobby", folder = "docs/visual/rame-rame"] = process.argv.slice(2);
-const UKURAN = [[1366, 625], [1911, 907]] as const;
+const [bagian = "lobby", folder = "docs/visual/rame-rame", lebar] = process.argv.slice(2);
+const UKURAN = ([[1366, 625], [1911, 907]] as const).filter(([w]) => !lebar || w === Number(lebar));
 const NAMA = ["Dia", "Kai", "Zhafif", "Kirana", "Oyen"];
 
 async function buka(b: Browser, room: string, w: number, h: number, nama = "Delf"): Promise<Page> {
@@ -23,7 +23,7 @@ async function buka(b: Browser, room: string, w: number, h: number, nama = "Delf
   return p;
 }
 /** Kamera palsu Playwright memakai alamat filenya sebagai nama, dan itu ikut terpotret. */
-const namaKamera = (p: Page) => p.addInitScript(() => { const m = navigator.mediaDevices; if (!m) return; const asli = m.enumerateDevices.bind(m); m.enumerateDevices = async () => (await asli()).map((d) => ({ deviceId: d.deviceId, groupId: d.groupId, kind: d.kind, label: d.kind === "videoinput" ? "Kamera laptop" : d.label, toJSON: () => "" })); });
+const namaKamera = (p: Page) => p.addInitScript(() => { const m = navigator.mediaDevices; if (!m) return; const asli = m.enumerateDevices.bind(m); m.enumerateDevices = async () => (await asli()).map((d) => ({ deviceId: d.deviceId, groupId: d.groupId, kind: d.kind, label: d.kind === "videoinput" ? "Kamera laptop" : d.label }) as MediaDeviceInfo); });
 const jepret = async (p: Page, nama: string, tujuan = folder) => { const [w, h] = [p.viewportSize()!.width, p.viewportSize()!.height]; mkdirSync(`${tujuan}/${w}x${h}`, { recursive: true }); await p.screenshot({ path: `${tujuan}/${w}x${h}/${nama}.jpg`, quality: 82, type: "jpeg" }); };
 
 /** Dari halaman booth sampai kameranya siap. */
@@ -73,7 +73,10 @@ const BAGIAN: Record<string, (b: Browser, w: number, h: number) => Promise<void>
     }
     await p[0]!.waitForTimeout(1_500);
     for (const x of p) await x.evaluate(() => (document.querySelector(".tombolKoin") as HTMLButtonElement).click());
-    for (const x of p) { await x.waitForFunction(() => !!window.__balap?.bareng, null, { timeout: 60_000 }); await x.evaluate(() => { window.__balap!.otomatis = true; }); }
+    for (const [i, x] of p.entries()) { await x.waitForFunction(() => !!window.__balap?.bareng, null, { timeout: 60_000 }); if (i) await x.evaluate(() => { window.__balap!.otomatis = true; }); }
+    // Yang dipotret berangkat belakangan, supaya kelima temannya terlihat di depan.
+    await p[0]!.waitForFunction(() => window.__balap!.r.waktu > 0.9, null, { timeout: 90_000 });
+    await p[0]!.evaluate(() => { window.__balap!.otomatis = true; });
     for (const [t, n] of [[1, "04-balapan-enam-start"], [9, "05-balapan-enam-orang"]] as const) { await p[0]!.waitForFunction((t) => window.__balap!.r.waktu > t, t, { timeout: 90_000 }); await jepret(p[0]!, n); }
     for (const x of p) await x.context().close();
   },
@@ -147,7 +150,7 @@ const BAGIAN: Record<string, (b: Browser, w: number, h: number) => Promise<void>
       await p[0]!.locator(".labelKursi.ada").nth(n - 1).waitFor({ timeout: 20_000 });
       for (const x of p) { await x.getByRole("button", { name: "Siapin kamera" }).click(); await x.getByRole("button", { name: "Nyalain kamera" }).click(); }
       for (const x of p) await nyalakan(x, true);
-      for (const x of p) { await x.getByRole("button", { name: "Frame Polos Klasik" }).click(); await x.getByRole("button", { name: "Pilih ini" }).click(); }
+      await Promise.all(p.map(async (x) => { await x.getByRole("button", { name: "Frame Polos Klasik" }).click(); await x.getByRole("button", { name: "Pilih ini" }).click(); }));
       await p[0]!.getByRole("button", { name: "Jepret" }).waitFor({ timeout: 30_000 });
       await p[0]!.waitForFunction((m) => window.__foto.booth.dua!.temanSiap >= m, n - 1, { timeout: 90_000 });
       await p[0]!.waitForTimeout(3_000);

@@ -55,6 +55,8 @@ export class AlurDua {
   private antreWs: Promise<void> = Promise.resolve();
   private cadanganAt = 0;
   private efekKabar = 0;
+  private memuatKabar = -Infinity;
+  /** "Sip, lanjut" sudah ditekan, tapi server belum mengakuinya. Ditekan saat sambungan putus pun tidak boleh hilang. */ private mintaSiap: number | null = null;
   private efekSepi = true;
   private paruh = new Map<number, { ke: number; isi: Map<number, Paruh> }>();
   private tunggu = new Map<number, () => void>();
@@ -269,8 +271,8 @@ export class AlurDua {
     if (s.langkah === "kamera") {
       if (this.lokal === "jalan" && !s.siap[this.slot]) this.lokal = "kamera";
       if (this.lokal === "room") return this.room?.segar();
-      if (s.siap[this.slot]) this.ganti("tunggu-kamera", () => this.menunggu(this.ramai ? "Nunggu yang lain siapin kamera..." : `Nunggu ${this.namaDia} siapin kamera...`, tombol("Balik cek kamera", () => { this.kirim("siap", { v: false }); this.lokal = "kamera"; })));
-      else this.halamanKamera(() => { this.lokal = "jalan"; this.kirim("siap", { v: true }); });
+      if (s.siap[this.slot]) this.ganti("tunggu-kamera", () => this.menunggu(this.ramai ? "Nunggu yang lain siapin kamera..." : `Nunggu ${this.namaDia} siapin kamera...`, tombol("Balik cek kamera", () => { this.mintaSiap = null; this.kirim("siap", { v: false }); this.lokal = "kamera"; })));
+      else this.halamanKamera(() => { this.lokal = "jalan"; this.mintaSiap = performance.now(); this.kirim("siap", { v: true }); }, () => { this.mintaSiap = null; this.b.panggung().kamera.matikan(); this.halamanRoom(); });
       return;
     }
     // Baru balik setelah refresh: kameranya perlu nyala lagi sebelum lanjut.
@@ -490,6 +492,12 @@ export class AlurDua {
   private detak() {
     const s = this.status;
     this.undian?.detak(this.b.o.net.serverNow());
+    if (this.mintaSiap !== null && s) {
+      if (s.langkah !== "kamera" || s.siap[this.slot]) this.mintaSiap = null;
+      else if (this.b.o.net.status === "tersambung" && performance.now() - this.mintaSiap > 2_500) { this.mintaSiap = performance.now(); this.kirim("siap", { v: true }); }
+    }
+    // Bertiga ke atas ada batas waktunya, jadi server perlu tahu kalau laptop ini masih mengunduh, bukan ditinggal orangnya.
+    if (s?.langkah === "kamera" && this.ramai && this.tampil === "kamera" && !this.b.progres.siap && !this.b.progres.gagal && performance.now() - this.memuatKabar > 5_000) { this.memuatKabar = performance.now(); this.kirim("memuat", {}); }
     if (this.tungguan && s?.tenggat) { const n = Math.max(0, Math.ceil((s.tenggat - this.b.o.net.serverNow()) / 1000)); this.tungguan.tulis(`${this.tungguan.teks} (${n} detik)`); }
     const j = this.jadwal;
     if (s && j && this.tampil.startsWith("studio")) this.gambarHitung();

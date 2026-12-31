@@ -38,7 +38,8 @@ Yang diputuskan sendiri:
 - **Kart yang diam mengirim kabar tiap 0,6 detik**, bukan berhenti total, supaya server tidak mengira dia putus.
 - **Host dipilih tepat sebelum lampu hijau** dari kabar yang paling teratur. Berdua, hostnya tetap kursi pertama.
 - **Kalau semua memilih frame yang sama, tidak ada undian.** Latarnya yang paling banyak dipilih, dan kalau seri diambil acak.
-- **Menyiapkan kamera dibatasi 90 detik**, karena unduhan pertama model pemotong latar bisa lama. Yang belum siap ikut di sesi foto berikutnya.
+- **Menyiapkan kamera dibatasi 90 detik setelah dua orang siap**, dan yang belum siap ikut di sesi berikutnya. **Laptop yang masih mengunduh atau memanaskan AI-nya bukan orang yang diam**, jadi dia ditunggu sampai paling lama 3 menit. Yang sambungannya putus sebentar juga tetap dihitung.
+- **Bug yang baru ketahuan dari mengulang tes:** tes empat laptop lolos sekali, lalu gagal 2 dari 4 kali. Selama AI kamera memanas, halamannya bisa beku belasan detik, server mengira dia putus, dan tiga orang lainnya langsung berangkat tanpa dia. WiFi yang tersendat sebentar akan membuat hal yang sama. Sudah dibetulkan, dan ada tesnya di `foto-ramai.test`.
 - **Pasangan yang memakai gambar cadangan tetap mencoba video langsung tiap 15 detik.** Laptop yang sedang sibuk terbukti bisa gagal sekali padahal jaringannya tidak memblokir.
 - **Tombol Gantian hanya muncul kalau booth-nya penuh empat orang.** Berdua, layar hasilnya sama seperti dulu.
 - **Joget sendiri dianggap santai**: tidak ada panah, tidak ada hitungan, dan tidak memanggil paus.

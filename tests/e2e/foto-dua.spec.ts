@@ -133,3 +133,21 @@ test("terputus 10 detik dan refresh di tengah sesi: tidak ada foto yang hilang @
   await expect.poll(() => a.evaluate(() => new Promise((ok) => { const r = indexedDB.open("kd-foto", 1); r.onsuccess = () => { const g = r.result.transaction("foto").objectStore("foto").count(); g.onsuccess = () => ok(g.result); }; }))).toBe(0);
   expect([...ca.masalah, ...cb.masalah]).toEqual([]);
 });
+
+test("Sip ditekan tepat saat sambungannya putus: tekanannya tidak hilang @berat", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const room = kode();
+  const c: Catatan = { masalah: [], url: [], ws: [] };
+  const dua = [await laptop(browser, "Delf", c), await laptop(browser, "Kirana", c)] as const;
+  for (const p of dua) await p.goto(`/?room=${room}&ke=foto`);
+  for (const p of dua) await expect(p.getByText("sudah di room")).toHaveCount(2);
+  for (const p of dua) await p.getByRole("button", { name: "Siapin kamera" }).click();
+  for (const p of dua) await p.getByRole("button", { name: "Nyalain kamera" }).click();
+  for (const p of dua) await expect(p.locator(".daftarCek .ok").nth(1)).toBeVisible({ timeout: 60_000 });
+  await dua[1].evaluate(() => window.__kd.net.putusSebentar(4_000));
+  await dua[1].getByRole("button", { name: "Sip, lanjut" }).click();
+  await dua[0].getByRole("button", { name: "Sip, lanjut" }).click();
+  // Tidak ada yang menekan lagi setelah ini.
+  for (const p of dua) await expect(p.getByRole("button", { name: "Pilih ini" })).toBeVisible({ timeout: 25_000 });
+  expect(c.masalah).toEqual([]);
+});

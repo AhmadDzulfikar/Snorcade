@@ -73,6 +73,44 @@ describe("photobooth tiga sampai empat laptop di server", () => {
     game(o[3]!, "siap", { v: true });
     expect(status(o[3]!)).toMatchObject({ langkah: "pilih", peserta: [0, 1, 2, 3] });
   });
+  it("laptop yang masih mengunduh ditunggu sampai 3 menit, tapi orang yang diam tetap ditinggal setelah 90 detik", () => {
+    for (const x of o.slice(0, 3)) game(x, "siap", { v: true });
+    // Tiap 5 detik dia mengabarkan masih memuat, lalu kameranya siap di detik ke-140.
+    for (let t = 0; t < 140; t += 5) { game(o[3]!, "memuat"); jalan(5_000); expect(status(o[0]!).langkah).toBe("kamera"); }
+    game(o[3]!, "siap", { v: true });
+    expect(status(o[0]!)).toMatchObject({ langkah: "pilih", peserta: [0, 1, 2, 3] });
+    // Tidak pernah selesai: yang lain tidak menunggu lebih dari 3 menit.
+    siapkan(4);
+    for (const x of o.slice(0, 3)) game(x, "siap", { v: true });
+    let t = 0;
+    for (; t < 300 && status(o[0]!).langkah === "kamera"; t += 5) { game(o[3]!, "memuat"); jalan(5_000); }
+    expect(status(o[0]!)).toMatchObject({ langkah: "pilih", peserta: [0, 1, 2] });
+    expect(Math.abs(t * 1000 - WAKTU_FOTO.kameraMaks)).toBeLessThanOrEqual(5_000);
+    // Berhenti mengabarkan, misalnya halamannya ditinggal: dianggap diam.
+    siapkan(4);
+    for (const x of o.slice(0, 3)) game(x, "siap", { v: true });
+    game(o[3]!, "memuat");
+    jalan(WAKTU_FOTO.kamera + 500);
+    expect(status(o[0]!)).toMatchObject({ langkah: "pilih", peserta: [0, 1, 2] });
+  });
+  it("yang sambungannya putus sebentar saat menyiapkan kamera tetap ditunggu", () => {
+    const id = 3;
+    for (const x of o.slice(0, 2)) game(x, "siap", { v: true });
+    // Halamannya beku karena AI-nya memanas, jadi server mengira dia putus.
+    o[3]!.putus();
+    game(o[2]!, "siap", { v: true });
+    expect(status(o[0]!)).toMatchObject({ langkah: "kamera", siap: [true, true, true, false] });
+    jalan(6_000);
+    o[3] = r.orang(id);
+    game(o[3]!, "siap", { v: true });
+    expect(status(o[0]!)).toMatchObject({ langkah: "pilih", peserta: [0, 1, 2, 3] });
+    // Kalau dia tidak pernah balik, yang lain tetap tidak menunggu lebih dari 90 detik.
+    siapkan(4);
+    o[3]!.putus();
+    for (const x of o.slice(0, 3)) game(x, "siap", { v: true });
+    jalan(WAKTU_FOTO.kamera + 500);
+    expect(status(o[0]!)).toMatchObject({ langkah: "pilih", peserta: [0, 1, 2] });
+  });
   it("hompimpa: pilihannya tidak pernah terlihat di pesan jaringan sebelum dibuka", () => {
     semuaSiap();
     (["tiket", "strip", "roll", "lidah"] as const).forEach((f, i) => game(o[i]!, "pilih", P(f, ["mulut", "teras", "kebun", "festival"][i])));
