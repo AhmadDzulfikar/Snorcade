@@ -270,10 +270,10 @@ export const SUARA = {
   "pulau.tanda": a("Lingkungan", "info", 2, -3, { acak: 0 }),
   "pulau.air": a("Lingkungan", "suasana", 3, 5, { acak: 0 }),
   "pulau.sirip": a("Lingkungan", "efek", 2, 1, { acak: 0 }),
-  "suasana.pantai": a("Lingkungan", "suasana", 5, -7, { loop: true }),
-  "suasana.hutan": a("Lingkungan", "suasana", 5, -6, { loop: true }),
-  "suasana.goa": a("Lingkungan", "suasana", 5, -4, { loop: true }),
-  "suasana.kampung": a("Lingkungan", "suasana", 5, -8, { loop: true }),
+  "suasana.pantai": a("Lingkungan", "suasana", 5, -11, { loop: true }),
+  "suasana.hutan": a("Lingkungan", "suasana", 5, -10, { loop: true }),
+  "suasana.goa": a("Lingkungan", "suasana", 5, -8, { loop: true }),
+  "suasana.kampung": a("Lingkungan", "suasana", 5, -12, { loop: true }),
 
   // 4.9 Posisi dan lap
   "posisi.naik": a("Posisi dan lap", "info", 4, -9),

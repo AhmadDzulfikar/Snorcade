@@ -58,10 +58,16 @@ try {
   } finally { await b.close(); }
   console.log("Panduannya masih benar.");
 } finally {
-  server?.kill();
+  if (server?.pid) {
+    const s = server;
+    const mati = new Promise((ok) => s.once("exit", ok));
+    // Di Windows, server lokalnya punya proses anak yang harus ikut dimatikan. Hanya milik proses yang dinyalakan skrip ini.
+    if (process.platform === "win32") try { execFileSync("taskkill", ["/F", "/T", "/PID", String(s.pid)], { stdio: "ignore" }); } catch { /* sudah mati */ } else s.kill();
+    await Promise.race([mati, new Promise((ok) => setTimeout(ok, 4_000))]);
+  }
   // Tautannya dilepas dulu. rmdir tidak pernah menghapus isi folder, jadi node_modules dan public yang asli aman.
   const tautan = ["node_modules", "public"].map((f) => join(tujuan, f));
   for (const f of tautan) if (existsSync(f)) rmdirSync(f);
   if (tautan.some((f) => existsSync(f))) console.log(`Tautannya masih ada, jadi folder ini dibiarkan: ${tujuan}`);
-  else rmSync(tujuan, { recursive: true, force: true });
+  else rmSync(tujuan, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
 }

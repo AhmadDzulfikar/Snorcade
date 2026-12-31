@@ -537,8 +537,8 @@ export function riasKampung(a: Alat): Riasan {
 /** Letak ramp raksasa di lintasan: dari pangkal sampai bibirnya. Angkanya sama dengan yang dipakai simulasi. */
 export const SIRIP = PULAU.babak!.sirip;
 /** Sirip kura-kura: melintang di bawah jalan. Morph 0 adalah posisi terangkat. */
-function sirip(P: ReturnType<typeof penata>) {
-  const [nx, nz] = [22, 26];
+function sirip(P: ReturnType<typeof penata>, hemat: boolean) {
+  const [nx, nz] = hemat ? [14, 18] : [22, 26];
   const pos: number[] = [];
   const atas: number[] = [];
   const rona: number[] = [];
@@ -593,9 +593,12 @@ export interface RiasanSirip extends Riasan { /** 0 turun, 1 terangkat penuh. */
 export function riasSirip(a: Alat): RiasanSirip {
   const P = penata(a, 707);
   const { hemat, bahan } = a;
-  const o = new THREE.Mesh(sirip(P), bahan);
+  const bentukSirip = sirip(P, hemat);
+  // Batasnya mencakup dua posisinya, jadi tidak digambar kalau di luar pandangan.
+  const tengah = P.titik((SIRIP.dari + SIRIP.bibir) / 2, 0);
+  bentukSirip.boundingSphere = new THREE.Sphere(new THREE.Vector3(tengah.x, tengah.y + 2, tengah.z), 34);
+  const o = new THREE.Mesh(bentukSirip, bahan);
   o.castShadow = o.receiveShadow = true;
-  o.frustumCulled = false;
   a.gerak.add(o);
   const [ter, lum] = [teritip(), lumut()];
   const y = (s: number) => P.titik(s, 0).y;

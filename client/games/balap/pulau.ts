@@ -157,7 +157,7 @@ const TINGGI_PASANG = 1.05;
 /** Laut: warna mengikuti kedalaman, ombak bergerak, dan buih di tepi pantai. */
 function bikinLaut(t: Tanah, hemat: boolean) {
   const S = 1100;
-  const n = hemat ? 40 : 64;
+  const n = hemat ? 28 : 64;
   const g = new THREE.PlaneGeometry(S, S, n, n);
   g.rotateX(-Math.PI / 2);
   g.translate(-60, 0, 80);
@@ -444,7 +444,8 @@ function bikinPalang(j: Jalur, bahan: THREE.Material) {
       const q = c.ruas.cari(x, z, null);
       if (sisa > 0 || q.sisa >= 1 || Math.abs(q.d) > c.ruas.tembok[q.i]! + 1.4) continue;
       sisa = 1.75;
-      const y = Math.min(j.y[i]!, c.ruas.y[q.i]!);
+      // Pasirnya melandai di antara dua jalan, jadi pelampungnya berdiri sedikit di atas tengahnya.
+      const y = Math.max(TINGGI_PASANG, (j.y[i]! + c.ruas.y[q.i]!) / 2 + 0.15);
       isi.push({ i: k.taruh(rupa[n++ % 2]!, new THREE.Matrix4()), x, y, z, f: Math.atan2(j.tx[i]!, j.tz[i]!) });
     }
   }

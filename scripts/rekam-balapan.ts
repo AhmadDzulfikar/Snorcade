@@ -29,7 +29,7 @@ await page.evaluate(() => {
     p.onaudioprocess = (e) => { const [a, c] = [e.inputBuffer.getChannelData(0), e.inputBuffer.getChannelData(1)]; w.__rekam[n]!.push(Float32Array.from(a, (x, i) => (x + c[i]!) / 2)); };
     dari.connect(p).connect(w.__audio.ctx.destination);
   };
-  for (const n of ["musik", "mesin", "efek", "suasana", "info"]) pasang(n, w.__audio.tujuan(n));
+  for (const n of ["musik", "mesin", "efek", "karakter", "suasana", "info"]) pasang(n, w.__audio.tujuan(n));
   pasang("total", w.__audio.ujung);
 });
 await page.getByRole("button", { name: "Main sendiri" }).click();

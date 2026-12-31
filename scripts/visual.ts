@@ -1,6 +1,6 @@
 /**
  * Potret Pulau Tempurung dari 10 titik kamera tetap, untuk menilai gambarnya.
- *   npm run visual -- FOLDER [hp|laptop] [bagian]
+ *   npm run visual -- FOLDER [hp|laptop|1366x625|1911x907] [bagian]
  * Butuh server mode uji di port 4173.
  */
 import { chromium, type Page } from "@playwright/test";
@@ -43,7 +43,7 @@ async function utama() {
   const [folder = "docs/visual/kini", ukuran, bagian] = process.argv.slice(2);
   const b = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
   for (const u of ukuran && ukuran !== "semua" ? [ukuran] : ["laptop", "hp"]) {
-    const c = await b.newContext(u === "hp" ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 810 } });
+    const c = await b.newContext(u === "hp" ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: /^\d+x\d+$/.test(u) ? { width: Number(u.split("x")[0]), height: Number(u.split("x")[1]) } : { width: 1440, height: 810 } });
     await c.addInitScript((v) => localStorage.setItem("kd.profil", v), JSON.stringify({ name: "Syafiq", look: { ...lookAcak("cowok", () => 0.2), rambut: 1, baju: 2, warnaBaju: 5, topi: false, peci: false, headphone: false, tas: false } }));
     const p = await c.newPage();
     p.on("pageerror", (e) => console.log("ERR", e.message));

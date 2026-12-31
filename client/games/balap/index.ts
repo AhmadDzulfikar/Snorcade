@@ -146,7 +146,11 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
   const pakaiHantu = (x: Rekaman | null) => {
     if (hantu) { scene.remove(hantu.akar); buang(hantu.akar); hantu = null; }
     if (!x || (!kejar && !ghostNyala())) return;
+    // Tembus pandang dan digambar dua kali, jadi di HP cukup bentuk ringannya.
+    const kasar = Rakit.kasar;
+    Rakit.kasar = hemat ? 2 : 0;
     hantu = new Hantu(x, kejar ? `Rekor ${x.nama}` : namaGhost(x));
+    Rakit.kasar = kasar;
     scene.add(hantu.akar);
   };
   if (!latihan) pakaiHantu(kejar ? bacaRekorLap(peta) : bacaGhost(peta));
@@ -567,7 +571,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
     const ms = (r.waktu - DT + f * DT) * 1000 - (kejar ? aku.lapMulai : 0);
     hantu.perbarui(dt, ms, t, kamera.position, selesai === "belum" ? efek : null);
     const s = hantu.kini;
-    if (selesai === "tampil") hantu.akar.visible = false;
+    // Di balik kabut tidak perlu digambar sama sekali.
+    if (selesai === "tampil" || Math.hypot(s.x - kamera.position.x, s.z - kamera.position.z) > (hemat ? 150 : 260)) hantu.akar.visible = false;
     hud.titikGhost(s.selesai ? null : s);
     // Desir halus hanya saat saling menyalip dalam jarak dekat.
     const k = aku.kart;

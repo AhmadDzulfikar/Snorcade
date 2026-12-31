@@ -1,0 +1,118 @@
+{
+ "laptop": {
+  "01-pantai-start": {
+   "draw": 52,
+   "segitiga": 235824,
+   "fps": 60
+  },
+  "02-pantai-tengah": {
+   "draw": 43,
+   "segitiga": 196458,
+   "fps": 60
+  },
+  "03-pantai-ke-dermaga": {
+   "draw": 44,
+   "segitiga": 136715,
+   "fps": 60
+  },
+  "04-dermaga": {
+   "draw": 46,
+   "segitiga": 149694,
+   "fps": 60
+  },
+  "05-hutan-cabang": {
+   "draw": 70,
+   "segitiga": 288222,
+   "fps": 60
+  },
+  "06-hutan-tengah": {
+   "draw": 55,
+   "segitiga": 211920,
+   "fps": 60
+  },
+  "07-goa": {
+   "draw": 54,
+   "segitiga": 166759,
+   "fps": 60
+  },
+  "08-tebing": {
+   "draw": 46,
+   "segitiga": 149194,
+   "fps": 60
+  },
+  "09-kampung": {
+   "draw": 65,
+   "segitiga": 330599,
+   "fps": 61
+  },
+  "10-sirip": {
+   "draw": 60,
+   "segitiga": 275377,
+   "fps": 60
+  },
+  "11-ramai": {
+   "draw": 92,
+   "segitiga": 340505,
+   "fps": 60,
+   "ghost": true
+  }
+ },
+ "hp": {
+  "01-pantai-start": {
+   "draw": 39,
+   "segitiga": 90880,
+   "fps": 60
+  },
+  "02-pantai-tengah": {
+   "draw": 34,
+   "segitiga": 71904,
+   "fps": 60
+  },
+  "03-pantai-ke-dermaga": {
+   "draw": 33,
+   "segitiga": 52915,
+   "fps": 60
+  },
+  "04-dermaga": {
+   "draw": 30,
+   "segitiga": 54514,
+   "fps": 60
+  },
+  "05-hutan-cabang": {
+   "draw": 49,
+   "segitiga": 99471,
+   "fps": 60
+  },
+  "06-hutan-tengah": {
+   "draw": 42,
+   "segitiga": 72898,
+   "fps": 61
+  },
+  "07-goa": {
+   "draw": 42,
+   "segitiga": 58437,
+   "fps": 60
+  },
+  "08-tebing": {
+   "draw": 35,
+   "segitiga": 53251,
+   "fps": 60
+  },
+  "09-kampung": {
+   "draw": 50,
+   "segitiga": 118713,
+   "fps": 60
+  },
+  "10-sirip": {
+   "draw": 42,
+   "segitiga": 93424,
+   "fps": 60
+  },
+  "11-ramai": {
+   "draw": 66,
+   "segitiga": 122819,
+   "fps": 60,
+   "ghost": true
+  }
+ }
+}
