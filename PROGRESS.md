@@ -44,6 +44,27 @@ Yang diputuskan sendiri:
 - **Joget sendiri dianggap santai**: tidak ada panah, tidak ada hitungan, dan tidak memanggil paus.
 - **Jeda periskop 15 detik dan paus 60 detik hanya berlaku mulai dari tiga orang.**
 - **Botol tanpa memilih penerima hanya bisa saat berdua.** Kalau penerimanya sudah pergi, botolnya kembali ke pengirim.
+- **Uji ketahanan mengukur memori Durable Object lewat inspector**, bukan memori seluruh proses. Server lokal punya alat rekam jejak yang tidak ada di Cloudflare, dan itu yang tadinya terlihat seperti bocor.
+
+### Hasil tes wajib (bagian 10)
+
+"Browser" berarti beberapa browser sungguhan di satu laptop. "Tiruan" berarti pemain tanpa browser yang memakai kode aturan dan jaringan yang sama.
+
+| No | Dites | Cara | Tesnya |
+|---|---|---|---|
+| 1 | Kart tidak menumpuk | Browser, Chromium dan WebKit | `garasi.spec` |
+| 2 | Berdua sama seperti dulu | Tiruan, pesan dibandingkan dengan rekaman lama, ditambah semua tes browser lama | `rekaman-berdua.test` |
+| 3, 17 | Orang ketujuh, orang ketiga di meja, rebutan kursi | Tiruan | `room-ramai.test`, `kubah-ramai.test` |
+| 4 | Enam pemain, delay 150 ms, jitter 50 ms | Browser dan tiruan | `ramai-balap.spec` |
+| 5, 6 | Host keluar dua kali, dua orang putus bersamaan | **Tiruan saja** | `ramai-balap.test` |
+| 7 | Satu orang tidak siap | Browser dan tiruan | `ramai-balap.spec` |
+| 8, 9, 10 | Photobooth empat laptop, satu pasang diblokir, semua diblokir | Browser | `foto-ramai.spec` |
+| 11 | Wajah tidak tertutup | Hitungan untuk semua frame | `foto-susunan.test` |
+| 12, 13 | Hompimpa 10.000 kali, pilihan tidak bocor | Tiruan | `foto-ramai.test` |
+| 14 | Enam orang 30 menit | Satu browser dan lima bot | `scripts/awet.ts` |
+| 15 | Semua masuk Kubah Laut | Dua browser dan empat pemain tiruan | `kubah-ramai.spec` |
+| 16 | Kartu dan botol hanya ke penerimanya | Browser dan tiruan | `kubah-ramai` |
+| 18 | Semua tes lama | | lihat baris berikut |
 
 
 ## Adu Kata (branch `lobby-adu-kata`)

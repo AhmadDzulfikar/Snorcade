@@ -42,9 +42,9 @@ test("petir dari gestur sungguhan muncul di tempat yang sama di dua laptop, dan 
 
   // Ujung jarinya di adegan, menurut dua laptop pada saat yang hampir sama.
   const ujung = (p: Page, dia: boolean) => p.evaluate((d) => {
-    const e = window.__foto.booth.efek as unknown as { amat: { paket: { aktif: { j: string; a: number[] }[] } }; dia: { paket: { aktif: { j: string; a: number[] }[] } } | null };
+    const e = window.__foto.booth.efek as unknown as { amat: { paket: { aktif: { j: string; a: number[] }[] } }; lain: Map<number, { paket: { aktif: { j: string; a: number[] }[] } }> };
     const { booth } = window.__foto;
-    const q = (d ? e.dia?.paket : e.amat.paket)?.aktif.find((x) => x.j === "petir");
+    const q = (d ? [...e.lain.values()][0]?.paket : e.amat.paket)?.aktif.find((x) => x.j === "petir");
     if (!q) return null;
     const o = d ? booth.dua!.dia.orang : booth.p!.orang;
     const s = d ? booth.dua!.dia.aspek : booth.p!.aspekSumber;

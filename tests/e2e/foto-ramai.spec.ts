@@ -34,7 +34,8 @@ async function kumpul(browser: Browser, rtc: readonly string[], masalah: string[
 }
 /** Semua memilih frame satu foto yang sama, menjepret sekali, lalu membandingkan PNG-nya. */
 async function satuFoto(p: Page[], siapa: number) {
-  for (const h of p) { await h.getByRole("button", { name: "Frame Polos Klasik" }).click(); await h.getByRole("button", { name: "Pilih ini" }).click(); }
+  // Bersamaan, seperti empat orang sungguhan. Bergiliran bisa lewat dari batas 40 detiknya kalau laptopnya sedang berat.
+  await Promise.all(p.map(async (h) => { await h.getByRole("button", { name: "Frame Polos Klasik" }).click(); await h.getByRole("button", { name: "Pilih ini" }).click(); }));
   for (const h of p) await expect(h.getByRole("button", { name: "Jepret" })).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => p[0]!.evaluate(() => window.__foto.booth.dua!.temanSiap), { timeout: 40_000 }).toBe(p.length - 1);
   await p[siapa]!.waitForTimeout(1_500);

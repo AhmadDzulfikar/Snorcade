@@ -64,7 +64,7 @@
 
 🧑🏻‍🚀 Syafiq: Dua orang putus bareng?
 
-🧛🏻‍♂ Gw: Kart dua-duanya jalan sendiri 20 detik, terus dipegang lagi sama orangnya begitu balik. Dites dengan dua browser yang diputus barengan.
+🧛🏻‍♂ Gw: Kart dua-duanya jalan sendiri 20 detik, terus dipegang lagi sama orangnya begitu balik. Ini dites dengan pemain tiruan yang memakai aturan jaringan yang sama, belum dengan laptop beneran.
 
 🧑🏻‍🚀 Syafiq: Kotak item diambil dua orang barengan dapetnya siapa?
 
@@ -143,3 +143,29 @@
 🧑🏻‍🚀 Syafiq: Kalau room-nya nanti jadi delapan?
 
 🧛🏻‍♂ Gw: Kubah Laut ikut sendiri. Di kodenya memang nggak ada angka batas buat ruangan ini, dan ada tes yang menjaganya.
+
+## Tahap 7: diukur, bukan dikira-kira
+
+🧑🏻‍🚀 Syafiq: Main 30 menit berenam, laptopnya jebol nggak?
+
+🧛🏻‍♂ Gw: Nggak. 15 balapan, 5 kali ke Kubah Laut, nggak ada galat. Memori room di server diam di 3 MB dari awal sampai akhir. Di browser naik dari 16,7 ke 19,1 MB, dan makin lama makin pelan.
+
+🧑🏻‍🚀 Syafiq: Naik itu berarti bocor dong?
+
+🧛🏻‍♂ Gw: Gw curiga juga, jadi isinya gw bongkar. Yang nambah ternyata kode game yang diterjemahkan browser jadi bahasa mesin, biar jalannya makin cepat. Barang game-nya sendiri, kart, tombol, suara, balik ke jumlah semula tiap balapan selesai. Bocor itu kalau sampah game-nya numpuk. Ini nggak.
+
+🧑🏻‍🚀 Syafiq: Terus kemarin kok server naik terus?
+
+🧛🏻‍♂ Gw: Salah alat ukur. Yang gw timbang waktu itu satu rumah, termasuk alat perekam bawaan server lokal yang di Cloudflare nggak ada. Sekarang yang ditimbang cuma kamarnya.
+
+🧑🏻‍🚀 Syafiq: Ada yang rusak pas dites?
+
+🧛🏻‍♂ Gw: Bot-nya. Lu keluar dari Kubah Laut, kelima bot betah di dalam, jadi garasinya sepi selamanya. Itu cuma bot tes, bukan game-nya, tapi udah gw betulin. Sama panduan nambah mesin, langkah pertamanya nunjuk file yang salah gara-gara gw pindahin.
+
+🧑🏻‍🚀 Syafiq: Kuotanya beneran cukup?
+
+🧛🏻‍♂ Gw: Gw hitung pesan yang beneran dikirim browser. Balapan berenam tanpa berhenti 16.300 permintaan sejam, jadi 6 jam sehari. Berdua sekitar 18 jam. Kalau habis, layarnya bilang balik lagi jam 7 pagi, terus nyambung sendiri.
+
+🧑🏻‍🚀 Syafiq: Jadi udah pasti jalan kalau gua ajak anak-anak?
+
+🧛🏻‍♂ Gw: Belum pasti. Semua ini beberapa browser di satu laptop. Enam laptop beneran, WiFi beneran, kamera beneran, belum pernah dicoba. Daftar 15 menitnya ada di `docs/cek-perangkat.md`.
