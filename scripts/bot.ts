@@ -117,8 +117,8 @@ function terima(m: ServerMsg) {
   else if (m.t === "gerak") { if (m.dari === teman) Object.assign(pasangan, { x: m.x, y: m.y }); }
   else if (m.t === "mesin" && m.slot === teman) {
     diajak = m.solo ? null : m.id;
-    // Ditinggal pasangan: ikut keluar, kecuali sedang balapan.
-    if (m.id === null && diMesin && sesi?.status !== "playing") keluarMesin();
+    // Ditinggal pasangan: ikut keluar, kecuali sedang balapan. Kubah Laut selalu "playing" selama ada isinya.
+    if (m.id === null && diMesin && (sesi?.status !== "playing" || sesi.mesin === "kubah")) keluarMesin();
   } else if (m.t === "sesi" && m.sesi.mesin === "puzzle") {
     // Puzzle tidak memakai koin. Begitu dapat kursi, langsung ikut.
     const k = m.sesi.pemain.indexOf(pid);
