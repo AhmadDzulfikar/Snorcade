@@ -54,7 +54,6 @@ export const RESEP_UMUM: Partial<Record<NamaSuara, Resep>> = {
   "barang.simpan": (_v, r) => new Kanvas(0.7, r).desis({ f: 420, lama: 0.09, vol: 0.9, q: 0.7, mode: "lp" }).desis({ f: 460, t: 0.17, lama: 0.09, vol: 0.9, q: 0.7, mode: "lp" }).lonceng(0.34, 1568, 0.3, 0.3),
   // Guri: dua suku kata bergelembung.
   "kubah.guri": (_v, r) => { const k = new Kanvas(0.42, r); [0, 0.17].forEach((t, i) => k.nada({ f: 240 + i * 60, ke: 420 + i * 90, t, lama: 0.15, tipe: "triangle", vol: 0.5, serang: 0.012, getar: 0.09, getarLaju: 26 })); return k; },
-  "kubah.sst": (_v, r) => new Kanvas(0.55, r).desis({ f: 4200, lama: 0.5, vol: 0.8, q: 0.8, serang: 0.009, lepas: 0.25 }),
   // Roda besi berputar, lalu pintunya melepas angin.
   "kubah.palka": (_v, r) => { const k = new Kanvas(1.1, r); for (let i = 0; i < 5; i++) k.bilah(i * 0.11, 190 + (i % 2) * 40, 0.3, 0.12, 0.5); return k.dentum(0.58, 66, 0.9, 0.3).desis({ f: 900, ke: 2600, t: 0.6, lama: 0.45, vol: 0.5, q: 0.8, serang: 0.05, lepas: 0.3 }); },
   // Terompet kecil dari belalai: naik, lalu bergetar.

@@ -226,11 +226,11 @@
   .kananAtasStudio .tombol.kecil { min-height: 50px; font-size: 21px; } .mutuFoto { min-height: 48px; font-size: 20px; } .saranStudio { font-size: 20px; } .tempelBawah { font-size: 22px; min-height: 52px; } .posePita b { font-size: 28px; }
 }
 /* Hompimpa: tangan melingkar di atas lidah kuda nil */
-.halamanUndian .tengahFoto { gap: 6px; } .arenaUndian { position: relative; width: min(100%, 860px); flex: 1; min-height: 0; container-type: size; }
-.lidahUndi { position: absolute; left: 50%; top: 50%; height: 100%; max-width: 100%; transform: translate(-50%, -50%); object-fit: contain; }
+.halamanUndian .tengahFoto { gap: 6px; } .arenaUndian { position: relative; width: min(100%, 900px, 92vh); flex: 1; min-height: 0; container-type: size; }
+.lidahUndi { position: absolute; left: 50%; bottom: 0; height: calc(100% - 44px); transform: translateX(-50%); object-fit: contain; }
 .kataUndian { position: absolute; z-index: 3; left: 50%; top: 0; transform: translateX(-50%); white-space: nowrap; max-width: 100%; }
 .orangUndi { position: absolute; z-index: 1; left: var(--x); top: var(--y); width: 0; height: 0; } .orangUndi.kita { z-index: 2; }
-.tanganUndi { position: absolute; left: 0; top: 0; height: 46cqh; translate: -50% -56%; rotate: var(--putar); pointer-events: none; transition: opacity 0.3s, transform 0.45s; }
+.tanganUndi { position: absolute; left: 0; top: 0; height: 44cqh; translate: -50% -56%; rotate: var(--putar); pointer-events: none; transition: opacity 0.3s, transform 0.45s; }
 .arenaUndian[data-tahap="goyang"] .orangUndi[data-keadaan="main"] .tanganUndi { animation: goyangUndi 0.62s var(--jeda) ease-in-out infinite; } .arenaUndian[data-tahap="buka"] .tanganUndi { animation: bukaTangan 0.3s cubic-bezier(0.3, 1.7, 0.5, 1); }
 @keyframes goyangUndi { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9%) rotate(5deg); } }
 .orangUndi.sudah .tanganUndi { filter: drop-shadow(0 0 0.5cqh var(--kunyit)) drop-shadow(0 0 1.6cqh var(--kunyit)); }
@@ -238,7 +238,7 @@
 .orangUndi[data-keadaan="duduk"] .tanganUndi { display: none; } .tepukUndi { display: none; position: absolute; left: 0; top: 0; height: 32cqh; aspect-ratio: 1; translate: -50% -50%; } .orangUndi[data-keadaan="duduk"] .tepukUndi { display: block; }
 .tepukUndi img { position: absolute; left: 50%; height: 100%; transform: translateX(-50%); } .tepukUndi i { position: absolute; left: 50%; top: 62%; width: 14%; height: 17%; border: 3px solid var(--tinta); border-radius: 45%; background: #f8cba6; animation: tepukKiri 0.42s ease-in-out infinite alternate; } .tepukUndi i + i { animation-name: tepukKanan; }
 @keyframes tepukKiri { from { transform: translateX(-150%) rotate(14deg); } to { transform: translateX(-96%); } } @keyframes tepukKanan { from { transform: translateX(50%) rotate(-14deg); } to { transform: translateX(-4%); } }
-.namaUndi { position: absolute; left: 0; top: 13cqh; transform: translateX(-50%); padding: 1px 13px 3px; border: 3px solid var(--tinta); border-radius: 13px; background: var(--warna); color: var(--susu); font: 400 18px/1.2 var(--judul); white-space: nowrap; text-shadow: 0 1px 0 rgb(22 48 61 / 0.55); }
+.namaUndi { position: absolute; left: 0; top: 17cqh; transform: translateX(-50%); padding: 1px 13px 3px; border: 3px solid var(--tinta); border-radius: 13px; background: var(--warna); color: var(--susu); font: 400 clamp(16px, 6.5cqh, 27px)/1.2 var(--judul); white-space: nowrap; text-shadow: 0 1px 0 rgb(22 48 61 / 0.55); }
 .bawahUndian { display: grid; justify-items: center; gap: 8px; } .jamUndian { width: 320px; height: 14px; border: 3px solid var(--tinta); border-radius: 9px; background: var(--susu); overflow: hidden; } .jamUndian i { display: block; height: 100%; background: var(--tomat); transform-origin: 0 50%; }
 .pilihanUndian kbd { font: 700 13px var(--badan, inherit); opacity: 0.7; } .pilihanUndian.nonton { opacity: 0.4; } .pilihanUndian button { width: 148px; } .pilihanUndian img { height: clamp(58px, 11vh, 118px); }
 @media (prefers-reduced-motion: reduce) { .tanganUndi, .tepukUndi i { animation: none !important; } }

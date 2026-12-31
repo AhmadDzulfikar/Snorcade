@@ -171,7 +171,7 @@ export class HudBalap {
       }
       el.hidden = false;
       el.classList.toggle("luar", o.luar);
-      el.classList.toggle("kiri", o.luar && o.x < innerWidth / 2);
+      el.classList.toggle("diKiri", o.luar && o.x < innerWidth / 2);
       el.style.transform = `translate(${o.x}px, ${o.y}px) translate(-50%, -100%)`;
     }
   }

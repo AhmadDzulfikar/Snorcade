@@ -37,7 +37,7 @@ export class Rombongan {
   private pengirim: PengirimGerak;
   private tangan: Phaser.GameObjects.Graphics;
   /** Kita dilarang berjalan, misalnya sedang naik gelembung. */ beku = false;
-  /** Semua posisi ditentukan ruangannya, misalnya saat berdansa. */ diatur = false;
+  /** Orang yang posisinya ditentukan ruangannya, misalnya yang sedang berdansa. */ diatur: ReadonlySet<Pid> = new Set();
 
   constructor(private scene: Phaser.Scene, private o: OpsiRombongan) {
     this.pengirim = new PengirimGerak((t) => o.net.kirim({ t: "gerak", ...t }));
@@ -118,7 +118,7 @@ export class Rombongan {
     const J = this.jarakTangan;
     for (const g of this.pasang) {
       const [a, b] = [this.avatar(g.dari), this.avatar(g.ke)];
-      if (!a || !b) continue;
+      if (!a || !b || this.diatur.has(g.dari) || this.diatur.has(g.ke)) { if (a) g.tadi = { x: a.x, y: a.y }; continue; }
       if (denah.nabrak(a.x + g.sisi * J, a.y) || denah.batasi(a.x + g.sisi * J, a.y).x !== a.x + g.sisi * J) {
         if (!denah.nabrak(a.x - g.sisi * J, a.y)) g.sisi *= -1;
       }
@@ -233,11 +233,11 @@ export class Rombongan {
       aku.pindah(p.x, p.y, arah, jalan);
     }
     for (const [pid, { a, halus }] of this.lain) {
-      if (a.duduk || this.diatur || this.pasang.some((p) => p.ke === pid)) continue;
+      if (a.duduk || this.diatur.has(pid) || this.pasang.some((p) => p.ke === pid)) continue;
       const p = halus.ambil(performance.now());
       if (p) a.pindah(p.x, p.y, p.arah, p.jalan);
     }
-    if (!this.diatur) this.tuntun(dt);
+    this.tuntun(dt);
     for (const pid of [this.pid, ...this.lain.keys()]) { const a = this.avatar(pid)!; a.tangan.sisiTeman = this.teman(pid)?.sisi ?? 0; }
     this.perbaruiTawaran();
     aku.perbarui(dt);

@@ -111,7 +111,7 @@ test.describe("Kubah Laut di laptop", () => {
     await keluar();
   });
 
-  test("makan malam, refresh balik ke kursi, dan orang ketiga ditahan Guri", async ({ browser }) => {
+  test("makan malam, refresh balik ke kursi, dan orang ketiga boleh masuk tapi mejanya tetap untuk berdua", async ({ browser }) => {
     test.setTimeout(80_000);
     const room = kodeAcak();
     const a = await buka(browser, room);
@@ -120,12 +120,6 @@ test.describe("Kubah Laut di laptop", () => {
     await masuk(a);
     b.kirim({ t: "mesin", id: "kubah" });
     await a.waitForFunction(() => window.__kubah!.panggung.r.lain.size === 1);
-    await berdiriDi(c, "kubah");
-    await c.waitForTimeout(300);
-    await c.keyboard.press("e");
-    await expect(c.locator(".kabar")).toHaveText("Sst, lagi pada dinner");
-    expect(await c.evaluate(() => window.__kubah ?? null)).toBeNull();
-
     await a.evaluate(() => window.__kubah!.panggung.r.aku!.pindah(700, 545, "atas", false));
     await expect(a.getByRole("button", { name: /^Duduk/ })).toBeVisible();
     await a.keyboard.press("e");
@@ -143,9 +137,22 @@ test.describe("Kubah Laut di laptop", () => {
     await a.reload();
     await a.waitForFunction(() => window.__kubah?.panggung.r?.aku?.duduk === true, null, { timeout: 25_000 });
     await expect(a.getByRole("button", { name: "Cheers" })).toBeVisible();
-    // Keluar membuka lagi pintunya untuk orang ketiga.
+    // Orang ketiga masuk tanpa ditahan. Mejanya penuh, jadi tidak ada tombolnya, dan kameranya tidak ikut mendekat.
+    await masuk(c);
+    const zoom = () => c.evaluate(() => window.__kubah!.panggung.cameras.main.zoom);
+    await c.evaluate(() => window.__kubah!.panggung.r.aku!.pindah(520, 640, "atas", false));
+    await c.waitForTimeout(800);
+    const biasa = await zoom();
+    await c.evaluate(() => window.__kubah!.panggung.r.aku!.pindah(700, 545, "atas", false));
+    await expect(c.getByRole("button", { name: /^Duduk/ })).toHaveCount(0);
+    await c.keyboard.press("e");
+    await c.waitForTimeout(700);
+    expect(await zoom()).toBeCloseTo(biasa, 2);
+    expect(await c.evaluate(() => window.__kubah!.panggung.r.aku!.duduk)).toBe(false);
+    await expect(c.locator(".barMeja")).toBeHidden();
+    // Yang duduk pergi: kursinya bisa dipakai orang ketiga.
     b.kirim({ t: "mesin", id: null });
-    await c.waitForFunction(() => window.__kd.lobby.kubahPenuh === false);
+    await expect(c.getByRole("button", { name: /^Duduk/ })).toBeVisible();
     b.pergi();
   });
 

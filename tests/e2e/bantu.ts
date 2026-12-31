@@ -17,7 +17,7 @@ export class Tamu {
     const Ctor = WebSocket as unknown as new (u: string, o: { headers: Record<string, string> }) => WebSocket;
     this.ws = new Ctor(`ws://localhost:4173/ws?room=${room}`, { headers: { Origin: "http://localhost:4173", "X-Kd-Id": this.id } });
     this.ws.onopen = () => this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id, profile: { name: nama, look: lookAcak("cewek", () => (nama.length * 0.13) % 1) } });
-    this.ws.onmessage = (e) => { const m = JSON.parse(String(e.data)) as ServerMsg; this.masuk.push(m); if (m.t === "halo") this.kamu = m.kamu; if (m.t === "tolak") this.tolak = m.alasan; };
+    this.ws.onmessage = (e) => { if (typeof e.data !== "string") return; const m = JSON.parse(String(e.data)) as ServerMsg; this.masuk.push(m); if (m.t === "halo") this.kamu = m.kamu; if (m.t === "tolak") this.tolak = m.alasan; };
     this.ping = setInterval(() => this.kirim({ t: "ping", c: Date.now() }), 3000);
   }
   static async baru(room: string, nama: string, id?: string) {

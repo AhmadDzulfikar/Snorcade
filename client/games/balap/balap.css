@@ -9,7 +9,7 @@
 .lampuStart i { width: 36px; height: 36px; border-radius: 50%; background: #3a4a52; } .lampuStart .merah { background: #ff5a3d; animation: muncul 0.2s ease-out; } .lampuStart .hijau { background: #7be0a6; }
 .namaDia { position: absolute; top: 0; left: 0; display: flex; align-items: center; gap: 6px; padding: 2px 12px; border-radius: 12px; background: var(--permen); border: 3px solid var(--tinta); color: var(--tinta); text-shadow: none; font-size: 18px; white-space: nowrap; }
 .namaOrang { position: absolute; inset: 0; pointer-events: none; } .namaDia[hidden] { display: none; }
-.namaDia i { display: none; border: 8px solid transparent; border-left: 13px solid var(--tinta); border-right: 0; } .namaDia.luar i { display: block; order: 2; } .namaDia.kiri i { order: 0; rotate: 180deg; } .namaDia span { order: 1; }
+.namaDia i { display: none; border: 8px solid transparent; border-left: 13px solid var(--tinta); border-right: 0; } .namaDia.luar i { display: block; order: 2; } .namaDia.diKiri i { order: 0; rotate: 180deg; } .namaDia span { order: 1; }
 .kontrolBalap button { position: absolute; border-radius: 50%; border: 4px solid var(--tinta); font-family: var(--judul); color: var(--tinta); touch-action: none; opacity: 0.93; }
 .tombolDrift { right: calc(22px + var(--aman-r)); bottom: calc(20px + var(--aman-b)); width: 118px; height: 118px; background: var(--kunyit); font-size: 28px; } .tombolRem { right: calc(152px + var(--aman-r)); bottom: calc(18px + var(--aman-b)); width: 70px; height: 70px; background: var(--susu); font-size: 18px; }
 .kontrolBalap .ditekan { transform: scale(0.93); opacity: 1; }

@@ -33,5 +33,14 @@ export const UCAPAN = "Sungguh romantis mereka. Kudoakan mereka akan terus bersa
 /** Lingkaran lantai dansa. */
 export const DANSA = { x: 750, y: 640, rx: 230, ry: 74 };
 /** Tempat mendarat dari gelembung, urut kursi. */
-export const MASUK = [{ x: 1100, y: 630 }, { x: 1200, y: 640 }] as const;
+export const MASUK = [{ x: 1100, y: 630 }, { x: 1200, y: 640 }, { x: 1150, y: 690 }, { x: 1050, y: 690 }, { x: 1250, y: 696 }, { x: 1010, y: 640 }] as const;
+const kotakBenda = () => BENDA.flatMap((o) => (o.alas ? [{ x: o.x - o.alas.w / 2, y: o.y - o.alas.h, w: o.alas.w, h: o.alas.h }] : []));
+const denahKursi = new Map<string, Denah>();
+/** Ramai-ramai, kursi yang sedang diduduki tidak bisa ditembus atau didorong. */
+export function denahBerkursi(terisi: readonly TempatDuduk[]): Denah {
+  const kunci = [...terisi].sort().join();
+  let d = denahKursi.get(kunci);
+  if (!d) { d = new Denah(KUBAH, [...kotakBenda(), ...terisi.map((k) => ({ x: DUDUK[k].x - 36, y: DUDUK[k].y - 46, w: 72, h: 48 }))]); denahKursi.set(kunci, d); }
+  return d;
+}
 export const denahKubah = new Denah(KUBAH, BENDA.flatMap((o) => (o.alas ? [{ x: o.x - o.alas.w / 2, y: o.y - o.alas.h, w: o.alas.w, h: o.alas.h }] : [])));

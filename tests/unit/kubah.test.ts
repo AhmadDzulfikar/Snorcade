@@ -16,14 +16,14 @@ const masuk = (o: Orang) => o.kirim({ t: "mesin", id: "kubah" });
 beforeEach(() => { r = new RuangPalsu(); a = r.orang(0); b = r.orang(1); masuk(a); masuk(b); });
 
 describe("pintu Kubah Laut", () => {
-  it("cukup buka pintunya: tidak ada password, dan orang ketiga ditolak sampai salah satu keluar", () => {
-    const c = r.orang(2);
-    expect(keadaan(a).orang.every(Boolean)).toBe(true);
-    masuk(c);
-    expect(c.akhir("mesinPenuh")).toMatchObject({ id: "kubah", nama: ["Ayam", "Bebek"] });
+  it("cukup buka pintunya: tidak ada password, dan semua orang di room boleh masuk", () => {
+    const lain = [2, 3, 4, 5].map((i) => r.orang(i));
+    for (const c of lain) { masuk(c); expect(c.dapat("mesinPenuh")).toHaveLength(0); }
+    for (const o of [a, b, ...lain]) expect(keadaan(o).orang.filter(Boolean)).toHaveLength(6);
     b.kirim({ t: "mesin", id: null });
-    masuk(c);
-    expect(keadaan(c).orang[1]).not.toBeNull();
+    expect(keadaan(a).orang[1]).toBeNull();
+    masuk(b);
+    expect(keadaan(lain[3]!).orang[1]).not.toBeNull();
   });
   it("orang luar tidak menerima apa pun dari dalam, dan tidak bisa mengirim ke dalam", () => {
     const [c, d] = [r.orang(2), r.orang(3)];

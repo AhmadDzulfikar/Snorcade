@@ -6,7 +6,7 @@ import { berdiriDi, kodeAcak, Tamu } from "../tests/e2e/bantu";
 
 /**
  * Screenshot bermain ramai-ramai, di dua ukuran laptop. Butuh server mode uji di 4173.
- * npx tsx scripts/potret-rame.ts <bagian> [folder]. Bagian: lobby, garasi, atau semua.
+ * npx tsx scripts/potret-rame.ts <bagian> [folder]. Bagian: lobby, garasi, balap, undian, foto, atau semua.
  */
 const [bagian = "lobby", folder = "docs/visual/rame-rame"] = process.argv.slice(2);
 const UKURAN = [[1366, 625], [1911, 907]] as const;
@@ -22,6 +22,13 @@ async function buka(b: Browser, room: string, w: number, h: number, nama = "Delf
 }
 const jepret = async (p: Page, nama: string) => { const [w, h] = [p.viewportSize()!.width, p.viewportSize()!.height]; mkdirSync(`${folder}/${w}x${h}`, { recursive: true }); await p.screenshot({ path: `${folder}/${w}x${h}/${nama}.jpg`, quality: 82, type: "jpeg" }); };
 
+/** Dari halaman booth sampai kameranya siap. */
+async function nyalakan(p: Page) {
+  await p.getByRole("button", { name: "Siapin kamera" }).click();
+  await p.getByRole("button", { name: "Nyalain kamera" }).click();
+  await p.locator(".daftarCek .ok").nth(1).waitFor({ timeout: 90_000 });
+  await p.getByRole("button", { name: "Sip, lanjut" }).click();
+}
 const BAGIAN: Record<string, (b: Browser, w: number, h: number) => Promise<void>> = {
   async lobby(b, w, h) {
     const room = kodeAcak();
@@ -51,9 +58,79 @@ const BAGIAN: Record<string, (b: Browser, w: number, h: number) => Promise<void>
     await jepret(p, "03-garasi-enam-orang");
     for (const x of t) x.pergi();
   },
+  /** Enam browser sungguhan. Yang dipotret hanya yang pertama, sisanya kecil supaya ringan. */
+  async balap(b, w, h) {
+    const room = kodeAcak();
+    const p: Page[] = [];
+    for (let i = 0; i < 6; i++) {
+      const x = i ? await buka(b, room, 300, 200, NAMA[i - 1]) : await buka(b, room, w, h);
+      await berdiriDi(x, "balap");
+      await x.getByRole("button", { name: /^Main/ }).click();
+      p.push(x);
+    }
+    await p[0]!.waitForTimeout(1_500);
+    for (const x of p) await x.evaluate(() => (document.querySelector(".tombolKoin") as HTMLButtonElement).click());
+    for (const x of p) { await x.waitForFunction(() => !!window.__balap?.bareng, null, { timeout: 60_000 }); await x.evaluate(() => { window.__balap!.otomatis = true; }); }
+    for (const [t, n] of [[1, "04-balapan-enam-start"], [9, "05-balapan-enam-orang"]] as const) { await p[0]!.waitForFunction((t) => window.__balap!.r.waktu > t, t, { timeout: 90_000 }); await jepret(p[0]!, n); }
+    for (const x of p) await x.context().close();
+  },
+  /** Tiap tahap hompimpa, dengan tangan yang diatur supaya semua kejadiannya terlihat. */
+  async undian(b, w, h) {
+    const room = kodeAcak();
+    const p = await buka(b, room, w, h);
+    const t: Tamu[] = [];
+    for (const n of NAMA.slice(0, 3)) t.push(await Tamu.baru(room, n));
+    await berdiriDi(p, "foto");
+    await p.getByRole("button", { name: /^Foto/ }).click();
+    await p.getByRole("button", { name: /^Banyak laptop/ }).click();
+    const main = (x: Tamu, tipe: string, isi: unknown = {}) => x.kirim({ t: "game", tipe, isi });
+    for (const x of t) x.kirim({ t: "mesin", id: "foto" });
+    await p.waitForTimeout(900);
+    await jepret(p, "06-booth-empat-orang");
+    for (const x of t) main(x, "siap", { v: true });
+    const saya = (tipe: string, isi: unknown = {}) => p.evaluate(([tipe, isi]) => window.__kd.net.kirim({ t: "game", tipe: tipe as string, isi }), [tipe, isi] as const);
+    await nyalakan(p);
+    const mulai = async () => { await saya("pilih", { frame: "tiket", latar: "mulut", warna: "#8fd3b6" }); (["strip", "roll", "lidah"] as const).forEach((f, i) => main(t[i]!, "pilih", { frame: f, latar: ["teras", "kebun", "festival"][i], warna: "#8fd3b6" })); await p.waitForTimeout(900); };
+    await mulai();
+    await jepret(p, "07-hompimpa-goyang");
+    const tangan = async (l: number[]) => { await saya("tangan", { t: l[0] }); for (const [i, x] of t.entries()) if (l[i + 1] !== undefined) main(x, "tangan", { t: l[i + 1] }); await p.waitForTimeout(1_100); };
+    await tangan([0, 0, 1, 1]);
+    await jepret(p, "08-hompimpa-sama-banyak");
+    await p.waitForTimeout(3_000);
+    await tangan([1, 1, 0, 1]);
+    await jepret(p, "09-hompimpa-beda-sendiri");
+    await p.waitForTimeout(4_400);
+    await jepret(p, "10-hompimpa-buat-latar");
+    await tangan([0, 1, 0, 0]);
+    await p.waitForTimeout(4_400);
+    for (const x of t) x.pergi();
+    await p.context().close();
+  },
+  /** Susunan foto tiga dan empat orang, memakai video wajah tes yang bebas dipakai. */
+  async foto(b, w, h) {
+    for (const [n, nama] of [[3, "11-foto-tiga-orang"], [4, "12-foto-empat-orang"]] as const) {
+      const room = kodeAcak();
+      const p: Page[] = [];
+      for (let i = 0; i < n; i++) {
+        const x = i ? await buka(b, room, 520, 380, NAMA[i - 1]) : await buka(b, room, w, h);
+        await berdiriDi(x, "foto");
+        await x.getByRole("button", { name: /^Foto/ }).click();
+        await x.getByRole("button", { name: /^Banyak laptop/ }).click();
+        p.push(x);
+      }
+      await p[0]!.locator(".labelKursi.ada").nth(n - 1).waitFor({ timeout: 20_000 });
+      for (const x of p) await nyalakan(x);
+      for (const x of p) { await x.getByRole("button", { name: "Frame Polos Klasik" }).click(); await x.getByRole("button", { name: "Pilih ini" }).click(); }
+      await p[0]!.getByRole("button", { name: "Jepret" }).waitFor({ timeout: 30_000 });
+      await p[0]!.waitForFunction((m) => window.__foto.booth.dua!.temanSiap >= m, n - 1, { timeout: 90_000 });
+      await p[0]!.waitForTimeout(3_000);
+      await jepret(p[0]!, nama);
+      for (const x of p) await x.context().close();
+    }
+  },
 };
 
-const b = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
+const b = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${process.cwd().replaceAll("\\", "/")}/tests/bahan/kamera-satu.mjpeg`] });
 for (const [w, h] of UKURAN) for (const x of bagian === "semua" ? Object.keys(BAGIAN) : [bagian]) await BAGIAN[x]!(b, w, h);
 await b.close();
 console.log("selesai");

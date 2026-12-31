@@ -19,10 +19,10 @@ export const palkaDaun = (): Gambar => ({ w: 200, h: 200, isi: kotak(8, 74, 26, 
 export const palkaRoda = (): Gambar => ({ w: 64, h: 64, isi: `<circle cx="32" cy="32" r="22" fill="none" stroke="${C.tinta}" stroke-width="13"/><circle cx="32" cy="32" r="22" fill="none" stroke="${C.tomat}" stroke-width="6"/>` + lin("M32 12V52M12 32H52", 10) + lin("M32 12V52M12 32H52", 4, C.tomat) + oval(32, 32, 7, 7, C.kunyit) });
 export const palkaTangga = (): Gambar => ({ w: 170, h: 52, isi: bayangan(85, 42, 78, 9) + kotak(28, 6, 114, 18, 7, "#8FA3AD") + kotak(12, 22, 146, 20, 8, "#A9BCC4") + lin("M34 32H136M46 15H124", 3, "#6E838E") });
 
-export type GayaGuri = "intip" | "kedip" | "tempel" | "sst" | "hormat" | "gelap";
+export type GayaGuri = "intip" | "kedip" | "tempel" | "hormat";
 /** Isi jendela bundar: air, gelembung, dan Guri si gurita kecil. Berpusat di (40, 40). */
 export function jendelaGuri(s: GayaGuri): Gambar {
-  const air = `<circle cx="40" cy="40" r="33" fill="${s === "gelap" ? "#0B1A2E" : "#17496B"}"/>` + (s === "gelap" ? "" : `<ellipse cx="30" cy="22" rx="26" ry="12" fill="#2D7DA0" opacity=".6"/>`);
+  const air = `<circle cx="40" cy="40" r="33" fill="#17496B"/>` + (`<ellipse cx="30" cy="22" rx="26" ry="12" fill="#2D7DA0" opacity=".6"/>`);
   const kepala = (x: number, y: number, k: number) => g(x, y, bentuk("M-25 20C-30 -10 -18 -30 0 -30S30 -10 25 20Q18 28 12 20Q6 28 0 20Q-6 28 -12 20Q-18 28 -25 20z", UNGU), 0, k);
   const mata = (x: number, y: number, r: number, tutup = false) => (tutup ? lin(`M${x - r} ${y}q${r} ${r * 0.8} ${r * 2} 0`, 4) : oval(x, y, r, r * 1.100, C.susu) + oval(x, y + 1, r * 0.5, r * 0.6, C.tinta, false) + oval(x - r * 0.2, y - r * 0.25, r * 0.2, r * 0.2, C.susu, false));
   const isi: Record<GayaGuri, () => string> = {
@@ -31,9 +31,7 @@ export function jendelaGuri(s: GayaGuri): Gambar {
     kedip: () => kepala(74, 48, 1.250) + mata(56, 40, 12, true),
     // Muka menempel di kaca: pipinya gepeng dan kacanya berembun.
     tempel: () => kepala(40, 44, 1.350) + mata(28, 34, 9) + mata(54, 34, 9) + `<ellipse cx="22" cy="48" rx="8" ry="6" fill="${C.permen}"/><ellipse cx="60" cy="48" rx="8" ry="6" fill="${C.permen}"/>` + oval(41, 52, 7, 5.500, UNGU_TUA) + `<ellipse cx="41" cy="60" rx="22" ry="11" fill="#fff" opacity=".42"/>`,
-    sst: () => kepala(40, 44, 1.250) + lin("M22 34q6 5 12 0M46 34q6 5 12 0", 4) + oval(40, 49, 4, 3.500, UNGU_TUA, false) + lin("M62 76Q58 58 42 52", 13) + lin("M62 76Q58 58 42 52", 6, UNGU),
     hormat: () => kepala(40, 46, 1.250) + lin("M22 38q6 -9 12 0M46 38q6 -9 12 0", 4) + `<path d="M31 47q9 11 18 0z" fill="${UNGU_TUA}" ${garis.replace('"4"', '"3"')}/>` + lin("M66 60Q72 36 56 24", 12) + lin("M66 60Q72 36 56 24", 6, UNGU),
-    gelap: () => "",
   };
   return { w: 80, h: 80, isi: `<clipPath id="kaca"><circle cx="40" cy="40" r="32"/></clipPath><g clip-path="url(#kaca)">${air}${isi[s]()}</g><circle cx="40" cy="40" r="33" fill="none" stroke="${C.tinta}" stroke-width="4"/><path d="M18 30A25 25 0 0 1 34 14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>` };
 }

@@ -160,7 +160,6 @@ export class Lobby extends Phaser.Scene {
   /** Yang masuk ruangan lain tidak kelihatan di lobby. */
   tempat(s: Pid, mesin: string | null) { this.siap(() => { const a = this.avatar(s); if (a && a.tampak !== (mesin !== "kubah")) a.lihat(mesin !== "kubah"); }); }
   palka: Palka | null = null;
-  /** Sudah ada dua orang di ruang rahasia. */ kubahPenuh = false;
   gerakOrang(m: Extract<ServerMsg, { t: "gerak" }>) { this.siap(() => this.r.gerak(m)); }
   avatar(s: Pid) { return this.r?.avatar(s) ?? null; }
   /** Lebah gerobak: tidur, bangun saat didekati, lalu bergumam sambil merapikan bunga. */
@@ -211,7 +210,7 @@ export class Lobby extends Phaser.Scene {
     this.r.perbarui(dt);
     this.perbaruiMesin(dt, aku);
     this.perbaruiLebah(dt, aku);
-    this.palka?.perbarui(dt, Math.hypot(aku.x - this.palka.o.x, aku.y - this.palka.o.y) < 190, this.kubahPenuh);
+    this.palka?.perbarui(dt, Math.hypot(aku.x - this.palka.o.x, aku.y - this.palka.o.y) < 190);
     this.ikutiKamera(dt);
     this.perbaruiSuasana(dt);
 

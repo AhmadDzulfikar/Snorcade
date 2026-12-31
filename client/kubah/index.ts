@@ -2,10 +2,11 @@ import type Phaser from "phaser";
 import type { Barang } from "../../shared/barang";
 import { bunga } from "../../shared/barang";
 import { acakDari } from "../../shared/balap/supir";
-import { type AksiKubah, type KejadianKubah, type Kubah, LANGKAH_DANSA, terbuka } from "../../shared/kubah/aturan";
+import { type AksiKubah, type KejadianKubah, type Kubah, dudukMeja, kubahRamai, LANGKAH_DANSA, terbuka } from "../../shared/kubah/aturan";
 import { type Benda, DUDUK, type IdBenda, type TempatDuduk, UCAPAN } from "../../shared/kubah/denah";
 import { HARAPAN_MAKS, LAGU, MAKANAN, MINUMAN, PESAN_MAKS, TUMPUKAN } from "../../shared/kubah/menu";
-import type { Pid, SlotId } from "../../shared/protocol";
+import type { Pid } from "../../shared/protocol";
+import { koin } from "../art/karakter";
 import { dataUrl } from "../art/svg";
 import { audio } from "../audio";
 import { RESEP_KUBAH } from "../audio/resep/kubah";
@@ -13,7 +14,7 @@ import type { Kendali } from "../lobby/kendali";
 import type { Net } from "../net/net";
 import { h } from "../ui/dom";
 import type { Hud } from "../ui/hud";
-import type { Warga } from "../warga";
+import { sebutkan, type Warga } from "../warga";
 import { KARTU } from "./kartu";
 import { Orkestra } from "./orkestra";
 import { LUKISAN, PanggungKubah } from "./panggung";
@@ -66,14 +67,16 @@ export class KubahLaut {
   private laut: ReturnType<typeof audio.loop> = null;
   private pudar = 0;
   private antreBotol: string[] = [];
-  private suratMasuk: { teks: string; dari: SlotId } | null = null;
+  private suratMasuk: { teks: string; dari: number } | null = null;
+  /** Kursi orang terdekat yang bisa diajak. */ private terdekat: number | null = null;
+  /** Bisikan pelayan hanya sekali tiap mendekat. */ private sudahDibisiki = false;
   private jamBuka = 0;
   siap: Promise<void>;
 
   constructor(private o: OpsiKubah) {
     this.panggung = new PanggungKubah({
-      net: o.net, kendali: o.kendali, tenang: o.tenang, orkestra: this.orkestra, aku: o.warga.kamu, onDekat: o.onDekat,
-      onBenda: (b) => { this.benda = b; this.tampilAksi(); }, onBerdiri: () => { if (!this.k?.dansa) this.aksi({ j: "duduk", di: null }); },
+      net: o.net, kendali: o.kendali, tenang: o.tenang, orkestra: this.orkestra, aku: o.warga.kamu, onDekat: (p) => { this.terdekat = p === null ? null : this.pid().indexOf(p); o.onDekat(p); this.tampilAksi(); },
+      onBenda: (b) => { this.benda = b; if (b?.id !== "meja") this.sudahDibisiki = false; this.tampilAksi(); }, onBerdiri: () => { if (!this.k?.dansa) this.aksi({ j: "duduk", di: null }); },
     });
     this.lapis.append(this.bar, this.kartuEl, this.tanya, this.panah);
     o.induk.append(this.lapis);
@@ -141,10 +144,21 @@ export class KubahLaut {
   segarkanBarang() { if (this.k) this.tampil(); }
 
   // ---- Pesan dari server ----
-  private get aku(): SlotId { return this.o.warga.kursi("kubah") === 1 ? 1 : 0; }
-  private get dia(): SlotId { return this.aku === 0 ? 1 : 0; }
+  private get aku(): number { return this.o.warga.kursi("kubah"); }
+  /** Tiga orang ke atas: mejanya tetap untuk berdua, dan mengajak dansa atau melempar botol menyebut orangnya. */
+  private get ramai() { return this.k !== null && kubahRamai(this.k); }
+  /** Lawan bicara kita sekarang: pasangan dansa, teman semeja, atau satu-satunya orang lain. -1 kalau tidak ada. */
+  private get dia(): number {
+    const { k } = this;
+    if (!k) return -1;
+    if (k.dansa) return k.dansa.orang.find((s) => s !== this.aku) ?? -1;
+    const meja = dudukMeja(k);
+    if (this.ramai) return meja.includes(this.aku) ? (meja.find((s) => s !== this.aku) ?? -1) : -1;
+    return k.orang.findIndex((o, s) => o !== null && s !== this.aku);
+  }
   private get adaDia() { return this.k?.orang[this.dia]?.online === true; }
-  private get namaDia() { const p = this.o.warga.sesi.get("kubah")?.pemain[this.dia]; return p === null || p === undefined ? "Dia" : this.o.warga.nama(p); }
+  private namaDi(s: number) { const p = this.pid()[s]; return p === null || p === undefined ? "Dia" : this.o.warga.nama(p); }
+  private get namaDia() { return this.namaDi(this.dia); }
   private get namaku() { return this.o.warga.nama(this.o.warga.kamu); }
   private aksi(a: AksiKubah) { this.o.net.kirim({ t: "game", tipe: "aksi", isi: a }); }
   private pesan(tipe: string, isi: unknown) {
@@ -153,13 +167,13 @@ export class KubahLaut {
     else if (tipe === "jadi") this.kejadian(isi as KejadianKubah);
   }
   private segarkan() { if (this.k) { this.panggung.terima(this.k, this.pid(), (p) => this.o.warga.di(p)); this.tampil(); } }
-  private pid(): [Pid | null, Pid | null] { const p = this.o.warga.sesi.get("kubah")?.pemain ?? []; return [p[0] ?? null, p[1] ?? null]; }
+  private pid(): (Pid | null)[] { return this.o.warga.sesi.get("kubah")?.pemain ?? []; }
   private terima(k: Kubah) {
     const lama = this.k;
     this.k = k;
     this.panggung.terima(k, this.pid(), (p) => this.o.warga.di(p));
     this.aturLagu(k, lama);
-    if (!lama?.orang[this.dia]?.online && this.adaDia) for (const t of this.antreBotol.splice(0)) this.aksi({ j: "botol", teks: t });
+    if (!this.ramai && !lama?.orang[this.dia]?.online && this.adaDia) for (const t of this.antreBotol.splice(0)) this.aksi({ j: "botol", teks: t });
     const duduk = k.orang[this.aku]?.duduk ?? null;
     const tadi = lama?.orang[this.aku]?.duduk ?? null;
     if (duduk !== tadi) { audio.emit("lobby.duduk"); this.aturSender(duduk?.startsWith("bangku") ?? false); if (duduk?.startsWith("meja") && !k.meja.pesan[this.aku]) this.bukaMenu(); }
@@ -170,16 +184,17 @@ export class KubahLaut {
     const p = this.panggung;
     switch (e.j) {
       case "suap": return p.suap(e.s, null);
-      case "disuapin": return p.suap(e.dari === 0 ? 1 : 0, e.dari);
+      case "disuapin": return p.suap(e.ke, e.dari);
       case "angkatGelas": return p.angkatGelas(e.s);
       case "cheers": return p.cheers();
       case "samaan": return void setTimeout(() => this.o.hud.beritahu("Wah, samaan!"), 3_300);
       case "bunga": audio.emit("barang.terima"); return;
       case "solo": return e.hewan === 0 && e.kali >= 5 ? this.orkestra.kilat() : this.orkestra.majukan((["biola", "cello", "harpa", "triangle"] as const)[e.hewan]!);
-      case "sambung": if (e.hadiah) p.hadiahDansa(e.hadiah); return;
-      case "terinjak": return p.terinjak();
+      case "sambung": if (e.hadiah) p.hadiahDansa(e.hadiah, e.di, e.paus); return;
+      case "terinjak": return p.terinjak(e.di);
       case "dansaSelesai": return;
-      case "botol": this.suratMasuk = { teks: e.teks, dari: e.dari }; return p.botol(e.dari, true);
+      case "botol": this.suratMasuk = { teks: e.teks, dari: e.dari }; return p.botol(e.dari, this.aku, true);
+      case "botolLewat": return p.botol(e.dari, e.ke, false);
       case "botolBalik": return this.o.hud.beritahu("Botolnya balik lagi. Dia lagi nggak di sini");
       case "harapan": return p.harapan(e.dari, e.teks);
       case "mekar": { const s = e.sampai - this.o.net.serverNow(); setTimeout(() => { if (!this.mati) p.mekar(10); }, Math.max(0, s - 10_000)); return; }
@@ -190,8 +205,8 @@ export class KubahLaut {
   }
 
   // ---- Ucapan di depan foto ----
-  private ucapan = new Map<SlotId, { el: HTMLElement; terlihat: HTMLElement; sisa: HTMLElement; mulai: number; huruf: number; lengkap: number | null }>();
-  private mulaiUcap(s: SlotId) {
+  private ucapan = new Map<number, { el: HTMLElement; terlihat: HTMLElement; sisa: HTMLElement; mulai: number; huruf: number; lengkap: number | null }>();
+  private mulaiUcap(s: number) {
     this.tutupUcap(s);
     this.panggung.ucapMulai(s);
     const [terlihat, sisa] = [h("span", {}), h("i", { "aria-hidden": "true" }, UCAPAN)];
@@ -200,12 +215,16 @@ export class KubahLaut {
     this.ucapan.set(s, { el, terlihat, sisa, mulai: performance.now() + 450, huruf: 0, lengkap: null });
     this.perbaruiUcap();
   }
-  private lengkapiUcap(s: SlotId) { const u = this.ucapan.get(s); if (u) { u.mulai = -Infinity; this.perbaruiUcap(); } }
-  private tutupUcap(s: SlotId) { const u = this.ucapan.get(s); if (!u) return; u.el.remove(); this.ucapan.delete(s); this.panggung.ucapSelesai(s); }
+  private lengkapiUcap(s: number) { const u = this.ucapan.get(s); if (u) { u.mulai = -Infinity; this.perbaruiUcap(); } }
+  private tutupUcap(s: number) { const u = this.ucapan.get(s); if (!u) return; u.el.remove(); this.ucapan.delete(s); this.panggung.ucapSelesai(s); }
   /** Sekitar 35 huruf per detik, lalu bertahan 4 detik. Huruf yang belum muncul sudah punya tempat, jadi balonnya tidak berubah ukuran. */
   private perbaruiUcap() {
     const now = performance.now();
+    /** Tinggi yang sudah terpakai di tiap sisi foto, supaya balonnya bersusun ke atas. */
+    const terpakai = new Map<number, number>();
+    const rapat = this.ucapan.size > 2;
     for (const [s, u] of this.ucapan) {
+      u.el.classList.toggle("rapat", rapat);
       if ((u.lengkap !== null && now - u.lengkap > 4_000) || (s === this.aku && this.panggung.ucapDitinggal(s)) || !this.k?.orang[s]) {
         if (s === this.aku && u.lengkap === null) this.aksi({ j: "ucap", f: 2 });
         this.tutupUcap(s);
@@ -214,7 +233,7 @@ export class KubahLaut {
       const n = Math.min(UCAPAN.length, Math.max(0, Math.floor((now - u.mulai) * 0.035)));
       if (n !== u.huruf) {
         // Gumaman lembut, satu suku kata kira-kira tiap tiga huruf.
-        if (Math.floor(n / 3) !== Math.floor(u.huruf / 3) && n < UCAPAN.length && /\w/.test(UCAPAN[n]!)) audio.emit("kubah.gumam", { nada: (s ? 1.25 : 1) * (0.92 + Math.random() * 0.2) });
+        if (Math.floor(n / 3) !== Math.floor(u.huruf / 3) && n < UCAPAN.length && /\w/.test(UCAPAN[n]!)) audio.emit("kubah.gumam", { nada: (s % 2 ? 1.25 : 1) * (0.92 + Math.random() * 0.2) });
         u.huruf = n;
         u.terlihat.textContent = UCAPAN.slice(0, n);
         u.sisa.textContent = UCAPAN.slice(n);
@@ -224,12 +243,18 @@ export class KubahLaut {
       u.el.hidden = l === null;
       if (!l) continue;
       // Di samping foto. Kalau layarnya terlalu sempit, turun ke bawah kakinya.
-      const [w, t] = [u.el.offsetWidth, u.el.offsetHeight];
       const ruang = l.sisi < 0 ? l.foto.kiri - 16 : innerWidth - l.foto.kanan - 16;
+      u.el.style.maxWidth = rapat ? `${Math.max(180, Math.min(560, ruang - 4))}px` : "";
+      const [w, t] = [u.el.offsetWidth, u.el.offsetHeight];
       const muat = ruang >= w;
       const x = muat ? (l.sisi < 0 ? Math.min(l.foto.kiri - 8 - w, l.x - w * 0.42) : Math.max(l.foto.kanan + 8, l.x - w * 0.58)) : l.x - w / 2;
-      const y = muat ? l.atas - t - 16 : Math.max(l.foto.bawah + 10, l.bawah + 12);
-      u.el.classList.toggle("bawah", !muat);
+      // Sudah mentok di atas layar: yang berikutnya di bawah kaki, tetap di samping foto.
+      const atas = muat && l.atas - t - 16 - (terpakai.get(l.sisi) ?? 0) >= 8;
+      const kunci = atas ? l.sisi : muat ? l.sisi * 2 : 0;
+      const naik = terpakai.get(kunci) ?? 0;
+      terpakai.set(kunci, naik + t + 8);
+      const y = atas || (muat && !rapat) ? l.atas - t - 16 - naik : (muat ? l.bawah + 12 : Math.max(l.foto.bawah + 10, l.bawah + 12)) + naik;
+      u.el.classList.toggle("bawah", !muat || (rapat && !atas));
       u.el.style.transform = `translate(${Math.max(8, Math.min(innerWidth - w - 8, x)).toFixed(1)}px, ${Math.max(8, y).toFixed(1)}px)`;
     }
   }
@@ -237,12 +262,14 @@ export class KubahLaut {
   // ---- Musik ----
   private laguKini = "";
   private aturLagu(k: Kubah, lama: Kubah | null) {
-    const mau = k.dansa ? `dansa ${k.dansa.mulaiAt}` : k.lagu ? `${k.lagu.n} ${k.lagu.mulaiAt}` : "";
+    if (k.dansa?.mulaiAt !== lama?.dansa?.mulaiAt) { this.dansa = null; if (k.dansa) this.mulaiDansa(k); }
+    // Musiknya satu untuk semua orang: waltz selama masih ada yang berdansa, lalu balik ke lagu sebelumnya.
+    const mau = k.waltz !== null ? `waltz ${k.waltz}` : k.lagu ? `${k.lagu.n} ${k.lagu.mulaiAt}` : "";
     if (mau === this.laguKini) return;
     this.laguKini = mau;
     const dalam = (t: number) => (t - this.o.net.serverNow()) / 1000;
-    if (k.dansa) { this.orkestra.mainkan(0, dalam(k.dansa.mulaiAt)); if (!lama?.dansa) this.mulaiDansa(k); }
-    else { if (this.dansa) this.dansa = null; if (k.lagu) this.orkestra.mainkan(k.lagu.n, dalam(k.lagu.mulaiAt)); else this.orkestra.berhenti(); }
+    if (k.waltz !== null) this.orkestra.mainkan(0, dalam(k.waltz));
+    else if (k.lagu) this.orkestra.mainkan(k.lagu.n, dalam(k.lagu.mulaiAt)); else this.orkestra.berhenti();
   }
 
   // ---- Dansa ----
@@ -265,7 +292,7 @@ export class KubahLaut {
     const [x, d] = [this.dansa, this.k?.dansa];
     if (!x || !d) return;
     const t = this.jamDansa() - x.nol;
-    if (t > (LANGKAH_DANSA + 1.5) * x.jeda) { if (this.aku === 0 || !this.adaDia) this.aksi({ j: "berhentiDansa" }); this.dansa = null; return; }
+    if (t > (LANGKAH_DANSA + 1.5) * x.jeda) { if (d.orang[0] === this.aku || !this.adaDia) this.aksi({ j: "berhentiDansa" }); this.dansa = null; return; }
     if (d.santai) return;
     for (let n = Math.max(0, Math.floor(t / x.jeda) - 1); n < LANGKAH_DANSA && n * x.jeda - t < 2.2; n++) {
       if (x.dinilai.has(n)) continue;
@@ -326,17 +353,18 @@ export class KubahLaut {
     if (k.orang[this.aku]?.duduk) return this.aksi({ j: "duduk", di: null });
     if (k.dansa) return this.aksi({ j: "berhentiDansa" });
     const b = this.benda;
-    if (!b) return;
-    const kursi = (a: TempatDuduk, c: TempatDuduk) => { const x = this.panggung.r.aku!.x; const urut = Math.abs(x - DUDUK[a].x) < Math.abs(x - DUDUK[c].x) ? [a, c] : [c, a]; return urut.find((s) => k.orang[this.dia]?.duduk !== s) ?? null; };
+    if (!b) { if (this.bisaDiajak !== null) this.bukaDansa(this.bisaDiajak); return; }
+    const kursi = (a: TempatDuduk, c: TempatDuduk) => { const x = this.panggung.r.aku!.x; const urut = Math.abs(x - DUDUK[a].x) < Math.abs(x - DUDUK[c].x) ? [a, c] : [c, a]; return urut.find((s) => !k.orang.some((o, i) => i !== this.aku && o?.duduk === s)) ?? null; };
+    const duduk = (a: TempatDuduk, c: TempatDuduk) => { const di = kursi(a, c); if (di !== null || !this.ramai) this.aksi({ j: "duduk", di }); };
     switch (b.id) {
-      case "meja": return this.aksi({ j: "duduk", di: kursi("meja0", "meja1") });
-      case "bangku": return this.aksi({ j: "duduk", di: kursi("bangku0", "bangku1") });
+      case "meja": return duduk("meja0", "meja1");
+      case "bangku": return duduk("bangku0", "bangku1");
       case "panggung": return this.bukaLagu();
-      case "dansa": return this.bukaDansa();
+      case "dansa": return this.bukaDansa(this.bisaDiajak);
       case "botol": return this.bukaBotol();
       case "harapan": return this.bukaHarapan();
       case "kamera": return this.aksi({ j: "foto" });
-      case "periskop": audio.emit("kubah.periskop"); return this.aksi({ j: "pandang", n: k.pemandangan ? 0 : 1 });
+      case "periskop": { const sisa = this.ramai ? Math.ceil((k.periskop - this.o.net.serverNow()) / 1000) : 0; if (sisa > 0) return this.o.hud.beritahu(`Baru diputar. ${sisa} detik lagi, ya`); audio.emit("kubah.periskop"); return this.aksi({ j: "pandang", n: k.pemandangan ? 0 : 1 }); }
       case "palka": return this.pergi();
       // Tekan sekali mulai, sekali lagi langsung lengkap, sekali lagi menutup.
       case "kami": { const u = this.ucapan.get(this.aku); return this.aksi({ j: "ucap", f: !u ? 0 : u.lengkap === null ? 1 : 2 }); }
@@ -365,8 +393,22 @@ export class KubahLaut {
     this.orkestra.volume(v ? 0.45 : 1);
   }
   private tampilAksi() {
-    const o = this.k?.orang[this.aku];
-    this.o.hud.setAksi(this.k?.dansa ? "Selesai" : o?.duduk ? "Berdiri" : this.benda ? AKSI[this.benda.id] : null);
+    const { k } = this;
+    const o = k?.orang[this.aku];
+    let teks = k?.dansa ? "Selesai" : o?.duduk ? "Berdiri" : this.benda ? AKSI[this.benda.id] : this.bisaDiajak !== null ? "Ajak dansa" : null;
+    // Kursinya sudah terisi dua-duanya: tidak ada tombolnya, dan pelayannya yang memberi tahu.
+    if (k && this.ramai && !o?.duduk && !k.dansa && (this.benda?.id === "meja" || this.benda?.id === "bangku")) {
+      const { id } = this.benda;
+      if (k.orang.filter((x) => x?.duduk?.startsWith(id)).length > 1) { teks = null; if (id === "meja" && !this.sudahDibisiki) { this.sudahDibisiki = true; this.panggung.bisik("Mejanya lagi dipakai, dansa dulu yuk"); } }
+    }
+    this.o.hud.setAksi(teks);
+  }
+  /** Ramai-ramai: orang di dekat kita yang bisa diajak berdansa. */
+  private get bisaDiajak(): number | null {
+    const { k, terdekat: s } = this;
+    if (!k || !this.ramai || s === null || s < 0 || k.orang[this.aku]?.duduk || k.dansa) return null;
+    const o = k.orang[s];
+    return o?.online && !o.duduk && !k.lantai.some((d) => d.orang.includes(s)) ? s : null;
   }
   private tampil() {
     const { k } = this;
@@ -398,8 +440,8 @@ export class KubahLaut {
     this.panah.hidden = !k.dansa || k.dansa.santai;
     // Ajakan dansa
     const ajak = k.ajakDansa;
-    this.tanya.hidden = ajak?.dari !== this.dia;
-    if (ajak?.dari === this.dia) this.tanya.replaceChildren(h("p", {}, `${this.namaDia} ngajak dansa${ajak.santai ? " santai" : ""}`), h("div", { class: "baris" }, h("button", { class: "tombol utama", onclick: () => this.aksi({ j: "jawabDansa", v: true }) }, "Ayo!"), h("button", { class: "tombol", onclick: () => this.aksi({ j: "jawabDansa", v: false }) }, "Nanti")));
+    this.tanya.hidden = ajak?.ke !== this.aku;
+    if (ajak?.ke === this.aku) this.tanya.replaceChildren(h("p", {}, `${this.namaDi(ajak.dari)} ngajak dansa${ajak.santai ? " santai" : ""}`), h("div", { class: "baris" }, h("button", { class: "tombol utama", onclick: () => this.aksi({ j: "jawabDansa", v: true }) }, "Ayo!"), h("button", { class: "tombol", onclick: () => this.aksi({ j: "jawabDansa", v: false }) }, "Nanti")));
   }
   private kartuTadi = "";
   private tampilKartu(k: Kubah) {
@@ -410,7 +452,7 @@ export class KubahLaut {
     if (kunci === this.kartuTadi) return;
     if (!this.kartuTadi.startsWith(`${tumpukan} ${n} `)) { audio.emit("kubah.kertas"); this.kartuEl.classList.remove("balik"); void this.kartuEl.offsetWidth; this.kartuEl.classList.add("balik"); }
     this.kartuTadi = kunci;
-    const sendiri = !k.orang[this.dia];
+    const sendiri = this.dia < 0 || !k.orang[this.dia];
     this.kartuEl.dataset.tumpukan = String(tumpukan);
     this.kartuEl.replaceChildren(h("small", {}, TUMPUKAN[tumpukan]!), h("p", {}, KARTU[tumpukan]![n]!), h("div", { class: "giliran" }, sendiri ? "Simpan dulu, buat ditanyain nanti" : `Giliran ${giliran === this.aku ? "kamu" : this.namaDia} yang jawab`),
       h("div", { class: "tombolKartu" }, sendiri ? null : h("button", { onclick: () => this.aksi({ j: "giliran" }) }, "Gantian"), h("button", { class: "penting", onclick: () => this.aksi({ j: "kartu", tumpukan }) }, "Kartu lain"), h("button", { onclick: () => this.aksi({ j: "tutupKartu" }) }, "Udahan")));
@@ -454,12 +496,17 @@ export class KubahLaut {
   }
   private bukaLagu() {
     const kini = this.k?.lagu?.n;
-    this.kertas("lagu", "Papan lagu", h("div", { class: "daftarLagu" }, ...LAGU.map((l, i) => h("button", { "aria-pressed": String(kini === i), onclick: () => { this.tutupDialog(); this.aksi({ j: "lagu", n: i }); } }, h("b", {}, l.judul), h("span", {}, l.pencipta)))),
+    const nanti = this.ramai && this.k?.waltz !== null;
+    this.kertas("lagu", nanti ? "Lagu sesudah dansanya" : "Papan lagu", h("div", { class: "daftarLagu" }, ...LAGU.map((l, i) => h("button", { "aria-pressed": String(kini === i), onclick: () => { this.tutupDialog(); this.aksi({ j: "lagu", n: i }); } }, h("b", {}, l.judul), h("span", {}, l.pencipta)))),
       kini === undefined ? h("p", { class: "kecilKubah" }, "Klik salah satu pemainnya untuk minta solo.") : h("button", { class: "tombol", onclick: () => { this.tutupDialog(); this.aksi({ j: "lagu", n: null }); } }, "Istirahat dulu"));
   }
-  private bukaDansa() {
-    const mulai = (santai: boolean) => { this.tutupDialog(); this.aksi({ j: "ajakDansa", santai }); if (this.adaDia) this.o.hud.beritahu(`Nunggu ${this.namaDia}...`); };
-    this.kertas("dansa", this.adaDia ? `Ajak ${this.namaDia} dansa?` : "Dansa sendiri dulu?", h("div", { class: "duaDansa" }, h("button", { onclick: () => mulai(false) }, h("b", {}, "Dansa"), h("span", {}, "Ikuti jejak kaki dengan tombol panah")), h("button", { onclick: () => mulai(true) }, h("b", {}, "Dansa santai"), h("span", {}, "Tinggal bergerak bersama"))));
+  private bukaDansa(ke: number | null = null) {
+    // Ramai-ramai tanpa siapa pun di dekat kita: joget sendiri, tanpa panah.
+    if (this.ramai && ke === null) return this.aksi({ j: "ajakDansa", santai: true });
+    const nama = ke === null ? this.namaDia : this.namaDi(ke);
+    const ada = ke !== null || this.adaDia;
+    const mulai = (santai: boolean) => { this.tutupDialog(); this.aksi({ j: "ajakDansa", santai, ...(ke === null ? {} : { ke }) }); if (ada) this.o.hud.beritahu(`Nunggu ${nama}...`); };
+    this.kertas("dansa", ada ? `Ajak ${nama} dansa?` : "Dansa sendiri dulu?", h("div", { class: "duaDansa" }, h("button", { onclick: () => mulai(false) }, h("b", {}, "Dansa"), h("span", {}, "Ikuti jejak kaki dengan tombol panah")), h("button", { onclick: () => mulai(true) }, h("b", {}, "Dansa santai"), h("span", {}, "Tinggal bergerak bersama"))));
   }
   private tulisan(maks: number, baris: boolean, petunjuk: string) {
     const isi = baris ? h("textarea", { rows: 6, placeholder: petunjuk, "aria-label": petunjuk }) : h("input", { placeholder: petunjuk, "aria-label": petunjuk, autocomplete: "off" });
@@ -467,13 +514,21 @@ export class KubahLaut {
     isi.addEventListener("input", () => { const x = [...isi.value]; if (x.length > maks) isi.value = x.slice(0, maks).join(""); sisa.textContent = `${Math.min(maks, x.length)}/${maks}`; });
     return { isi, sisa };
   }
-  private bukaBotol() {
+  /** Ramai-ramai: penerimanya dipilih dulu, dan hanya dia yang bisa membacanya. */
+  private pilihPenerima() {
+    const orang = this.k!.orang.flatMap((o, s) => (o?.online && s !== this.aku ? [s] : []));
+    this.kertas("penerima", "Buat siapa?", h("div", { class: "penerimaBotol" }, ...orang.map((s) => { const p = this.o.warga.di(this.pid()[s]!); return h("button", { onclick: () => { audio.emit("ui.tekan"); this.tutupDialog(); this.bukaBotol(s); } }, p ? h("img", { src: dataUrl(koin(p.profile.look), 2), alt: "" }) : null, this.namaDi(s)); })),
+      h("p", { class: "kecilKubah" }, "Cuma dia yang bisa baca isinya."));
+  }
+  private bukaBotol(ke: number | null = null) {
+    if (this.ramai && ke === null) return this.pilihPenerima();
     const { isi, sisa } = this.tulisan(PESAN_MAKS, true, "Tulis pesannya di sini");
-    this.kertas("botol", `Buat ${this.adaDia ? this.namaDia : "yang nanti datang"}`, isi, h("div", { class: "kakiKertas" }, sisa, h("button", { class: "tombol utama", onclick: () => {
+    this.kertas("botol", `Buat ${ke !== null ? this.namaDi(ke) : this.adaDia ? this.namaDia : "yang nanti datang"}`, isi, h("div", { class: "kakiKertas" }, sisa, h("button", { class: "tombol utama", onclick: () => {
       const teks = isi.value.trim();
       if (!teks) return isi.focus();
       this.tutupDialog();
-      if (this.adaDia) { this.aksi({ j: "botol", teks }); this.panggung.botol(this.aku, false); } else { this.antreBotol.push(teks); this.o.hud.beritahu("Botolnya siap. Dilempar begitu dia datang"); }
+      if (ke !== null) { this.aksi({ j: "botol", teks, ke }); this.panggung.botol(this.aku, ke, false); }
+      else if (this.adaDia) { this.aksi({ j: "botol", teks }); this.panggung.botol(this.aku, this.dia, false); } else { this.antreBotol.push(teks); this.o.hud.beritahu("Botolnya siap. Dilempar begitu dia datang"); }
     } }, "Gulung, lalu lempar")));
     isi.focus();
   }
@@ -490,7 +545,7 @@ export class KubahLaut {
     if (!s) return;
     this.suratMasuk = null;
     this.panggung.ambilBotol();
-    const nama = this.namaDia;
+    const nama = this.namaDi(s.dari);
     const simpan = h("button", { class: "tombol", onclick: () => void kertasPesan(s.teks, nama).then((c) => unduhPng(c, "pesan-dalam-botol.png")).then((ok) => { simpan.textContent = ok ? "Tersimpan" : "Gagal menyimpan"; }) }, "Simpan gambar");
     this.kertas("surat", `Dari ${nama}`, h("div", { class: "isiSurat" }, s.teks), h("div", { class: "kakiKertas" }, h("span", { class: "hitungHuruf" }, "Tidak disimpan di mana pun"), simpan, h("button", { class: "tombol utama", onclick: () => this.tutupDialog() }, "Tutup")));
   }
@@ -521,7 +576,8 @@ export class KubahLaut {
     const s = w / innerWidth;
     const l = Math.min(t, w * 0.62);
     const x = Math.max(0, Math.min(w - l, (tengah.x + tengah.w / 2) * s - l / 2));
-    const nama = this.k?.orang[this.dia] ? `${this.namaku} & ${this.namaDia}` : this.namaku;
+    const lain = (this.k?.orang ?? []).flatMap((o, i) => (o && i !== this.aku ? [this.namaDi(i)] : []));
+    const nama = lain.length > 3 ? `${this.namaku}, ${lain[0]}, & ${lain.length - 1} teman` : lain.length > 1 ? sebutkan([this.namaku, ...lain]) : lain.length ? `${this.namaku} & ${lain[0]}` : this.namaku;
     const c = await polaroid(g, { x, y: t - l, w: l, h: l }, nama, new Date());
     if (this.mati) return;
     const pajang = h("button", { class: "tombol", onclick: () => { this.o.onPajang(`kubah-${Date.now().toString(36)}`, c); pajang.textContent = "Dipajang di lobby"; pajang.disabled = true; } }, "Pajang di lobby");

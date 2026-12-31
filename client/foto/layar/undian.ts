@@ -14,7 +14,7 @@ export interface OrangUndi { kursi: number; nama: string; look: Look; warna: str
 export interface LayarUndian extends Layar { terapkan: (u: Undian) => void; /** Tiap beberapa puluh milidetik, dengan jam server. */ detak: (kini: number) => void }
 
 /** Kuda nil menjulurkan lidahnya. Tangan semua orang berkumpul di atasnya. */
-const lidah = (): Gambar => ({ w: 760, h: 420, isi: nilKecil(380, 92, 1.75, { mata: "senang" }) + `<path d="M232 150Q380 96 528 150Q700 196 640 318Q560 410 380 410T120 318Q60 196 232 150z" fill="#F0718C" ${garis}/><path d="M380 150Q386 270 380 372" fill="none" stroke="#D4506E" stroke-width="9" stroke-linecap="round" opacity=".55"/><ellipse cx="236" cy="236" rx="46" ry="20" fill="#fff" opacity=".2"/>` });
+const lidah = (): Gambar => ({ w: 1000, h: 430, isi: `<path d="M408 118Q500 96 592 118Q700 128 800 168Q930 220 900 312Q860 424 500 424T100 312Q70 220 200 168Q300 128 408 118z" fill="#F0718C" ${garis}/><path d="M500 140Q506 270 500 396" fill="none" stroke="#D4506E" stroke-width="9" stroke-linecap="round" opacity=".5"/><ellipse cx="238" cy="216" rx="60" ry="20" fill="#fff" opacity=".18"/>` + nilKecil(500, 84, 1.42, { mata: "senang" }) });
 
 /** Hompimpa untuk tiga orang ke atas, lalu suit kalau tinggal berdua. Isi tangannya baru datang dari server setelah semua memilih. */
 export function layarUndian(o: { kamu: number; orang: OrangUndi[]; pilih: (t: number) => void; terserah: () => void }): LayarUndian {
@@ -23,16 +23,18 @@ export function layarUndian(o: { kamu: number; orang: OrangUndi[]; pilih: (t: nu
   const jam = h("div", { class: "jamUndian", "aria-hidden": "true" }, bar);
   const n = o.orang.length;
   const tangan = new Map(o.orang.map((x, i) => {
-    // Melingkar, dan jarinya menghadap ke tengah lidah. Tangan kita selalu paling dekat dengan kita.
-    const mulai = o.orang.findIndex((y) => y.kursi === o.kamu);
-    const sudut = Math.PI / 2 + ((i - Math.max(0, mulai)) / n) * Math.PI * 2;
+    // Setengah lingkaran di atas lidah, jarinya menghadap kuda nil. Tangan kita selalu di bagian tengah.
+    const mulai = Math.max(0, o.orang.findIndex((y) => y.kursi === o.kamu));
+    const tengah = Math.floor((n - 1) / 2);
+    const u = n < 2 ? 0.5 : ((i - mulai + tengah + n) % n) / (n - 1);
+    const busur = (u - 0.5) * 2;
     const kulit = WARNA.kulit[x.look.kulit] ?? WARNA.kulit[0]!;
     const gambar = h("img", { class: "tanganUndi", alt: "", draggable: "false" });
     const tepuk = h("div", { class: "tepukUndi" }, h("img", { src: dataUrl(potret(x.look, "duduk"), 2), alt: "" }), h("i", {}), h("i", {}));
     const el = h("div", { class: `orangUndi${x.kursi === o.kamu ? " kita" : ""}` }, gambar, tepuk, h("b", { class: "namaUndi" }, x.nama));
-    el.style.setProperty("--x", `${50 + Math.cos(sudut) * 33}%`);
-    el.style.setProperty("--y", `${54 + Math.sin(sudut) * 27}%`);
-    gambar.style.setProperty("--putar", `${((sudut * 180) / Math.PI - 90) * 0.6}deg`);
+    el.style.setProperty("--x", `${50 + busur * 40}%`);
+    el.style.setProperty("--y", `${71 - Math.abs(busur) ** 1.6 * 15}%`);
+    gambar.style.setProperty("--putar", `${-busur * 42}deg`);
     el.style.setProperty("--jeda", `${i * 0.05}s`);
     (el.lastElementChild as HTMLElement).style.setProperty("--warna", x.warna);
     return [x.kursi, { el, gambar, kulit, warna: x.warna, nama: x.nama }] as const;

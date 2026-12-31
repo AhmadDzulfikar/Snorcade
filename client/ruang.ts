@@ -226,9 +226,8 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   ruang.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") ruang.classList.toggle("tunjuk", piguraDi(e) !== null); });
   const penunjuk = setInterval(() => {
     if (mesin || layarPenuh || diKubah) return hud.tunjuk(null);
-    lobby.kubahPenuh = warga.dipakai("kubah") !== null;
     const penuh = objek && objek.jenis !== "palka" ? warga.dipakai(objek.id) : null;
-    const nunggu = penuh ? undefined : warga.lain().find((p) => p.online && !p.solo && p.mesin && (MESIN[p.mesin] || p.mesin === "kubah") && !warga.dipakai(p.mesin));
+    const nunggu = penuh ? undefined : warga.lain().find((p) => p.online && !p.solo && p.mesin && (MESIN[p.mesin] || p.mesin === "kubah") && !warga.dipakai(p.mesin) && (p.mesin !== "kubah" || warga.diMesin("kubah").length < 2));
     const id = penuh ? objek!.id : nunggu?.mesin;
     const p = id ? lobby.posisiMesin(id) : null;
     hud.tunjuk(p && id ? (penuh ? `Lagi dipakai ${sebutkan(penuh)}` : `${nunggu!.profile.name} nunggu di ${MESIN[id]?.name ?? "Kubah Laut"}`) : null, p?.x, p?.y);
@@ -265,7 +264,6 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
         return objek.id === "foto" ? bukaFoto() : objek.id === "puzzle" ? bukaPuzzle() : bukaMesin(objek.id);
       }
       case "palka":
-        if (warga.dipakai("kubah")) { lobby.palka?.sst(); return hud.beritahu("Sst, lagi pada dinner"); }
         return bukaKubah(true);
       case "sofa": {
         const k = lobby.kursi[warga.kamu] === null ? lobby.kursiKosong() : null;
@@ -331,7 +329,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   net.on("mesin", (m) => { if (m.slot === warga.kamu && m.id === null && kubah) kubah.tutup(); if (m.slot !== warga.kamu) { mesin?.gambar(); lobby.tempat(m.slot, m.id); perbaruiAksi(); } });
   net.on("sesi", () => { mesin?.gambar(); perbaruiAksi(); });
   net.on("mesinPenuh", (m) => {
-    if (m.id === "kubah") { batalKubah?.(); lobby.palka?.sst(); return hud.beritahu("Sst, lagi pada dinner"); }
+    if (m.id === "kubah") return batalKubah?.("Kubah Lautnya penuh");
     if (m.id === "foto") foto?.tutup(); else if (m.id === "puzzle") puzzle?.tutup(); else if (mesin) mesin.tutup();
     hud.beritahu(m.id === "foto" ? TEKS_BOOTH_PENUH : `Lagi dipakai ${sebutkan(m.nama)}`);
   });

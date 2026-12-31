@@ -608,7 +608,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
     hud.tandai(isi.filter((x) => !x.luar || panah.includes(x)).map((x) => {
       if (!x.luar) return x;
       const sisi = x.x < w / 2 ? "kiri" : "kanan";
-      return { ...x, x: sisi === "kiri" ? 70 : w - 70, y: tinggi * 0.45 + 46 * naik[sisi]++ };
+      return { ...x, x: sisi === "kiri" ? 70 : w - 70, y: tinggi * (ramai ? 0.56 : 0.45) + 46 * naik[sisi]++ };
     }));
   }
   function kameraIkut(dt: number, x: number, y: number, z: number, arah: number, boost: boolean) {

@@ -4,7 +4,7 @@ import { type GayaGuri, jendelaGuri, palkaDaun, palkaLubang, palkaRoda, palkaTan
 import type { Gambar } from "../art/svg";
 import { audio } from "../audio";
 
-const GAYA: GayaGuri[] = ["intip", "kedip", "tempel", "sst", "hormat", "gelap"];
+const GAYA: GayaGuri[] = ["intip", "kedip", "tempel", "hormat"];
 export const teksturPalka = (): Record<string, Gambar> => ({ "palka-lubang": palkaLubang(), "palka-daun": palkaDaun(), "palka-roda": palkaRoda(), "palka-tangga": palkaTangga(), "guri-tangan": tanganGuri(), ...Object.fromEntries(GAYA.map((s) => [`guri-${s}`, jendelaGuri(s)])) });
 const S = 0.5;
 
@@ -17,7 +17,7 @@ export class Palka {
   private sinar: Phaser.GameObjects.Image;
   private riak: Phaser.GameObjects.Ellipse[] = [];
   private umur = 0;
-  private gaya: GayaGuri = "gelap";
+  private gaya: GayaGuri | null = null;
   private paksa: { gaya: GayaGuri; sampai: number } | null = null;
   private dekatTadi = false;
   readonly y: number;
@@ -41,7 +41,6 @@ export class Palka {
   /** Kotak yang dipakai gambarnya, dalam satuan dunia. */
   kotak() { return { x: this.o.x - 84, y: this.y - 84, w: 168, h: this.o.y + 30 - this.y + 84 }; }
   private tampil(s: GayaGuri) { if (s !== this.gaya) { this.gaya = s; this.guri.setTexture(`guri-${s}`); } }
-  sst() { this.paksa = { gaya: "sst", sampai: this.umur + 2.4 }; audio.emit("kubah.sst"); }
   /** Memberi hormat, roda berputar, palka terbuka, dan cahaya biru keluar. */
   buka(selesai: () => void) {
     this.paksa = { gaya: "hormat", sampai: this.umur + 9 };
@@ -63,16 +62,15 @@ export class Palka {
     this.tangan.setVisible(false);
     this.roda.setRotation(0);
   }
-  /** `penuh`: sudah ada dua orang di dalam, jadi jendelanya gelap. */
-  perbarui(dt: number, dekat: boolean, penuh: boolean) {
+  perbarui(dt: number, dekat: boolean) {
     this.umur += dt;
     if (this.paksa && this.umur > this.paksa.sampai) this.paksa = null;
     const kedip = this.umur % 4.300 < 0.16;
-    this.tampil(this.paksa?.gaya ?? (penuh ? "gelap" : dekat ? "tempel" : kedip ? "kedip" : "intip"));
-    if (dekat && !this.dekatTadi && !penuh) audio.emit("kubah.guri", { vol: -8 });
+    this.tampil(this.paksa?.gaya ?? (dekat ? "tempel" : kedip ? "kedip" : "intip"));
+    if (dekat && !this.dekatTadi) audio.emit("kubah.guri", { vol: -8 });
     this.dekatTadi = dekat;
     const t = this.tenang ? 0 : this.umur;
     this.guri.setPosition(this.gaya === "intip" ? Math.sin(t * 0.7) * 1.500 : 0, -22);
-    this.riak.forEach((r, i) => { const f = (t * 0.22 + i / 4) % 1; r.setPosition(this.o.x + Math.sin(t * 0.6 + i * 2) * 26, this.o.y + 46 + i * 9).setScale(0.7 + f * 1.300, 1).setAlpha(penuh ? 0.12 : Math.sin(f * Math.PI) * 0.75); });
+    this.riak.forEach((r, i) => { const f = (t * 0.22 + i / 4) % 1; r.setPosition(this.o.x + Math.sin(t * 0.6 + i * 2) * 26, this.o.y + 46 + i * 9).setScale(0.7 + f * 1.300, 1).setAlpha(Math.sin(f * Math.PI) * 0.75); });
   }
 }

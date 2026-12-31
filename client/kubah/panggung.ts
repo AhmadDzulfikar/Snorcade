@@ -1,9 +1,9 @@
 import Phaser from "phaser";
 import type { Bunga } from "../../shared/barang";
 import { type Kubah, LANGKAH_DANSA, terbuka } from "../../shared/kubah/aturan";
-import { BENDA, type Benda, DANSA, denahKubah, DUDUK, type IdBenda, KUBAH, MASUK, PINTU_KELUAR, SKALA_KUBAH } from "../../shared/kubah/denah";
+import { BENDA, type Benda, DANSA, denahBerkursi, denahKubah, DUDUK, type IdBenda, KUBAH, MASUK, PINTU_KELUAR, SKALA_KUBAH } from "../../shared/kubah/denah";
 import { SUAPAN } from "../../shared/kubah/menu";
-import type { PemainPublik, Pid, SlotId } from "../../shared/protocol";
+import type { PemainPublik, Pid } from "../../shared/protocol";
 import { jepit } from "../../shared/denah";
 import { lapisKarakter, SEL } from "../art/karakter";
 import { raster } from "../art/raster";
@@ -53,7 +53,7 @@ const campur = (a: number, b: number, t: number) => { let h = 0; for (const s of
 export class PanggungKubah extends Phaser.Scene {
   r!: Rombongan;
   private k: Kubah | null = null;
-  private pid: [Pid | null, Pid | null] = [null, null];
+  /** Pemain di tiap kursi. */ private pid: (Pid | null)[] = [];
   private mati = false;
   private jadi = false;
   private umur = 0;
@@ -73,17 +73,19 @@ export class PanggungKubah extends Phaser.Scene {
   private foto: { o: Img; b: { x: number; y: number; w: number; h: number } } | null = null;
   // ---- Ucapan di depan foto ----
   /** Yang sedang mengucapkan doa, dan di sisi mana dia berdiri. */
-  private pengucap = new Map<SlotId, { sisi: -1 | 1; x: number; sampai: boolean }>();
+  private pengucap = new Map<number, { sisi: -1 | 1; x: number; sampai: boolean }>();
   private hangat = 0;
   /** Setengah lebar pigura, dalam satuan ruangan. */ private get setengahFoto() { return this.foto ? this.foto.b.w / 2 : 150; }
   /** Bergeser sendiri ke samping bawah pigura, supaya fotonya tidak tertutup, lalu menghadap ke sana. */
-  ucapMulai(s: SlotId) {
+  ucapMulai(s: number) {
     const a = this.orangDi(s);
-    const p = this.pid[s];
+    const p = this.pid[s] ?? null;
     if (!a || p === null) return;
-    const lain = this.pengucap.get(s === 0 ? 1 : 0);
-    const sisi: -1 | 1 = lain ? (lain.sisi === 1 ? -1 : 1) : a.x < 750 ? -1 : 1;
-    const x = 750 + sisi * (this.setengahFoto + 66);
+    // Berpencar ke dua sisi pigura. Yang datang belakangan berdiri lebih ke luar, jadi fotonya tetap kelihatan.
+    const ada = [...this.pengucap].filter(([q]) => q !== s).map(([, u]) => u);
+    const [kiri, kanan] = [-1, 1].map((q) => ada.filter((u) => u.sisi === q).length) as [number, number];
+    const sisi: -1 | 1 = kiri === kanan ? (a.x < 750 ? -1 : 1) : kiri < kanan ? -1 : 1;
+    const x = 750 + sisi * (this.setengahFoto + 66 + 74 * (sisi < 0 ? kiri : kanan));
     this.pengucap.set(s, { sisi, x, sampai: false });
     const arah = sisi < 0 ? "kanan" : "kiri";
     const profil = p === this.r.pid ? this.r.profil : (this.r.lain.get(p)?.profil ?? null);
@@ -108,14 +110,14 @@ export class PanggungKubah extends Phaser.Scene {
       if (this.umur - kirim > 0.09) { kirim = this.umur; this.o.net.kirim({ t: "gerak", x: Math.round(a.x), y: Math.round(a.y), arah: a.arah, jalan: true, at: Math.round(performance.now()) }); }
     }, onComplete: () => { this.r.beku = false; a.pindah(x, 356, arah, false); this.r.kirimPosisi(); tiba(); } });
   }
-  ucapSelesai(s: SlotId) { this.pengucap.delete(s); this.orangDi(s)?.sikap(null); }
+  ucapSelesai(s: number) { this.pengucap.delete(s); this.orangDi(s)?.sikap(null); }
   /** Sudah berjalan menjauh dari tempatnya. */
-  ucapDitinggal(s: SlotId) { const u = this.pengucap.get(s); const a = this.orangDi(s); return !!u?.sampai && (!a || Math.hypot(a.x - u.x, a.y - 356) > 46); }
+  ucapDitinggal(s: number) { const u = this.pengucap.get(s); const a = this.orangDi(s); return !!u?.sampai && (!a || Math.hypot(a.x - u.x, a.y - 356) > 46); }
   private hatiPelan(x: number, y: number) { const o = this.add.image(x, y, "hati-kecil").setScale(0.1).setDepth(2000); this.tweens.add({ targets: o, scale: 0.5, duration: 420, ease: "Back.out" }); this.tweens.add({ targets: o, y: y - 96, duration: this.o.tenang ? 1 : 2600, ease: "Sine.out" }); this.tweens.add({ targets: o, alpha: 0, delay: 1700, duration: 900, onComplete: () => o.destroy() }); }
   /** Dua orang berdoa bersamaan: hati mereka bertemu di bawah pigura, menjadi satu yang besar. */
   ucapBareng() {
     const y = (this.foto ? this.foto.b.y + this.foto.b.h : 290) + 62;
-    for (const s of [0, 1] as const) { const a = this.orangDi(s); if (!a) continue; const o = this.add.image(a.x, a.y - 150, "hati-kecil").setScale(0.7).setDepth(2100); this.tweens.add({ targets: o, x: 750, y, delay: 700, duration: 900, ease: "Sine.inOut", onComplete: () => o.destroy() }); }
+    for (const s of this.pengucap.keys()) { const a = this.orangDi(s); if (!a) continue; const o = this.add.image(a.x, a.y - 150, "hati-kecil").setScale(0.7).setDepth(2100); this.tweens.add({ targets: o, x: 750, y, delay: 700, duration: 900, ease: "Sine.inOut", onComplete: () => o.destroy() }); }
     this.time.delayedCall(1_600, () => {
       if (this.mati) return;
       audio.emit("kubah.harapan");
@@ -126,7 +128,7 @@ export class PanggungKubah extends Phaser.Scene {
   }
   /** Badan dan label nama semua orang di layar, untuk tes "foto tidak tertutup". */
   kotakOrang() {
-    return ([0, 1] as const).flatMap((s) => {
+    return this.pid.flatMap((_, s) => {
       const a = this.orangDi(s);
       if (!a) return [];
       const k = SKALA_KUBAH;
@@ -135,7 +137,7 @@ export class PanggungKubah extends Phaser.Scene {
     });
   }
   /** Kotak foto dan pengucapnya di layar, supaya balonnya duduk di samping foto. */
-  letakUcap(s: SlotId) {
+  letakUcap(s: number) {
     const u = this.pengucap.get(s);
     const a = this.orangDi(s);
     if (!u || !a || !this.foto) return null;
@@ -219,7 +221,7 @@ export class PanggungKubah extends Phaser.Scene {
     });
     this.pintu = new PintuKeluar(this, this.teks(0, 0, "Keluar", 22, C.tinta, 0), this.o.tenang);
     this.garis = this.add.graphics().setDepth(-9);
-    this.r = new Rombongan(this, { net: this.o.net, kendali: this.o.kendali, denah: denahKubah, laju: LAJU, tenang: this.o.tenang, skala: SKALA_KUBAH, onBerdiri: this.o.onBerdiri });
+    this.r = new Rombongan(this, { net: this.o.net, kendali: this.o.kendali, denah: this.denahKini, laju: LAJU, tenang: this.o.tenang, skala: SKALA_KUBAH, onBerdiri: this.o.onBerdiri });
     // Nomor kita harus benar sebelum orang lain dipasang. Kalau tidak, pemain nomor 0 dikira diri sendiri dan tidak pernah digambar.
     this.r.pid = this.o.aku;
     this.aturKamera();
@@ -261,14 +263,14 @@ export class PanggungKubah extends Phaser.Scene {
 
   // ---- Keadaan dari server ----
   /** `pid[k]` adalah pemain di kursi ke-k. */
-  terima(k: Kubah, pid: [Pid | null, Pid | null], siapa: (p: Pid) => PemainPublik | null) {
+  terima(k: Kubah, pid: (Pid | null)[], siapa: (p: Pid) => PemainPublik | null) {
     if (!this.jadi) return;
     const lama = this.k;
     this.k = k;
     this.pid = pid;
-    for (const s of [0, 1] as const) {
-      const p = pid[s];
-      const o = k.orang[s];
+    for (const s of pid.keys()) {
+      const p = pid[s] ?? null;
+      const o = k.orang[s] ?? null;
       const info = p === null ? null : siapa(p);
       if (p === null || !o || !info) continue;
       const di = { ...info, x: o.x, y: o.y, arah: o.arah, online: o.online };
@@ -285,9 +287,11 @@ export class PanggungKubah extends Phaser.Scene {
     const diLaut = k.pemandangan === 0;
     for (const x of this.penghuni) x.o.setVisible(diLaut);
     if (!diLaut && this.lewat) { this.lewat.o.destroy(); this.lewat = null; }
-    if (!k.dansa !== !lama?.dansa) this.mulaiDansa(k);
+    const terisi = k.orang.filter(Boolean).length > 2 ? k.orang.flatMap((o, s) => (o?.duduk?.startsWith("meja") && this.pid[s] !== this.o.aku ? [o.duduk] : [])) : [];
+    this.denah = terisi.length ? denahBerkursi(terisi) : denahKubah;
+    this.aturLantai(k, lama);
   }
-  private orangDi(s: SlotId): Avatar | null { const p = this.pid[s]; return p === null || !this.r ? null : this.r.avatar(p); }
+  private orangDi(s: number): Avatar | null { const p = this.pid[s] ?? null; return p === null || !this.r ? null : this.r.avatar(p); }
 
   // ---- Meja makan ----
   private piring: (Img | null)[] = [null, null];
@@ -295,21 +299,25 @@ export class PanggungKubah extends Phaser.Scene {
   private tudung: (Img | null)[] = [null, null];
   private bungaVas: Img[] = [];
   private pelayan: Img | null = null;
-  private letakPiring = (s: SlotId) => ({ x: s === 0 ? 690 : 810, y: 396 });
-  private letakGelas = (s: SlotId) => ({ x: s === 0 ? 727 : 773, y: 427 });
+  /** Piring di sisi meja ini, 0 kiri dan 1 kanan. */
+  private piringDi(k: Kubah | null | undefined, sisi: 0 | 1) { return k?.meja.pesan.find((p) => p?.di === sisi) ?? null; }
+  /** Yang duduk di sisi meja ini. */
+  private dudukDi(sisi: 0 | 1) { return this.k?.orang.findIndex((o) => o?.duduk === `meja${sisi}`) ?? -1; }
+  private letakPiring = (s: number) => ({ x: s === 0 ? 690 : 810, y: 396 });
+  private letakGelas = (s: number) => ({ x: s === 0 ? 727 : 773, y: 427 });
   private isiMeja(k: Kubah, lama: Kubah | null) {
     const jam = this.o.net.serverNow();
     for (const s of [0, 1] as const) {
-      const p = k.meja.pesan[s];
+      const p = this.piringDi(k, s);
       const datang = k.meja.datang;
-      const q = lama?.meja.pesan[s];
+      const q = this.piringDi(lama, s);
       if (!p || datang === null) { for (const x of [this.piring, this.gelas, this.tudung]) { x[s]?.destroy(); x[s] = null; } continue; }
       const kunci = `${p.makan}-${p.sisa}`;
       if (!this.piring[s] || !q || q.sisa !== p.sisa || q.makan !== p.makan || lama?.meja.datang !== datang) {
         const tampil = terbuka(k.meja, jam);
         const mulai = Math.max(0, datang - jam);
         void Promise.all([this.bahan(`makan-${kunci}`, makanan(p.makan, p.sisa / SUAPAN)), this.bahan(`minum-${p.minum}-${p.sisa}`, minuman(p.minum, 0.15 + (0.85 * p.sisa) / SUAPAN))]).then(([a, b]) => {
-          const kini = this.k?.meja.pesan[s];
+          const kini = this.piringDi(this.k, s);
           if (this.mati || kini?.makan !== p.makan || kini.sisa !== p.sisa) return;
           const [l, m] = [this.letakPiring(s), this.letakGelas(s)];
           this.piring[s]?.destroy(); this.gelas[s]?.destroy();
@@ -318,8 +326,8 @@ export class PanggungKubah extends Phaser.Scene {
           if (tampil) return;
           // Datang di bawah tudung saji, lalu dua-duanya dibuka di saat yang sama.
           this.piring[s]!.setVisible(false); this.gelas[s]!.setVisible(false);
-          this.time.delayedCall(Math.max(0, mulai - 900), () => { if (!this.k?.meja.pesan[s]) return; this.piring[s]?.setVisible(true); this.gelas[s]?.setVisible(true); this.tudung[s]?.destroy(); this.tudung[s] = this.gambar("tudung", l.x, l.y - 9, 507, S * 0.95); });
-          this.time.delayedCall(mulai, () => { const t = this.tudung[s]; if (!t) return; this.tudung[s] = null; if (s === 0 || !this.k?.meja.pesan[0]) audio.emit("kubah.tudung"); this.uap(l.x, l.y - 14); this.tweens.add({ targets: t, y: t.y - 80, alpha: 0, duration: 420, ease: "Quad.out", onComplete: () => t.destroy() }); });
+          this.time.delayedCall(Math.max(0, mulai - 900), () => { if (!this.piringDi(this.k, s)) return; this.piring[s]?.setVisible(true); this.gelas[s]?.setVisible(true); this.tudung[s]?.destroy(); this.tudung[s] = this.gambar("tudung", l.x, l.y - 9, 507, S * 0.95); });
+          this.time.delayedCall(mulai, () => { const t = this.tudung[s]; if (!t) return; this.tudung[s] = null; if (s === 0 || !this.piringDi(this.k, 0)) audio.emit("kubah.tudung"); this.uap(l.x, l.y - 14); this.tweens.add({ targets: t, y: t.y - 80, alpha: 0, duration: 420, ease: "Quad.out", onComplete: () => t.destroy() }); });
         });
       }
     }
@@ -337,17 +345,19 @@ export class PanggungKubah extends Phaser.Scene {
   }
   private uap(x: number, y: number) { for (let i = 0; i < 5; i++) { const o = this.add.circle(x + (i - 2) * 9, y, 5 + (i % 3) * 2, 0xffffff, 0.5).setDepth(508); this.tweens.add({ targets: o, y: y - 46 - i * 5, alpha: 0, scale: 1.8, delay: i * 60, duration: 900, onComplete: () => o.destroy() }); } }
   private sendok: Img | null = null;
-  private sodorkan(s: SlotId | null) {
+  /** `orang` menyodorkan sendok ke yang duduk di seberangnya. */
+  private sodorkan(orang: number | null) {
     this.sendok?.destroy();
     this.sendok = null;
-    if (s === null) return;
-    const [a, b] = [this.letakPiring(s), this.mulut(s === 0 ? 1 : 0)];
+    if (orang === null) return;
+    const s = this.k?.meja.pesan[orang]?.di ?? 0;
+    const [a, b] = [this.letakPiring(s), this.mulut(this.dudukDi(s === 0 ? 1 : 0))];
     const o = (this.sendok = this.gambar("sendok", a.x, a.y - 8, 620, S * 0.9).setFlipX(s === 0));
     this.tweens.add({ targets: o, x: b.x + (s === 0 ? -34 : 34), y: b.y + 2, duration: this.o.tenang ? 1 : 620, ease: "Sine.inOut" });
   }
-  private mulut(s: SlotId) { const a = this.orangDi(s); return { x: a?.x ?? 750, y: (a?.y ?? 486) - 66 }; }
+  private mulut(s: number) { const a = this.orangDi(s); return { x: a?.x ?? 750, y: (a?.y ?? 486) - 66 }; }
   /** Bunyi dan gerak kecil untuk kejadian di meja. */
-  suap(s: SlotId, dari: SlotId | null) {
+  suap(s: number, dari: number | null) {
     const m = this.mulut(s);
     audio.emit("kubah.suap");
     if (dari !== null) { this.sodorkan(null); this.orangDi(dari)?.senyum(); this.hati(m.x, m.y - 40); }
@@ -355,14 +365,26 @@ export class PanggungKubah extends Phaser.Scene {
     this.time.delayedCall(420, () => this.orangDi(s)?.senyum());
   }
   hati(x: number, y: number) { const o = this.add.image(x, y, "hati-kecil").setScale(0.1).setDepth(2000); this.tweens.add({ targets: o, scale: 0.55, duration: 240, ease: "Back.out" }); this.tweens.add({ targets: o, y: y - 44, alpha: 0, delay: 700, duration: 700, onComplete: () => o.destroy() }); }
-  angkatGelas(s: SlotId) { const o = this.gelas[s]; if (!o) return; const l = this.letakGelas(s); audio.emit("kubah.gelas"); this.tweens.killTweensOf(o); o.setPosition(l.x, l.y); this.tweens.add({ targets: o, y: l.y - 48, x: l.x + (s === 0 ? 12 : -12), angle: s === 0 ? 10 : -10, duration: 260, ease: "Quad.out", hold: 1250, yoyo: true }); }
+  angkatGelas(orang: number) { const s = this.k?.meja.pesan[orang]?.di ?? 0; const o = this.gelas[s]; if (!o) return; const l = this.letakGelas(s); audio.emit("kubah.gelas"); this.tweens.killTweensOf(o); o.setPosition(l.x, l.y); this.tweens.add({ targets: o, y: l.y - 48, x: l.x + (s === 0 ? 12 : -12), angle: s === 0 ? 10 : -10, duration: 260, ease: "Quad.out", hold: 1250, yoyo: true }); }
   /** Gelas beradu, dan ubur-ubur di luar menyala bersama. */
   cheers() {
     audio.emit("kubah.cheers");
     for (let i = 0; i < 8; i++) { const o = this.add.image(750, 372, "kilau").setScale(0.16).setDepth(2000); const a = (i / 8) * Math.PI * 2; this.tweens.add({ targets: o, x: 750 + Math.cos(a) * 56, y: 372 + Math.sin(a) * 42, scale: 0.42, alpha: 0, duration: 700, ease: "Quad.out", onComplete: () => o.destroy() }); }
     this.terang = 1;
-    for (const s of [0, 1] as const) this.orangDi(s)?.senyum();
+    for (const s of [0, 1] as const) this.orangDi(this.dudukDi(s))?.senyum();
   }
+  /** Mejanya penuh: pelayan ikan buntal berbisik ke yang mendekat. */
+  bisik(teks: string) {
+    if (this.bisikan || !this.jadi) return;
+    const g = buntal("saji");
+    const o = this.gambar("buntal-saji", 1010, 560, 900, S * 0.7).setOrigin(0.5, g.kaki / g.h).setAlpha(0).setFlipX(true);
+    const t = this.add.text(1010, 446, teks, { fontFamily: '"Nunito"', fontStyle: "800", fontSize: "19px", color: C.tinta, backgroundColor: C.krem, padding: { x: 14, y: 8 }, resolution: 2.5 }).setOrigin(0.5).setDepth(2200).setAlpha(0);
+    this.bisikan = [o, t];
+    audio.emit("kubah.buntal");
+    this.tweens.add({ targets: [o, t], alpha: 1, duration: 260 });
+    this.tweens.add({ targets: [o, t], alpha: 0, delay: 3_000, duration: 420, onComplete: () => { o.destroy(); t.destroy(); this.bisikan = null; } });
+  }
+  private bisikan: Phaser.GameObjects.GameObject[] | null = null;
   private isiVas(v: readonly Bunga[]) {
     for (const o of this.bungaVas) o.destroy();
     this.bungaVas = v.map((b, i) => { const t = v.length === 1 ? 0 : i / (v.length - 1) - 0.5; return this.add.image(750 + t * 34, 384, kunciBarang(b)).setScale(0.42).setOrigin(0.5, 0.88).setRotation(t * 1.15).setDepth(502.5); });
@@ -413,27 +435,51 @@ export class PanggungKubah extends Phaser.Scene {
     this.tweens.add({ targets: g, y: -260, delay: 200, duration: this.o.tenang ? 1 : 900, ease: "Quad.in", onUpdate: () => { if (aku) a.angkat = a.y - 70 - g.y; }, onComplete: () => { g.destroy(); selesai?.(); } });
   }
 
+  /** Ramai-ramai, kursi yang sedang diduduki orang lain ikut menghalangi jalan. */
+  private denah = denahKubah;
+  private denahKini = { geser: (x: number, y: number, dx: number, dy: number) => this.denah.geser(x, y, dx, dy), batasi: (x: number, y: number) => this.denah.batasi(x, y), nabrak: (x: number, y: number) => this.denah.nabrak(x, y) };
+
   // ---- Dansa ----
   private garis!: Phaser.GameObjects.Graphics;
   private jejakan: { o: Img; panah: Phaser.GameObjects.Text; ring: Phaser.GameObjects.Ellipse; n: number }[] = [];
-  private pusat = { x: DANSA.x, y: DANSA.y, tx: DANSA.x, ty: DANSA.y };
-  private putarDansa = 0;
-  private angkatDansa = 0;
-  private mulaiDansa(k: Kubah) {
+  /** Tiap pasangan punya tempat, putaran, dan garis cahayanya sendiri. Kuncinya nomor tempat di lantai. */
+  private pasangan = new Map<number, { dasar: { x: number; y: number }; x: number; y: number; tx: number; ty: number; putar: number; angkat: number }>();
+  /** Titik tengah tiap pasangan. Satu pasang memakai seluruh lantai, lebih dari itu diberi jarak. */
+  private letakPasangan(urut: number, n: number) {
+    if (n < 2) return { x: DANSA.x, y: DANSA.y };
+    if (n <= 3) return { x: DANSA.x + (urut - (n - 1) / 2) * (n === 2 ? 220 : 156), y: DANSA.y + (n === 3 && urut === 1 ? 20 : -6) };
+    return { x: DANSA.x + (urut - (n - 1) / 2) * (330 / (n - 1)), y: DANSA.y + (urut % 2 ? 26 : -14) };
+  }
+  private get milikku() { const d = this.k?.dansa; return d ? (this.pasangan.get(d.tempat) ?? null) : null; }
+  /** Ada pasangan yang mulai atau selesai. */
+  private aturLantai(k: Kubah, lama: Kubah | null) {
+    const urut = [...k.lantai].sort((a, b) => a.tempat - b.tempat);
+    for (const t of [...this.pasangan.keys()]) if (!urut.some((d) => d.tempat === t && lama?.lantai.some((x) => x.tempat === t && x.mulaiAt === d.mulaiAt))) this.pasangan.delete(t);
+    urut.forEach((d, i) => {
+      const dasar = this.letakPasangan(i, urut.length);
+      const p = this.pasangan.get(d.tempat);
+      if (!p) this.pasangan.set(d.tempat, { dasar, ...dasar, tx: dasar.x, ty: dasar.y, putar: 0, angkat: 0 });
+      // Yang sudah berdansa bergeser pelan memberi tempat.
+      else if (p.dasar.x !== dasar.x || p.dasar.y !== dasar.y) { p.tx += dasar.x - p.dasar.x; p.ty += dasar.y - p.dasar.y; p.dasar = dasar; }
+    });
+    this.r.diatur = new Set(k.lantai.flatMap((d) => d.orang.flatMap((s) => this.pid[s] ?? [])));
+    // Yang baru selesai berdiri lagi di lantai.
+    for (const d of lama?.lantai ?? []) for (const s of d.orang) if (!k.lantai.some((x) => x.orang.includes(s))) { const a = this.orangDi(s); const p = this.pid[s] ?? null; if (!a) continue; a.angkat = 0; if (p !== null && p !== this.r.pid) this.r.lain.get(p)?.halus.reset(a); }
+    if (!k.lantai.length) this.garis.clear();
+    if (k.dansa?.mulaiAt === lama?.dansa?.mulaiAt) return;
     for (const j of this.jejakan) { j.o.destroy(); j.panah.destroy(); j.ring.destroy(); }
     this.jejakan = [];
-    this.putarDansa = this.angkatDansa = 0;
-    this.pusat = { x: DANSA.x, y: DANSA.y, tx: DANSA.x, ty: DANSA.y };
     this.r.beku = k.dansa !== null;
-    this.r.diatur = k.dansa !== null;
-    if (!k.dansa) { this.garis.clear(); for (const s of [0, 1] as const) { const a = this.orangDi(s); if (a) a.angkat = 0; } this.r.kirimPosisi(); }
+    if (!k.dansa && lama?.dansa) this.r.kirimPosisi();
   }
   /** Jejak langkah ke-n. `sisa` detik menuju ketukannya, `arah` 0 kiri, 1 bawah, 2 atas, 3 kanan. */
   tampilJejak(n: number, arah: number, sisa: number) {
     let j = this.jejakan.find((x) => x.n === n);
     if (!j) {
       const [dx, dy] = [[-96, 0], [0, 44], [0, -44], [96, 0]][arah]!;
-      const [x, y] = [this.pusat.tx + dx!, this.pusat.ty + dy!];
+      const q = this.milikku;
+      if (!q) return;
+      const [x, y] = [q.tx + dx!, q.ty + dy!];
       j = { n, o: this.gambar("jejak", x, y, -7, S * 1.15).setTint(0x7fe3e0).setRotation([-1.57, 3.14, 0, 1.57][arah]!), panah: this.teks(x, y - 1, "←↓↑→"[arah]!, 30, C.susu, 1900), ring: this.add.ellipse(x, y, 74, 46).setStrokeStyle(4, 0xffd58a).setDepth(-6) };
       this.jejakan.push(j);
     }
@@ -448,57 +494,72 @@ export class PanggungKubah extends Phaser.Scene {
     if (j) { this.jejakan = this.jejakan.filter((x) => x !== j); j.ring.destroy(); j.panah.destroy(); if (arah !== null) j.o.setTint(0xffd58a); this.tweens.add({ targets: j.o, alpha: 0, scale: arah === null ? S : S * 1.6, duration: 360, onComplete: () => j.o.destroy() }); }
     if (arah === null) return;
     const [dx, dy] = [[-30, 0], [0, 15], [0, -15], [30, 0]][arah]!;
-    this.pusat.tx = jepit(this.pusat.tx + dx!, DANSA.x - 110, DANSA.x + 110);
-    this.pusat.ty = jepit(this.pusat.ty + dy!, DANSA.y - 22, DANSA.y + 34);
+    const q = this.milikku;
+    if (q) {
+      const [lx, atas, bawah] = this.pasangan.size > 1 ? [26, 10, 14] : [110, 22, 34];
+      q.tx = jepit(q.tx + dx!, q.dasar.x - lx!, q.dasar.x + lx!);
+      q.ty = jepit(q.ty + dy!, q.dasar.y - atas!, q.dasar.y + bawah!);
+    }
     audio.emit("kubah.langkah");
   }
-  terinjak() { audio.emit("kubah.terinjak"); for (const s of [0, 1] as const) this.orangDi(s)?.pegas.tendang(s ? 4 : -4); this.time.delayedCall(260, () => { for (const s of [0, 1] as const) this.orangDi(s)?.senyum(); }); }
-  hadiahDansa(h: "putar" | "angkat") {
+  private penari(di: number) { return this.k?.lantai.find((d) => d.tempat === di)?.orang ?? []; }
+  terinjak(di: number) {
+    if (this.k?.dansa?.tempat === di) audio.emit("kubah.terinjak");
+    this.penari(di).forEach((s, i) => this.orangDi(s)?.pegas.tendang(i ? 4 : -4));
+    this.time.delayedCall(260, () => { for (const s of this.penari(di)) this.orangDi(s)?.senyum(); });
+  }
+  hadiahDansa(h: "putar" | "angkat", di: number, paus: boolean) {
+    const q = this.pasangan.get(di);
+    if (!q) return;
     audio.emit("kubah.putar");
-    if (h === "putar") { this.putarDansa = 1.3; return; }
-    this.angkatDansa = 3.4;
-    this.lintasi("paus");
-    this.hati(this.pusat.x, this.pusat.y - 200);
+    if (h === "putar") { q.putar = 1.3; return; }
+    q.angkat = 3.4;
+    if (paus) this.lintasi("paus");
+    this.hati(q.x, q.y - 200);
   }
   private perbaruiDansa(dt: number, k: Kubah) {
-    const d = k.dansa!;
-    const q = this.pusat;
-    const f = 1 - Math.exp(-dt * 7);
-    if (d.santai) { const t = this.umur * 0.55; q.tx = DANSA.x + Math.sin(t) * 105; q.ty = DANSA.y + 8 + Math.sin(t * 2) * 24; }
-    const [vx, vy] = [q.tx - q.x, q.ty - q.y];
-    q.x += vx * f; q.y += vy * f;
-    this.putarDansa = Math.max(0, this.putarDansa - dt);
-    this.angkatDansa = Math.max(0, this.angkatDansa - dt);
-    const orang = ([0, 1] as const).map((s) => this.orangDi(s)).filter((a): a is Avatar => a !== null);
-    const sendiri = orang.length < 2;
-    const ayun = Math.sin(this.umur * 2.6) * 3;
-    const putar = this.putarDansa > 0 ? (1 - this.putarDansa / 1.3) * Math.PI * 2 : 0;
-    orang.forEach((a, i) => {
-      const sisi = i ? 1 : -1;
-      const x = sendiri ? q.x : q.x + Math.cos(putar) * sisi * 38;
-      const y = q.y + (sendiri ? 0 : Math.sin(putar) * sisi * 13);
-      a.pindah(x, y + (this.angkatDansa > 0 && i ? 0.5 : 0), sendiri ? "bawah" : putar && Math.cos(putar) < 0 ? (i ? "kanan" : "kiri") : i ? "kiri" : "kanan", Math.hypot(vx, vy) > 5);
-      const naik = Math.min(1, this.angkatDansa * 2.5, (3.4 - this.angkatDansa) * 2.5);
-      a.angkat = Math.max(0, ayun) + (this.angkatDansa > 0 && (i || sendiri) ? naik * 74 : 0);
-      if (this.putarDansa > 0 && this.putarDansa > 1.25) a.putar();
-    });
-    // Garis cahaya di tepi lantai menyambung satu ruas demi satu ruas.
     const g = this.garis.clear();
-    const n = d.santai ? 12 : Math.min(12, d.sambung);
-    for (let i = 0; i < 12; i++) {
-      const nyala = i < n;
-      const [a0, a1] = [(i / 12) * Math.PI * 2 - Math.PI / 2, ((i + 0.86) / 12) * Math.PI * 2 - Math.PI / 2];
-      g.lineStyle(nyala ? 9 : 4, nyala ? 0xffd58a : 0x7fe3e0, nyala ? 0.95 : 0.3).beginPath();
-      for (let j = 0; j <= 6; j++) { const a = a0 + ((a1 - a0) * j) / 6; const [x, y] = [DANSA.x + Math.cos(a) * (DANSA.rx - 14), DANSA.y + Math.sin(a) * (DANSA.ry - 6)]; if (j) g.lineTo(x, y); else g.moveTo(x, y); }
-      g.strokePath();
+    const f = 1 - Math.exp(-dt * 7);
+    const banyak = k.lantai.length > 1;
+    for (const d of k.lantai) {
+      const q = this.pasangan.get(d.tempat);
+      if (!q) continue;
+      if (d.santai) { const t = this.umur * 0.55 + d.tempat * 1.7; q.tx = q.dasar.x + Math.sin(t) * (banyak ? 24 : 105); q.ty = q.dasar.y + (banyak ? 0 : 8) + Math.sin(t * 2) * (banyak ? 9 : 24); }
+      const [vx, vy] = [q.tx - q.x, q.ty - q.y];
+      q.x += vx * f; q.y += vy * f;
+      q.putar = Math.max(0, q.putar - dt);
+      q.angkat = Math.max(0, q.angkat - dt);
+      const orang = d.orang.map((s) => this.orangDi(s)).filter((a): a is Avatar => a !== null);
+      const sendiri = orang.length < 2;
+      const ayun = Math.sin(this.umur * 2.6 + d.tempat) * 3;
+      const putar = q.putar > 0 ? (1 - q.putar / 1.3) * Math.PI * 2 : 0;
+      orang.forEach((a, i) => {
+        const sisi = i ? 1 : -1;
+        const x = sendiri ? q.x : q.x + Math.cos(putar) * sisi * 38;
+        const y = q.y + (sendiri ? 0 : Math.sin(putar) * sisi * 13);
+        a.pindah(x, y + (q.angkat > 0 && i ? 0.5 : 0), sendiri ? "bawah" : putar && Math.cos(putar) < 0 ? (i ? "kanan" : "kiri") : i ? "kiri" : "kanan", Math.hypot(vx, vy) > 5);
+        const naik = Math.min(1, q.angkat * 2.5, (3.4 - q.angkat) * 2.5);
+        a.angkat = Math.max(0, ayun) + (q.angkat > 0 && (i || sendiri) ? naik * 74 : 0);
+        if (q.putar > 1.25) a.putar();
+      });
+      // Garis cahaya menyambung satu ruas demi satu ruas: di tepi lantai kalau cuma sepasang, di sekeliling tiap pasangan kalau lebih.
+      const [cx, cy, rx, ry, tebal] = banyak ? [q.dasar.x, q.dasar.y + 2, 74, 34, 0.7] : [DANSA.x, DANSA.y, DANSA.rx - 14, DANSA.ry - 6, 1];
+      const n = d.santai ? 12 : Math.min(12, d.sambung);
+      for (let i = 0; i < 12; i++) {
+        const nyala = i < n;
+        const [a0, a1] = [(i / 12) * Math.PI * 2 - Math.PI / 2, ((i + 0.86) / 12) * Math.PI * 2 - Math.PI / 2];
+        g.lineStyle((nyala ? 9 : 4) * tebal, nyala ? 0xffd58a : 0x7fe3e0, nyala ? 0.95 : 0.3).beginPath();
+        for (let j = 0; j <= 6; j++) { const a = a0 + ((a1 - a0) * j) / 6; const [x, y] = [cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]; if (j) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.strokePath();
+      }
     }
   }
 
   // ---- Botol, harapan, dan yang lewat di luar ----
   private botolan: { o: Img; t: number } | null = null;
   /** Botol mengapung dari pengirim ke penerima. */
-  botol(dari: SlotId, buka: boolean) {
-    const [a, b] = [this.orangDi(dari), this.orangDi(dari === 0 ? 1 : 0)];
+  botol(dari: number, ke: number, buka: boolean) {
+    const [a, b] = [this.orangDi(dari), this.orangDi(ke)];
     if (!a || !b) return;
     audio.emit("kubah.cemplung");
     const o = this.gambar("botol", a.x, a.y - 60, 1500, S * 0.9);
@@ -510,7 +571,7 @@ export class PanggungKubah extends Phaser.Scene {
   }
   ambilBotol() { this.botolan?.o.destroy(); this.botolan = null; }
   /** Harapan masuk ke ubur-ubur yang menyala, lalu naik melewati kaca sampai ke permukaan. */
-  harapan(dari: SlotId, isi: string) {
+  harapan(dari: number, isi: string) {
     const a = this.orangDi(dari);
     const [x, y] = [a?.x ?? 330, (a?.y ?? 640) - 190];
     audio.emit("kubah.harapan");
@@ -539,7 +600,7 @@ export class PanggungKubah extends Phaser.Scene {
     const dt = Math.min(delta, 60) / 1000;
     this.umur += dt;
     const { k } = this;
-    if (k?.dansa) this.perbaruiDansa(dt, k);
+    if (k?.lantai.length) this.perbaruiDansa(dt, k);
     this.r.perbarui(dt);
     this.perbaruiLaut(dt);
     this.perbaruiMusisi(dt);
@@ -638,7 +699,7 @@ export class PanggungKubah extends Phaser.Scene {
     const penuh = lebar >= 900 && lebar / tinggi >= 1.2;
     const dasar = penuh ? Math.min(lebar / KUBAH.w, tinggi / KUBAH.h) : Math.max(lebar / 1100, tinggi / 980, 0.62);
     const aku = this.r?.aku;
-    const duduk = this.k && aku ? this.k.orang[this.pid.indexOf(this.o.aku) as SlotId]?.duduk : null;
+    const duduk = this.k && aku ? this.k.orang[this.pid.indexOf(this.o.aku)]?.duduk : null;
     let t = { x: KUBAH.w / 2, y: KUBAH.h / 2, z: dasar };
     const [w, h] = [lebar / dasar, tinggi / dasar];
     if (duduk?.startsWith("meja")) { const z = Math.min(lebar / 860, tinggi / 440); t = { x: 750, y: 470 - (tinggi / z) * (this.k?.kartu ? 0.3 : 0.12), z: Math.max(dasar, z) }; }

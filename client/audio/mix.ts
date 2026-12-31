@@ -105,7 +105,6 @@ export const SUARA = {
   "barang.simpan": a("Lobby dan UI", "efek", 3, -9),
   "hewan.lebah": a("Lobby dan UI", "karakter", 4, -13, { variasi: 3 }),
   "kubah.guri": a("Kubah Laut", "karakter", 3, -10),
-  "kubah.sst": a("Kubah Laut", "karakter", 3, -10),
   "kubah.palka": a("Kubah Laut", "efek", 3, -7),
   "kubah.laut": a("Kubah Laut", "suasana", 5, -9, { loop: true }),
   "kubah.gelembung": a("Kubah Laut", "efek", 4, -12, { variasi: 3 }),
