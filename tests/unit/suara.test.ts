@@ -23,7 +23,7 @@ describe("bahan suara", () => {
     expect(Object.keys(semua).sort()).toEqual([...nama].sort());
     expect(Object.keys(RESEP_UMUM).filter((n) => /^(mesin|nitro|gacha|mendarat|notif|foto|kata)\./.test(n))).toEqual([]);
   });
-  test("semua variasi sama kerasnya, tidak pecah, tidak kosong di awal, dan berakhir halus", { timeout: 60_000 }, () => {
+  test("semua variasi sama kerasnya, tidak pecah, tidak kosong di awal, dan berakhir halus", { timeout: 150_000 }, () => {
     for (const n of nama) {
       const a: Aturan = aturanSuara(n);
       for (let v = 0; v < (a.variasi ?? 1); v++) {

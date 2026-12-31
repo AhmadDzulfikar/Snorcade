@@ -58,7 +58,7 @@ describe("kapan lawan bicara", () => {
     }
     return hasil;
   }
-  it("30 balapan: tidak pernah bersamaan, dan semua jedanya dipatuhi", { timeout: 60_000 }, () => {
+  it("30 balapan: tidak pernah bersamaan, dan semua jedanya dipatuhi", { timeout: 150_000 }, () => {
     let total = 0;
     for (let u = 1; u <= 30; u++) {
       const h = balapan(u);

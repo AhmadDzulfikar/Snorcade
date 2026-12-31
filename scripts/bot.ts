@@ -15,7 +15,7 @@ import { kataBot, Pencari } from "../shared/adu-kata/solver";
 import { VERSI_KATA } from "../shared/adu-kata/versi";
 import { Balapan } from "../shared/balap/balapan";
 import { Bareng, pesertaBerdua } from "../shared/balap/bareng";
-import { bacaOpsi, DATA_PETA } from "../shared/balap/lintasan";
+import { bacaBawaan, bacaOpsi, DATA_PETA } from "../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../shared/balap/supir";
 import { lookAcak } from "../shared/look";
 import { type Arah, type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../shared/protocol";
@@ -157,7 +157,7 @@ async function balap(s: Sesi) {
   const giliran = ++balapan;
   console.log("Bot balapan!");
   const waktu = () => (jam() - mulaiAt) / 1000;
-  const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, aku, aku === 0 ? [profile.name, namaDia] : [namaDia, profile.name]), Math.max(0.1, -waktu()), s.seed);
+  const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, aku, aku === 0 ? [profile.name, namaDia] : [namaDia, profile.name], [bacaBawaan(s.bawaan[0]).jurus, bacaBawaan(s.bawaan[1]).jurus]), Math.max(0.1, -waktu()), s.seed);
   const saya = new Bareng(r, aku, (tipe, isi) => kirim({ t: "game", tipe, isi }), waktu);
   bareng = saya;
   saya.sudahMuat();
@@ -166,7 +166,7 @@ async function balap(s: Sesi) {
   let dicatat = false;
   while (giliran === balapan && diMesin && (sesi?.status === "countdown" || sesi?.status === "playing")) {
     for (let n = saya.kejar(); n > 0; n--)
-      saya.langkah(r.waktu < 0.3 || p.total !== null ? { gas: 0, rem: false, belok: 0, drift: false } : { ...supir.putuskan(p.kart, r.jalur, 1 / 60, [], 0, false), item: p.sejakItem > 2 });
+      saya.langkah(r.waktu < 0.3 || p.total !== null ? { gas: 0, rem: false, belok: 0, drift: false } : { ...supir.putuskan(p.kart, r.jalur, 1 / 60, [], 0, false), item: p.sejakItem > 2, jurus: r.waktu > 25 });
     saya.kirimBerkala();
     if (p.total !== null && !dicatat) { dicatat = true; console.log(`Bot finish: ${(p.total / 1000).toFixed(2)} detik`); }
     await tidur(15);

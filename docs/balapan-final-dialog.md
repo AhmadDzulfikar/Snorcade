@@ -107,3 +107,13 @@
 🧑🏻‍🚀 Syafiq: Jadi suaranya sudah enak?
 
 🧛🏻‍♂ Gw: Nggak tahu, gw nggak bisa dengar. Yang gw tahu cuma angkanya aman. Tolong cek pakai `docs/cek-suara.md`.
+
+## Tahap 7: performa, dokumen, dan tes
+
+🧑🏻‍🚀 Syafiq: Kenapa ada tes yang gagal terus lu ubah? Curang dong.
+
+🧛🏻‍♂ Gw: Tesnya gw bandingin dulu ke versi lama, dan di sana gagal juga. Ternyata ada penyebab aslinya: suara dengkuran mesin dibuat pas lagi menggambar, jadi gerakannya kesendat. Itu gw pindahin ke belakang. Baru sesudahnya tesnya gw suruh menunggu halamannya tenang.
+
+🧑🏻‍🚀 Syafiq: Jadi sudah aman buat dimainkan?
+
+🧛🏻‍♂ Gw: Di laptop ini iya. Di HP asli, di MacBook, dan lewat internet belum ada yang tahu. Daftar ceknya di `docs/cek-perangkat.md`, 15 menit.

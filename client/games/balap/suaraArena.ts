@@ -54,6 +54,8 @@ export class SuaraArena {
   private sudah = new Set<string>();
   private diaTadi = { boost: false, udara: false };
   private loop: Partial<Record<(typeof LOOP_ARENA)[number], Tetap>> | null = null;
+  /** Podiumnya sudah tampil: yang masih balapan di belakang tidak terdengar lagi. */
+  private tutup = false;
 
   constructor(private o: BahanArena) { this.celetuk = new PengaturCeletuk(o.seed, (x) => this.lama(x)); }
 
@@ -79,6 +81,7 @@ export class SuaraArena {
 
   /** Dipanggil setelah tiap langkah simulasi. */
   langkah() {
+    if (this.tutup) return;
     const { r, aku } = this.o;
     const w = r.waktu;
     if (r.barang) this.item();
@@ -271,6 +274,7 @@ export class SuaraArena {
 
   /** Di podium: yang menang membual, yang lain mencari alasan. Pemainnya ikut bereaksi. */
   podium(urutan: readonly string[]) {
+    this.tutup = true;
     const { aku, dia } = this.o;
     const ke = urutan.indexOf(aku.id);
     this.seruan("aku", ke === 0 ? "menang" : ke > 2 ? "kalah" : "mantap", true);

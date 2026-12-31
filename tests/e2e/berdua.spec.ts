@@ -23,6 +23,8 @@ test("dua browser bergerak halus dengan delay 150 ms", async ({ browser }) => {
   await expect(a.locator(".status")).toHaveText("Berdua");
   await expect(b.locator(".status")).toHaveText("Berdua");
   await b.waitForFunction(() => window.__kd.lobby.dia !== null);
+  // Yang diukur gerakan setelah halamannya tenang, bukan detik pertama saat gambar dan suaranya masih disiapkan.
+  await b.waitForTimeout(1_500);
 
   const rekam = b.evaluate(() => new Promise<{ t: number; x: number }[]>((ok) => {
     const isi: { t: number; x: number }[] = [];

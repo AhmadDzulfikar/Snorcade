@@ -33,6 +33,10 @@ class AudioGame extends SistemAudio {
       this.pasang(c);
       this.dibuka = performance.now();
       this.master!.gain.value = 1;
+      // Suara lobby dibuat di worker, supaya yang panjang seperti dengkuran tidak membuat gerakan tersendat saat pertama terdengar.
+      const lobby = (Object.keys(RESEP_UMUM) as NamaSuara[]).filter((n) => !/^(musik|ui)\./.test(n));
+      for (const n of lobby) this.menunggu.add(n);
+      this.panggangkan(lobby, () => { for (const n of lobby) this.menunggu.delete(n); });
       c.addEventListener("statechange", () => { if (c.state === "running" && this.naik) this.naik(); this.kabari(); });
       if (this.laguMau) this.mintaMusik(this.laguMau);
     }

@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 31 Desember 2026. **Yang sedang dikerjakan: Balapan final. Lihat bagian paling bawah.**
+Terakhir diperbarui: 31 Desember 2026. Balapan final selesai, lihat bagian paling bawah.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 
@@ -226,19 +226,19 @@ Tes yang belum stabil: "dua browser bergerak halus" (lobby) gagal sekitar 3 dari
 
 Tanda ini juga tampil di `/dev/suara`. "Final" berarti bentuknya sesuai file, **bukan** berarti sudah enak. Aku tidak bisa mendengar.
 
-- **Final, menunggu penilaian:** semua isi Tahap 2.
+- **Semua suara sudah punya versi akhir**, tidak ada lagi yang bertanda sementara. Semuanya menunggu penilaian, daftar ceknya di `docs/cek-suara.md`.
 - **Rekaman CC0:** sorakan, penonton, ombak, cebur, camar. Dipilih dari bentuk gelombang dan judulnya, jadi perlu didengar.
-- **Sementara sampai Tahap 3:** bunyi memakai item, ayam, geiser, lonceng lap.
-- **Sementara sampai Tahap 5:** semua suara lobby, waiting room, emote, dan UI. Nadanya masih yang lama.
+- **Suara bicara lima bot dan dua pemain** dibuat Kokoro (`npm run bicara:build`), dan bisa diganti rekaman sendiri lewat `docs/rekam-suara.md`.
+- **Sisanya dari rumus** di `client/audio/resep/`.
 
 | Diukur | Hasil |
 |---|---|
-| Simulasi ramai, laptop | puncak -3 dB, tidak ada yang pecah, terbanyak 15 dari 24 suara |
+| Simulasi ramai, laptop | puncak -3,5 dB, tidak ada yang pecah, terbanyak 16 dari 24 suara, 12 dari 12 suara penting main |
 | Simulasi ramai, batas HP | terbanyak 14 dari 14, semua suara tingkat 1 dan 2 tetap main |
-| Balapan asli 30 detik | saat muncul, info -22 dB dan efek -24 dB. Mesin -30, musik -32 |
+| Balapan asli 50 detik | puncak -3 dB. Saat muncul, efek -23 dB dan info -25 dB. Mesin -32, musik -32. Suasana waktu itu -30, lalu diturunkan 4 dB dan belum diukur lagi |
 | fps dengan dan tanpa suara | 93,9 lawan 94,6 (turun 0,8%, satu kali ukur di laptop ini) |
 | Buka tutup balapan 20 kali | tidak ada suara tertinggal, memori naik kurang dari 5 MB |
-| Rekaman yang diunduh | 1,22 MB, hanya saat balapan |
+| Rekaman yang diunduh | 1,22 MB rekaman dan 1,2 MB suara bicara, hanya saat balapan |
 
 Perintah: `npm run audio:build` (rekaman ke `public/audio/`), `npm run audio:ukur` (simulasi ramai ke WAV), `npm run audio:rekam` (balapan asli ke WAV). Dua yang terakhir butuh `npx vite build --mode uji` lalu `npx vite preview --port 4173`. Hasilnya di `audio-hasil/`, tidak ikut ke git.
 
@@ -249,15 +249,18 @@ Jalan pintas menghemat 1 sampai 2 detik, cabang hutan selisih di bawah 1 detik.
 
 Catatan jujur: lap bersih 48 sampai 58 detik terpenuhi untuk kecepatan Santai dan Seru. Mengemudi sempurna dengan drift terus-menerus bisa sekitar 44 detik.
 
-## Performa saat ini (laptop ini, baterai, satu lap penuh)
+## Performa balapan (diukur 31 Desember 2026 di laptop ini)
 
-| | Laptop | Layar ukuran HP |
-|---|---|---|
-| fps | 45 sampai 60 | 48 sampai 60 |
-| Draw call tertinggi | sekitar 360, target 250 | sekitar 210, target 120 |
-| Segitiga tertinggi, termasuk bayangan | sekitar 625 ribu, target 350 ribu | sekitar 188 ribu, target 120 ribu |
+Sepuluh kamera tetap dengan enam kart. Angka lengkapnya di `docs/visual/balapan-final/ukur-sebelum.json` dan `ukur-sesudah.json`.
 
-Batas draw call dan segitiga **belum tercapai**. Ini dikerjakan di Tahap 7, dan paling baik diukur di HP asli.
+| | Target | Sebelum | Sesudah |
+|---|---|---|---|
+| Laptop, draw call | 250 | 192 sampai 390 | 43 sampai 70 |
+| Laptop, segitiga | 350 ribu | 299 sampai 632 ribu | 137 sampai 331 ribu |
+| Layar HP, draw call | 120 | 120 sampai 222 | 30 sampai 50 |
+| Layar HP, segitiga | 120 ribu | 96 sampai 191 ribu | 53 sampai 119 ribu |
+
+Saat paling ramai (enam kart, Ghost, dan semua item sekaligus): laptop 92 draw call dan 341 ribu segitiga, layar HP 66 dan **123 ribu**, sedikit di atas target. Fps 60 di semuanya, tapi itu laptop ini, bukan HP asli.
 
 ## Menunggu Syafiq
 
@@ -402,7 +405,7 @@ Spesifikasinya `PROMPT-BALAPAN-FINAL.md`. Branch `lobby-adu-kata`, titik mulai b
 - [x] Tahap 4: jurus, Boost Gandengan, pulau yang berubah, dan layar loading. `VERSI_TREK` naik ke 2, jadi Ghost dan rekor lap yang lama dibuang diam-diam.
 - [x] Tahap 5: podium 3D.
 - [x] Tahap 6: semua suara. Belum pernah didengar, daftar ceknya di `docs/cek-suara.md`.
-- [ ] Tahap 7: performa akhir, dokumen, semua tes, laporan, tag `balapan-final`.
+- [x] Tahap 7: performa akhir, dokumen, semua tes, dan `LAPORAN-BALAPAN-FINAL.md`. Tag `balapan-final`.
 
 ## Keputusan
 
@@ -414,4 +417,9 @@ Spesifikasinya `PROMPT-BALAPAN-FINAL.md`. Branch `lobby-adu-kata`, titik mulai b
 - **Klakson Telolet dan Seruduk mendorong tanpa memutar kart**, jadi tidak dihitung sebagai serangan yang memberi kekebalan.
 - **Jalan pasir tetap bisa dilewati oleh yang sudah telanjur masuk.** Yang ditutup hanya pintu masuknya.
 - **Kelapa di atas sirip berhenti jatuh** setelah siripnya terangkat.
-- **Capit boneka, ingat kartu, dan air hockey batal.** Sisa codenya dicari dan dihapus di Tahap 7.
+- **Capit boneka, ingat kartu, dan air hockey BATAL.** Sudah dicari di seluruh code: tidak ada sisanya, cuma tertulis di spek lama.
+- **"Makhluk besar" di spek suara adalah kepala kura-kura di Tebing.** Napas dan geramannya mengikuti jarak di jalan, karena kepalanya sendiri 130 meter dari sana.
+- **Suara bicara disimpan sebagai MP3 48 kbps, satu file per orang**, bukan WAV seperti rekaman lain, supaya 162 kalimat cukup 1,2 MB.
+- **Suara lobby dibuat di worker**, karena yang panjang membuat frame tersendat saat pertama terdengar.
+- **Tes kehalusan gerak lobby mulai mengukur 1,5 detik setelah masuk.** Detik pertama melonjak juga di versi lama.
+- **Celetukan lawan memakai urutan kalimat dari seed**, tapi kejadiannya dilihat dari sisi masing-masing pemain. Jadi dua layar bisa mendengar bot yang berbeda.

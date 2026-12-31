@@ -24,6 +24,8 @@ npm run dev                              # http://localhost:5173
 | `npm run puzzle:gambar` | menyusun ulang 16 gambar puzzle: 12 dari Wikimedia Commons, 4 digambar dari `scripts/ilustrasi/`. Tambahkan ID di belakangnya untuk satu gambar saja |
 | `npm run lembar -- FOLDER` | render semua gambar hewan dan perabot ke PNG |
 | `npm run visual -- FOLDER` | potret Pulau Tempurung dari 10 kamera tetap (butuh server mode uji) |
+| `npm run bicara:build` | membuat ulang suara lawan dan pemain di balapan dari `content/voice-lines.ts` dan `content/player-lines.ts`. Butuh Kokoro, caranya di `docs/rekam-suara.md` |
+| `npm run contoh:mesin` | membuktikan panduan `docs/tambah-mesin.md` masih benar, di salinan sementara |
 | `npm run check` | typecheck dan semua tes |
 | `npm run cek:deploy` | build, lalu periksa hasilnya dengan alamat production |
 | `npm run deploy` | sama, lalu deploy ke Cloudflare |

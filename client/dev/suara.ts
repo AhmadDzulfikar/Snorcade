@@ -10,6 +10,9 @@ import { RESEP_KUBAH } from "../audio/resep/kubah";
 import { RESEP_PUZZLE } from "../audio/resep/puzzle";
 import { RESEP_UMUM } from "../audio/resep/umum";
 import { NAMA_JALUR, type Tetap } from "../audio/sistem";
+import { SERUAN } from "../../content/player-lines";
+import { CELETUKAN } from "../../content/voice-lines";
+import { LETAK_BICARA } from "../audio/bicara";
 import { h } from "../ui/dom";
 import { pasangTombolSuara } from "../ui/tombolSuara";
 import "../style.css";
@@ -23,6 +26,8 @@ audio.daftarkan("puzzle", RESEP_PUZZLE);
 pasangTombolSuara();
 Object.assign(window, { __audio: audio });
 const AWAL = { ...JALUR };
+/** Kalimat di tiap file suara, urut seperti di filenya. */
+const KALIMAT: Partial<Record<string, string[]>> = Object.fromEntries(Object.keys(LETAK_BICARA).map((x) => [`${x in CELETUKAN ? "bicara" : "pemain"}.${x}`, x in CELETUKAN ? Object.values(CELETUKAN[x as keyof typeof CELETUKAN]).flat().map(([t]) => t) : Object.values(SERUAN).flat() as string[]]));
 const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_KATA, ...RESEP_KUBAH, ...RESEP_PUZZLE };
 
 const siap = h("p", { class: "info" }, "Klik di mana saja untuk menyalakan audio, lalu tunggu sebentar sampai semua suara jadi.");
@@ -74,7 +79,11 @@ for (const n of SEMUA_SUARA) {
   if (!g) { g = h("div", { class: "daftar" }); grup.set(a.kelompok, g); }
   const vol = h("input", { type: "number", step: "1", value: String(a.vol), "aria-label": `Volume ${n}` });
   vol.addEventListener("change", () => { a.vol = Number(vol.value); ubahan[n] = a.vol; loop.get(n)?.atur(a.vol); });
+  // Orang bicara: tiap klik kalimat berikutnya, dan tulisannya ikut tampil.
+  const isi = KALIMAT[n];
+  let ke = -1;
   const main = h("button", { onclick: () => {
+    if (isi) { ke = (ke + 1) % isi.length; main.textContent = `${n} ${ke + 1}/${isi.length}: ${isi[ke]}`; audio.emit(n, { variasi: ke, tingkat: 2 }); return; }
     if (!a.loop) { audio.emit(n); return; }
     const ada = loop.get(n);
     if (ada) { audio.matikan(ada, 0.2); loop.delete(n); } else { const s = audio.loop(n); if (s) { s.atur(a.vol); loop.set(n, s); } }
@@ -102,7 +111,7 @@ let tahan = 0;
 function layar() {
   requestAnimationFrame(layar);
   if (!audio.ctx) return;
-  if (!meter) { meter = audio.meter(); audio.panggangkan(SEMUA_SUARA, () => { siap.textContent = "Semua suara siap. Pakai headphone dulu, lalu coba speaker HP."; }); }
+  if (!meter) { meter = audio.meter(); audio.siapkanBicara(Object.keys(LETAK_BICARA).map((x) => [x, `${x in CELETUKAN ? "bicara" : "pemain"}.${x}` as NamaSuara] as const)); audio.panggangkan(SEMUA_SUARA.filter((n) => !KALIMAT[n]), () => { siap.textContent = "Semua suara siap. Pakai headphone dulu, lalu coba speaker HP."; }); }
   meter?.getFloatTimeDomainData(data);
   tahan = Math.max(puncak(data), tahan * 0.95);
   const db = keDb(tahan);
