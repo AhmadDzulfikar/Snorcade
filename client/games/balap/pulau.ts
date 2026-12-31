@@ -4,7 +4,7 @@ import type { Medan } from "../../../shared/balap/lintasan";
 import { acakDari } from "../../../shared/balap/supir";
 import { C } from "../../art/svg";
 import { langit, Tanam } from "./alam";
-import type { Dunia } from "./dunia";
+import type { BabakPulau, Dunia } from "./dunia";
 import { Gabung } from "./gabung";
 import { bikinGerbang } from "./gerbang";
 import { riasPantai } from "./pantai";
@@ -101,6 +101,7 @@ export interface Alat {
   /** Yang bergerak sendiri. */ gerak: THREE.Group;
   bahan: THREE.Material;
   hemat: boolean;
+  /** Air laut yang sedang naik, dalam meter. */ air: { naik: number };
 }
 
 const PASIR = new THREE.Color("#FBE6BE");
@@ -151,6 +152,8 @@ function bikinTanah(t: Tanah, datar: Gabung) {
   }
 }
 
+/** Naiknya air laut di lap 2, cukup untuk merendam jalan pasir. */
+const TINGGI_PASANG = 1.05;
 /** Laut: warna mengikuti kedalaman, ombak bergerak, dan buih di tepi pantai. */
 function bikinLaut(t: Tanah, hemat: boolean) {
   const S = 1100;
@@ -181,7 +184,7 @@ function bikinLaut(t: Tanah, hemat: boolean) {
         vec4 w = modelMatrix * vec4(p,1.0); dunia = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
         #include <fog_vertex>
       }`,
-    fragmentShader: `uniform float waktu; uniform vec3 dangkal, tengah, jauh, surya; uniform vec4 kotak; uniform sampler2D peta; varying vec3 dunia;
+    fragmentShader: `uniform float waktu, naik; uniform vec3 dangkal, tengah, jauh, surya; uniform vec4 kotak; uniform sampler2D peta; varying vec3 dunia;
       #include <fog_pars_fragment>
       float acak(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
       float bising(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(acak(i),acak(i+vec2(1,0)),f.x), mix(acak(i+vec2(0,1)),acak(i+vec2(1,1)),f.x), f.y); }
@@ -192,6 +195,7 @@ function bikinLaut(t: Tanah, hemat: boolean) {
         vec2 goyang = (vec2(bising(dunia.xz*0.22), bising(dunia.zx*0.22 + 7.0)) - 0.5) * 5.0 / kotak.zw;
         vec2 u2 = uv + goyang; vec2 px = 3.0 / kotak.zw;
         if (uv.x>0.0 && uv.x<1.0 && uv.y>0.0 && uv.y<1.0) d = (texture2D(peta, u2).r*2.0 + texture2D(peta, u2+vec2(px.x,0.0)).r + texture2D(peta, u2-vec2(px.x,0.0)).r + texture2D(peta, u2+vec2(0.0,px.y)).r + texture2D(peta, u2-vec2(0.0,px.y)).r) / 6.0 * 7.0 - 3.0;
+        d += naik;
         float riak = bising(dunia.xz*0.35 + vec2(waktu*0.35, -waktu*0.22)) + bising(dunia.xz*0.8 - vec2(waktu*0.3, waktu*0.4))*0.5;
         vec3 c = mix(dangkal, tengah, smoothstep(0.2, 1.9, d)); c = mix(c, jauh, smoothstep(2.2, 4.0, d));
         // Pantulan garis cahaya bergaya mainan.
@@ -216,7 +220,7 @@ function bikinLaut(t: Tanah, hemat: boolean) {
   m.uniforms.peta = { value: peta };
   const o = new THREE.Mesh(g, m);
   o.renderOrder = 2;
-  return { mesh: o, waktu: m.uniforms.waktu as { value: number }, peta };
+  return { mesh: o, waktu: m.uniforms.waktu as { value: number }, naik: m.uniforms.naik as { value: number }, peta };
 }
 
 interface GayaJalan { tepi: string; tepi2: string; bahu: string }
@@ -329,7 +333,7 @@ function bikinPagar(j: Jalur, tegak: Gabung, hemat: boolean) {
   /** Dari jauh pagarnya cukup dua balok. */
   const ringan = (nama: string) => { const w = { pantai: ["#C98A4B", "#EED9A8"], sirip: ["#C98A4B", "#EED9A8"], dermaga: ["#8A5A33", "#A9744A"], goa: ["#77838C", "#8B979E"], tebing: ["#77838C", "#8B979E"], kampung: ["#CDAE52", "#E0C36A"], gang: ["#CDAE52", "#E0C36A"], becek: ["#CDAE52", "#E0C36A"] }[nama] ?? ["#7A4E2B", "#9A683D"]; const batu = nama === "goa" || nama === "tebing"; return new Rakit().kotak(0.22, 1.1, 0.24, w[0]!, { di: [0, 0.5, 0] }, 0.02).kotak(batu ? 1 : 0.14, batu ? 0.95 : nama === "kampung" ? 0.75 : 0.34, 2.5, w[1]!, { di: [0.05, batu ? 0.35 : 0.65, 1.25] }, 0.02).geometri(); };
   const geo = new Map<string, number>();
-  const nomor = (nama: string) => geo.get(nama) ?? geo.set(nama, tegak.daftar(bentuk[nama]!().redup(-0.1, 0.8, 0.3).geometri(), { jauh: hemat ? 120 : 150, sederhana: ringan(nama), lod: hemat ? 26 : 46 })).get(nama)!;
+  const nomor = (nama: string) => geo.get(nama) ?? geo.set(nama, tegak.daftar(bentuk[nama]!().redup(-0.1, 0.8, 0.3).geometri(), { jauh: hemat ? 120 : 150, sederhana: ringan(nama), lod: hemat ? 17 : 46 })).get(nama)!;
   const m = new THREE.Matrix4();
   for (const u of j.semua) {
     for (const sisi of [-1, 1]) {
@@ -415,8 +419,50 @@ function bikinKepala(bahan: THREE.Material) {
   const mata = new Rakit();
   for (const s of [-1, 1]) mata.bola(6.4, "#9DBE5F", { di: [-15.5, 6, s * 12.5], skala: [0.8, 1, 0.9] }, 2).cincin(5.2, 0.62, "#2F4420", { di: [-19.2, 6.4, s * 14.2], putar: [Math.PI, s * 0.85 + Math.PI / 2, 0] }, Math.PI);
   mata.cincin(7, 0.55, "#2F4420", { di: [-30.4, -6.5, 0], putar: [Math.PI, Math.PI / 2, 0] }, Math.PI);
-  akar.add(new THREE.Mesh(mata.geometri(), bahan));
-  return akar;
+  const merem = new THREE.Mesh(mata.geometri(), bahan);
+  // Bangun di lap 3: mata besar yang ramah, dan mulut terbuka sedikit.
+  const melek = new Rakit();
+  for (const s of [-1, 1]) melek.bola(6.6, "#FFFDF6", { di: [-16, 7, s * 12.5], skala: [0.8, 1.05, 0.92] }, 3).bola(3.7, "#2A3B1C", { di: [-19.4, 7.2, s * 14], skala: [0.62, 1.15, 0.9] }, 2).bola(1.25, "#FFFFFF", { di: [-21.6, 9.2, s * 13.4] }, 1).bola(5.4, "#8DB053", { di: [-15.4, 12.4, s * 12.6], skala: [0.95, 0.34, 1.02] }, 2);
+  melek.cincin(7.6, 0.6, "#2F4420", { di: [-30.4, -5.4, 0], putar: [Math.PI, Math.PI / 2, 0] }, Math.PI).bola(4.4, "#7A2B2B", { di: [-29.6, -10.4, 0], skala: [0.34, 0.62, 1.1] }, 2).bola(2.6, "#E8647C", { di: [-30.6, -11.6, 0], skala: [0.3, 0.45, 1.2] }, 1);
+  const buka = new THREE.Mesh(melek.geometri(), bahan);
+  buka.visible = false;
+  akar.add(merem, buka);
+  return { akar, melek(v: boolean) { merem.visible = !v; buka.visible = v; } };
+}
+/** Pelampung yang muncul menutup mulut jalan pasir saat airnya naik, persis di garis pagar yang terbuka. */
+function bikinPalang(j: Jalur, bahan: THREE.Material) {
+  const k = new Gabung(bahan, { bayangan: true });
+  const c = j.cabang.find((x) => x.id === j.data.babak?.rendam);
+  const isi: { i: number; x: number; y: number; z: number; f: number }[] = [];
+  if (c) {
+    const rupa = [C.tomat, C.krem].map((w) => k.daftar(new Rakit().tabung(0.52, 0.52, 1.05, w, { di: [0, 0.35, 0] }, 12).tabung(0.54, 0.54, 0.26, w === C.krem ? C.tomat : C.krem, { di: [0, 0.4, 0] }, 12).kubah(0.52, Math.PI / 2, w, { di: [0, 0.86, 0], skala: [1, 0.55, 1] }).tabung(0.06, 0.06, 0.7, "#5E7C86", { di: [0, 1.4, 0] }, 5).bola(0.17, C.kunyit, { di: [0, 1.8, 0] }, 1).kotak(0.12, 0.12, 1.7, "#C98A4B", { di: [0, 0.62, 0.95] }, 0.02).redup(-0.2, 0.9, 0.25).geometri(), { jauh: 190 }));
+    let n = 0;
+    for (const sisi of [-1, 1]) for (let i = 0, sisa = 0; i < j.n; i++) {
+      sisa -= j.jarak;
+      const d = sisi * (j.tembok[i]! + 0.15);
+      const [x, z] = [j.x[i]! - j.tz[i]! * d, j.z[i]! + j.tx[i]! * d];
+      const q = c.ruas.cari(x, z, null);
+      if (sisa > 0 || q.sisa >= 1 || Math.abs(q.d) > c.ruas.tembok[q.i]! + 1.4) continue;
+      sisa = 1.75;
+      const y = Math.min(j.y[i]!, c.ruas.y[q.i]!);
+      isi.push({ i: k.taruh(rupa[n++ % 2]!, new THREE.Matrix4()), x, y, z, f: Math.atan2(j.tx[i]!, j.tz[i]!) });
+    }
+  }
+  const mesh = k.bangun();
+  mesh.visible = false;
+  const o = new THREE.Object3D();
+  return { mesh, perbarui(t: number, kamera: THREE.Vector3, naik: number) {
+    mesh.visible = naik > 0;
+    if (!naik) return;
+    k.perbarui(kamera);
+    isi.forEach((b, n) => {
+      const f = Math.min(1, Math.max(0, naik * 3 - n * 0.06));
+      o.position.set(b.x, b.y - 2.4 * (1 - f) ** 2 + Math.sin(t * 2.2 + n) * 0.06, b.z);
+      o.rotation.set(Math.sin(t * 1.7 + n) * 0.06, b.f, 0);
+      o.updateMatrix();
+      k.atur(b.i, o.matrix);
+    });
+  } };
 }
 
 export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia & { tanah: Tanah } {
@@ -434,7 +480,7 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
   const datar = new Gabung(bahan, { skalaJauh });
   const gerak = new THREE.Group();
   const terang = new Gabung(new THREE.MeshBasicMaterial({ vertexColors: true }), { terima: false });
-  const alat: Alat = { j, t: tanah, tanam: new Tanam(bahan, hemat), tegak, datar, terang, gerak, bahan, hemat };
+  const alat: Alat = { j, t: tanah, tanam: new Tanam(bahan, hemat), tegak, datar, terang, gerak, bahan, hemat, air: { naik: 0 } };
   bikinPagar(j, tegak, hemat);
   bikinTanah(tanah, datar);
   bikinRambu(j, tegak, datar);
@@ -444,9 +490,13 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
   akar.add(laut.mesh);
   const kepala = bikinKepala(bahan);
   // Sedekat ini supaya memenuhi pandangan saat melayang di Tebing.
-  kepala.position.set(-352, 22, 176);
-  kepala.rotation.y = Math.PI;
-  akar.add(kepala);
+  kepala.akar.position.set(-352, 22, 176);
+  kepala.akar.rotation.y = Math.PI;
+  const palang = bikinPalang(j, bahan);
+  akar.add(kepala.akar, palang.mesh);
+  let keadaan: BabakPulau = { air: 0, sirip: 0, goyang: 0, bangun: false };
+  let bangun = 0;
+  let lalu = 0;
   const { tanam } = alat;
   const sirip = riasSirip(alat);
   const riasan = [riasPantai(alat), riasDermaga(alat), riasHutan(alat), riasGoa(alat), riasTebing(alat), riasKampung(alat), sirip];
@@ -458,8 +508,16 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
   scene.add(kubah, akar);
   return {
     akar, tanah, surya, lampu: gerbang.lampu,
+    babak(b) { keadaan = b; },
     perbarui(t, kamera, kart = []) {
+      const dt = Math.min(0.1, Math.max(0, t - lalu));
+      lalu = t;
       laut.waktu.value = t;
+      const air = keadaan.air * keadaan.air * (3 - 2 * keadaan.air) * TINGGI_PASANG;
+      alat.air.naik = laut.naik.value = laut.mesh.position.y = air;
+      palang.perbarui(t, kamera, keadaan.air);
+      sirip.angkat(keadaan.sirip);
+      kepala.melek(keadaan.bangun);
       gerbang.perbarui(t);
       for (const r of riasan) r.perbarui(t, kamera, kart);
       terang.perbarui(kamera);
@@ -469,8 +527,11 @@ export function bikinPulau(j: Jalur, scene: THREE.Scene, hemat: boolean): Dunia 
       goa.visible = Math.hypot(kamera.x + 77, kamera.z - 166) < (hemat ? 190 : 330);
       kubah.position.copy(kamera);
       const n = Math.sin(t * 0.7);
-      kepala.position.y = 22 + n * 1.3;
-      kepala.scale.setScalar(1.62 * (1 + n * 0.008));
+      // Bangun: kepalanya terangkat dan menoleh pelan ke pembalap.
+      bangun += ((keadaan.bangun ? 1 : 0) - bangun) * Math.min(1, dt * 1.2);
+      kepala.akar.position.y = 22 + n * 1.3 + bangun * 9;
+      kepala.akar.rotation.set(0, Math.PI + Math.sin(t * 0.5) * 0.16 * bangun, Math.sin(t * 0.8) * 0.03 * bangun);
+      kepala.akar.scale.setScalar(1.62 * (1 + n * 0.008));
     },
   };
 }

@@ -92,15 +92,19 @@ export class Barang3D {
     if (u.ayam.length) { this.ayam = new THREE.InstancedMesh(ayam(), this.bahan, u.ayam.length * 7); this.ayam.frustumCulled = false; this.ayam.castShadow = true; this.akar.add(this.ayam); }
   }
 
-  perbarui(dt: number, t: number, kart: ReadonlyMap<string, Kart3D>) {
+  /** `mata` posisi kamera: kotak bekal yang lebih jauh dari 130 meter tidak digambar. */
+  perbarui(dt: number, t: number, kart: ReadonlyMap<string, Kart3D>, mata: THREE.Vector3) {
     const { r } = this;
     const b = r.barang!;
     if (this.ombak) this.gambarOmbak(t);
+    let tampak = 0;
     b.kotak.forEach((k, i) => {
+      if (k.lagi > r.waktu || Math.abs(k.x - mata.x) + Math.abs(k.z - mata.z) > 130) return;
       const ada = Math.min(1, Math.max(0, (r.waktu - k.lagi) / 0.3));
-      const s = k.lagi > r.waktu ? 0 : ada === 1 ? 1 : ada * 1.2;
-      this.kotak.setMatrixAt(i, this.m.compose(new THREE.Vector3(k.x, k.y + 1.05 + Math.sin(t * 2.6 + i) * 0.13, k.z), this.q.setFromEuler(this.e.set(0, t * 1.7 + i, Math.sin(t * 2 + i) * 0.08)), new THREE.Vector3(s, s, s)));
+      const s = ada === 1 ? 1 : ada * 1.2;
+      this.kotak.setMatrixAt(tampak++, this.m.compose(new THREE.Vector3(k.x, k.y + 1.05 + Math.sin(t * 2.6 + i) * 0.13, k.z), this.q.setFromEuler(this.e.set(0, t * 1.7 + i, Math.sin(t * 2 + i) * 0.08)), new THREE.Vector3(s, s, s)));
     });
+    this.kotak.count = tampak;
     this.kotak.instanceMatrix.needsUpdate = true;
 
     for (const [jenis, kolam] of this.kolam) {

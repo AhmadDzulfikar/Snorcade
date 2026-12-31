@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { type BarisAkhir, botBerdua, type CatatanLap, ID_ORANG, type KabarLengkap, type Keadaan, PANJANG_KEADAAN } from "../../shared/balap/bareng";
 import { ISI_POTONG, MAKS_POTONG, tercepat } from "../../shared/balap/bayangan";
+import { BABAK } from "../../shared/balap/barang";
+import { INFO_JURUS, type Jurus } from "../../shared/balap/jurus";
 import { EFEK_ITEM, INFO_ITEM, type Item } from "../../shared/balap/itemTable";
 import { bacaOpsi, DATA_PETA } from "../../shared/balap/lintasan";
 import type { SlotId } from "../../shared/protocol";
@@ -34,6 +36,8 @@ const pesanItem = z.discriminatedUnion("j", [
   z.strictObject({ j: z.literal("kena"), siapa, oleh: serangan, dari: siapa.nullable(), tahan: z.boolean() }),
   z.strictObject({ j: z.literal("habis"), siapa, id: nomor }),
   z.strictObject({ j: z.literal("ayam"), siapa, n: bulat(9), ke: bulat(9999), w: detik }),
+  z.strictObject({ j: z.literal("jurus"), siapa, jurus: z.enum(Object.keys(INFO_JURUS) as [Jurus, ...Jurus[]]), w: detik, ke: z.array(z.tuple([siapa, z.union([z.literal(-1), z.literal(1)])])).max(6) }),
+  z.strictObject({ j: z.literal("gandeng"), siapa, w: detik }),
 ]);
 /** Rekaman Ghost, dipotong-potong. Isinya diperiksa laptop penerima sebelum dipakai. */
 const potongan = z.strictObject({ ke: bulat(MAKS_POTONG - 1), dari: bulat(MAKS_POTONG), isi: z.string().min(1).max(ISI_POTONG) }).refine((x) => x.ke < x.dari);
@@ -61,6 +65,11 @@ export const balap: BikinGame = (k) => {
   const orang: KabarLengkap["orang"] = [null, null];
   let kabarBot: KabarLengkap["bot"] = null;
   const kotak: number[] = data.kotak.flatMap((x) => x.geser.map(() => 0));
+  /** Perubahan pulau: waktunya ditentukan di sini, begitu ada yang masuk lap 2 dan lap 3. */
+  const babak: KabarLengkap["babak"] = [null, null];
+  /** Yang jurusnya sudah terpakai. Satu kali per balapan, dijaga juga di sini. */
+  const jurus = new Set<string>();
+  let gandengLagi = -Infinity;
   let batas: number | null = null;
   let tutup = false;
   /** Yang boleh mengirim rekaman setelah balapan: laptop yang menghitung pembalap tercepat. */
@@ -111,6 +120,9 @@ export const balap: BikinGame = (k) => {
       if (id === ID_ORANG[dari]) batas = Math.min(batas ?? Infinity, k.now() + SISA);
     }
     keSemua("lap", { id, ...c });
+    // Tandanya tampil 3 detik sebelumnya, ditambah sedikit waktu untuk kabarnya di jalan.
+    const n = lap.length - 1;
+    if (data.babak && (n === 0 || n === 1) && lap.length < data.lap && babak[n] === null) { const w = Math.round(jam() + BABAK.tanda * 1000 + 300) / 1000; babak[n] = w; keSemua("babak", { ke: n + 2, w }); }
     cek();
     return true;
   };
@@ -161,6 +173,17 @@ export const balap: BikinGame = (k) => {
           if (!berhak(dari, m.siapa)) return bot.includes(m.siapa);
           if (m.j === "pakai" && !kenal(m.ke)) return false;
           if (m.j === "kena" && !kenal(m.dari)) return false;
+          if (m.j === "jurus") {
+            if (!m.ke.every(([id]) => kenal(id))) return false;
+            if (jurus.has(m.siapa)) return true;
+            jurus.add(m.siapa);
+          }
+          if (m.j === "gandeng") {
+            // Diputuskan laptop pemain pertama, paling cepat 14 detik sekali.
+            if (m.siapa !== ID_ORANG[0]) return false;
+            if (k.now() < gandengLagi) return true;
+            gandengLagi = k.now() + 14_000;
+          }
           if (m.j === "ambil") {
             // Kotak yang sama diambil dua orang: yang kabarnya sampai duluan yang dapat.
             const lagi = kotak[m.n];
@@ -183,7 +206,7 @@ export const balap: BikinGame = (k) => {
           return true;
         case "minta":
           if (!kosong.safeParse(isi).success) return false;
-          k.kirim(dari, "keadaan", { host, lap: catatan, kotak, orang, bot: kabarBot } satisfies KabarLengkap, null);
+          k.kirim(dari, "keadaan", { host, lap: catatan, kotak, babak, jurus: [...jurus], orang, bot: kabarBot } satisfies KabarLengkap, null);
           return true;
       }
       return false;

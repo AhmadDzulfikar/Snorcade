@@ -35,3 +35,39 @@
 🧑🏻‍🚀 Syafiq: Bedanya sama Kejar Waktu?
 
 🧛🏻‍♂ Gw: Ghost itu pemenang balapan terakhir, walau dia lambat. Kejar Waktu melawan lap terbaik lu sendiri, jadi makin lama makin susah. Dua rekaman itu disimpan terpisah, nggak mungkin ketukar.
+
+## Tahap 3: gambar enam bagian pulau, Bemo, dan Bak Mandi
+
+🧑🏻‍🚀 Syafiq: Pulaunya makin ramai, kok malah makin ringan?
+
+🧛🏻‍♂ Gw: Dulu tiap benda digambar satu-satu, kayak nganter paket satu motor satu paket. Sekarang semua yang bahannya sama masuk satu truk. Dari 390 kali gambar per frame tinggal paling banyak 67.
+
+🧑🏻‍🚀 Syafiq: Yang jauh digambar juga?
+
+🧛🏻‍♂ Gw: Digambar, tapi pakai bentuk ringannya. Rumah yang 60 meter di depan cukup kotak, atap, dan jendela. Pas mendekat, baru diganti yang lengkap.
+
+🧑🏻‍🚀 Syafiq: Yang paling boros ternyata apa?
+
+🧛🏻‍♂ Gw: Roda. Empat roda lebih berat daripada badan kartnya, karena tapak bannya ikut digambar di semua kart, termasuk yang cuma kelihatan segede kuku.
+
+## Tahap 4: jurus, Boost Gandengan, dan pulau yang berubah
+
+🧑🏻‍🚀 Syafiq: Kalau gw tekan F, laptop pasangan gw tahu dari mana?
+
+🧛🏻‍♂ Gw: Dikirim satu kabar: siapa, jurus apa, jam berapa, dan siapa yang kena dorong. Tiap laptop menggerakkan kart miliknya sendiri dari kabar itu, jadi hasilnya sama. Server juga mencatat siapa yang sudah pakai, jadi habis refresh jurusnya nggak balik lagi.
+
+🧑🏻‍🚀 Syafiq: Airnya naik barengan di dua layar?
+
+🧛🏻‍♂ Gw: Barengan. Begitu ada yang masuk lap 2, server menentukan jamnya, tiga detik lagi. Dua laptop menunggu jam yang sama, bukan menunggu kabarnya sampai.
+
+🧑🏻‍🚀 Syafiq: Kalau pas gw lagi di jalan pasir airnya naik?
+
+🧛🏻‍♂ Gw: Aman, masih bisa dilewati sampai ujung, cuma lebih berat. Yang ditutup cuma pintu masuknya, pakai pelampung.
+
+🧑🏻‍🚀 Syafiq: Terbang dari sirip itu bisa nyasar ke laut?
+
+🧛🏻‍♂ Gw: Nggak. Arahnya diluruskan sedikit ke jalan di depan. Dites dari kecepatan 9 sampai 37 meter per detik, semuanya mendarat di jalan sebelum garis finish.
+
+🧑🏻‍🚀 Syafiq: Kenapa kura-kuranya tidur di layar loading?
+
+🧛🏻‍♂ Gw: Soalnya di lap 3 dia bangun. Sambil lu lihat gelembungnya membesar, semua shader disusun di belakang. Dulu itu bikin tersendat di awal balapan.

@@ -5,7 +5,7 @@ import type { KejadianItem } from "../../shared/balap/barang";
 import { Bareng, ID_ORANG, type KabarBareng, pesertaBerdua } from "../../shared/balap/bareng";
 import { type Rekaman, UrusGhost } from "../../shared/balap/bayangan";
 import { DT, type Setir } from "../../shared/balap/kart";
-import { bacaOpsi, DATA_PETA } from "../../shared/balap/lintasan";
+import { bacaBawaan, bacaOpsi, DATA_PETA, gabungBawaan } from "../../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../../shared/balap/supir";
 import { lookAcak } from "../../shared/look";
 import { type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type Pid, type SlotId } from "../../shared/protocol";
@@ -75,8 +75,12 @@ export class Klien {
   private supir: Supir | null = null;
   private sejak = 0;
   galat: string[] = [];
+  /** Waktu balapan saat air dan sirip mulai bergerak di layar ini. */
+  pulau: { air: number | null; sirip: number | null; tanda: number[] } = { air: null, sirip: null, tanda: [] };
+  /** Mengambil alih setir di tes. */
+  kemudi: ((k: Klien) => Setir) | null = null;
 
-  constructor(private d: Dunia, private id: string, private o: { fps?: number; muat?: number; salahJam?: number; tingkat?: 0 | 1 | 2; ghost?: Rekaman | null; nama?: string } = {}) { this.ghost = o.ghost ?? null; this.bingkai(); }
+  constructor(private d: Dunia, private id: string, private o: { fps?: number; muat?: number; salahJam?: number; tingkat?: 0 | 1 | 2; ghost?: Rekaman | null; nama?: string; /** Nomor jurus, dan kapan ditekan. */ jurus?: number; jurusPada?: number } = {}) { this.ghost = o.ghost ?? null; this.bingkai(); }
 
   /** Jam server menurut klien ini, dengan sedikit salah taksir. */
   private jam = () => (this.d.now + (this.o.salahJam ?? 0) - this.mulaiAt) / 1000;
@@ -128,7 +132,7 @@ export class Klien {
   private mulai() {
     const s = this.sesi;
     if (!s || this.bareng) return;
-    const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, this.slot, ["a", "b"]), Math.max(3.2, -this.jam()), s.seed);
+    const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, this.slot, ["a", "b"], [bacaBawaan(s.bawaan[0]).jurus, bacaBawaan(s.bawaan[1]).jurus]), Math.max(3.2, -this.jam()), s.seed);
     this.r = r;
     this.supir = new Supir(LAWAN[this.slot]!, this.o.tingkat ?? 1, acakDari(s.seed + this.slot));
     this.bareng = new Bareng(r, this.slot, (tipe, isi) => this.kirim({ t: "game", tipe, isi }), this.jam);
@@ -142,7 +146,8 @@ export class Klien {
   private setir(): Setir {
     const p = this.bareng!.aku;
     if (this.r!.waktu < 0.2 || p.total !== null) return DIAM;
-    return { ...this.supir!.putuskan(p.kart, this.r!.jalur, DT, [], 0, false), item: p.sejakItem > 1.5 && p.slot.length > 0 };
+    if (this.kemudi) return this.kemudi(this);
+    return { ...this.supir!.putuskan(p.kart, this.r!.jalur, DT, [], 0, false), item: p.sejakItem > 1.5 && p.slot.length > 0, jurus: this.o.jurusPada !== undefined && this.r!.waktu >= this.o.jurusPada && !p.jurusSudah };
   }
   private bingkai() {
     const { d } = this;
@@ -156,6 +161,7 @@ export class Klien {
       bareng.langkah(this.setir());
       this.urus?.langkah();
       for (const e of r.barang?.kejadian ?? []) this.item.push({ ...e, w: r.waktu });
+      if (r.barang) { const g = r.barang; if (g.air() > 0) this.pulau.air ??= r.waktu; if (g.sirip() > 0) this.pulau.sirip ??= r.waktu; const t = g.tanda(); if (t && !this.pulau.tanda[t.ke]) this.pulau.tanda[t.ke] = r.waktu; }
       r.peserta.forEach((p, i) => {
         const a = tadi[i]!;
         const k = p.kart;
@@ -184,7 +190,7 @@ export function berdua(seed: number, o: { opsi?: number; a?: ConstructorParamete
   d.maju(400);
   a.kirim({ t: "opsi", n: o.opsi ?? 2 });
   d.maju(400);
-  for (const x of [a, b]) x.kirim({ t: "siap", v: true, bawaan: 0 });
+  for (const [x, y] of [[a, o.a], [b, o.b]] as const) x.kirim({ t: "siap", v: true, bawaan: gabungBawaan({ warna: 0, bentuk: 0, jurus: y?.jurus ?? 0 }) });
   Math.random = rnd;
   d.maju(400);
   Math.random = asli;

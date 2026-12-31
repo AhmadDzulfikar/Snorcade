@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 31 Desember 2026. **Yang sedang dikerjakan: Balapan final, berhenti di tengah Tahap 3. Lihat bagian paling bawah.**
+Terakhir diperbarui: 31 Desember 2026. **Yang sedang dikerjakan: Balapan final. Lihat bagian paling bawah.**
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 
@@ -392,50 +392,26 @@ Keputusan:
 - **"Akhir-akhir ini" berarti 12 pertarungan terakhir.** Dengan angka yang lebih kecil, kata bedanya kurang dari 100 dalam 20 pertarungan.
 - **Batas nomor pilihan ruang tunggu di server dinaikkan** dari 256 ke 512, karena pilihannya bertambah satu.
 
-# Balapan final (mulai 30 Desember 2026, berhenti sementara 31 Desember 2026)
+# Balapan final (mulai 30 Desember 2026)
 
 Spesifikasinya `PROMPT-BALAPAN-FINAL.md`. Branch `lobby-adu-kata`, titik mulai bertanda `sebelum-balapan-final`. Semuanya masih lokal: belum di-push dan belum di-deploy.
 
 - [x] Tahap 1: ukur performa awal, ucapan di depan foto, emote balapan.
 - [x] Tahap 2: Ghost dan Kejar Waktu.
-- [ ] Tahap 3: gambar enam bagian pulau, Bemo, dan Bak Mandi. **Codenya sudah ada, pemeriksaannya belum.**
-- [ ] Tahap 4: jurus, Boost Gandengan, pulau yang berubah, layar loading, lalu `VERSI_TREK` naik ke 2.
+- [x] Tahap 3: gambar enam bagian pulau, Bemo, dan Bak Mandi.
+- [x] Tahap 4: jurus, Boost Gandengan, pulau yang berubah, dan layar loading. `VERSI_TREK` naik ke 2, jadi Ghost dan rekor lap yang lama dibuang diam-diam.
 - [ ] Tahap 5: podium 3D.
 - [ ] Tahap 6: semua suara.
 - [ ] Tahap 7: performa akhir, dokumen, semua tes, laporan, tag `balapan-final`.
-
-## Lanjut dari sini
-
-1. **HP di Kampung masih 152 ribu segitiga, targetnya 120 ribu.** Titik lain sudah di bawah target. Yang paling boros di sana: kotak bekal yang digambar semua tanpa saringan jarak, enam kart, pagar bambu, dan gapura dengan umbul-umbulnya.
-2. **Fps HP sempat jatuh di pengukuran terakhir, dan sebabnya belum diketahui:** 19 di Hutan cabang, 1 di Goa, 0 di Sirip. Titik lain 52 sampai 61. Ukur ulang dulu dengan program lain ditutup. Kalau jatuh lagi di titik yang sama, berarti dari code, dan yang pertama dicurigai adalah penukaran bentuk ringan yang baru ditambahkan di `gabung.ts` dan `kart3d.ts`.
-3. **Lihat gambarnya lagi setelah dirampingkan**, di laptop dan HP: berkas cahaya Hutan, Tebing saat melayang, papan Dermaga yang melompat, kristal Goa yang menyala, dan Sirip saat rebah dan terangkat. Pastikan kart dan pagar tidak terlihat berganti bentuk.
-4. Jalankan `ghost.spec`, `balapan.spec`, dan tes unit balapan. **Belum dijalankan sejak perubahan terakhir**, baru TypeScript dan build yang bersih.
-5. Catat penilaiannya di `docs/visual/PENILAIAN.md`, lanjutkan `docs/balapan-final-dialog.md` untuk Tahap 3, lalu masuk Tahap 4.
-
-## Ukuran terakhir Tahap 3
-
-Diukur dengan `npx tsx scripts/ukur-balapan.ts KELUARAN.json [laptop|hp]`, butuh build mode `uji` di port 4173. Angka sebelum mulai ada di `docs/visual/balapan-final/ukur-sebelum.json`: laptop 192 sampai 390 draw call dan 299 sampai 632 ribu segitiga, HP 120 sampai 222 dan 96 sampai 191 ribu.
-
-| Titik | Laptop: draw call / ribu segitiga / fps | HP (emulasi): draw call / ribu segitiga / fps |
-|---|---|---|
-| Pantai start | 53 / 260 / 60 | 39 / 112 / 60 |
-| Pantai tengah | 44 / 219 / 60 | 34 / 93 / 60 |
-| Pantai ke Dermaga | 45 / 160 / 60 | 33 / 73 / 60 |
-| Dermaga | 47 / 173 / 60 | 31 / 75 / 61 |
-| Hutan cabang | 67 / 290 / 58 | 49 / 116 / **19** |
-| Hutan tengah | 56 / 228 / 60 | 43 / 91 / 56 |
-| Goa | 55 / 209 / 60 | 43 / 81 / **1** |
-| Tebing | 47 / 187 / 60 | 36 / 84 / 52 |
-| Kampung | 62 / 347 / 57 | 50 / **152** / 56 |
-| Sirip | 56 / 281 / 60 | 42 / 114 / **0** |
-
-## Yang sudah disiapkan untuk Tahap 4
-
-- Tempat perubahan pulau: `Barang.fase`, `Balapan.terbuka`, `BabakPulau` di `dunia.ts`, `riasSirip().angkat` di `rias.ts`, dan tinggi laut `naik`. Semuanya belum disambungkan ke aturan lap.
-- Daftar jurus dan angkanya ada di `shared/balap/jurus.ts`, dan pilihannya sudah tampil di Garasi. **Menekannya di balapan belum berefek apa pun.**
 
 ## Keputusan
 
 - **Emote balapan memakai enam emote yang sama dengan di lobby**: Hai, Sayang, Ngakak, Ngambek, Joget, Kejar aku. Tombolnya G, atau 1 sampai 6.
 - **Kalau pemegang bot berganti di tengah balapan, Ghost yang lama dipertahankan.**
-- **Capit boneka, ingat kartu, dan air hockey batal.** Sisa codenya belum dicari dan dihapus, itu bagian Tahap 7.
+- **Jurus dan pulau yang berubah hanya ada di Pulau Tempurung.** Tempurung Mini memang tanpa item, dan Kejar Waktu harus sama di tiap lap.
+- **Boost Gandengan baru dihitung setelah detik ke-6**, karena dua pemain start bersebelahan dan langsung dapat tanpa usaha.
+- **Bekal Ibu mengisi slot yang kosong.** Kalau dua slotnya penuh, jurusnya tidak terpakai.
+- **Klakson Telolet dan Seruduk mendorong tanpa memutar kart**, jadi tidak dihitung sebagai serangan yang memberi kekebalan.
+- **Jalan pasir tetap bisa dilewati oleh yang sudah telanjur masuk.** Yang ditutup hanya pintu masuknya.
+- **Kelapa di atas sirip berhenti jatuh** setelah siripnya terangkat.
+- **Capit boneka, ingat kartu, dan air hockey batal.** Sisa codenya dicari dan dihapus di Tahap 7.

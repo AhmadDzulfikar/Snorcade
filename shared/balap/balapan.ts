@@ -3,6 +3,7 @@ import { beriBoost, DT, type Kart, kartBaru, type Kejadian, laju, langkahKart, t
 import { Barang, type PesanItem } from "./barang";
 import type { Item } from "./itemTable";
 import type { DataLintasan } from "./lintasan";
+import { EFEK_JURUS, type Jurus, JURUS_BOT, JURUS_PEMAIN } from "./jurus";
 import { type Sifat, Supir, type Tetangga, type Tingkat } from "./supir";
 
 export interface Peserta {
@@ -43,8 +44,14 @@ export interface Peserta {
   tudung: number;
   sambal: number;
   kena: number;
+  /** Jurusnya, sudah dipakai atau belum, dan sisa detik pengaruhnya. */
+  jurus: Jurus | null;
+  jurusSudah: boolean;
+  jurusSisa: number;
+  /** Sisa detik barisan anak bebek yang menangkis satu serangan. */
+  bebek: number;
 }
-export interface BahanPeserta { id: string; nama: string; manusia: boolean; lokal: boolean; sifat?: Sifat; tingkat?: Tingkat; rnd?: () => number; bentuk?: number }
+export interface BahanPeserta { id: string; nama: string; manusia: boolean; lokal: boolean; sifat?: Sifat; tingkat?: Tingkat; rnd?: () => number; bentuk?: number; /** Nomor jurus pemain. */ jurus?: number }
 export const DIAM: Setir = { gas: 0, rem: false, belok: 0, drift: false };
 
 /** Satu balapan penuh, tanpa gambar. Dipakai game, bot pasangan, dan tes. */
@@ -73,6 +80,7 @@ export class Balapan {
       return {
         id: b.id, nama: b.nama, manusia: b.manusia, lokal: b.lokal, tebak: false, pasif: false, lebih: 0, sifat: b.sifat ?? null, kart, supir: new Supir(b.sifat, b.tingkat, b.rnd, b.bentuk),
         cek: 0, lapMulai: 0, lap: [], total: null, perkiraan: false, posisi: i + 1, driftKini: 0, driftTerlama: 0, menyalip: 0, terbalik: 0, gasSejak: null, sudahStart: false, kejadian: [], slot: [], undian: 0, undianItem: null, sejakItem: 0, tudung: 0, sambal: 0, kena: 0,
+        jurus: b.sifat ? JURUS_BOT[b.sifat.id as keyof typeof JURUS_BOT] ?? null : b.jurus === undefined ? null : JURUS_PEMAIN[b.jurus] ?? null, jurusSudah: false, jurusSisa: 0, bebek: 0,
       };
     });
     this.barang = data.kotak.length ? new Barang(this, seed) : null;
@@ -105,15 +113,20 @@ export class Balapan {
       if (!i) {
         const kejar = acuan === null || p.manusia || this.barang ? 0 : (acuan - this.tempuh(p)) / 25;
         p.supir.pilihRute(jalur, this.lapKe(p), this.terbuka);
+        for (const c of jalur.cabang) if (p.supir.rute.has(c.ruas.nomor) && k.di.r !== c.ruas.nomor && !this.terbuka(c.id)) p.supir.rute = new Set([...p.supir.rute].filter((n) => n !== c.ruas.nomor));
         i = p.supir.putuskan(k, jalur, DT, this.tetangga(p), kejar, this.lapKe(p) === this.data.lap, this.barang ? this.incar(p) : null);
         if (this.waktu < (p.sifat?.reaksi ?? 0.25) && !p.manusia) i = DIAM;
         else if (p.total !== null) i = { ...i, gas: Math.min(i.gas, 0.6) };
       }
       if (this.waktu < 0) { this.siapStart(p, i); continue; }
       if (!p.sudahStart) this.start(p, i);
+      // Dua jurus bot mengambil alih setirnya: Oyen zig-zag, Tapi merem.
+      if (p.jurusSisa > 0 && p.jurus === "zoomies") i = { ...i, belok: Math.max(-1, Math.min(1, i.belok + Math.sin(this.waktu * 9) * 0.55)) };
+      if (p.jurusSisa > EFEK_JURUS.tidur.boost && p.jurus === "tidur") i = { ...i, gas: 0, drift: false };
       k.tempel = this.menempel(p) ? k.tempel + DT : 0;
       langkahKart(k, i, jalur, p.kejadian, this.barang?.medan(p) ?? null);
       if (i.item) this.barang?.pakai(p, i.rem);
+      if (i.jurus) this.barang?.jurus.pakai(p);
       p.driftKini = k.drift !== 0 ? p.driftKini + DT : 0;
       p.driftTerlama = Math.max(p.driftTerlama, p.driftKini);
       const v = Math.hypot(k.vx, k.vz);
@@ -124,14 +137,14 @@ export class Balapan {
     this.senggol();
     if (this.barang) {
       this.barang.langkah();
-      if (++this.hitungan % 14 === 0) for (const p of this.peserta) if (!p.manusia && p.lokal) this.barang.putuskanBot(p, p.supir.tingkat);
+      if (++this.hitungan % 14 === 0) for (const p of this.peserta) if (!p.manusia && p.lokal) { this.barang.putuskanBot(p, p.supir.tingkat); this.barang.jurus.putuskanBot(p, p.supir.tingkat); }
     }
     for (const p of this.peserta) this.cekpoin(p);
     this.urutkan();
   }
 
   /** Cabang yang sedang bisa dilewati. */
-  terbuka = (_id: string) => true;
+  terbuka = (id: string) => !this.barang?.tertutup(id, true);
 
   private siapStart(p: Peserta, i: Setir) {
     // Gas (atau tombol drift di HP) ditekan tepat sebelum lampu terakhir memberi boost.
@@ -211,7 +224,7 @@ export class Balapan {
         o.kart.z += nz * dorong;
         o.kart.vx += nx * arah * Math.min(2.2, relatif * 0.5);
         o.kart.vz += nz * arah * Math.min(2.2, relatif * 0.5);
-        o.kart.di = this.jalur.proyeksi(o.kart.x, o.kart.z, o.kart.di);
+        o.kart.di = this.jalur.proyeksi(o.kart.x, o.kart.z, o.kart.di, o.kart.larang);
         if (relatif > 2) o.kejadian.push({ jenis: "bentur", kuat: Math.min(0.5, relatif / 14) });
       }
     }

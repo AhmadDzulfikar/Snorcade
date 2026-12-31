@@ -240,7 +240,7 @@ export class Jalur extends Ruas {
     return c.masuk + (s / c.ruas.panjang) * (c.keluar - c.masuk);
   }
   /** Posisi kart di jaringan. Di persimpangan, dipilih ruas yang badan jalannya paling pas. */
-  proyeksi(x: number, z: number, dari: Proyeksi | null = null): Proyeksi {
+  proyeksi(x: number, z: number, dari: Proyeksi | null = null, /** Cabang yang sedang tertutup, satu bit per nomor ruas. */ larang = 0): Proyeksi {
     if (this.cabang.length === 0 || dari === null) {
       let terbaik: Proyeksi | null = null;
       let min = Infinity;
@@ -258,7 +258,7 @@ export class Jalur extends Ruas {
       // Jalan utama menang selama kart masih di badan jalannya, jadi memotong tikungan tidak menyedot ke jalan pintas.
       if (isi(this, kini) < 1) return jadi(0, kini);
       for (const c of this.cabang) {
-        if (dari.maju < c.masuk - 14 || dari.maju > c.keluar + 14) continue;
+        if (larang & (1 << c.ruas.nomor) || dari.maju < c.masuk - 14 || dari.maju > c.keluar + 14) continue;
         const q = c.ruas.cari(x, z, Math.round((((dari.maju - c.masuk) / (c.keluar - c.masuk)) * c.ruas.panjang) / c.ruas.jarak), 34);
         if (isi(c.ruas, q) < 1.1) return jadi(c.ruas.nomor, q);
       }

@@ -29,6 +29,8 @@ export interface DataCabang {
   lompat?: readonly Lompat[];
   boost?: readonly AreaBoost[];
 }
+/** Yang berubah tiap lap: cabang yang terendam mulai lap 2, dan ramp raksasa yang terangkat mulai lap 3. */
+export interface DataBabak { rendam: string; sirip: { /** Meter pangkal dan bibir ramp. */ dari: number; bibir: number; tinggi: number; vy: number } }
 /** Data lintasan. Lintasan baru cukup menambah satu objek seperti ini. */
 export interface DataLintasan {
   id: "mini" | "pulau";
@@ -55,6 +57,7 @@ export interface DataLintasan {
     ayam: readonly { di: number; tiap: number }[];
     ombak: { dari: number; sampai: number; tiap: number; jauh: number } | null;
   };
+  babak: DataBabak | null;
   /** Permukaan air. Di bawah ini kart diangkat burung camar. */
   air: number;
   /** Lap di bawah ini tidak mungkin, dipakai server untuk menolak waktu palsu. */
@@ -94,6 +97,7 @@ export const MINI: DataLintasan = {
   boost: [{ di: 26, geser: 0, panjang: 7 }, { di: 229, geser: 1.6, panjang: 7 }, { di: 317.5, geser: 0, panjang: 7 }],
   kotak: [],
   unsur: { geiser: [], kelapa: [], ayam: [], ombak: null },
+  babak: null,
   air: -100,
   lapMin: 17_000,
 };
@@ -167,11 +171,12 @@ export const PULAU: DataLintasan = {
     ayam: [{ di: 838, tiap: 21 }],
     ombak: { dari: 86, sampai: 146, tiap: 9, jauh: 7.5 },
   },
+  babak: { rendam: "pasir", sirip: { dari: 1066, bibir: 1094, tinggi: 4.4, vy: 15 } },
   air: 0,
   lapMin: 36_000,
 };
 /** Naikkan setiap kali bentuk trek atau pengaturan fisika berubah. Rekaman Ghost dari versi lain dibuang diam-diam. */
-export const VERSI_TREK = 1;
+export const VERSI_TREK = 2;
 /** Urutan peta di waiting room. Nomor pilihannya: peta + 2 x tingkat bot. */
 export const PETA = [{ nama: "Pulau Tempurung", ket: "Loncat, cabang, item" }, { nama: "Tempurung Mini", ket: "Main cepat" }] as const;
 export const DATA_PETA = [PULAU, MINI] as const;

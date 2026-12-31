@@ -32,8 +32,8 @@ export function botBerdua(seed: number, opsi: number): BahanPeserta[] {
     .map(([, s], i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: false, sifat: s, tingkat, bentuk: bentuk[i]!, rnd: acakDari(seed + i + 1) }));
 }
 /** Semua peserta sesuai urutan grid: bot di depan, dua pemain di belakang. */
-export const pesertaBerdua = (seed: number, opsi: number, aku: SlotId, nama: readonly [string, string]): BahanPeserta[] =>
-  [...botBerdua(seed, opsi), ...ID_ORANG.map((id, s) => ({ id, nama: nama[s]!, manusia: true, lokal: s === aku, rnd: acakDari(seed + 50 + s) }))];
+export const pesertaBerdua = (seed: number, opsi: number, aku: SlotId, nama: readonly [string, string], jurus: readonly [number, number] = [0, 0]): BahanPeserta[] =>
+  [...botBerdua(seed, opsi), ...ID_ORANG.map((id, s) => ({ id, nama: nama[s]!, manusia: true, lokal: s === aku, jurus: jurus[s], rnd: acakDari(seed + 50 + s) }))];
 
 // ---- Bentuk pesan ----
 
@@ -46,6 +46,8 @@ export interface KabarLengkap {
   host: SlotId;
   lap: Record<string, CatatanLap>;
   /** Waktu munculnya lagi tiap kotak bekal, detik. */ kotak: number[];
+  /** Waktu perubahan pulau di lap 2 dan 3, detik. */ babak: [number | null, number | null];
+  /** Yang jurusnya sudah terpakai. */ jurus: string[];
   orang: [{ w: number; k: Keadaan } | null, { w: number; k: Keadaan } | null];
   bot: { w: number; b: Keadaan[] } | null;
 }
@@ -102,7 +104,7 @@ export class Bareng {
     this.dia = cari(ID_ORANG[slot === 0 ? 1 : 0]);
     this.bot = r.peserta.filter((p) => !p.manusia);
     r.siar = (e) => kirim("item", e);
-    if (r.barang) { r.barang.nomor = slot; r.barang.lompatNomor = 2; }
+    if (r.barang) { r.barang.nomor = slot; r.barang.lompatNomor = 2; r.barang.jadwalLuar = true; }
     this.aturHost(0);
     // Masuk saat balapan sudah jalan: tunggu dulu kabar kart kita terakhir ada di mana.
     if (jam() > 0.3) { this.siap = false; this.batasTunggu = jam() + 3; }
@@ -127,6 +129,7 @@ export class Bareng {
     else if (tipe === "host") this.aturHost((isi as { slot: SlotId }).slot);
     else if (tipe === "lap") { const m = isi as CatatanLap & { id: string }; this.terimaLap(m.id, m); }
     else if (tipe === "ambilTolak") { const m = isi as { n: number; siapa: string; lagi: number }; if (this.r.barang?.tolakAmbil(m.n, m.siapa, m.lagi) && m.siapa === this.aku.id) this.onKabar("keduluan"); }
+    else if (tipe === "babak") { const m = isi as { ke: 2 | 3; w: number }; if (this.r.barang) this.r.barang.jadwal[m.ke === 3 ? 1 : 0] ??= m.w; }
     else if (tipe === "keadaan") this.terimaLengkap(isi as KabarLengkap);
   }
 
@@ -170,6 +173,7 @@ export class Bareng {
     this.lapDikirim.clear();
     for (const [id, l] of Object.entries(m.lap)) this.terimaLap(id, l);
     r.barang?.kotak.forEach((o, i) => { o.lagi = Math.max(o.lagi, m.kotak[i] ?? 0); });
+    if (r.barang) { m.babak.forEach((w, i) => { r.barang!.jadwal[i as 0 | 1] ??= w; }); for (const id of m.jurus) { const p = r.peserta.find((x) => x.id === id); if (p) p.jurusSudah = true; } }
     if (!this.siap) {
       this.siap = true;
       const punyaku = m.orang[this.slot];
@@ -191,7 +195,7 @@ export class Bareng {
   private lepaskan(p: Peserta) {
     const k = p.kart;
     if (k.camar > 0) pulihkan(k, this.r.jalur, 15);
-    Object.assign(k, { camar: 0, pusing: 0, licin: 0, lambat: 0, kaku: 0, kebal: 0, drift: 0, isiDrift: 0, selip: 0, macet: 0, gaya: false });
+    Object.assign(k, { camar: 0, pusing: 0, licin: 0, lambat: 0, kaku: 0, kebal: 0, drift: 0, isiDrift: 0, selip: 0, macet: 0, gaya: false, lincah: 0, melayang: 0, geserSisa: 0 });
     if (k.udara) k.lamaUdara = 0.5;
     p.sudahStart = this.r.waktu > 0;
     p.gasSejak = null;
@@ -316,7 +320,7 @@ export class Bareng {
   private letak(p: Peserta, d: Keadaan, jauh: boolean) {
     const j = this.r.jalur;
     const k = p.kart;
-    if (!jauh) return j.proyeksi(k.x, k.z, k.di);
+    if (!jauh) return j.proyeksi(k.x, k.z, k.di, k.larang);
     const r = j.semua[d[11]!] ? d[11]! : 0;
     const u = j.semua[r]!;
     return j.proyeksi(k.x, k.z, { r, i: Math.min(u.n - 1, Math.max(0, Math.round(d[12]! / u.jarak))), s: d[12]!, d: 0, maju: j.maju(r, d[12]!) });

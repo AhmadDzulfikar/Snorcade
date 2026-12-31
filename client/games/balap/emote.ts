@@ -79,16 +79,18 @@ export class EmoteBalap {
     this.riwayat.set(id, { n, saat: now });
     if (lain && this.o.berdekatan()) { this.riwayat.clear(); this.kembar(e); }
   }
+  /** Teriakan pendek di atas kepala, misalnya nama jurus. */
+  teriak(id: string, teks: string) { this.gambar(id, h("b", {}, teks), "teriak", 1_500); }
   private kembar(e: IsiEmote) {
     audio.emit("emote.kembar");
     const el = h("div", { class: "emoteKembar", role: "status" }, h("img", { src: dataUrl(e.gambar), alt: `${e.nama} bareng` }), h("b", {}, "Kompak!"));
     this.el.append(el);
     this.nanti(() => el.remove(), 2_200);
   }
-  private gambar(id: string, isi: HTMLElement, kelas: string) {
+  private gambar(id: string, isi: HTMLElement, kelas: string, lama = LAMA) {
     this.balon.get(id)?.el.remove();
     const el = h("div", { class: `balonBalap ${kelas}` }, isi, h("i", {}));
-    this.balon.set(id, { el, sampai: performance.now() + LAMA });
+    this.balon.set(id, { el, sampai: performance.now() + lama });
     this.el.append(el);
   }
   private nanti(f: () => void, ms: number) { const t = window.setTimeout(() => { this.timer.delete(t); f(); }, ms); this.timer.add(t); }

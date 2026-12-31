@@ -1,14 +1,14 @@
 import * as THREE from "three";
 import { Balapan, type BahanPeserta, DIAM, type Peserta } from "../../../shared/balap/balapan";
 import { selisihSudut } from "../../../shared/balap/jalur";
-import { DT, laju, pulihkan, type Setir, tingkatDrift } from "../../../shared/balap/kart";
+import { LAMA_JURUS } from "../../../shared/balap/jurus";
+import { DT, laju, lerengSirip, pulihkan, type Setir, tanahKart, tingkatDrift } from "../../../shared/balap/kart";
 import { type BarisAkhir, Bareng, ID_ORANG, pesertaBerdua } from "../../../shared/balap/bareng";
 import { PerekamLap, type Rekaman, type RupaBayangan, selisihTeks, UrusGhost } from "../../../shared/balap/bayangan";
 import { bacaBawaan, bacaOpsi, DATA_PETA, dataKejar, WARNA_KART } from "../../../shared/balap/lintasan";
 import { acakDari, bentukBot, LAWAN, Supir } from "../../../shared/balap/supir";
 import type { GameContext, GameInstance } from "../../../shared/machines";
-import { HEWAN, hewanUtuh } from "../../art/hewan";
-import { C, dataUrl } from "../../art/svg";
+import { C } from "../../art/svg";
 import { GACHA_TIK } from "../../audio/mix";
 import { h } from "../../ui/dom";
 import { EFEK_ITEM, type Item, INFO_ITEM } from "../../../shared/balap/itemTable";
@@ -20,8 +20,10 @@ import { bikinPulau } from "./pulau";
 import { Efek } from "./efek";
 import { EmoteBalap } from "./emote";
 import { HudBalap, JEDA_BARIS, layarHasil } from "./hud";
+import { Jurus3D, NAMA_DORONG, TERIAK } from "./jurus3d";
 import { bentukLawan, hewan3D, Kart3D, pemain3D } from "./kart3d";
 import { Masukan } from "./masukan";
+import { LayarMuat } from "./muatan";
 import { kabarSerangan, Pemberitahu } from "./notif";
 import { buang, Rakit } from "./rakit";
 import { SuaraBalap } from "./suara";
@@ -29,10 +31,37 @@ import "./balap.css";
 
 interface Rupa { x: number; y: number; z: number; arah: number }
 
-export const mount = (ctx: GameContext): GameInstance => mulaiBalap(ctx, false);
+/** Kabar yang bisa datang selagi pulaunya masih disusun. */
+const KABAR = ["pos", "item", "host", "lap", "babak", "ambilTolak", "keadaan", "emote", "diundur", "putus", "sambung", "punyaGhost", "rekaman", "hasil"] as const;
+
+/** Layar loading tampil dulu, baru pulaunya disusun. Kabar dari server selama itu disimpan, lalu diputar ulang. */
+export function mount(ctx: GameContext): GameInstance {
+  const layar = new LayarMuat({ pulau: bacaOpsi(ctx.opsi).peta === 0 && !bacaOpsi(ctx.opsi).kejar, tenang: ctx.settings.reducedMotion });
+  ctx.container.append(layar.el);
+  let game: GameInstance | null = null;
+  let tutup = false;
+  let jeda = false;
+  const antre: [string, unknown, 0 | 1 | null][] = [];
+  const lepas = KABAR.map((tipe) => ctx.on(tipe, (isi, dari) => { antre.push([tipe, isi, dari]); }));
+  const mulai = () => {
+    if (tutup) return;
+    const dengar: [string, (isi: unknown, dari: 0 | 1 | null) => void][] = [];
+    game = mulaiBalap({ ...ctx, on: (tipe, fn) => { dengar.push([tipe, fn]); return ctx.on(tipe, fn); } }, false, layar);
+    for (const f of lepas) f();
+    for (const [tipe, isi, dari] of antre) for (const [n, fn] of dengar) if (n === tipe) fn(isi, dari);
+    if (jeda) game.pause();
+  };
+  // Dua frame supaya layarnya benar-benar tergambar sebelum komputernya sibuk.
+  requestAnimationFrame(() => requestAnimationFrame(() => { layar.kemajuan(0.62); setTimeout(mulai, 40); }));
+  return {
+    pause() { jeda = true; game?.pause(); },
+    resume() { jeda = false; game?.resume(); },
+    destroy() { tutup = true; for (const f of lepas) f(); game?.destroy(); layar.el.remove(); },
+  };
+}
 
 /** `latihan`: satu kart, lap tanpa henti, untuk /dev/kart. */
-export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
+export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat | null = null): GameInstance {
   const { container, settings, mode, me, partner } = ctx;
   const berdua = mode === "berdua" && partner !== null;
   // Di mode berdua namanya mengikuti tempat duduk, jadi artinya sama di dua layar.
@@ -47,7 +76,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
 
   // Peserta: pemain start di belakang supaya ada serunya menyalip.
   const bahan: BahanPeserta[] = latihan || kejar ? [] : [...LAWAN].sort(() => rnd() - 0.5).map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat, bentuk: bentuk[i], rnd: acakDari(ctx.seed + i + 1) }));
-  const susunan = berdua ? pesertaBerdua(ctx.seed, ctx.opsi, me.slot, me.slot === 0 ? [me.name, partner.name] : [partner.name, me.name]) : [...bahan, { id: AKU, nama: me.name, manusia: true, lokal: true }];
+  const susunan = berdua ? pesertaBerdua(ctx.seed, ctx.opsi, me.slot, me.slot === 0 ? [me.name, partner.name] : [partner.name, me.name], [bacaBawaan(ctx.bawaan[0]).jurus, bacaBawaan(ctx.bawaan[1]).jurus]) : [...bahan, { id: AKU, nama: me.name, manusia: true, lokal: true, jurus: bacaBawaan(ctx.bawaan[me.slot] ?? 0).jurus }];
   const r = new Balapan(latihan ? { ...data, lap: 999 } : data, susunan, latihan ? 0.1 : Math.max(3.2, (ctx.startAt - ctx.serverNow()) / 1000), ctx.seed);
   const j = r.jalur;
   const aku = r.peserta.find((p) => p.id === AKU)!;
@@ -66,6 +95,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   const renderer = new THREE.WebGLRenderer({ antialias: settings.quality === "high", powerPreference: "high-performance" });
   let rasio = Math.min(settings.quality === "high" ? 2 : 1.6, window.devicePixelRatio || 1);
   renderer.setPixelRatio(rasio);
+  // Memeriksa galat shader memaksa semuanya disusun bergantian. Tanpa itu, kartu grafis menyusunnya bersamaan.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
   container.append(renderer.domElement);
@@ -90,6 +121,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   scene.add(efek.mesh);
   const barang = r.barang ? new Barang3D(r, efek) : null;
   if (barang) scene.add(barang.akar);
+  const jurus3d = r.barang ? new Jurus3D(r, efek) : null;
+  if (jurus3d) scene.add(jurus3d.akar);
   const kart = new Map<string, Kart3D>(r.peserta.map((p, i) => {
     const bentuk = () => (p.sifat ? hewan3D(p.sifat) : pemain3D(p.id === AKU ? me.look : partner!.look));
     const k = new Kart3D(warna(p), bentuk, p.sifat ? i + 2 : p.id === AKU ? 1 : 7, p.sifat ? bentukLawan(p.id) : milik(p).bentuk);
@@ -113,8 +146,6 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   const masukan = new Masukan();
   const hud = new HudBalap(j, r.peserta.map((p) => ({ id: p.id, warna: warna(p), utama: p.manusia })), { kejar });
   const putar = h("div", { class: "putarHp", hidden: true }, h("i", {}), h("p", {}, "Putar HP kamu dulu"));
-  // Kamera masuk lewat layar di tempurung kura-kura.
-  const pintu = latihan || settings.reducedMotion ? null : h("img", { class: "masukTempurung", src: dataUrl(hewanUtuh(HEWAN.kura, "bangun"), 4), alt: "" });
   /** Letak kepala satu pembalap di layar, untuk balon emote dan celetukan. */
   const letak = (id: string) => {
     const g = kart.get(id);
@@ -137,8 +168,8 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     berdekatan: () => bareng !== null && (selesai === "tampil" || Math.hypot(bareng.dia.kart.x - aku.kart.x, bareng.dia.kart.z - aku.kart.z) < 16),
   }, masukan.hp);
   if (emote && berdua) lepas.push(ctx.on("emote", (isi) => emote.tampil(ID_ORANG[me.slot === 0 ? 1 : 0], (isi as { n: number }).n)));
-  container.append(hud.el, notif.el, masukan.el, ...(emote ? [emote.el] : []), putar);
-  if (pintu) { container.append(pintu); pintu.addEventListener("animationend", () => pintu.remove()); }
+  const foto = r.barang && aku.jurus ? hud.pasangJurus(me.look, aku.jurus, masukan.hp, () => { if (r.waktu < 0 || aku.total !== null) return; if (aku.jurus === "bekal" && !aku.jurusSudah && aku.slot.length >= 2) notif.kabari("info", "Slotmu masih penuh"); masukan.ketukJurus(); }) : null;
+  container.append(hud.el, notif.el, masukan.el, ...(emote ? [emote.el] : []), ...(foto ? [foto] : []), putar);
 
   const ukur = () => {
     const w = container.clientWidth;
@@ -196,7 +227,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
   lepas.push(() => container.removeEventListener("pointerdown", klik));
   masukan.onReset = () => { if (r.waktu > 0 && aku.total === null) pulihkan(aku.kart, j); };
   if (bareng) {
-    for (const tipe of ["pos", "item", "host", "lap", "ambilTolak", "keadaan"]) lepas.push(ctx.on(tipe, (isi) => {
+    for (const tipe of ["pos", "item", "host", "lap", "babak", "ambilTolak", "keadaan"]) lepas.push(ctx.on(tipe, (isi) => {
       const tadi = bareng.dia.total;
       bareng.terima(tipe, isi);
       if (tadi === null && bareng.dia.total !== null && aku.total === null && tipe === "lap") notif.kabari("info", `${partner!.name} finish duluan!`);
@@ -250,6 +281,11 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
         if (punyaku) { guncang = Math.max(guncang, e.kuat * 0.5); if (e.gaya) notif.kabari("mantap", bunyi.mantap > 1 ? `Mantap x${bunyi.mantap}!` : "Mantap!"); }
       } else if (e.jenis === "lepas" || e.jenis === "pantul") {
         kart.get(p.id)!.hentak(-0.8);
+      } else if (e.jenis === "raksasa") {
+        kart.get(p.id)!.hentak(-1.4);
+        kart.get(p.id)!.gerakkan("sorak", 1.8);
+        efek.semprot(k.x, k.y, k.z, "#A9C96A", 14, { sebar: 3.6, besar: 0.3, naik: 2.4, jatuh: 6, lama: 0.8 });
+        if (punyaku) notif.kabari("mantap", "Terbaaang!");
       } else if (e.jenis === "cemplung") {
         efek.semprot(k.x, 0.3, k.z, "#CFF5EE", 26, { sebar: 3.6, besar: 0.32, naik: 6, lama: 0.8, jatuh: 12 });
         if (punyaku) notif.kabari("info", "Byur!");
@@ -266,7 +302,20 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       const punyaku = e.siapa === AKU;
       const k = kabarSerangan(e, AKU, namaDari);
       if (k) notif.kabari(k.jenis, k.teks, { korban: k.korban });
-      if (e.jenis === "ambil") efek.semprot(e.x, e.y + 1, e.z, C.kunyit, 8, { sebar: 3, besar: 0.18, naik: 2.4, jatuh: 6 });
+      if (e.jenis === "jurus") {
+        const g = TERIAK[e.jurus];
+        kart.get(e.siapa)!.gerakkan(g.aksi, 1.4);
+        emote?.teriak(e.siapa, g.teks);
+        jurus3d!.mulai(r.peserta.find((p) => p.id === e.siapa)!, e.jurus);
+      } else if (e.jenis === "dorong") {
+        kart.get(e.siapa)!.hentak(0.5);
+        const apa = NAMA_DORONG[e.oleh]!;
+        if (punyaku) { guncang = Math.max(guncang, 0.5); notif.kabari("kena", `Minggir! ${apa} dari ${namaDari(e.dari)}`); }
+        else if (e.dari === AKU) notif.kabari("mengenai", `Kena! ${namaDari(e.siapa)} minggir`, { korban: e.siapa });
+      } else if (e.jenis === "gandeng") {
+        jurus3d!.sambar(r.peserta.find((p) => p.id === e.siapa)!);
+        if (punyaku) notif.kabari("mantap", "Boost Gandengan!");
+      } else if (e.jenis === "ambil") efek.semprot(e.x, e.y + 1, e.z, C.kunyit, 8, { sebar: 3, besar: 0.18, naik: 2.4, jatuh: 6 });
       else if (e.jenis === "kena") {
         efek.semprot(e.x, e.y + 0.8, e.z, e.oleh === "boba" ? "#3A2A26" : e.oleh === "klepon" ? "#6FB56B" : e.oleh === "kelapa" ? "#7A4E2B" : "#F08A3C", 14, { sebar: 4, besar: 0.22, naik: 3, jatuh: 8 });
         if (punyaku) guncang = Math.max(guncang, 0.8);
@@ -343,6 +392,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     hud.el.hidden = true;
     notif.el.hidden = true;
     masukan.el.hidden = true;
+    if (foto) foto.hidden = true;
     bunyi.hasil(baris.length, hadiah.length, JEDA_BARIS);
     container.append(layarHasil(judul, baris, hadiah, lawanGhost()));
     ctx.finish(baris);
@@ -386,13 +436,13 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       const a = tadi.get(p.id) ?? k;
       const x = a.x + (k.x - a.x) * f;
       const z = a.z + (k.z - a.z) * f;
-      const y = a.y + (k.y - a.y) * f;
+      const y = a.y + (k.y - a.y) * f + (jurus3d?.angkat(p.id) ?? 0);
       const arah = a.arah + selisihSudut(k.arah, a.arah) * f;
       const v = laju(k);
       const g = kart.get(p.id)!;
-      const lereng = j.semua[k.di.r]!.lereng[k.di.i]!;
+      const lereng = j.semua[k.di.r]!.lereng[k.di.i]! + lerengSirip(j, k.di, k.sirip);
       g.perbarui(dt, {
-        x, y, z, arah, v, medan: k.medan, camarPegang: k.camar > 0, setir: k.setir, drift: k.drift, boost: k.boost > 0, t, udara: k.udara || k.camar > 0, tanah: j.tanah(k.di) ?? (data.air > -50 ? data.air : -99),
+        x, y, z, arah, v, medan: k.medan, camarPegang: k.camar > 0, setir: k.setir, drift: k.drift, boost: k.boost > 0, t, udara: k.udara || k.camar > 0, tanah: tanahKart(k, j) ?? (data.air > -50 ? data.air : -99),
         lereng: k.udara ? Math.max(-0.5, Math.min(0.5, k.vy / Math.max(6, v))) : lereng, pusing: k.pusing, gaya: k.gaya, kasar: k.medan === "kayu" ? 0.035 : k.medan === "gembur" || k.medan === "rumput" ? 0.05 : k.medan === "batu" ? 0.028 : 0.018,
         rem: p === aku ? remku && v > 1 : v < (lajuTadi.get(p.id) ?? 0) - 0.12,
       });
@@ -415,7 +465,19 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     }
     if (uji.sudut) { kamera.position.set(...uji.sudut.dari); kamera.lookAt(...uji.sudut.ke); }
     efek.perbarui(dt);
-    barang?.perbarui(dt, t, kart);
+    barang?.perbarui(dt, t, kart, kamera.position);
+    if (r.barang) {
+      jurus3d!.perbarui(dt, t, kart);
+      const b = r.barang;
+      const tanda = b.tanda();
+      const siripnya = b.sirip();
+      // Pulaunya bergetar sejak tandanya muncul, paling kuat saat siripnya terangkat.
+      const goyang = tanda?.ke === 3 ? 0.35 + (3 - tanda.sisa) * 0.12 : siripnya > 0 && siripnya < 1 ? 1 : b.fase === 3 ? 0.12 : 0;
+      dunia.babak?.({ air: b.air(), sirip: siripnya, goyang, bangun: b.fase === 3 || (tanda?.ke === 3 && tanda.sisa < 1.2) });
+      if (goyang > 0.12 && !settings.reducedMotion && selesai === "belum") guncang = Math.max(guncang, goyang * 0.32);
+      hud.aturTanda(aku.total === null ? tanda : null, b.fase >= 2);
+      hud.aturJurus(aku.jurusSisa > 0 ? "jalan" : aku.jurusSudah ? "habis" : b.jurus.boleh(aku) ? "siap" : "tunggu", aku.jurus ? aku.jurusSisa / LAMA_JURUS[aku.jurus] : 0);
+    }
     dunia.perbarui(t, kamera.position, r.peserta.map((p) => ({ x: p.kart.x, y: p.kart.y, z: p.kart.z, udara: p.kart.udara })));
     if (dunia.surya.castShadow) {
       // Kotak bayangan digeser per kelipatan supaya tepinya tidak berkedip.
@@ -498,16 +560,30 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
     // Lihat sedikit ke atas saat menanjak dan ke bawah saat menurun.
     lerengKamera += ((j.semua[k.di.r]!.lereng[k.di.i]! || 0) - lerengKamera) * (1 - Math.exp(-dt * 3));
     kamera.lookAt(x + Math.cos(lihat) * 4.2, tinggiKamera + 1.2 + (y - tinggiKamera) * 0.5 + lerengKamera * 4 * (akhir ? 0 : 1), z + Math.sin(lihat) * 4.2);
+    // Lap 3: kura-kuranya bangun, jadi cakrawalanya ikut berayun pelan.
+    if (r.barang?.fase === 3 && !settings.reducedMotion && !akhir) kamera.rotateZ(Math.sin(t * 1.15) * 0.016);
     const ingin = settings.reducedMotion ? 62 : 61 + Math.min(1, v / j.T.kecepatanMaks) * 5 + (boost ? 9 : 0);
     fov += (ingin - fov) * (1 - Math.exp(-dt * 6));
     if (Math.abs(kamera.fov - fov) > 0.02) { kamera.fov = fov; kamera.updateProjectionMatrix(); }
   }
 
+  // Semua shader disusun di belakang layar loading, jadi tidak ada yang tersendat saat balapan mulai.
+  let siapGambar = muat === null;
+  const gambarSiap = () => { if (siapGambar || !hidup) return; siapGambar = true; muat!.selesai(); };
+  if (muat) {
+    muat.kemajuan(0.8);
+    renderer.compileAsync(scene, kamera).then(gambarSiap, gambarSiap);
+    tunda.push(window.setTimeout(gambarSiap, 5_000));
+  }
   function loop(saat: number) {
     if (!hidup) return;
     bingkai = requestAnimationFrame(loop);
     const mentah = (saat - lalu) / 1000;
     lalu = saat;
+    // Sendirian, jamnya ikut menunggu. Berdua, lampunya sudah ditahan server sampai dua-duanya siap.
+    if (!siapGambar) {
+      if (berdua && ctx.serverNow() - mulaiAt > -800) gambarSiap(); else { if (!berdua) geserWaktu += mentah * 1000; return; }
+    }
     const dt = Math.min(0.1, Math.max(0, mentah));
     t += dt;
     const berhenti = !berdua && (jedaSendiri || !putar.hidden);
@@ -559,6 +635,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean): GameInstance {
       emote?.hancur();
       bunyi.hancur();
       hud.hancur();
+      muat?.el.remove();
       for (const k of kart.values()) k.lepas();
       buang(scene);
       renderer.dispose();

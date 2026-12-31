@@ -45,6 +45,8 @@ export const RESEP_BALAP: Partial<Record<NamaSuara, Resep>> = {
   "mulai.musik": (_v, r) => musikMulai(r),
   "mulai.hitung": (_v, r) => new Kanvas(0.42, r).bilah(0, 523.3, 0.6, 0.4, 0.2).nada({ f: 523.3, lama: 0.3, vol: 0.3, tipe: "triangle", serang: 0.004, lepas: 0.2 }).dentum(0, 70, 0.4, 0.12),
   "mulai.go": (_v, r) => { const k = new Kanvas(1.25, r); for (const [f, v] of [[1046.5, 0.5], [1318.5, 0.28], [1568, 0.24], [523.3, 0.3]] as const) k.bilah(0, f, v * 0.6, 0.6, 0.15).nada({ f, lama: 1.2, vol: v, tipe: "triangle", serang: 0.004, lepas: 0.75, getar: 0.004 }); return k.dentum(0, 58, 0.7, 0.3); },
+  // Gelembung hidung kura-kura pecah.
+  "muat.pecah": (_v, r) => new Kanvas(0.3, r).nada({ f: 420, ke: 1250, lama: 0.05, vol: 0.6, serang: 0.002, lepas: 0.02 }).desis({ f: 2600, t: 0.03, lama: 0.06, vol: 0.4 }).nada({ f: 700, ke: 980, t: 0.1, lama: 0.09, vol: 0.2, serang: 0.005 }),
   // Klakson kura-kura: dua tiupan rendah yang sedikit sumbang.
   "mulai.klakson": (_v, r) => { const k = new Kanvas(1.05, r); for (const [t, l] of [[0, 0.26], [0.33, 0.7]] as const) for (const f of [174.6, 220.8, 262.5]) k.nada({ f: f * 0.93, ke: f, tau: 0.03, t, lama: l, vol: 0.3, tipe: "sawtooth", serang: 0.025, lepas: 0.1, getar: 0.006, getarLaju: 7 }); return k.saring("lp", 1500, 0.9).jenuh(1.5); },
   "mulai.sempurna": (_v, r) => new Kanvas(1.05, r).desis({ f: 1100, ke: 800, lama: 0.17, vol: 0.4, q: 5, lepas: 0.05 }).nada({ f: 620, ke: 540, lama: 0.16, vol: 0.2, tipe: "triangle", getar: 0.05, getarLaju: 34, lepas: 0.04 }).dentum(0.14, 60, 0.8, 0.3).desis({ f: 380, ke: 3000, t: 0.13, lama: 0.36, vol: 0.9, q: 1.1, serang: 0.2, lepas: 0.05 }).desis({ f: 3000, ke: 420, t: 0.46, lama: 0.55, vol: 0.8, q: 1, luruh: 4 }).saring("lp", 6500),

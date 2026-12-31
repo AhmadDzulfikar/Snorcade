@@ -11,6 +11,8 @@ export class Masukan {
   onReset: (() => void) | null = null;
   /** Tombol item ditekan sejak langkah terakhir. */
   private item = false;
+  /** Tombol jurus ditekan sejak langkah terakhir. */
+  private jurus = false;
   readonly tombolItem: HTMLButtonElement;
   private tekan = new Set<string>();
   private belokJari = 0;
@@ -64,6 +66,7 @@ export class Masukan {
       if (e.ctrlKey || e.metaKey || e.altKey || e.target instanceof HTMLInputElement) return;
       if (/^(Key[WASDQRE]|Arrow|Space)/.test(e.code)) e.preventDefault();
       if (e.code === "KeyE" && !e.repeat) this.item = true;
+      if (e.code === "KeyF" && !e.repeat) this.jurus = true;
       if (e.code === "KeyR" && !e.repeat) this.onReset?.();
       this.tekan.add(e.code);
     }, o);
@@ -73,15 +76,17 @@ export class Masukan {
   }
   /** Klik di arena juga memakai item, khusus laptop. */
   klik() { if (!this.hp) this.item = true; }
+  /** Foto karakter diketuk. */
+  ketukJurus() { this.jurus = true; }
   baca(sudahMulai: boolean): Setir {
-    const item = this.item;
-    this.item = false;
+    const { item, jurus } = this;
+    this.item = this.jurus = false;
     const t = (...k: string[]) => k.some((x) => this.tekan.has(x));
     this.lihatBelakang = t("KeyQ");
     const belok = (t("KeyD", "ArrowRight") ? 1 : 0) - (t("KeyA", "ArrowLeft") ? 1 : 0) || this.belokJari;
     const drift = this.drift || t("Space");
-    if (this.hp) return { gas: sudahMulai && !this.rem ? 1 : 0, rem: this.rem || t("KeyS", "ArrowDown"), belok, drift, otomatis: true, item };
-    return { gas: t("KeyW", "ArrowUp") ? 1 : 0, rem: t("KeyS", "ArrowDown"), belok, drift, item };
+    if (this.hp) return { gas: sudahMulai && !this.rem ? 1 : 0, rem: this.rem || t("KeyS", "ArrowDown"), belok, drift, otomatis: true, item, jurus };
+    return { gas: t("KeyW", "ArrowUp") ? 1 : 0, rem: t("KeyS", "ArrowDown"), belok, drift, item, jurus };
   }
   lepas() { this.tekan.clear(); this.drift = this.rem = false; }
   hancur() { this.putus.abort(); this.el.remove(); }

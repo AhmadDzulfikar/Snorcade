@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { PULAU } from "../../../shared/balap/lintasan";
 import { acakDari } from "../../../shared/balap/supir";
 import { C } from "../../art/svg";
 import { type NamaBenda, pelepah } from "./alam";
@@ -13,6 +14,9 @@ const HIJAU = "#5FB597";
 const BATU = ["#A8957F", "#B9A58C", "#8FA0A3"] as const;
 
 interface Letak { putar?: number; skala?: number; naik?: number; /** Berdiri di jalan, di tanah, atau di ketinggian tetap. */ alas?: "tanah" | "jalan" | number; ke?: "tegak" | "datar" | "terang"; jauh?: number; /** Boleh berada di badan jalan. */ jalan?: boolean }
+/** Bentuk pengganti untuk benda yang dilihat dari jauh. */
+const jauhan = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+const denganJauh = (penuh: THREE.BufferGeometry, jauh: THREE.BufferGeometry) => { jauhan.set(penuh, jauh); return penuh; };
 /** Alat menaruh benda menurut jarak di jalan (`s`) dan geser ke samping (`d`, positif ke dalam pulau). Depannya benda adalah +Z. */
 function penata(a: Alat, benih: number) {
   const { j, t, tanam, tegak, datar, terang } = a;
@@ -30,7 +34,7 @@ function penata(a: Alat, benih: number) {
     if (!o.jalan && !bebas(p.x, p.z)) return null;
     const y = (typeof o.alas === "number" ? o.alas : o.alas === "jalan" ? titik(s, 0).y : t.tinggi(p.x, p.z)) + (o.naik ?? 0);
     const k = o.ke === "datar" ? datar : o.ke === "terang" ? terang : tegak;
-    const id = jadi.get(g) ?? jadi.set(g, k.daftar(g, { jauh: o.jauh ?? 230 })).get(g)!;
+    const id = jadi.get(g) ?? jadi.set(g, k.daftar(g, { jauh: o.jauh ?? 230, sederhana: jauhan.get(g), lod: a.hemat ? 22 : 60 })).get(g)!;
     k.taruh(id, matriks(p.x, y, p.z, hadap(s, d, o.putar), o.skala ?? 1));
     return { x: p.x, y, z: p.z };
   }
@@ -45,13 +49,13 @@ class Ambang {
   private k: Gabung;
   private isi: { i: number; x: number; y: number; z: number; putar: number; skala: number; f: number }[] = [];
   private o = new THREE.Object3D();
-  constructor(a: Alat) { this.k = new Gabung(a.bahan, { bayangan: true }); }
+  constructor(private a: Alat) { this.k = new Gabung(a.bahan, { bayangan: true }); }
   taruh(g: THREE.BufferGeometry, x: number, z: number, putar: number, skala = 1, y = 0.1) { this.isi.push({ i: this.k.satu(g, new THREE.Matrix4(), { jauh: 260 }), x, y, z, putar, skala, f: x * 0.7 + z }); }
   bangun(a: Alat) { a.gerak.add(this.k.bangun()); return this; }
   perbarui(t: number, kamera: THREE.Vector3) {
     for (const b of this.isi) {
       if (Math.abs(b.x - kamera.x) + Math.abs(b.z - kamera.z) > 320) continue;
-      this.o.position.set(b.x, b.y + Math.sin(t * 1.05 + b.f) * 0.17, b.z);
+      this.o.position.set(b.x, b.y + this.a.air.naik + Math.sin(t * 1.05 + b.f) * 0.17, b.z);
       this.o.rotation.set(Math.sin(t * 0.85 + b.f) * 0.07, b.putar + Math.sin(t * 0.23 + b.f) * 0.09, Math.sin(t * 1.2 + b.f) * 0.055);
       this.o.scale.setScalar(b.skala);
       this.o.updateMatrix();
@@ -441,7 +445,10 @@ function rumahPanggung(dinding: string, atap: string, daun: string) {
   r.kotak(6.5, 0.26, 0.4, C.susu, { di: [0, 5.92, -0.5] }, 0.05).kotak(1, 1.8, 0.1, daun, { di: [0, 2.6, 1.3] }, 0.04).bola(0.07, C.kunyit, { di: [0.34, 2.55, 1.38] }, 0);
   for (const s of [-1, 1]) r.kotak(1.05, 0.95, 0.08, "#FFF1B8", { di: [s * 1.7, 3, 1.28] }, 0.03).kotak(0.3, 1.05, 0.1, daun, { di: [s * 1.7 - 0.72, 3, 1.34] }, 0.03).kotak(0.3, 1.05, 0.1, daun, { di: [s * 1.7 + 0.72, 3, 1.34] }, 0.03).kotak(1.9, 0.09, 0.1, C.susu, { di: [s * 1.95, 2.45, 2.55] }, 0.02).kotak(0.1, 0.8, 0.1, C.susu, { di: [s * 1, 2.05, 2.55] }, 0.02).kotak(0.1, 0.8, 0.1, C.susu, { di: [s * 2.8, 2.05, 2.55] }, 0.02).bola(0.3, "#6FB56B", { di: [s * 2.5, 2.0, 2.2] }, 1).bola(0.13, C.tomat, { di: [s * 2.5, 2.25, 2.35] }, 0);
   for (let k = 0; k < 4; k++) r.kotak(1.3, 0.12, 0.4, KAYU, { di: [0, 1.35 - k * 0.36, 2.9 + k * 0.32] }, 0.03);
-  return r.redup(0, 3.4, 0.32).geometri();
+  // Dari jauh: panggung, dinding, atap, pintu, dan dua jendela yang menyala.
+  const q = new Rakit().kotak(6, 0.22, 5, KAYU, { di: [0, 1.6, 0.2] }, 0).kotak(5.2, 2.5, 3.5, dinding, { di: [0, 2.9, -0.5] }, 0).kotak(1, 1.8, 0.1, daun, { di: [0, 2.6, 1.3] }, 0);
+  for (const s of [-1, 1]) q.kotak(6.5, 0.2, 3.2, atap, { di: [0, 5, -0.5 + s * 1.2], putar: [s * 0.66, 0, 0] }, 0).kotak(1.05, 0.95, 0.08, "#FFF1B8", { di: [s * 1.7, 3, 1.28] }, 0).kotak(0.24, 1.5, 4.4, KAYU_TUA, { di: [s * 2.4, 0.7, 0.2] }, 0);
+  return denganJauh(r.redup(0, 3.4, 0.32).geometri(), q.redup(0, 3.4, 0.32).geometri());
 }
 /** Tali jemuran dengan baju, sarung, dan handuk. */
 function jemuran(n: number) {
@@ -461,7 +468,10 @@ function umbulTinggi(w: string, b: string) {
   const r = new Rakit();
   for (let k = 0; k < 7; k++) { const f = k / 7; r.tabung(0.05, 0.065, 1.05, "#CDAE52", { di: [f * f * 1.5, 0.5 + k, 0], putar: [0, 0, -f * 0.45] }, 5); }
   for (let k = 0; k < 8; k++) { const f = 0.3 + k * 0.08; r.kotak(0.62 - k * 0.03, 0.64, 0.05, k % 2 ? w : b, { di: [f * f * 1.5 + 0.38, 0.5 + f * 7, Math.sin(k * 1.1) * 0.12], putar: [0, Math.sin(k) * 0.25, -f * 0.4] }, 0.02); }
-  return r.geometri();
+  const q = new Rakit();
+  for (let k = 0; k < 3; k++) { const f = (k * 2.33 + 0.6) / 7; q.kotak(0.1, 2.45, 0.1, "#CDAE52", { di: [f * f * 1.5, f * 7 + 0.55, 0], putar: [0, 0, -f * 0.45] }, 0); }
+  for (let k = 0; k < 4; k++) { const f = 0.34 + k * 0.16; q.kotak(0.58 - k * 0.06, 1.14, 0.05, k % 2 ? w : b, { di: [f * f * 1.5 + 0.38, 0.5 + f * 7, 0], putar: [0, 0, -f * 0.4] }, 0); }
+  return denganJauh(r.geometri(), q.geometri());
 }
 function gapura() {
   const r = new Rakit();
@@ -499,9 +509,9 @@ export function riasKampung(a: Alat): Riasan {
     if (a.t.tinggi(p.x, p.z) > 1.2 && P.bebas(p.x, p.z, 4.6)) P.pasang(rumah[(k + (sisi > 0 ? 2 : 0)) % 4]!, s, d, { skala: 1 + P.rnd() * 0.14, putar: (P.rnd() - 0.5) * 0.3 });
   }
   const tali = [0, 1, 2, 3].map(jemuran);
-  for (let s = 774, k = 0; s < 965; s += 11, k++) P.pasang(tali[k % 4]!, s, (k % 2 ? 1 : -1) * (P.tembok(s) + 2), { jauh: 130, putar: (P.rnd() - 0.5) * 0.3 });
+  for (let s = 774, k = 0; s < 965; s += hemat ? 15 : 11, k++) P.pasang(tali[k % 4]!, s, (k % 2 ? 1 : -1) * (P.tembok(s) + 2), { jauh: 130, putar: (P.rnd() - 0.5) * 0.3 });
   const kain = [umbulTinggi(C.tomat, C.susu), umbulTinggi(C.kunyit, HIJAU), umbulTinggi("#35607A", C.permen)];
-  for (let s = 760, k = 0; s < 972; s += 7.4, k++) for (const sisi of [-1, 1]) P.pasang(kain[(k + (sisi > 0 ? 1 : 0)) % 3]!, s + (sisi > 0 ? 3 : 0), sisi * (P.tembok(s) + 0.9), { jauh: 170, putar: sisi > 0 ? Math.PI : 0 });
+  for (let s = 760, k = 0; s < 972; s += hemat ? 12 : 7.4, k++) for (const sisi of [-1, 1]) P.pasang(kain[(k + (sisi > 0 ? 1 : 0)) % 3]!, s + (sisi > 0 ? 3 : 0), sisi * (P.tembok(s) + 0.9), { jauh: 170, putar: sisi > 0 ? Math.PI : 0 });
   P.pasang(gapura(), 772, 0, { alas: "jalan", jalan: true });
   P.pasang(gapura(), 958, 0, { alas: "jalan", jalan: true });
   P.pasang(warung(), 832, -13.4, { skala: 1.05 });
@@ -512,7 +522,7 @@ export function riasKampung(a: Alat): Riasan {
   for (let s = 762; s < 970; s += hemat ? 9 : 5.5) for (const sisi of [-1, 1]) {
     const w = P.tembok(s);
     if (P.rnd() < 0.38) P.pasang(daun, s, sisi * (w + 3 + P.rnd() * 9), { skala: 0.9 + P.rnd() * 0.4, putar: P.rnd() * 6, jauh: 150 });
-    P.tabur(P.rnd() < 0.5 ? "rumputA" : P.rnd() < 0.5 ? "bungaA" : "bungaB", s, sisi * (w + 0.8 + P.rnd() * 2), 1.1 + P.rnd() * 0.6);
+    if (!hemat || P.rnd() < 0.7) P.tabur(P.rnd() < 0.5 ? "rumputA" : P.rnd() < 0.5 ? "bungaA" : "bungaB", s, sisi * (w + 0.8 + P.rnd() * 2), 1.1 + P.rnd() * 0.6);
     if (P.rnd() < 0.55) P.tonton(s + P.rnd() * 2, sisi * (w + 1.3));
   }
   // Bendera kecil melintang di atas jalan.
@@ -525,7 +535,7 @@ export function riasKampung(a: Alat): Riasan {
 // ---- 7. Sirip ----
 
 /** Letak ramp raksasa di lintasan: dari pangkal sampai bibirnya. Angkanya sama dengan yang dipakai simulasi. */
-export const SIRIP = { dari: 1066, bibir: 1094, tinggi: 4.4 };
+export const SIRIP = PULAU.babak!.sirip;
 /** Sirip kura-kura: melintang di bawah jalan. Morph 0 adalah posisi terangkat. */
 function sirip(P: ReturnType<typeof penata>) {
   const [nx, nz] = [22, 26];
@@ -557,6 +567,9 @@ function sirip(P: ReturnType<typeof penata>) {
     w.copy(W[(Math.floor(i / 3) * 5 + Math.floor((k + (Math.floor(i / 3) % 2) * 2) / 4)) % 3]!);
     if (i % 3 === 0 || (k + (Math.floor(i / 3) % 2) * 2) % 4 === 0) w.lerp(W[3]!, 0.55);
     if (Math.abs(g0 + g1) / 2 > 0.93) w.lerp(pasir, 0.5);
+    // Panah kuning di tengah menunjuk ke bibir ramp, terbaca dari jauh.
+    const kolom = Math.min(k, nx - 1 - k) - (nx / 2 - 4);
+    if (kolom >= 0 && i > 2 && (i - kolom + 12) % 6 < 2) w.set(kolom > 0 ? C.kunyit : "#EFA32B");
     for (const [f, g] of q) { pos.push(...titik(f, g, false).toArray()); atas.push(...titik(f, g, true).toArray()); rona.push(w.r, w.g, w.b); }
   }
   // Muka depan ramp, supaya tidak bolong dilihat dari pantai.
@@ -601,14 +614,10 @@ export function riasSirip(a: Alat): RiasanSirip {
     if (P.rnd() < 0.3) P.tabur(P.rnd() < 0.5 ? "semakA" : "semakB", s, sisi * (w + 6 + P.rnd() * 9), 1);
   }
   let naik = 0;
-  let mau = 0;
-  let lalu = 0;
   return {
-    angkat(v) { mau = v; if (v === 0) naik = 0; },
+    // Persis angka simulasi, supaya rodanya selalu menempel di siripnya.
+    angkat(v) { naik = v; },
     perbarui(t) {
-      const dt = Math.min(0.1, Math.max(0, t - lalu));
-      lalu = t;
-      naik += (mau - naik) * Math.min(1, dt * 2.4);
       // Bernapas pelan, juga saat masih rebah.
       o.morphTargetInfluences![0] = Math.max(0, naik + (Math.sin(t * 0.9) * 0.5 + 0.5) * 0.02 * (1 - naik));
     },

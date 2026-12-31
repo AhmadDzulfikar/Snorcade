@@ -138,9 +138,9 @@ describe("serangan", () => {
   });
   it("geiser diam di lap 1, dan selalu ada gelembung 1 detik sebelum menyembur", () => {
     const { r, b } = arena();
-    b.fase = 1;
+    // Laut masih surut: belum ada jadwal perubahan pulau.
     for (let t = 0; t < 12; t += 0.1) { r.waktu = t; expect(b.geiser(0)).toBe("diam"); }
-    b.fase = 2;
+    b.jadwal[0] = 6;
     let gelembung = 0;
     let tadi = "diam";
     for (let t = 6; t < 40; t += DT) {

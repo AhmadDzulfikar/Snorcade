@@ -2,9 +2,9 @@ import { type Jalur, type Proyeksi, putarMaks, selisihSudut } from "./jalur";
 import { MEDAN, type Medan } from "./lintasan";
 
 export const DT = 1 / 60;
-export interface Setir { gas: number; rem: boolean; belok: number; drift: boolean; /** Gas otomatis di HP. Start cepat memakai tombol drift. */ otomatis?: boolean; /** Tombol item ditekan pada langkah ini. */ item?: boolean }
+export interface Setir { gas: number; rem: boolean; belok: number; drift: boolean; /** Gas otomatis di HP. Start cepat memakai tombol drift. */ otomatis?: boolean; /** Tombol item ditekan pada langkah ini. */ item?: boolean; /** Tombol jurus ditekan pada langkah ini. */ jurus?: boolean }
 export type Kejadian = { jenis: "bentur"; kuat: number } | { jenis: "boost"; tingkat: 1 | 2 | 3 } | { jenis: "drift" } | { jenis: "pulih" }
-  | { jenis: "lepas" } | { jenis: "mendarat"; kuat: number; gaya: boolean } | { jenis: "gaya" } | { jenis: "cemplung" } | { jenis: "pantul" };
+  | { jenis: "lepas" } | { jenis: "mendarat"; kuat: number; gaya: boolean } | { jenis: "gaya" } | { jenis: "cemplung" } | { jenis: "pantul" } | { jenis: "raksasa" };
 
 /** Satu kart. Model arcade: arah hadap dan arah laju dipisah, bedanya itulah yang terasa sebagai selip. */
 export interface Kart {
@@ -46,12 +46,26 @@ export interface Kart {
   lambatKali: number;
   /** Belok lebih berat, misalnya saat Sambal. */
   kaku: number;
+  /** Belok lebih tajam tanpa kehilangan laju, dari jurus. */
+  lincah: number;
+  lincahKali: number;
+  /** Melayang di atas karpet: medan lambat dan jebakan tidak terasa. */
+  melayang: number;
+  /** Terdorong ke samping (m/s, positif ke kanan jalan), mulai setelah `geserTunda` detik. */
+  geser: number;
+  geserSisa: number;
+  geserTunda: number;
+  /** Cabang yang sedang tertutup air, satu bit per nomor ruas. */
+  larang: number;
+  /** Terangkatnya sirip: 0 rebah, 1 penuh. */
+  sirip: number;
 }
 export function kartBaru(j: Jalur, s: number, d: number): Kart {
   const p = j.titik(s, d);
   return {
     x: p.x, y: p.y, z: p.z, arah: p.arah, vx: 0, vy: 0, vz: 0, setir: 0, drift: 0, isiDrift: 0, boost: 0, boostKali: 1, selip: 0, tempel: 0, macet: 0, tombolDrift: false, diArea: false,
     di: j.proyeksi(p.x, p.z), medan: "aspal", udara: false, lamaUdara: 0, sejakTekan: 9, gaya: false, camar: 0, dariCamar: [0, 0, 0], pusing: 0, kebal: 0, licin: 0, lambat: 0, lambatKali: 1, kaku: 0,
+    lincah: 0, lincahKali: 1, melayang: 0, geser: 0, geserSisa: 0, geserTunda: 0, larang: 0, sirip: 0,
   };
 }
 export const laju = (k: Kart) => k.vx * Math.cos(k.arah) + k.vz * Math.sin(k.arah);
@@ -65,6 +79,20 @@ export function perlambat(k: Kart, kali: number, lama: number) {
   k.lambatKali = k.lambat > 0 ? Math.min(k.lambatKali, kali) : kali;
   k.lambat = Math.max(k.lambat, lama);
 }
+/** Tambahan tinggi jalan di atas sirip yang terangkat. */
+export function tinggiSirip(j: Jalur, p: Proyeksi, naik: number) {
+  const s = j.data.babak?.sirip;
+  if (!s || naik <= 0 || p.r !== 0 || p.s <= s.dari || p.s > s.bibir) return 0;
+  return s.tinggi * ((p.s - s.dari) / (s.bibir - s.dari)) ** 1.6 * naik;
+}
+/** Kemiringan tambahannya, untuk gambar kart dan kamera. */
+export function lerengSirip(j: Jalur, p: Proyeksi, naik: number) {
+  const s = j.data.babak?.sirip;
+  if (!s || naik <= 0 || p.r !== 0 || p.s <= s.dari || p.s > s.bibir) return 0;
+  return ((s.tinggi * 1.6) / (s.bibir - s.dari)) * ((p.s - s.dari) / (s.bibir - s.dari)) ** 0.6 * naik;
+}
+/** Tinggi tanah di bawah kart, termasuk siripnya. null kalau tidak ada tanah. */
+export function tanahKart(k: Kart, j: Jalur) { const t = j.tanah(k.di); return t === null ? null : t + tinggiSirip(j, k.di, k.sirip); }
 /** Tempat kembali: tengah jalan, tidak di dalam celah atau tepat di depannya. */
 function tempatPulih(k: Kart, j: Jalur) {
   const u = j.semua[k.di.r]!;
@@ -94,6 +122,8 @@ export function langkahKart(k: Kart, masuk: Setir, j: Jalur, kejadian: Kejadian[
   if (k.licin > 0) k.licin -= dt;
   if (k.lambat > 0) k.lambat -= dt;
   if (k.kaku > 0) k.kaku -= dt;
+  if (k.lincah > 0) k.lincah -= dt;
+  if (k.melayang > 0) k.melayang -= dt;
   k.sejakTekan = masuk.drift && !k.tombolDrift ? 0 : k.sejakTekan + dt;
   k.tombolDrift = masuk.drift;
 
@@ -123,7 +153,7 @@ export function langkahKart(k: Kart, masuk: Setir, j: Jalur, kejadian: Kejadian[
 
   const cepat = Math.abs(belok) < Math.abs(k.setir) || belok * k.setir < 0 ? T.setirBalik : T.setir;
   k.setir += Math.min(cepat * dt, Math.max(-cepat * dt, belok - k.setir));
-  k.medan = medanLuar ?? medanDi(j, k.di);
+  k.medan = k.melayang > 0 ? "aspal" : medanLuar ?? medanDi(j, k.di);
   const medan = MEDAN[k.medan];
 
   // Drift: ditahan sambil belok, dilepas untuk melesat.
@@ -143,14 +173,14 @@ export function langkahKart(k: Kart, masuk: Setir, j: Jalur, kejadian: Kejadian[
     }
   }
 
-  const putar = k.drift !== 0 ? k.drift * (T.driftPutar + T.driftAtur * k.setir * k.drift) : k.setir * putarMaks(Math.abs(maju), T) * Math.min(1, Math.abs(maju) / 3) * (maju < -0.3 ? -1 : 1);
+  const putar = k.drift !== 0 ? k.drift * (T.driftPutar + T.driftAtur * k.setir * k.drift) : k.setir * putarMaks(Math.abs(maju), T) * (k.lincah > 0 ? k.lincahKali : 1) * Math.min(1, Math.abs(maju) / 3) * (maju < -0.3 ? -1 : 1);
   k.arah += putar * dt * (k.udara ? T.belokUdara : 1);
 
   if (k.boost > 0) k.boost -= dt;
   if (!k.udara) {
     // Gas, rem, dan batas kecepatan.
     const boost = k.boost > 0 ? k.boostKali : 1;
-    const rugi = 1 - (k.drift !== 0 ? T.driftRugi : T.rugiBelok * k.setir * k.setir * Math.min(1, Math.abs(maju) / 12));
+    const rugi = k.lincah > 0 ? 1 : 1 - (k.drift !== 0 ? T.driftRugi : T.rugiBelok * k.setir * k.setir * Math.min(1, Math.abs(maju) / 12));
     // Boost menolong di medan lambat, tapi tidak menghapus hukumannya.
     const jalan = k.medan === "rumput" ? T.rumput * (boost > 1 ? 1.35 : 1) : boost > 1 ? medan.laju + (1 - medan.laju) * 0.4 : medan.laju;
     const maks = T.kecepatanMaks * gas * boost * rugi * jalan * (k.lambat > 0 ? k.lambatKali : 1) * (k.tempel >= T.tempelWaktu ? 1 + T.tempelTambah : 1);
@@ -160,7 +190,7 @@ export function langkahKart(k: Kart, masuk: Setir, j: Jalur, kejadian: Kejadian[
     else if (gas > 0) maju += (maks - maju) * (maju < maks ? a * (boost > 1 ? T.boostDorong : 1) : jalan < 1 ? 2.8 : 1.3) * dt;
     else maju -= maju * T.lepasGas * dt;
     maju -= ruas.lereng[k.di.i]! * 5 * dt;
-    const cengkeram = k.licin > 0 ? 1.4 : k.drift !== 0 ? T.driftCengkeram : k.selip > 0 ? 2 : T.cengkeram;
+    const cengkeram = k.licin > 0 ? 1.4 : k.lincah > 0 && k.drift === 0 ? T.cengkeram * 1.8 : k.drift !== 0 ? T.driftCengkeram : k.selip > 0 ? 2 : T.cengkeram;
     samping *= Math.exp(-cengkeram * dt);
   }
   if (k.selip > 0) k.selip -= dt;
@@ -171,7 +201,14 @@ export function langkahKart(k: Kart, masuk: Setir, j: Jalur, kejadian: Kejadian[
   k.x += k.vx * dt;
   k.z += k.vz * dt;
   const tadi = k.di;
-  k.di = j.proyeksi(k.x, k.z, k.di);
+  if (k.geserTunda > 0) k.geserTunda -= dt;
+  else if (k.geserSisa > 0) {
+    const g = k.geser * Math.min(1, k.geserSisa / 0.3) * dt;
+    k.x -= ruas.tz[tadi.i]! * g;
+    k.z += ruas.tx[tadi.i]! * g;
+    k.geserSisa -= dt;
+  }
+  k.di = j.proyeksi(k.x, k.z, k.di, k.larang);
 
   // Bibir ramp: lama terbang ditentukan data lintasan, jadi sama di semua kecepatan dan fps.
   if (!k.udara && k.di.r === tadi.r) {
@@ -184,9 +221,23 @@ export function langkahKart(k: Kart, masuk: Setir, j: Jalur, kejadian: Kejadian[
       kejadian.push({ jenis: l.jamur ? "pantul" : "lepas" });
     }
   }
+  // Bibir sirip: ramp raksasa. Arahnya diluruskan ke jalan di depannya, jadi selalu mendarat di jalan.
+  const sr = j.data.babak?.sirip;
+  if (!k.udara && sr && k.sirip > 0.3 && tadi.r === 0 && k.di.r === 0 && tadi.s <= sr.bibir && k.di.s > sr.bibir && k.di.s - tadi.s < 5) {
+    k.udara = true;
+    k.lamaUdara = 0;
+    k.vy = sr.vy * k.sirip;
+    k.y = j.tinggi(sr.bibir) + sr.tinggi * k.sirip;
+    const p = j.titik(sr.bibir + 58, k.di.d * 0.6);
+    const v = Math.hypot(k.vx, k.vz);
+    const kini = Math.atan2(k.vz, k.vx);
+    const beda = selisihSudut(Math.atan2(p.z - k.z, p.x - k.x), kini) * 0.85;
+    if (v > 4 && Math.abs(beda) < 1) { k.vx = Math.cos(kini + beda) * v; k.vz = Math.sin(kini + beda) * v; k.arah += beda; }
+    kejadian.push({ jenis: "lepas" }, { jenis: "raksasa" });
+  }
   if (k.udara) terbang(k, j, kejadian);
   else {
-    const tanah = j.tanah(k.di);
+    const tanah = tanahKart(k, j);
     if (tanah === null) { k.udara = true; k.lamaUdara = 0.5; k.vy = Math.min(0, k.vy); } else {
       // Undakan ke bawah yang tajam membuat kart terbang sebentar.
       if (k.y - tanah > 0.7) { k.udara = true; k.lamaUdara = 0.3; k.vy = 0; } else { k.y = tanah; k.vy = j.semua[k.di.r]!.lereng[k.di.i]! * maju; }
@@ -227,8 +278,10 @@ function terbang(k: Kart, j: Jalur, kejadian: Kejadian[]) {
   k.vy -= T.gravitasi * DT;
   k.y += k.vy * DT;
   if (!k.gaya && k.lamaUdara < T.gayaJendela && k.sejakTekan < T.gayaJendela) { k.gaya = true; kejadian.push({ jenis: "gaya" }); }
-  const tanah = j.tanah(k.di);
-  if (tanah !== null && k.y <= tanah && k.y > tanah - 1.6 && k.vy <= 0) {
+  const tanah = tanahKart(k, j);
+  // Sirip bisa sedang naik tepat di bawah kart yang melayang, jadi di atasnya selalu dianggap mendarat.
+  const diSirip = tinggiSirip(j, k.di, k.sirip) > 0;
+  if (tanah !== null && k.y <= tanah && (diSirip || (k.y > tanah - 1.6 && k.vy <= 0))) {
     k.y = tanah;
     k.udara = false;
     const kuat = Math.min(1, -k.vy / 11);
@@ -273,5 +326,5 @@ function tahanTembok(k: Kart, j: Jalur, kejadian: Kejadian[]) {
   // Hidung kart diluruskan pelan ke arah lintasan.
   const searah = Math.cos(k.arah) * tx + Math.sin(k.arah) * tz >= 0 ? 1 : -1;
   k.arah += selisihSudut(Math.atan2(tz * searah, tx * searah), k.arah) * Math.min(1, 3.5 * DT);
-  k.di = j.proyeksi(k.x, k.z, k.di);
+  k.di = j.proyeksi(k.x, k.z, k.di, k.larang);
 }

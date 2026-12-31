@@ -155,6 +155,7 @@ export const SUARA = {
   "mulai.hitung": a("Mulai", "info", 1, 0, { acak: 0 }),
   "mulai.go": a("Mulai", "info", 1, 3, { acak: 0 }),
   "mulai.klakson": a("Mulai", "efek", 3, -1),
+  "muat.pecah": a("Mulai", "efek", 3, -6),
   "mulai.sempurna": a("Mulai", "efek", 3, 2),
   "mulai.terlaluCepat": a("Mulai", "efek", 3, 0),
   "mulai.ombak": a("Mulai", "suasana", 5, -1),

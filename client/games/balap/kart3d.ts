@@ -277,10 +277,12 @@ export function hewan3D(s: Sifat): THREE.BufferGeometry {
 
 /** Ban besar bertapak, velg krem dengan jari-jari supaya putarannya kelihatan. */
 function bikinRoda(besar: number, lebar: number) {
-  const r = new Rakit().tambah(new THREE.TorusGeometry(besar * 0.7, besar * 0.32, 6, 16), HITAM, { skala: [1, 1, lebar / (besar * 0.64)] }).tabung(besar * 0.62, besar * 0.62, lebar * 0.72, "#33414A", { putar: [Math.PI / 2, 0, 0] }, 16)
-    .tabung(besar * 0.5, besar * 0.5, lebar * 0.9, C.krem, { putar: [Math.PI / 2, 0, 0] }, 12).tabung(besar * 0.17, besar * 0.17, lebar * 1.04, C.tomat, { putar: [Math.PI / 2, 0, 0] }, 8);
-  for (let k = 0; k < 5; k++) { const a = (k / 5) * Math.PI * 2; r.kotak(besar * 0.2, besar * 0.13, lebar * 0.96, "#B99A64", { di: [Math.cos(a) * besar * 0.32, Math.sin(a) * besar * 0.32, 0], putar: [0, 0, a] }, 0.02); }
-  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; r.kotak(besar * 0.12, besar * 0.2, lebar * 0.92, "#0F1A20", { di: [Math.cos(a) * besar * 0.95, Math.sin(a) * besar * 0.95, 0], putar: [0, 0, a] }, 0.02); }
+  // Yang jauh cukup ban dan velgnya. Tapaknya baru kelihatan dari dekat.
+  const [pipa, keliling, sisi, jari, tapak] = ([[6, 16, 16, 5, 12], [5, 12, 11, 5, 8], [4, 9, 8, 3, 0]] as const)[Rakit.kasar]!;
+  const r = new Rakit().tambah(new THREE.TorusGeometry(besar * 0.7, besar * 0.32, pipa, keliling), HITAM, { skala: [1, 1, lebar / (besar * 0.64)] }).tabung(besar * 0.5, besar * 0.5, lebar * 0.9, C.krem, { putar: [Math.PI / 2, 0, 0] }, sisi - 2);
+  if (Rakit.kasar < 2) r.tabung(besar * 0.62, besar * 0.62, lebar * 0.72, "#33414A", { putar: [Math.PI / 2, 0, 0] }, sisi).tabung(besar * 0.17, besar * 0.17, lebar * 1.04, C.tomat, { putar: [Math.PI / 2, 0, 0] }, 8);
+  for (let k = 0; k < jari; k++) { const a = (k / jari) * Math.PI * 2; r.kotak(besar * 0.2, besar * 0.13, lebar * 0.96, "#B99A64", { di: [Math.cos(a) * besar * 0.32, Math.sin(a) * besar * 0.32, 0], putar: [0, 0, a] }, 0.02); }
+  for (let k = 0; k < tapak; k++) { const a = (k / tapak) * Math.PI * 2; r.kotak(besar * 0.12, besar * 0.2, lebar * 0.92, "#0F1A20", { di: [Math.cos(a) * besar * 0.95, Math.sin(a) * besar * 0.95, 0], putar: [0, 0, a] }, 0.02); }
   return r.geometri();
 }
 
@@ -501,8 +503,9 @@ export class Kart3D {
     this.supir.rotation.x = -g.setir * Math.min(1, g.v / 14) * 0.12 + (g.pusing > 0 ? Math.sin(t * 16) * 0.14 : 0);
   }
   private condong = 0;
-  /** Lebih dari 30 meter, bentuk ringannya sudah tidak bisa dibedakan. */
-  jarak(d: number) { const g = this.geo[d > 30 ? 1 : 0]; if (this.mesh.geometry !== g) this.mesh.geometry = g; }
+  /** Lebih dari 30 meter, bentuk ringannya sudah tidak bisa dibedakan. Di layar HP cukup 17 meter. */
+  private batas = Rakit.kasar ? 17 : 30;
+  jarak(d: number) { const g = this.geo[d > this.batas ? 1 : 0]; if (this.mesh.geometry !== g) this.mesh.geometry = g; }
   /** Bentuk yang sedang tidak dipakai juga harus dilepas. */
   lepas() { for (const g of this.geo) g.dispose(); }
   /** Memudar saat terlalu dekat dengan kamera, atau saat kart pasangan berdekatan. */
