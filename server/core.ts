@@ -137,17 +137,27 @@ export class RoomCore {
   private namaDi(p: Pid | null | undefined) { return (p !== null && p !== undefined && this.slots[p]?.profile.name) || ""; }
   /** Orang yang benar-benar ada di mesin ini sekarang. Kursi yang ditinggal sebentar tidak ikut dihitung. */
   private diMesin(b: Berjalan) { return b.sesi.pemain.filter((p): p is Pid => p !== null && this.slots[p]?.mesin === b.sesi.mesin); }
-  private terkunci(b: Berjalan) { return b.sesi.status === "playing" && (b.game?.terkunci?.() ?? !GAME[b.sesi.mesin]!.langsung); }
+  /** Kursi yang ditahan untuk orangnya: gamenya yang tahu, atau siapa pun yang ikut di permainan berkoin. */
+  private ditahan(b: Berjalan, k: number) { return b.sesi.status === "playing" && (b.game?.simpanKursi ? b.game.simpanKursi(k) : b.game?.terkunci ? b.game.terkunci() : !GAME[b.sesi.mesin]!.langsung && b.sesi.ikut[k] === true); }
   /** Kosongkan kursi yang orangnya sudah tidak di sini. */
-  private rapikanKursi(b: Berjalan) { const ada = this.diMesin(b); b.sesi.pemain = b.sesi.pemain.map((p) => (p !== null && ada.includes(p) ? p : null)); }
+  private rapikanKursi(b: Berjalan) { const ada = this.diMesin(b); b.sesi.pemain = b.sesi.pemain.map((p, k) => (p !== null && (ada.includes(p) || this.ditahan(b, k)) ? p : null)); }
+  /** Yang tadi ditolak karena penuh, dikabari begitu ada kursi. */
+  private antre = new Map<string, Pid[]>();
+  private panggilAntre(b: Berjalan) {
+    const { mesin } = b.sesi;
+    if (b.sesi.pemain.every((p) => p !== null)) return;
+    const daftar = (this.antre.get(mesin) ?? []).filter((p) => this.slots[p]?.conn && this.slots[p]!.mesin === null);
+    const p = daftar.shift();
+    this.antre.set(mesin, daftar);
+    if (p !== undefined) this.kirim(this.slots[p]!.conn!, { t: "giliran", id: mesin });
+  }
   /** Kursi untuk orang ini, atau -1 kalau penuh. Kursi yang nomornya sama dengan nomor pemain didahulukan. */
   private cariKursi(b: Berjalan, s: Pid): number {
     const { pemain, ikut } = b.sesi;
     const lama = pemain.indexOf(s);
     if (lama >= 0) return lama;
     // Kursi yang ikut bermain tetap milik permainannya, walau orangnya sudah pergi dari room.
-    const bebas = (k: number) => pemain[k] === null && !(ikut[k] && (b.sesi.status === "playing" || b.sesi.status === "countdown"));
-    if (this.terkunci(b) && GAME[b.sesi.mesin]!.langsung) return -1;
+    const bebas = (k: number) => pemain[k] === null && !this.ditahan(b, k) && !(ikut[k] && b.sesi.status === "countdown");
     return s < pemain.length && bebas(s) ? s : pemain.findIndex((_, k) => bebas(k));
   }
   private bukaMesin(conn: Conn, s: Pid, slot: Slot, id: string | null) {
@@ -155,7 +165,7 @@ export class RoomCore {
     if (id !== null && !bikin) return;
     if (slot.mesin === id) return;
     let b = id === null ? undefined : this.sesi.get(id);
-    if (b && this.cariKursi(b, s) < 0) return this.kirim(conn, { t: "mesinPenuh", id: id!, nama: b.sesi.pemain.filter((p) => p !== null).sort((x, y) => x - y).map((p) => this.namaDi(p)) });
+    if (b && this.cariKursi(b, s) < 0) { const l = this.antre.get(id!) ?? []; if (!l.includes(s)) this.antre.set(id!, [...l, s]); return this.kirim(conn, { t: "mesinPenuh", id: id!, nama: b.sesi.pemain.filter((p) => p !== null).sort((x, y) => x - y).map((p) => this.namaDi(p)) }); }
     this.tinggalkanMesin(s, slot);
     if (id === null || !bikin) return;
     slot.mesin = id;
@@ -199,7 +209,8 @@ export class RoomCore {
     b.game?.pergi(k);
     // Hitung mundurnya batal hanya kalau yang tersisa kurang dari dua. Selebihnya, kursinya diisi bot.
     if (b.sesi.status === "countdown" && b.sesi.ikut[k]) { b.sesi.ikut[k] = false; if (b.sesi.ikut.filter(Boolean).length < 2) this.kembaliMenunggu(b); else this.bikinUlang(b); }
-    if (!this.terkunci(b)) this.rapikanKursi(b);
+    this.rapikanKursi(b);
+    this.panggilAntre(b);
     if (b.sesi.pemilik === k) b.sesi.pemilik = b.sesi.hadir.indexOf(true);
     if (b.sesi.status === "waiting") this.cekSiap(b);
     if (!this.diMesin(b).length) { this.sesi.delete(b.sesi.mesin); b.sesi.pemain = b.sesi.pemain.map(() => null); }
@@ -225,6 +236,7 @@ export class RoomCore {
   private mulaikan(b: Berjalan, ikut: readonly number[]) {
     const mulaiAt = this.now() + JEDA_MULAI;
     b.batasMuat = mulaiAt + BATAS.muat;
+    b.sesi.opsi = GAME[b.sesi.mesin]!.rapikanOpsi?.(b.sesi.opsi, this.menunggu(b).length) ?? b.sesi.opsi;
     Object.assign(b.sesi, { status: "countdown", mulaiAt, tenggat: null, ikut: b.sesi.pemain.map((_, k) => ikut.includes(k)), seed: Math.floor(Math.random() * 2 ** 31) });
     b.game = this.bikinGame(b);
   }
@@ -256,6 +268,7 @@ export class RoomCore {
       habiskanBarang: (k) => { const p = di(k); if (p !== null) this.aturBarang(simpan(this.barang, p)); },
       buatTiket: () => { const t = acak32(); this.tiket.set(t, this.now() + BATAS.tiket); return t; },
       usir: (k) => { const p = di(k); const slot = p === null ? null : this.slots[p]; if (p !== null && slot?.mesin === mesin) this.tinggalkanMesin(p, slot); },
+      lepasKursi: (k) => { const p = di(k); const slot = p === null ? null : this.slots[p]; if (p === null || slot?.mesin !== mesin) return; this.tinggalkanMesin(p, slot); if (b.sesi.pemain[k] === p) { b.sesi.pemain = b.sesi.pemain.map((x, n) => (n === k ? null : x)); this.panggilAntre(b); this.kirimSesi(b); } },
       selesai: (hasil, pemenang) => {
         const juara = pemenang === null ? null : di(pemenang);
         b.tamat = b.game;

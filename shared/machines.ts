@@ -1,10 +1,10 @@
 import { type InfoMesin, MESIN } from "./mesin";
 import type { Look } from "./look";
-import type { Sesi, SlotId } from "./protocol";
+import type { Pid, Sesi } from "./protocol";
 
 export { type InfoMesin, MESIN };
 
-export interface Player { slot: SlotId; name: string; look: Look }
+export interface Player { /** Nomor kursi di mesinnya. */ slot: number; name: string; look: Look; /** Nomor pemain di room, untuk warnanya. */ pid?: Pid }
 
 /** Kontrak game. Lobby dan ruang tunggu hanya kenal bentuk ini, tidak pernah isi gamenya. */
 export interface MachineDefinition extends InfoMesin {
@@ -26,15 +26,23 @@ export interface MachineDefinition extends InfoMesin {
 }
 export interface OrangTunggu { nama: string; look: Look; online: boolean; solo: boolean; /** Sedang memakai HP. */ hp?: boolean }
 export type AksiUtama = "koin" | "sendiri" | "ajak";
+/** Seseorang yang sedang ada di mesin ini. */
+export interface OrangDuduk extends OrangTunggu { kursi: number }
 export interface KeadaanTunggu {
-  kamu: SlotId;
+  /** Kursi kita. */ kamu: number;
+  /** Kursi pasangan, atau -1 kalau dia belum di sini. */ kursiDia: number;
+  /** Orang lain yang ada di mesin ini, urut kursi. */ orang: OrangDuduk[];
+  /** Tiga orang atau lebih: tampilannya berubah, dan hanya orang pertama yang menentukan pilihan bersama. */ ramai: boolean;
+  /** Pilihan bersama ada di tangan kita. */ penentu: boolean;
+  /** Permainan sedang berjalan tanpa kita. */ tonton: { lap: number; dari: number } | null;
+  /** Sisa waktu sebelum mulai tanpa yang belum siap, dalam detik. */ sisa: () => number | null;
   /** Kita selalu di kiri, pasangan di kanan. */ aku: OrangTunggu;
   dia: OrangTunggu | null;
   sesi: Sesi;
   opsi: number;
   bawaan: number;
 }
-export interface AksiPanggung { onOpsi: (n: number) => void; onBawaan: (n: number) => void }
+export interface AksiPanggung { onOpsi: (n: number) => void; /** Mengusulkan pilihan bersama ke penentunya. */ onUsul: (n: number) => void; onBawaan: (n: number) => void }
 export interface BahanPanggung { tenang: boolean; aksi: AksiPanggung }
 export interface PanggungTunggu {
   /** Dindingnya sampai ke tepi layar, di belakang panel dan tombol. */ latar: HTMLElement;
@@ -53,7 +61,8 @@ export interface GameContext {
   container: HTMLElement;
   mode: "berdua" | "sendiri";
   me: Player;
-  partner: Player | null;
+  /** Berdua: pasangannya. Lebih dari itu: pemain lain yang pertama. */ partner: Player | null;
+  /** Semua yang ikut bermain termasuk kita, urut kursi. */ orang: readonly Player[];
   opsi: number;
   /** Pilihan masing-masing, urut slot. */
   bawaan: readonly number[];
@@ -64,7 +73,7 @@ export interface GameContext {
   serverNow: () => number;
   send: (type: string, payload: unknown) => void;
   /** Pesan dari pasangan atau server. Hasil akhir dari server datang sebagai "hasil". */
-  on: (type: string, fn: (payload: unknown, from: SlotId | null) => void) => () => void;
+  on: (type: string, fn: (payload: unknown, from: number | null) => void) => () => void;
   /** Dipanggil saat layar hasil sudah tampil. Tombol "Main lagi" dan "Balik ke lobby" muncul setelah ini. */
   finish: (result: unknown, lain?: { /** Teks pengganti "Main lagi". */ lagi?: string }) => void;
   /** Main sendiri: ganti pilihan untuk putaran berikutnya. */ aturOpsi?: (n: number) => void;

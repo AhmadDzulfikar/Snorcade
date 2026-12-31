@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { type JawabanKode, POLA_KODE } from "../shared/room";
 import { type Conn, RoomCore } from "./core";
+import { kuotaHabis } from "../shared/kuota";
 import { fileRahasia, kueRahasia } from "./rahasia";
 
 export interface Env {
@@ -92,7 +93,9 @@ export class Room extends DurableObject<Env> {
 }
 
 /** Jawabannya hanya satu kata: ada, penuh, tidak ada, atau sering. */
-const jawab = (status: JawabanKode) => Response.json({ status }, { status: status === "sering" ? 429 : 200, headers: { "Cache-Control": "no-store" } });
+const jawab = (status: JawabanKode) => Response.json({ status }, { status: status === "sering" ? 429 : status === "kuota" ? 503 : 200, headers: { "Cache-Control": "no-store" } });
+/** Jatah gratis habis bukan galat biasa: layarnya harus bisa bilang kapan boleh balik. */
+const saatKuotaHabis = (e: unknown) => { if (kuotaHabis(e)) return jawab("kuota"); throw e; };
 /** Di mode tes semua browser memakai IP yang sama, jadi dihitung per pemain. */
 const asal = (r: Request) => (import.meta.env.MODE === "uji" ? r.headers.get("X-Kd-Id") ?? new URL(r.url).searchParams.get("room") : r.headers.get("CF-Connecting-IP")) ?? "lokal";
 const polos = (status: number, teks: string) => new Response(teks, { status, headers: { "Cache-Control": "no-store" } });
@@ -116,7 +119,7 @@ export default {
       // Permintaan dari halaman sendiri: browser mengisi Sec-Fetch-Site, dan situs lain tidak bisa memalsukannya.
       if (request.method !== "GET" || request.headers.get("Sec-Fetch-Site") !== "same-origin" || !POLA_KODE.test(kode)) return polos(403, "Tidak boleh");
       if (url.pathname === "/ada" && !(await env.BATAS_KODE.limit({ key: asal(request) })).success) return jawab("sering");
-      return room(kode).fetch(request);
+      return room(kode).fetch(request).catch(saatKuotaHabis);
     }
     if (url.pathname !== "/ws") return env.ASSETS.fetch(request);
     if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return polos(426, "Harus WebSocket");
@@ -125,6 +128,6 @@ export default {
     if (!POLA_KODE.test(kode)) return polos(400, "Kode room tidak sah");
     // Menyambung langsung juga membocorkan ada tidaknya room, jadi ikut dibatasi. Lebih longgar, karena koneksi yang putus mencoba berkali-kali.
     if (!(await env.BATAS_SAMBUNG.limit({ key: asal(request) })).success) return polos(429, "Terlalu sering");
-    return room(kode).fetch(request);
+    return room(kode).fetch(request).catch(saatKuotaHabis);
   },
 } satisfies ExportedHandler<Env>;

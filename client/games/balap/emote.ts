@@ -32,7 +32,7 @@ export interface BahanEmote {
   aksi: (id: string, a: AksiSupir, lama: number) => void;
   kirim: (n: number) => void;
   /** Lawan yang cukup dekat untuk melihat. */ dekat: () => string[];
-  /** Pasangan berada di dekat kita. */ berdekatan: () => boolean;
+  /** Dua pemain ini berdekatan. */ berdekatan: (a: string, b: string) => boolean;
 }
 /** Panel kecil di sisi layar, balon di atas kepala, dan emote kembar. Tidak pernah menyentuh setir. */
 export class EmoteBalap {
@@ -80,7 +80,7 @@ export class EmoteBalap {
     // Berdua memakai emote yang sama saat berdekatan: jadi satu versi besar.
     const lain = [...this.riwayat].find(([x, y]) => x !== id && y.n === n && now - y.saat < 2_000);
     this.riwayat.set(id, { n, saat: now });
-    if (lain && this.o.berdekatan()) { this.riwayat.clear(); this.kembar(e); }
+    if (lain && this.o.berdekatan(id, lain[0])) { this.riwayat.clear(); this.kembar(e); }
   }
   /** Teriakan pendek di atas kepala, misalnya nama jurus. */
   teriak(id: string, teks: string) { this.gambar(id, h("b", {}, teks), "teriak", 1_500); }

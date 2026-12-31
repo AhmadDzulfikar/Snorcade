@@ -2,9 +2,11 @@
  * Pasangan palsu untuk mengetes sendirian.
  *   npm run bot                       bikin room baru di server lokal
  *   npm run bot -- KODE_ATAU_LINK     masuk ke room yang ada
+ *   npm run bot -- KODE --jumlah 5    satu sampai lima teman sekaligus
  * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, balapan sampai finish, bertarung di Adu Kata, dan ikut menyusun puzzle.
- *   npm run bot -- KODE --puzzle      langsung duduk di puzzle. Jalankan beberapa kali untuk mengisi 5 kursi
+ *   npm run bot -- KODE --puzzle      langsung duduk di puzzle. Bisa digabung dengan --jumlah
  */
+import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { TINGKAT } from "../shared/adu-kata/balance";
 import { type Pandangan, pisahPilihan } from "../shared/adu-kata/jaringan";
@@ -14,11 +16,12 @@ import type { Kiriman } from "../shared/adu-kata/pertarungan";
 import { kataBot, Pencari } from "../shared/adu-kata/solver";
 import { VERSI_KATA } from "../shared/adu-kata/versi";
 import { Balapan } from "../shared/balap/balapan";
-import { Bareng, pesertaBerdua } from "../shared/balap/bareng";
+import { Bareng, pesertaBareng } from "../shared/balap/bareng";
 import { bacaBawaan, bacaOpsi, DATA_PETA } from "../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../shared/balap/supir";
+import { ROOM_MAX } from "../shared/config";
 import { lookAcak } from "../shared/look";
-import { type Arah, type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg, type Sesi, type SlotId } from "../shared/protocol";
+import { type Arah, type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg, type Sesi } from "../shared/protocol";
 import { idRahasiaBaru, kodeBaru, POLA_KODE } from "../shared/room";
 import { geser, MUNCUL, OBJEK } from "../shared/world";
 import { BotPuzzle } from "./bot-puzzle";
@@ -28,13 +31,28 @@ const link = /^https?:/.test(arg) ? new URL(arg) : new URL(`http://localhost:517
 const room = link.searchParams.get("room") ?? "";
 if (!POLA_KODE.test(room)) { console.error("Kode room tidak sah. Contoh: npm run bot -- KM5Y7T"); process.exit(1); }
 
+const angkaSetelah = (n: string) => { const i = process.argv.indexOf(n); return i < 0 ? null : Number(process.argv[i + 1]); };
+/** Teman ke berapa, kalau dijalankan bersama yang lain. */
+const nomor = angkaSetelah("--nomor");
+const jumlah = Math.min(ROOM_MAX - 1, Math.max(1, Math.floor(angkaSetelah("--jumlah") ?? 1)));
+if (jumlah > 1 && nomor === null) {
+  // Tiap teman satu proses sendiri, jadi mereka tidak berbagi apa pun, sama seperti laptop sungguhan.
+  const lain = process.argv.slice(2).filter((a, i, l) => a.startsWith("--") && a !== "--jumlah" && l[i - 1] !== "--jumlah");
+  const anak = Array.from({ length: jumlah }, (_, i) => spawn(process.execPath, [...process.execArgv, process.argv[1]!, link.href, ...lain, "--nomor", String(i)], { stdio: "inherit" }));
+  const bubar = () => { for (const a of anak) a.kill(); process.exit(0); };
+  process.on("SIGINT", bubar);
+  process.on("SIGTERM", bubar);
+  await Promise.all(anak.map((a) => new Promise((ok) => a.on("exit", ok))));
+  process.exit(0);
+}
+
 const langsungPuzzle = process.argv.includes("--puzzle");
 const NAMA = ["Bot Tahu", "Bot Tempe", "Bot Oncom", "Bot Cireng", "Bot Cilok"];
 let puzzle: BotPuzzle | null = null;
 
 const LAJU = 200;
 const id = idRahasiaBaru();
-const profile = { name: langsungPuzzle ? NAMA[Math.floor(Math.random() * NAMA.length)]! : "Bot Tahu", look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") };
+const profile = { name: nomor !== null ? NAMA[nomor % NAMA.length]! : langsungPuzzle ? NAMA[Math.floor(Math.random() * NAMA.length)]! : "Bot Tahu", look: lookAcak(Math.random() < 0.5 ? "cowok" : "cewek") };
 const tidur = (ms: number) => new Promise((r) => setTimeout(r, ms));
 let ws: WebSocket;
 let siap = false;
@@ -44,7 +62,9 @@ let pid: Pid = 1;
 /** Orang yang diikuti bot. */
 let teman: Pid | null = null;
 /** Kursi di mesin yang sedang dipakai. */
-let aku: SlotId = 1;
+let aku = 1;
+/** Nama semua orang di room. */
+const namaOrang: (string | null)[] = [];
 let offset = 0;
 let sesi: Sesi | null = null;
 /** Mesin tempat pasangan menunggu berdua. */
@@ -53,7 +73,6 @@ let diMesin = false;
 let balapan = 0;
 let bareng: Bareng | null = null;
 let mulaiAt = 0;
-let namaDia = "";
 const jam = () => Date.now() + offset;
 
 const kirim = (m: ClientMsg) => { if (siap || m.t === "hello") ws.send(JSON.stringify(m)); };
@@ -82,14 +101,14 @@ function terima(m: ServerMsg) {
     diMesin = m.pemain[pid]!.mesin !== null;
     if (puzzle && diMesin) kirim({ t: "game", tipe: "minta", isi: {} });
     diajak = p && !p.solo ? p.mesin : null;
-    if (p) namaDia = p.profile.name;
+    m.pemain.forEach((x, n) => { namaOrang[n] = x?.profile.name ?? null; });
     const milik = m.sesi.find((s) => s.pemain.includes(pid));
-    if (milik) { mulaiAt = milik.mulaiAt; aku = milik.pemain.indexOf(pid) as SlotId; }
+    if (milik) { mulaiAt = milik.mulaiAt; aku = milik.pemain.indexOf(pid); }
     bareng?.sambung();
     if (diMesin && milik?.mesin === "kata") kirim({ t: "game", tipe: "minta", isi: {} });
     console.log(`Bot masuk room. Buka: ${link.origin}/?room=${room}`);
-  } else if (m.t === "pemain") { teman ??= m.slot; if (m.slot !== teman) return; if (!m.p) teman = null; Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); if (m.p) namaDia = m.p.profile.name; }
-  else if (m.t === "game") { if (puzzle) puzzle.terima(m.tipe, m.isi); else if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi); }
+  } else if (m.t === "pemain") { namaOrang[m.slot] = m.p?.profile.name ?? null; teman ??= m.slot; if (m.slot !== teman) return; if (!m.p) teman = null; Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); }
+  else if (m.t === "game") { if (puzzle) puzzle.terima(m.tipe, m.isi); else if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi, m.dari); }
   else if (m.t === "gerak") { if (m.dari === teman) Object.assign(pasangan, { x: m.x, y: m.y }); }
   else if (m.t === "mesin" && m.slot === teman) {
     diajak = m.solo ? null : m.id;
@@ -99,7 +118,7 @@ function terima(m: ServerMsg) {
     // Puzzle tidak memakai koin. Begitu dapat kursi, langsung ikut.
     const k = m.sesi.pemain.indexOf(pid);
     if (k >= 0 && diMesin) { if (!puzzle) { puzzle = new BotPuzzle((tipe, isi) => kirim({ t: "game", tipe, isi }), (d) => ws.send(d)); puzzle.mulai(k); console.log("Bot ikut menyusun puzzle."); } puzzle.m.kursi = k; }
-  } else if (m.t === "sesi") { if (m.sesi.pemain.includes(pid)) { aku = m.sesi.pemain.indexOf(pid) as SlotId; void ikutSesi(m.sesi); } }
+  } else if (m.t === "sesi") { if (m.sesi.pemain.includes(pid)) { aku = m.sesi.pemain.indexOf(pid); void ikutSesi(m.sesi); } }
   else if (m.t === "mesinPenuh") diMesin = false;
   else if (m.t === "gandengan" && m.daftar.some((g) => g.ke === pid && !g.jadi)) setTimeout(() => kirim({ t: "gandeng", aksi: "mau" }), 900);
   else if (m.t === "tolak") { console.log(`Ditolak: ${m.alasan}`); process.exit(1); }
@@ -107,6 +126,8 @@ function terima(m: ServerMsg) {
 
 function keluarMesin() { diMesin = false; puzzle?.tutup(); puzzle = null; kirim({ t: "mesin", id: null }); }
 
+/** Seed permainan yang sedang diikuti. Berubah kalau ada yang mundur saat hitung mundur. */
+let benih = -1;
 async function ikutSesi(s: Sesi) {
   const tadi = sesi?.status;
   sesi = s;
@@ -115,7 +136,8 @@ async function ikutSesi(s: Sesi) {
   if (s.status === "waiting" && !s.siap[aku]) {
     await tidur(1200);
     if (sesi === s && diMesin) { kirim({ t: "siap", v: true, bawaan: s.mesin === "kata" ? 3 : 4 }); console.log("Koin bot masuk."); }
-  } else if (s.status === "countdown" && tadi !== "countdown") {
+  } else if (s.status === "countdown" && (tadi !== "countdown" || benih !== s.seed) && s.ikut[aku]) {
+    benih = s.seed;
     if (s.mesin === "balap") void balap(s);
     if (s.mesin === "kata") { rondeKata = 0; console.log(`Bot bertarung kata, mode ${pisahPilihan(s.opsi).mode}!`); kirim({ t: "game", tipe: "muat", isi: { versi: VERSI_KATA } }); }
   } else if (s.status === "result") console.log(s.mesin === "kata" ? `Pertarungan selesai. Pemenang: ${JSON.stringify((s.hasil as { pemenang?: unknown } | null)?.pemenang)}` : "Balapan selesai.");
@@ -157,11 +179,11 @@ async function balap(s: Sesi) {
   const giliran = ++balapan;
   console.log("Bot balapan!");
   const waktu = () => (jam() - mulaiAt) / 1000;
-  const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, aku, aku === 0 ? [profile.name, namaDia] : [namaDia, profile.name], [bacaBawaan(s.bawaan[0]!).jurus, bacaBawaan(s.bawaan[1]!).jurus]), Math.max(0.1, -waktu()), s.seed);
+  const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBareng(s.seed, s.opsi, aku, s.ikut.flatMap((v, k) => (v ? [{ kursi: k, nama: namaOrang[s.pemain[k] ?? -1] ?? "Teman", jurus: bacaBawaan(s.bawaan[k]!).jurus }] : []))), Math.max(0.1, -waktu()), s.seed);
   const saya = new Bareng(r, aku, (tipe, isi) => kirim({ t: "game", tipe, isi }), waktu);
   bareng = saya;
   saya.sudahMuat();
-  const supir = new Supir(LAWAN[1]!, 1, acakDari(s.seed));
+  const supir = new Supir(LAWAN[(1 + (nomor ?? 0)) % LAWAN.length]!, 1, acakDari(s.seed + aku));
   const p = saya.aku;
   let dicatat = false;
   while (giliran === balapan && diMesin && (sesi?.status === "countdown" || sesi?.status === "playing")) {

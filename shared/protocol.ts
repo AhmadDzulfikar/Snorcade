@@ -93,6 +93,7 @@ export type ServerMsg =
   | { t: "simpan"; slot: Pid; barang: Barang }
   | { t: "mesin"; slot: Pid; id: string | null; solo: boolean }
   /** Kursinya habis. `nama` adalah yang sedang memakainya. */ | { t: "mesinPenuh"; id: string; nama: string[] }
+  /** Tadi penuh, sekarang ada kursi kosong. */ | { t: "giliran"; id: string }
   | { t: "sesi"; sesi: Sesi }
   | { t: "skor"; skor: Skor }
   /** `dari` adalah nomor kursi. */ | { t: "game"; dari: number | null; tipe: string; isi: unknown }

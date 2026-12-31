@@ -1,7 +1,8 @@
+import { kuotaHabis } from "../../shared/kuota";
 import type { Profile } from "../../shared/look";
 import { type AlasanTolak, type ClientMsg, PROTOCOL_VERSION, type ServerMsg, TUTUP } from "../../shared/protocol";
 
-export type StatusNet = "menyambung" | "tersambung" | "putus" | "berhenti";
+export type StatusNet = "menyambung" | "tersambung" | "putus" | "berhenti" | "kuota";
 type Peta = { [K in ServerMsg["t"]]: Extract<ServerMsg, { t: K }> };
 
 const PING = 4_000;
@@ -14,6 +15,9 @@ export class Net {
   hitung = { masuk: 0, keluar: 0 };
   /** Simulasi jaringan, hanya diisi saat development. */
   lag = 0;
+  /** Simulasi delay yang naik turun, ditambahkan ke `lag`. Pesannya tetap berurutan, seperti WebSocket sungguhan. */
+  jitter = 0;
+  private tiba = { masuk: 0, keluar: 0 };
 
   private ws: WebSocket | null = null;
   private pendengar = new Map<string, Set<(m: never) => void>>();
@@ -24,6 +28,7 @@ export class Net {
   private offset = 0;
   private sampel: { rtt: number; offset: number }[] = [];
   private paksaPutus = 0;
+  /** Gagal berturut-turut tanpa pernah disapa server. */ private gagal = 0;
 
   constructor(private room: string, private id: string, private profile: () => Profile, private onStatus: (s: StatusNet, alasan?: AlasanTolak) => void) {
     addEventListener("online", this.bangun);
@@ -78,10 +83,13 @@ export class Net {
     this.terputus(this.ws);
   }
 
-  private telat(fn: () => void) {
-    // Separuh di pengirim, separuh di penerima. FIFO tetap terjaga karena jedanya sama.
-    if (this.lag > 0) setTimeout(fn, this.lag / 2);
-    else fn();
+  private telat(fn: () => void, arah: "masuk" | "keluar" = "keluar") {
+    // Separuh di pengirim, separuh di penerima. Yang belakangan tidak pernah mendahului yang di depannya.
+    if (this.lag <= 0) return fn();
+    const kini = performance.now();
+    const t = Math.max(this.tiba[arah], kini + this.lag / 2 + Math.random() * this.jitter);
+    this.tiba[arah] = t;
+    setTimeout(fn, t - kini);
   }
 
   private sambung() {
@@ -93,7 +101,7 @@ export class Net {
     this.ws = ws;
     this.kabarTerakhir = Date.now();
     ws.onopen = () => this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id, profile: this.profile(), ...(matchMedia("(pointer: coarse)").matches ? { hp: true } : {}) });
-    ws.onmessage = (e: MessageEvent<string | ArrayBuffer>) => this.telat(() => { if (this.ws !== ws) return; if (typeof e.data === "string") this.terima(e.data); else { this.kabarTerakhir = Date.now(); for (const f of this.biner) f(e.data); } });
+    ws.onmessage = (e: MessageEvent<string | ArrayBuffer>) => this.telat(() => { if (this.ws !== ws) return; if (typeof e.data === "string") this.terima(e.data); else { this.kabarTerakhir = Date.now(); for (const f of this.biner) f(e.data); } }, "masuk");
     ws.onclose = (e) => { if (e.code === TUTUP.keluar) return; this.terputus(ws); };
     clearInterval(this.detak);
     this.detak = window.setInterval(() => {
@@ -107,7 +115,7 @@ export class Net {
     this.hitung.masuk++;
     const msg = JSON.parse(data) as ServerMsg;
     if (msg.t === "halo") {
-      this.percobaan = 0;
+      this.percobaan = this.gagal = 0;
       // Selisih jam tidak berubah karena sambung ulang. Taksiran kasar hanya dipakai pertama kali.
       if (this.sampel.length === 0) this.offset = msg.now - Date.now();
       this.ubah("tersambung");
@@ -130,13 +138,23 @@ export class Net {
     if (this.ws !== ws || this.status === "berhenti") return;
     this.ws = null;
     clearInterval(this.detak);
-    this.ubah("putus");
+    if (this.status !== "kuota") this.ubah("putus");
+    // WebSocket tidak pernah memberi tahu alasannya, jadi setelah dua kali gagal ditanyakan lewat jalan biasa.
+    if (++this.gagal >= 2 && this.gagal % 2 === 0) void this.tanyaKuota();
     this.cobaLagi();
+  }
+  private async tanyaKuota() {
+    try {
+      const r = await fetch(`/ada?room=${this.room}`, { headers: { "X-Kd-Id": this.id } });
+      const isi = r.ok ? "" : await r.text();
+      if (this.status !== "tersambung" && this.status !== "berhenti") { if (isi.includes('"kuota"') || kuotaHabis(isi)) this.ubah("kuota"); else if (this.status === "kuota") this.ubah("putus"); }
+    } catch { /* internetnya yang mati, bukan kuotanya */ }
   }
 
   private cobaLagi() {
     clearTimeout(this.tunggu);
-    const jeda = Math.min(8_000, 400 * 2 ** this.percobaan++) * (0.7 + Math.random() * 0.6);
+    // Kuotanya habis: tidak ada gunanya mencoba terus, cukup sekali semenit.
+    const jeda = this.status === "kuota" ? 60_000 : Math.min(8_000, 400 * 2 ** this.percobaan++) * (0.7 + Math.random() * 0.6);
     this.tunggu = window.setTimeout(() => this.sambung(), jeda);
   }
 

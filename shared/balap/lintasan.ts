@@ -181,7 +181,9 @@ export const VERSI_TREK = 2;
 export const PETA = [{ nama: "Pulau Tempurung", ket: "Loncat, cabang, item" }, { nama: "Tempurung Mini", ket: "Main cepat" }] as const;
 export const DATA_PETA = [PULAU, MINI] as const;
 /** Pilihan keempat di bawah "Bot lawan" adalah Kejar Waktu: sendirian, tanpa bot dan tanpa item. Berdua, itu dianggap tingkat Seru. */
-export const bacaOpsi = (n: number) => { const t = Math.floor(n / 2) % 4; return { peta: (n % 2) as 0 | 1, tingkat: (t === 3 ? 1 : t) as 0 | 1 | 2, kejar: t === 3 }; };
+export const bacaOpsi = (n: number) => { const t = Math.floor(n / 2) % 4; return { peta: (n % 2) as 0 | 1, tingkat: (t === 3 ? 1 : t) as 0 | 1 | 2, kejar: t === 3, /** Kursi kosong dibiarkan kosong. Hanya ditawarkan mulai dari tiga orang. */ tanpaBot: Math.floor(n / 8) % 2 === 1 }; };
+/** Kebalikannya. `t` 3 berarti Kejar Waktu. */
+export const gabungPilihanBalap = (peta: number, t: number, tanpaBot = false) => peta + 2 * t + (tanpaBot ? 8 : 0);
 /** Pilihan masing-masing pemain dalam satu nomor: warna, bentuk kart, dan jurus. */
 export const BANYAK_BAWAAN = 8 * 3 * 4;
 export const bacaBawaan = (n: number) => ({ warna: n % 8, bentuk: Math.floor(n / 8) % 3, jurus: Math.floor(n / 24) % 4 });

@@ -9,7 +9,7 @@ import { DIKEJAR, dariDb, MESIN, type NamaSuara } from "../../audio/mix";
 import { acakSuara, Kanvas, SR } from "../../audio/olah";
 import { RESEP_BALAP } from "../../audio/resep/balap";
 import type { Tetap, Titik } from "../../audio/sistem";
-import { type BahanArena, SuaraArena, type SuaraOrang } from "./suaraArena";
+import { type BahanArena, SuaraArena } from "./suaraArena";
 
 audio.daftarkan("balap", RESEP_BALAP);
 /** Yang dibutuhkan lebih dulu, dipanggang lebih dulu. */
@@ -62,7 +62,7 @@ export class SuaraBalap {
 
   constructor(private r: Balapan, private aku: Peserta, private latihan: boolean, o: Omit<BahanArena, "r" | "aku"> & { bentuk: number }) {
     const bank = audio.siapkanBank("balap", URUTAN);
-    const orang = [...new Set([o.suara.aku, o.suara.dia])].filter((x): x is SuaraOrang => x !== null).map((x) => [x, `pemain.${x}`] as const);
+    const orang = [...new Set([o.suara, ...o.orang.map((x) => x.suara)])].map((x) => [x, `pemain.${x}`] as const);
     const bot = r.peserta.filter((p) => p.sifat).map((p) => [p.id, `bicara.${p.id}` as NamaSuara] as const);
     const bicara = latihan ? () => {} : audio.siapkanBicara([...orang, ...bot]);
     this.buang = () => { bicara(); bank(); };

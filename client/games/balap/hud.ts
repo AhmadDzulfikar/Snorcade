@@ -34,7 +34,8 @@ export class HudBalap {
   private gas = h("b", { hidden: true }, "Gas!");
   private barisLampu: HTMLElement;
   private balik = h("div", { class: "salahArah", hidden: true }, "Salah arah!");
-  private nama = h("div", { class: "namaDia", hidden: true }, h("i", {}), h("span", {}));
+  private nama = h("div", { class: "namaOrang" });
+  private label = new Map<string, HTMLElement>();
   private titik = new Map<string, SVGElement>();
   private slot = h("div", { class: "slotItem", hidden: true }, h("div", {}), h("div", {}));
   private isiSlot = "";
@@ -157,14 +158,22 @@ export class HudBalap {
     this.lampu.forEach((l, i) => (l.className = n === 4 ? "hijau" : i < n ? "merah" : ""));
     return true;
   }
-  /** Penanda nama pasangan. Di luar layar berubah jadi panah di tepi. */
-  tandai(nama: string | null, x = 0, y = 0, diLuar = false) {
-    this.nama.hidden = nama === null;
-    if (nama === null) return;
-    this.nama.lastElementChild!.textContent = nama;
-    this.nama.classList.toggle("luar", diLuar);
-    this.nama.classList.toggle("kiri", diLuar && x < innerWidth / 2);
-    this.nama.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+  /** Penanda nama pemain lain. Di luar layar berubah jadi panah di tepi. */
+  tandai(orang: readonly { id: string; nama: string; x: number; y: number; luar: boolean; warna?: readonly [string, string] }[]) {
+    for (const [id, el] of this.label) if (!orang.some((o) => o.id === id)) el.hidden = true;
+    for (const o of orang) {
+      let el = this.label.get(o.id);
+      if (!el) {
+        el = h("div", { class: "namaDia" }, h("i", {}), h("span", {}, o.nama));
+        if (o.warna) [el.style.backgroundColor, el.style.color] = [...o.warna];
+        this.label.set(o.id, el);
+        this.nama.append(el);
+      }
+      el.hidden = false;
+      el.classList.toggle("luar", o.luar);
+      el.classList.toggle("kiri", o.luar && o.x < innerWidth / 2);
+      el.style.transform = `translate(${o.x}px, ${o.y}px) translate(-50%, -100%)`;
+    }
   }
   hancur() { this.el.remove(); }
 }

@@ -1,5 +1,7 @@
 import { barangKosong } from "../shared/barang";
 import { APP_NAME } from "../shared/config";
+import { TEKS_BOOTH_PENUH } from "../shared/foto";
+import { TEKS_KUOTA } from "../shared/kuota";
 import { MESIN } from "../shared/machines";
 import type { Profile } from "../shared/look";
 import { type AlasanTolak, type Gandengan, type Pid, type Sesi, type Skor, WARNA_PEMAIN } from "../shared/protocol";
@@ -52,9 +54,12 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   const kendali = new Kendali();
   const net = new Net(o.room, idRahasia(), () => profil, (s, alasan) => {
     hud.setStatus(s);
+    layarKuota.hidden = s !== "kuota";
     if (s === "putus") mesin?.koneksi("putus");
     if (s === "berhenti") { bereskan(); o.onSelesai(alasan); }
   });
+  /** Jatah gratis servernya habis. Lebih jujur daripada layar yang diam saja. */
+  const layarKuota = h("div", { class: "tungguLobby layarKuota", role: "alert", hidden: true }, h("div", {}, h("h2", {}, TEKS_KUOTA), h("p", {}, "Halaman ini nyambung lagi sendiri begitu kuotanya kembali.")));
   const warga = new Warga(net);
   /** Ruangan yang sedang dilihat. Orang, barang, dan gandengan selalu milik ruangan ini. */
   const ruangan = () => kubah?.panggung.r ?? null;
@@ -69,7 +74,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   function ajakan() { return `Main bareng yuk di ${APP_NAME}! ${location.origin}/?room=${o.room}`; }
   const ruang = h("div", { class: "ruang" }, kanvas, kendali.el, hud.el);
   const tunggu = h("div", { class: "tungguLobby" }, h("h2", {}, "Bangunin hewannya..."));
-  ruang.append(tunggu);
+  ruang.append(tunggu, layarKuota);
   o.app.replaceChildren(ruang);
   const lobby = new Lobby({
     net, kendali, tenang,
@@ -175,7 +180,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     kendali.lepas();
     ruang.classList.add("diMesin");
     mesin = new Pengelola({
-      induk: ruang, net, def, tenang, sesi, aku: () => warga.kamu, kamu: () => warga.kursi(id), profil: () => profil, dia: () => warga.lawan(id), ajak: () => salinTeks(ajakan()),
+      induk: ruang, net, def, tenang, sesi, warga, profil: () => profil, ajak: () => salinTeks(ajakan()),
       onBaju: wardrobe,
       onMain: (v) => { lobby.tidur(v); audio.mintaMusik(v ? null : "musik.lobby"); },
       onTutup: () => { mesin = null; ruang.classList.remove("diMesin"); kendali.aktif = true; },
@@ -196,7 +201,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
       ruang.classList.add("diMesin");
       lobby.tidur(true);
       audio.mintaMusik(null);
-      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => warga.kursi("foto"), profil: () => profil, dia: () => warga.lawan("foto"), tenang, dua, onPajang: (id, g) => dinding.pajang(id, g), onTutup: tutup, onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; } });
+      foto = new m.Photobooth({ induk: ruang, net, room: o.room, kamu: () => warga.kursi("foto"), profil: () => profil, teman: () => warga.diMesin("foto"), pid: (k) => warga.sesi.get("foto")?.pemain[k] ?? warga.kamu, dia: () => warga.lawan("foto"), tenang, dua, onPajang: (id, g) => dinding.pajang(id, g), onTutup: tutup, onPindah: (r) => { location.href = `/?room=${r}&ke=foto`; } });
     }).catch(() => { muat.remove(); tutup(); hud.beritahu("Photobooth gagal dimuat. Coba lagi, ya."); });
   }
   /** Loteng Gajah. Sama seperti photobooth: punya alurnya sendiri, dan baru diunduh di sini. */
@@ -250,7 +255,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
     switch (objek.jenis) {
       case "mesin": {
         const penuh = warga.dipakai(objek.id);
-        if (penuh) { lobby.mesin.get(objek.id)?.geleng(); return hud.beritahu(`Lagi dipakai ${sebutkan(penuh)}`); }
+        if (penuh) { lobby.mesin.get(objek.id)?.geleng(); if (objek.id === "foto") net.kirim({ t: "mesin", id: "foto" }); return hud.beritahu(objek.id === "foto" ? TEKS_BOOTH_PENUH : `Lagi dipakai ${sebutkan(penuh)}`); }
         // Katak menggeleng: mengetik di HP tidak enak.
         if (objek.id === "kata" && matchMedia("(pointer: coarse)").matches) { lobby.mesin.get(objek.id)?.geleng(); audio.emit("hewan.katak"); return hud.beritahu("Adu Kata lebih enak di laptop, soalnya ngetik."); }
         // Kepingnya kecil-kecil, jadi butuh layar lebar dan mouse atau trackpad.
@@ -328,8 +333,9 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   net.on("mesinPenuh", (m) => {
     if (m.id === "kubah") { batalKubah?.(); lobby.palka?.sst(); return hud.beritahu("Sst, lagi pada dinner"); }
     if (m.id === "foto") foto?.tutup(); else if (m.id === "puzzle") puzzle?.tutup(); else if (mesin) mesin.tutup();
-    hud.beritahu(`Lagi dipakai ${sebutkan(m.nama)}`);
+    hud.beritahu(m.id === "foto" ? TEKS_BOOTH_PENUH : `Lagi dipakai ${sebutkan(m.nama)}`);
   });
+  net.on("giliran", (m) => { audio.emit("tunggu.nyala"); hud.beritahu(`Giliranmu! Ada kursi kosong di ${MESIN[m.id]?.name ?? "sana"}`); });
   net.on("skor", (m) => { skor = m.skor; lobby.aturSkor(skor.menang); });
   net.on("pemain", (m) => { lobby.orang(m.slot, m.p, m.muncul); perbaruiOrang(); });
   net.on("gerak", (m) => { if (kubah) ruangan()?.gerak(m); else lobby.gerakOrang(m); });
@@ -355,6 +361,7 @@ export async function bukaRuang(o: { app: HTMLElement; room: string; profil: Pro
   if (import.meta.env.DEV || import.meta.env.MODE === "uji") {
     const q = new URLSearchParams(location.search);
     net.lag = Number(q.get("lag")) || 0;
+    net.jitter = Number(q.get("jitter")) || 0;
     if (q.get("debug") === "1") {
       debug = (await import("./ui/debug")).panelDebug(net);
       ruang.append(debug.el);

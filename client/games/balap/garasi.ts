@@ -1,7 +1,7 @@
 import { audio } from "../../audio";
 import { bacaBawaan, bacaOpsi, WARNA_KART } from "../../../shared/balap/lintasan";
 import type { Look } from "../../../shared/look";
-import type { BahanPanggung, KeadaanTunggu, PanggungTunggu } from "../../../shared/machines";
+import { type BahanPanggung, type KeadaanTunggu, MESIN, type OrangTunggu, type PanggungTunggu } from "../../../shared/machines";
 import { HEWAN } from "../../art/hewan";
 import { lapisKarakter } from "../../art/karakter";
 import { bentuk, C, dataUrl, type Gambar, garis, kotak, lin, oval } from "../../art/svg";
@@ -9,6 +9,9 @@ import { h } from "../../ui/dom";
 import { rekor, tulisLap } from "./rekor";
 import type { Garasi3D } from "./garasi3d";
 import { PanelGarasi } from "./panelGarasi";
+import { petakRamai } from "./petak";
+
+const KURSI = MESIN.balap!.kapasitas;
 
 /** Bagian dalam tempurung: dinding kepingan, lantai, dan perkakas. Semuanya gambar diam, dibuat sekali. */
 const DINDING = "#8F5426";
@@ -68,9 +71,18 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
   const img = (kelas: string, x: Gambar) => h("img", { class: kelas, src: dataUrl(x), alt: "" });
   const pintuEl = h("img", { class: "pintuGarasi", alt: "" });
   const catatan = h("div", { class: "papanCatatan" });
-  const kartEl = [h("img", { class: "kart2d", alt: "" }), h("img", { class: "kart2d", alt: "" })] as const;
+  const kartEl = Array.from({ length: KURSI }, () => h("img", { class: "kart2d", alt: "" }));
+  /** Label tiap podium saat ramai-ramai. Berdua, labelnya milik ruang tunggu. */
+  const nama = petakRamai(KURSI).map((p, i) => {
+    const x = { el: h("div", { class: `namaRamai${i ? "" : " kita"}` }), nama: h("b", {}), ket: h("span", {}) };
+    x.el.append(x.nama, x.ket);
+    Object.assign(x.el.style, { left: `${(p.x + p.w / 2) * 100}%`, top: `${(p.y + p.h) * 100}%`, maxWidth: `${p.w * 96}%` });
+    return x;
+  });
+  petakRamai(KURSI).forEach((p, i) => { const s = kartEl[i]!.style; s.setProperty("--x", `${(p.x + p.w / 2) * 100}%`); s.setProperty("--y", `${p.y * 100 + 3}%`); s.setProperty("--t", `${p.h * 88}%`); });
+  const barisNama = h("div", { class: "barisNama" }, ...nama.map((x) => x.el));
   const el = h("div", { class: "garasi" }, pintuEl, img("rakGarasi", rak()), catatan, img("lampuGarasi lampuKiri", lampu()), img("lampuGarasi lampuKanan", lampu()), h("i", { class: "sorotGarasi sorotKiri" }), h("i", { class: "sorotGarasi sorotKanan" }), img("banGarasi banKiri", ban(3)), img("banGarasi banKanan", ban(2)));
-  const tempat3d = h("div", { class: "tempatKart" }, ...kartEl);
+  const tempat3d = h("div", { class: "tempatKart" }, ...kartEl, barisNama);
   el.append(tempat3d);
 
   const panel = new PanelGarasi(o.aksi);
@@ -81,8 +93,9 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
   let lirik = 0;
   let merem = false;
   let kuncian = "";
-  const warna = [-1, -1];
-  const siap = [false, false];
+  const warna: number[] = Array.from({ length: KURSI }, () => -1);
+  const siap: boolean[] = Array.from({ length: KURSI }, () => false);
+  let ramai = false;
   const timer = new Set<number>();
   const nanti = (f: () => void, ms: number) => { const id = window.setTimeout(() => { timer.delete(id); f(); }, ms); timer.add(id); };
   const lukisPintu = () => { const k = `${peta} ${lirik} ${merem}`; if (peta < 0 || k === kuncian) return; kuncian = k; pintuEl.src = dataUrl(pintu(peta, lirik, merem)); };
@@ -93,27 +106,35 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
   // Kode balapannya memang sudah diunduh di sini, jadi modelnya hampir selalu langsung ada.
   import("./garasi3d").then((m) => {
     if (mati) return;
-    try { tiga = new m.Garasi3D(tempat3d, o.tenang, (y) => el.style.setProperty("--slot", `${y.toFixed(1)}px`)); } catch { return; /* tanpa WebGL: gambar 2D-nya yang dipakai */ }
+    try { tiga = new m.Garasi3D(tempat3d, o.tenang, KURSI, (y) => el.style.setProperty("--slot", `${y.toFixed(1)}px`)); } catch { return; /* tanpa WebGL: gambar 2D-nya yang dipakai */ }
     el.classList.add("tiga");
     audio.emit("garasi.pintu");
-    if (kini) isi(kini);
+    if (kini) { tiga.tata(ramai); isi(kini); }
     if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __garasi: { warna, tiga } });
   }).catch(() => {});
 
+  /** Siapa di petak mana. Petak pertama selalu kita, dan yang lain tetap di tempatnya walau ada yang pergi. */
+  function susun(s: KeadaanTunggu): { kursi: number; p: OrangTunggu | null }[] {
+    if (!s.ramai) return [{ kursi: s.kamu, p: s.aku }, { kursi: s.kursiDia, p: s.dia !== null && s.dia.online && !s.dia.solo && s.kursiDia >= 0 ? s.dia : null }];
+    return [{ kursi: s.kamu, p: s.aku }, ...Array.from({ length: KURSI }, (_, k) => k).filter((k) => k !== s.kamu).map((kursi) => ({ kursi, p: s.orang.find((x) => x.kursi === kursi) ?? null }))];
+  }
   function isi(s: KeadaanTunggu) {
-    const w = [s.bawaan, s.sesi.bawaan[s.kamu === 0 ? 1 : 0]];
-    [s.aku, s.dia].forEach((p, i) => {
+    susun(s).forEach(({ kursi, p }, i) => {
       // Pasangan yang masih di lobby belum punya warna, jadi kart-nya tetap ditutup kain.
-      const ada = i === 0 || (p !== null && p.online && !p.solo && s.sesi.hadir[s.kamu === 0 ? 1 : 0]);
-      const milik = bacaBawaan(ada ? w[i]! : 0);
-      const c = ada ? milik.warna : -1;
-      if (warna[i] !== c && warna[i] !== -1 && c !== -1) lihatKe(i);
+      const milik = bacaBawaan(i === 0 ? s.bawaan : (s.sesi.bawaan[kursi] ?? 0));
+      const c = p ? milik.warna : -1;
+      if (warna[i] !== c && warna[i] !== -1 && c !== -1) lihatKe(ramai ? Number((i - 1) / (KURSI - 1) > 0.5) : i);
       warna[i] = c;
-      if (tiga) tiga.atur(i as 0 | 1, ada && p ? { look: p.look, warna: WARNA_KART[c] ?? WARNA_KART[0], bentuk: milik.bentuk } : null);
-      else kartEl[i]!.src = dataUrl(kart2D(ada && p ? p.look : null, WARNA_KART[c] ?? WARNA_KART[0]));
-      const masuk = s.sesi.siap[i === 0 ? s.kamu : s.kamu === 0 ? 1 : 0] === true;
-      if (masuk && !siap[i]) tiga?.senang(i as 0 | 1);
+      if (tiga) tiga.atur(i, p ? { look: p.look, warna: WARNA_KART[c] ?? WARNA_KART[0], bentuk: milik.bentuk } : null);
+      else kartEl[i]!.src = p || !ramai ? dataUrl(kart2D(p ? p.look : null, WARNA_KART[c] ?? WARNA_KART[0])) : "";
+      const masuk = kursi >= 0 && s.sesi.siap[kursi] === true;
+      if (masuk && !siap[i]) tiga?.senang(i);
       siap[i] = masuk;
+      if (!ramai) return;
+      const x = nama[i]!;
+      x.nama.textContent = p?.nama ?? "Kosong";
+      x.ket.textContent = !p ? "" : !p.online ? "Lagi hilang" : p.solo ? "Main sendiri" : masuk ? "Siap!" : s.sesi.ikut[kursi] ? "Lagi balapan" : "Milih kart";
+      x.el.dataset.keadaan = !p ? "kosong" : masuk ? "siap" : "ada";
     });
   }
   return {
@@ -124,6 +145,7 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
       if (p !== peta) { peta = p; lukisPintu(); }
       const r = rekor(p);
       catatan.replaceChildren(h("small", {}, "Rekor kita"), h("b", {}, r ? tulisLap(r.ms) : "-:--,--"), h("span", {}, r ? r.nama : "Belum ada. Kejar!"));
+      if (s.ramai !== ramai) { ramai = s.ramai; el.classList.toggle("ramai", ramai); warna.fill(-1); siap.fill(false); tiga?.tata(ramai); }
       isi(s);
       panel.tampil(s);
     },

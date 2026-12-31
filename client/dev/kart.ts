@@ -17,7 +17,7 @@ let game: GameInstance | null = null;
 function mulai() {
   game?.destroy();
   game = mulaiBalap({
-    container: wadah, mode: "sendiri", me: { slot: 0, name: "Tes", look: lookAcak("cowok") }, partner: null, opsi: 1, bawaan: [0, 0], seed: 1,
+    container: wadah, mode: "sendiri", me: { slot: 0, name: "Tes", look: lookAcak("cowok") }, partner: null, orang: [], opsi: 1, bawaan: [0, 0], seed: 1,
     startAt: Date.now(), serverNow: Date.now, send: () => {}, on: () => () => {}, finish: () => {}, settings: { reducedMotion: false, quality: "high" },
   }, true);
 }

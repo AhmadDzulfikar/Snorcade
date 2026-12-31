@@ -24,6 +24,7 @@ export interface KonteksServer<S extends number = SlotId> {
   habiskanBarang: (s: S) => void;
   /** Tiket sekali pakai untuk membuka file pribadi. */ buatTiket: () => string;
   /** Keluarkan orang ini dari mesin. */ usir: (s: S) => void;
+  /** Keluarkan orang ini, dan kursinya langsung boleh dipakai orang lain. */ lepasKursi: (s: S) => void;
 }
 /** Aturan satu game di server. Room tidak tahu isi pesannya. */
 export interface GameServer<S extends number = SlotId> {
@@ -37,6 +38,7 @@ export interface GameServer<S extends number = SlotId> {
   /** Koneksinya hilang, tapi tempatnya masih disimpan. */ putus?(s: S): void;
   /** Yang tadi putus tersambung lagi. */ sambung?(s: S): void;
   /** Kursi yang keluar sebentar tetap disimpan, jadi orang lain belum boleh menggantikan. */ terkunci?(): boolean;
+  /** Kursi ini tetap milik orangnya walau dia sedang tidak di sini. */ simpanKursi?(s: S): boolean;
   /** Mesin yang punya lantai sendiri: posisi pemain tidak lagi berarti posisi di lobby. */ gerak?(s: S, p: Posisi): void;
   /** Pesan biner. Byte pertamanya kursi tujuan. */ biner?(dari: S, d: Uint8Array): boolean;
   /** Pesan yang menyusul selagi layar hasilnya masih terbuka, misalnya rekaman Ghost. */ susulan?(dari: S, tipe: string, isi: unknown): boolean;
@@ -47,5 +49,6 @@ export interface GameServer<S extends number = SlotId> {
 export interface BikinGame<S extends number = SlotId> {
   (k: KonteksServer<S>): GameServer<S>;
   /** Hidup begitu mesinnya dibuka: tanpa koin, tanpa hitung mundur, dan tidak dihitung di papan skor. */ langsung?: boolean;
+  /** Pilihan bersama sesaat sebelum mulai. `orang`: yang sedang menunggu di mesin ini. */ rapikanOpsi?: (opsi: number, orang: number) => number;
   /** Kursi khusus untuk mesin yang tidak ada di `MESIN`. Kosong berarti sebanyak isi room. */ kapasitas?: number;
 }

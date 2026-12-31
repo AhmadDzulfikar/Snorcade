@@ -1,4 +1,4 @@
-import type { SlotId } from "../protocol";
+import { MESIN } from "../mesin";
 import { type BahanPeserta, type Balapan, DIAM, type Peserta } from "./balapan";
 import type { PesanItem } from "./barang";
 import { INFO_ITEM, type Item } from "./itemTable";
@@ -8,14 +8,20 @@ import { bacaOpsi, DATA_PETA } from "./lintasan";
 import { acakDari, bentukBot, LAWAN } from "./supir";
 
 /**
- * Balapan berdua lewat jaringan, tanpa gambar dan tanpa browser. Dipakai game, `npm run bot`, dan tes.
+ * Balapan dua sampai enam orang lewat jaringan, tanpa gambar dan tanpa browser. Dipakai game, `npm run bot`, dan tes.
  *
  * - Tiap HP menghitung kart-nya sendiri. Satu HP, si "host", juga menghitung semua bot.
  * - Yang datang dari jaringan ditampilkan sedikit terlambat, di antara dua paket.
  * - Kalau kabarnya hilang, geraknya ditebak dengan supir biasa, lalu diluruskan pelan saat kabarnya datang lagi.
  */
-export const ID_ORANG = ["p0", "p1"] as const;
-export const JUMLAH_BOT = 4;
+export const KURSI_BALAP = MESIN.balap!.kapasitas;
+/** Lintasannya selalu berisi enam kart: pemain dulu, sisanya bot. */
+export const JUMLAH_KART = 6;
+/** Nama peserta di jaringan mengikuti kursinya, jadi artinya sama di semua layar. */
+export const ID_ORANG: readonly string[] = Array.from({ length: KURSI_BALAP }, (_, i) => `p${i}`);
+export const kursiDari = (id: string) => ID_ORANG.indexOf(id);
+/** Seorang pemain sebelum masuk lintasan. */
+export interface Pengemudi { kursi: number; nama: string; /** Nomor jurus. */ jurus: number }
 /** Autopilot untuk pemain yang terputus, dalam detik. */
 export const LAMA_AUTOPILOT = 20;
 /** Tertinggal lebih dari ini (langkah 1/60 detik), autopilot yang menyusul. */
@@ -23,17 +29,23 @@ const TERTINGGAL = 45;
 const KIRIM = 1 / 15 - 0.004;
 const ITEM = Object.keys(INFO_ITEM) as Item[];
 
-/** Bot yang ikut, urutannya sama di dua layar dan di server. */
-export function botBerdua(seed: number, opsi: number): BahanPeserta[] {
-  const { tingkat, peta } = bacaOpsi(opsi);
+/** Kart yang diam dikirim sejarang ini, dalam detik. Hemat kuota, dan cukup untuk tahu dia masih ada. */
+const KIRIM_DIAM = 0.6;
+/** Kart yang tadi diam dianggap masih di tempat selama ini, dalam milidetik. */
+const TAHAN_DIAM = 1_600;
+
+/** Bot yang ikut, urutannya sama di semua layar dan di server. */
+export function botBareng(seed: number, opsi: number, orang: number): BahanPeserta[] {
+  const { tingkat, peta, tanpaBot } = bacaOpsi(opsi);
+  if (tanpaBot) return [];
   const rnd = acakDari(seed);
   const bentuk = bentukBot(seed, tingkat, DATA_PETA[peta]!.kotak.length > 0);
-  return LAWAN.map((s) => [rnd(), s] as const).sort((a, b) => a[0] - b[0]).slice(0, JUMLAH_BOT)
+  return LAWAN.map((s) => [rnd(), s] as const).sort((a, b) => a[0] - b[0]).slice(0, Math.max(0, JUMLAH_KART - orang))
     .map(([, s], i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: false, sifat: s, tingkat, bentuk: bentuk[i]!, rnd: acakDari(seed + i + 1) }));
 }
-/** Semua peserta sesuai urutan grid: bot di depan, dua pemain di belakang. */
-export const pesertaBerdua = (seed: number, opsi: number, aku: SlotId, nama: readonly [string, string], jurus: readonly [number, number] = [0, 0]): BahanPeserta[] =>
-  [...botBerdua(seed, opsi), ...ID_ORANG.map((id, s) => ({ id, nama: nama[s]!, manusia: true, lokal: s === aku, jurus: jurus[s], rnd: acakDari(seed + 50 + s) }))];
+/** Semua peserta sesuai urutan grid: bot di depan, pemain di belakang. */
+export const pesertaBareng = (seed: number, opsi: number, aku: number, orang: readonly Pengemudi[]): BahanPeserta[] =>
+  [...botBareng(seed, opsi, orang.length), ...orang.map((o) => ({ id: ID_ORANG[o.kursi]!, nama: o.nama, manusia: true, lokal: o.kursi === aku, jurus: o.jurus, rnd: acakDari(seed + 50 + o.kursi) }))];
 
 // ---- Bentuk pesan ----
 
@@ -41,14 +53,16 @@ export const pesertaBerdua = (seed: number, opsi: number, aku: SlotId, nama: rea
 export type Keadaan = number[];
 export const PANJANG_KEADAAN = 13;
 export interface PaketPos { /** Waktu balapan, milidetik. */ w: number; k: Keadaan; /** Semua bot. Hanya dari host. */ b?: Keadaan[] }
+/** Mulai dari tiga pemain, posisi semua orang datang dalam satu paket. `s` adalah kursi pengirimnya. */
+export type PaketRamai = (PaketPos & { s: number })[];
 export interface CatatanLap { lap: number[]; total: number | null }
 export interface KabarLengkap {
-  host: SlotId;
+  host: number;
   lap: Record<string, CatatanLap>;
   /** Waktu munculnya lagi tiap kotak bekal, detik. */ kotak: number[];
   /** Waktu perubahan pulau di lap 2 dan 3, detik. */ babak: [number | null, number | null];
   /** Yang jurusnya sudah terpakai. */ jurus: string[];
-  orang: [{ w: number; k: Keadaan } | null, { w: number; k: Keadaan } | null];
+  /** Urut kursi. */ orang: ({ w: number; k: Keadaan } | null)[];
   bot: { w: number; b: Keadaan[] } | null;
 }
 export interface BarisAkhir { id: string; total: number | null; lap: number[]; perkiraan: boolean }
@@ -65,53 +79,65 @@ export function sandi(r: Balapan, p: Peserta): Keadaan {
   const isi = [...p.slot, ...(p.undianItem ? [p.undianItem] : [])].slice(0, 2).reduce((n, x, i) => n + (ITEM.indexOf(x) + 1) * 10 ** i, 0);
   return [b2(k.x), b2(k.y), b2(k.z), b3(selisihSudut(k.arah, 0)), b2(k.vx), b2(k.vz), b2(k.setir), tanda, p.cek, Math.round(r.tempuh(p) * 10) / 10, isi, k.di.r, Math.round(k.di.s * 10) / 10];
 }
+const diam = (k: Keadaan) => Math.abs(k[4]!) + Math.abs(k[5]!) < 0.05 && (k[7]! & T.udara) === 0;
 const bacaSlot = (n: number): Item[] => [n % 10, Math.floor(n / 10) % 10].filter((x) => x > 0).map((x) => ITEM[x - 1]!);
 
 interface Paket { w: number; k: Keadaan }
 /** Riwayat posisi satu kart dari jaringan. */
 interface Jejak { paket: Paket[]; /** Posisi mentah terakhir. */ mentah: [number, number, number, number] | null; /** Selisih yang diluruskan pelan. */ geser: [number, number, number, number]; lamaTebak: number }
 
+/** Kelancaran kabar dari satu laptop. `tunda`: jeda tampilan kart-kart yang dikirimnya, milidetik. */
+interface Sumber { telat: number[]; ingin: number; tunda: number }
+
 export type KabarBareng = "hilang" | "balik" | "keduluan";
 
 export class Bareng {
   readonly aku: Peserta;
-  readonly dia: Peserta;
+  /** Pemain lain, urut kursi. */ readonly orang: readonly Peserta[];
   readonly bot: readonly Peserta[];
-  host: SlotId = 0;
+  /** Kursi laptop yang menghitung bot. */ host: number;
   /** false selama menunggu keadaan terakhir dari server, setelah refresh di tengah balapan. */
   siap = true;
   /** Sedang mengejar jam server dengan autopilot. */
   menyusul = false;
-  /** Jeda tampilan kart dari jaringan, milidetik. Menyesuaikan diri dengan koneksi. */
-  tunda = 0;
-  onKabar: (k: KabarBareng) => void = () => {};
+  /** `siapa` kosong untuk kabar tentang kita sendiri. */
+  onKabar: (k: KabarBareng, siapa: Peserta | null) => void = () => {};
 
   private jejak = new Map<string, Jejak>();
-  private telat: number[] = [];
-  private ingin = 160;
+  private sumber = new Map<number, Sumber>();
+  private tadiDiam = false;
   private kirimTerakhir = -Infinity;
   private lamaSusul = 0;
   private lapSah = new Map<string, number>();
   private lapDikirim = new Map<string, { n: number; saat: number; kali: number }>();
-  private sudahHilang = false;
+  private hilang = new Set<string>();
   private batasTunggu = 0;
   private muat = false;
 
   /** `jam`: detik sejak lampu start menurut server. */
-  constructor(readonly r: Balapan, readonly slot: SlotId, private kirim: (tipe: string, isi: unknown) => void, private jam: () => number) {
+  constructor(readonly r: Balapan, readonly slot: number, private kirim: (tipe: string, isi: unknown) => void, private jam: () => number) {
     const cari = (id: string) => r.peserta.find((p) => p.id === id)!;
-    this.aku = cari(ID_ORANG[slot]);
-    this.dia = cari(ID_ORANG[slot === 0 ? 1 : 0]);
+    this.aku = cari(ID_ORANG[slot]!);
+    this.orang = r.peserta.filter((p) => p.manusia && p !== this.aku);
     this.bot = r.peserta.filter((p) => !p.manusia);
+    for (const p of this.orang) this.sumber.set(kursiDari(p.id), { telat: [], ingin: 160, tunda: 0 });
+    this.host = Math.min(slot, ...this.sumber.keys());
     r.siar = (e) => kirim("item", e);
-    if (r.barang) { r.barang.nomor = slot; r.barang.lompatNomor = 2; r.barang.jadwalLuar = true; }
-    this.aturHost(0);
+    if (r.barang) { r.barang.nomor = slot; r.barang.lompatNomor = KURSI_BALAP; r.barang.jadwalLuar = true; }
+    this.aturHost(this.host);
     // Masuk saat balapan sudah jalan: tunggu dulu kabar kart kita terakhir ada di mana.
     if (jam() > 0.3) { this.siap = false; this.batasTunggu = jam() + 3; }
     kirim("minta", {});
   }
 
-  /** Semua gambar sudah siap. Server menunda lampu start sampai dua-duanya mengabarkan ini. */
+  /** Pemain lain yang pertama. Berdua, dialah pasangannya. */
+  get dia() { return this.orang[0]!; }
+  /** Jeda tampilan yang paling panjang, milidetik. */
+  get tunda() { return Math.max(0, ...[...this.sumber.values()].map((s) => s.tunda)); }
+  /** Jeda tampilan satu kart. Tiap pengirim punya jedanya sendiri, jadi satu koneksi jelek tidak memperlambat yang lain. */
+  tundaDari(p: Peserta) { return this.sumber.get(p.manusia ? kursiDari(p.id) : this.host)?.tunda ?? 0; }
+
+  /** Semua gambar sudah siap. Server menunda lampu start sampai semuanya mengabarkan ini. */
   sudahMuat() { if (this.muat) return; this.muat = true; this.kirim("muat", {}); }
 
   // ---- Masuk ----
@@ -123,27 +149,32 @@ export class Bareng {
     this.lapDikirim.clear();
   }
 
-  terima(tipe: string, isi: unknown) {
-    if (tipe === "pos") this.terimaPos(isi as PaketPos);
+  /** `dari`: kursi pengirimnya. */
+  terima(tipe: string, isi: unknown, dari: number | null = null) {
+    if (tipe === "pos") this.terimaPos(isi as PaketPos, dari ?? kursiDari(this.dia.id));
+    else if (tipe === "pos2") { for (const m of isi as PaketRamai) if (m.s !== this.slot) this.terimaPos(m, m.s); }
     else if (tipe === "item") this.r.barang?.terima(isi as PesanItem);
-    else if (tipe === "host") this.aturHost((isi as { slot: SlotId }).slot);
+    else if (tipe === "host") this.aturHost((isi as { slot: number }).slot);
     else if (tipe === "lap") { const m = isi as CatatanLap & { id: string }; this.terimaLap(m.id, m); }
-    else if (tipe === "ambilTolak") { const m = isi as { n: number; siapa: string; lagi: number }; if (this.r.barang?.tolakAmbil(m.n, m.siapa, m.lagi) && m.siapa === this.aku.id) this.onKabar("keduluan"); }
+    else if (tipe === "ambilTolak") { const m = isi as { n: number; siapa: string; lagi: number }; if (this.r.barang?.tolakAmbil(m.n, m.siapa, m.lagi) && m.siapa === this.aku.id) this.onKabar("keduluan", null); }
     else if (tipe === "babak") { const m = isi as { ke: 2 | 3; w: number }; if (this.r.barang) this.r.barang.jadwal[m.ke === 3 ? 1 : 0] ??= m.w; }
     else if (tipe === "keadaan") this.terimaLengkap(isi as KabarLengkap);
   }
 
-  private terimaPos(m: PaketPos) {
+  private terimaPos(m: PaketPos, dari: number) {
+    const s = this.sumber.get(dari);
+    const p = this.orang.find((x) => kursiDari(x.id) === dari);
+    if (!s || !p) return;
     const L = this.jam() * 1000 - m.w;
     // Paket yang menumpuk karena layar tertidur bukan ukuran delay.
     if (L < 1000) {
-      this.telat.push(L);
-      if (this.telat.length > 40) this.telat.shift();
-      this.ingin = this.inginTunda();
-      if (this.telat.length === 1) this.tunda = this.ingin;
+      s.telat.push(L);
+      if (s.telat.length > 40) s.telat.shift();
+      s.ingin = this.inginTunda(s);
+      if (s.telat.length === 1) s.tunda = s.ingin;
     }
-    this.catat(this.dia, m.w, m.k);
-    if (m.b && this.host !== this.slot) this.bot.forEach((p, i) => { const k = m.b![i]; if (k) this.catat(p, m.w, k); });
+    this.catat(p, m.w, m.k);
+    if (m.b && this.host !== this.slot && dari === this.host) this.bot.forEach((p, i) => { const k = m.b![i]; if (k) this.catat(p, m.w, k); });
   }
   private catat(p: Peserta, w: number, k: Keadaan) {
     const { paket } = this.ambilJejak(p);
@@ -178,8 +209,7 @@ export class Bareng {
       this.siap = true;
       const punyaku = m.orang[this.slot];
       if (punyaku && punyaku.w > 0) { r.waktu = punyaku.w / 1000; this.pasang(this.aku, punyaku.k); }
-      const dia = m.orang[this.slot === 0 ? 1 : 0];
-      if (dia) { this.pasang(this.dia, dia.k); this.catat(this.dia, dia.w, dia.k); }
+      for (const p of this.orang) { const x = m.orang[kursiDari(p.id)]; if (x) { this.pasang(p, x.k); this.catat(p, x.w, x.k); } }
       if (m.bot) this.bot.forEach((p, i) => { const k = m.bot!.b[i]; if (k) { this.pasang(p, k); this.catat(p, m.bot!.w, k); } });
     }
     this.aturHost(m.host);
@@ -202,7 +232,7 @@ export class Bareng {
     p.lebih = 0;
   }
 
-  aturHost(s: SlotId) {
+  aturHost(s: number) {
     this.host = s;
     for (const p of this.bot) {
       const lokal = s === this.slot;
@@ -235,7 +265,7 @@ export class Bareng {
     const { r } = this;
     const target = this.jam();
     if (!this.siap) { if (target < this.batasTunggu) return 0; this.siap = true; }
-    // Start diundur karena pasangan masih memuat.
+    // Start diundur karena ada yang masih memuat.
     if (r.waktu < 0 && target < r.waktu - 0.3) { r.waktu = target; for (const p of r.peserta) p.gasSejak = null; }
     const n = Math.max(0, Math.floor((target - r.waktu) / DT + 1e-6));
     this.menyusul = n > TERTINGGAL && r.waktu + n * DT > 0;
@@ -244,7 +274,7 @@ export class Bareng {
   }
 
   langkah(setir: Setir) {
-    const { r, aku, dia } = this;
+    const { r, aku } = this;
     for (const p of r.peserta) if (!p.lokal) this.gerakkan(p);
     const masuk = new Map<string, Setir>();
     aku.pasif = this.menyusul;
@@ -252,16 +282,21 @@ export class Bareng {
       this.lamaSusul += DT;
       if (r.waktu < 0.3 || this.lamaSusul > LAMA_AUTOPILOT) masuk.set(aku.id, DIAM);
     } else masuk.set(aku.id, setir);
-    if (this.ambilJejak(dia).lamaTebak > LAMA_AUTOPILOT) masuk.set(dia.id, DIAM);
+    for (const p of this.orang) if (this.ambilJejak(p).lamaTebak > LAMA_AUTOPILOT) masuk.set(p.id, DIAM);
     r.langkah(masuk);
 
-    this.tunda += Math.min(250 * DT, Math.max(-60 * DT, this.ingin - this.tunda));
-    const hilang = dia.tebak && dia.total === null && this.ambilJejak(dia).lamaTebak > 1;
-    if (hilang !== this.sudahHilang && !this.menyusul) { this.sudahHilang = hilang; if (dia.total === null) this.onKabar(hilang ? "hilang" : "balik"); }
+    for (const s of this.sumber.values()) s.tunda += Math.min(250 * DT, Math.max(-60 * DT, s.ingin - s.tunda));
+    if (this.menyusul) return;
+    for (const p of this.orang) {
+      const hilang = p.tebak && p.total === null && this.ambilJejak(p).lamaTebak > 1;
+      if (hilang === this.hilang.has(p.id)) continue;
+      if (hilang) this.hilang.add(p.id); else this.hilang.delete(p.id);
+      if (p.total === null) this.onKabar(hilang ? "hilang" : "balik", p);
+    }
   }
   /** Cukup untuk paket yang paling telat belakangan ini, ditambah satu jeda antar paket. Satu paket nyasar diabaikan. */
-  private inginTunda() {
-    const urut = [...this.telat].sort((a, b) => b - a);
+  private inginTunda(s: Sumber) {
+    const urut = [...s.telat].sort((a, b) => b - a);
     return Math.min(600, Math.max(90, (urut[Math.min(1, urut.length - 1)] ?? 80) + 80));
   }
 
@@ -269,11 +304,13 @@ export class Bareng {
     const t = this.ambilJejak(p);
     const { r } = this;
     if (this.menyusul) { p.tebak = false; t.mentah = null; return; }
-    const saat = r.waktu * 1000 - this.tunda;
+    const saat = r.waktu * 1000 - this.tundaDari(p);
     const { paket } = t;
     while (paket.length > 1 && paket[1]!.w <= saat) paket.shift();
     const [a, c] = paket;
     if (a && saat >= a.w) {
+      // Yang diam memang jarang mengirim kabar. Dia tetap di tempatnya, bukan hilang.
+      if (diam(a.k) && (c ? c.w - a.w > 400 : saat - a.w <= TAHAN_DIAM)) return this.ikuti(p, t, a, 0, a);
       if (c && c.w - a.w <= 400) return this.ikuti(p, t, a, (saat - a.w) / (c.w - a.w), c);
       if (saat - a.w <= 250) return this.ikuti(p, t, a, 0, a, (saat - a.w) / 1000);
     }
@@ -315,7 +352,7 @@ export class Bareng {
     k.arah = kini[3] + t.geser[3];
     k.di = this.letak(p, a.k, Math.hypot(k.x - asal[0], k.z - asal[2]) > 6);
     k.medan = this.r.barang?.medan(p) ?? medanDi(this.r.jalur, k.di);
-    p.lebih = p.cek > 0 && p.total === null ? (Math.max(0, laju(k)) * this.tunda) / 1000 : 0;
+    p.lebih = p.cek > 0 && p.total === null ? (Math.max(0, laju(k)) * this.tundaDari(p)) / 1000 : 0;
   }
   private letak(p: Peserta, d: Keadaan, jauh: boolean) {
     const j = this.r.jalur;
@@ -376,8 +413,10 @@ export class Bareng {
     const t = this.jam();
     if (!this.siap || this.menyusul) return;
     const { r } = this;
-    if (t - this.kirimTerakhir >= KIRIM) {
+    const berhenti = (this.host === this.slot ? [this.aku, ...this.bot] : [this.aku]).every((p) => !p.kart.udara && Math.abs(p.kart.vx) + Math.abs(p.kart.vz) < 0.04);
+    if (t - this.kirimTerakhir >= (berhenti && this.tadiDiam ? KIRIM_DIAM : KIRIM)) {
       this.kirimTerakhir = t;
+      this.tadiDiam = berhenti;
       const isi: PaketPos = { w: Math.round(r.waktu * 1000), k: sandi(r, this.aku) };
       if (this.host === this.slot) isi.b = this.bot.map((p) => sandi(r, p));
       this.kirim("pos", isi);

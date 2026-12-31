@@ -241,8 +241,8 @@ test("tiga orang: papan skor per baris, mesin yang penuh menyebut pemakainya, da
   await a.getByRole("button", { name: /^Skor/ }).click();
   await expect(a.locator(".skorRamai li")).toHaveCount(3);
   await a.keyboard.press("Escape");
-  for (const x of [b, c]) x.kirim({ t: "mesin", id: "balap" });
-  await berdiriDi(a, "balap");
+  for (const x of [b, c]) x.kirim({ t: "mesin", id: "kata" });
+  await berdiriDi(a, "kata");
   await expect(a.locator(".penunjuk")).toHaveText("Lagi dipakai Kirana dan Oyen");
   await a.keyboard.press("e");
   await expect(a.locator(".kabar")).toHaveText("Lagi dipakai Kirana dan Oyen");

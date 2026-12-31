@@ -86,3 +86,16 @@ test("kart yang baru diputar sama persis dengan kart yang sama saat garasi baru 
   const b = await beda(page, baru, await page.evaluate(() => window.__garasi!.tiga.potret()), 0);
   expect(b.bagian).toBeLessThan(0.004);
 });
+
+test("susunan berganti dari berdua ke ramai dan balik lagi: tidak ada sisa gambar, dan kart yang diam tidak digambar ulang", async ({ page, browserName }) => {
+  test.setTimeout(browserName === "webkit" ? 180_000 : 90_000);
+  await buka(page);
+  const atur = (i: number, x: number | null) => page.evaluate(([i, o]) => window.__garasi!.tiga.atur(i as number, o as never), [i, x === null ? null : { look: LOOK[x % 4], warna: WARNA[x]!, bentuk: x % 3 }] as const);
+  const isi = async (ramai: boolean) => { await page.evaluate((v) => window.__garasi!.tiga.tata(v), ramai); for (let i = 0; i < (ramai ? 6 : 2); i++) await atur(i, i === 4 ? null : i); await diam(page); return page.evaluate(() => window.__garasi!.tiga.potret()); };
+  const [dua, ramai] = [await isi(false), await isi(true)];
+  const [dua2, ramai2] = [await isi(false), await isi(true)];
+  for (const i of [0, 1]) { expect((await beda(page, dua, dua2, i)).bagian).toBeLessThan(0.004); expect((await beda(page, ramai, ramai2, i)).bagian).toBeLessThan(0.004); }
+  // Di luar petaknya benar-benar kosong: pojok kiri bawah milik podium lama.
+  const sisa = await page.evaluate(async (u) => { const g = new Image(); g.src = u; await g.decode(); const k = document.createElement("canvas"); [k.width, k.height] = [g.width, g.height]; const c = k.getContext("2d")!; c.drawImage(g, 0, 0); return c.getImageData(0, Math.ceil(g.height * 0.42), Math.floor(g.width * 0.19), Math.floor(g.height * 0.57)).data.filter((v, n) => n % 4 === 3 && v > 0).length; }, ramai2);
+  expect(sisa).toBe(0);
+});

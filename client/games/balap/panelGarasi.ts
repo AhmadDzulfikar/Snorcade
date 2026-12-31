@@ -1,10 +1,11 @@
 import type { Rekaman } from "../../../shared/balap/bayangan";
 import { INFO_JURUS, JURUS_PEMAIN } from "../../../shared/balap/jurus";
-import { bacaBawaan, bacaOpsi, gabungBawaan, NAMA_TINGKAT, PETA, WARNA_KART } from "../../../shared/balap/lintasan";
+import { bacaBawaan, bacaOpsi, gabungBawaan, gabungPilihanBalap, NAMA_TINGKAT, PETA, WARNA_KART } from "../../../shared/balap/lintasan";
 import type { AksiPanggung, KeadaanTunggu } from "../../../shared/machines";
 import { bentuk, C, dataUrl, type Gambar, garis, kotak, lin, oval } from "../../art/svg";
 import { audio } from "../../audio";
 import type { NamaSuara } from "../../audio/mix";
+import { koin } from "../../art/karakter";
 import { h } from "../../ui/dom";
 import { GAMBAR_PETA } from "./gambar";
 import { aturGhost, bacaGhost, bacaRekorLap, ghostNyala, namaGhost } from "./ghost";
@@ -45,20 +46,26 @@ export class PanelGarasi {
 
   tampil(s: KeadaanTunggu) {
     this.kini = s;
-    const { peta, tingkat, kejar } = bacaOpsi(s.opsi);
+    const { peta, tingkat, kejar, tanpaBot } = bacaOpsi(s.opsi);
     const milik = bacaBawaan(s.bawaan);
     const kunci = s.sesi.status === "countdown";
-    const berdua = s.dia !== null && s.dia.online && !s.dia.solo && s.sesi.hadir[s.kamu === 0 ? 1 : 0];
+    const { ramai } = s;
+    const berdua = ramai || (s.dia !== null && s.dia.online && !s.dia.solo && s.sesi.hadir[s.kursiDia] === true);
+    /** Ramai-ramai, peta dan lawannya ditentukan orang pertama. Yang lain bisa mengusulkan peta. */
+    const terkunci = kunci || !s.penentu;
+    const penentu = s.penentu ? null : (s.orang.find((x) => x.kursi === s.sesi.pemilik)?.nama ?? null);
+    const usul = [0, 1].map((p) => (ramai ? s.sesi.usul.flatMap((n, k) => { if (n === null || n % 2 !== p) return []; const o = k === s.kamu ? s.aku : s.orang.find((x) => x.kursi === k); return o ? [o] : []; }) : []));
     // Diperiksa sekali saja per peta, karena membaca rekaman tidak gratis.
     if (!this.ghost.has(peta)) this.ghost.set(peta, bacaGhost(peta));
     const g = this.ghost.get(peta)!;
     const sendiriLap = kejar && !berdua ? bacaRekorLap(peta) : null;
     const nyala = ghostNyala();
-    const k = JSON.stringify([s.opsi, s.bawaan, kunci, berdua, nyala, g?.tgl, sendiriLap?.ms]);
+    const k = JSON.stringify([s.opsi, s.bawaan, kunci, berdua, nyala, g?.tgl, sendiriLap?.ms, ramai, penentu, usul.map((l) => l.map((o) => o.nama))]);
     if (k === this.kunci) return;
     this.kunci = k;
     const tekan = (f: () => void, bunyi: NamaSuara = "ui.tekan", variasi?: number) => () => { audio.emit(bunyi, { variasi }); f(); };
-    const opsi = (p: number, t: number) => this.aksi.onOpsi(p + 2 * t);
+    const opsi = (p: number, t: number, bot = !tanpaBot) => this.aksi.onOpsi(gabungPilihanBalap(p, t, !bot));
+    const tekanPeta = (p: number) => (s.penentu ? opsi(p, pilih) : this.aksi.onUsul(p));
     const pilih = kejar ? 3 : tingkat;
     const baris = (judul: string, ...isi: (Node | null)[]) => h("section", { class: "barisGarasi" }, h("h3", {}, judul), h("div", {}, ...isi.filter((x): x is Node => x !== null)));
     const ket = h("p", { class: "ketJurus" });
@@ -66,8 +73,10 @@ export class PanelGarasi {
     const jurusKini = JURUS_PEMAIN[milik.jurus]!;
     tulisKet(jurusKini);
     this.kertas.replaceChildren(
-      h("section", {}, h("div", { class: "kartuPeta" }, ...PETA.map((p, i) => h("button", { "aria-label": p.nama, "aria-pressed": String(peta === i), disabled: kunci, onclick: tekan(() => opsi(i, pilih)) }, h("img", { src: GAMBAR_PETA[i]!, alt: "" }), h("b", {}, p.nama), h("span", {}, p.ket))))),
-      baris("Bot lawan", h("div", { class: "saklar empat" }, ...[...NAMA_TINGKAT, "Kejar Waktu"].map((nama, i) => h("button", { "aria-pressed": String((berdua && kejar ? tingkat : pilih) === i), disabled: kunci || (i === 3 && berdua), title: i === 3 ? (berdua ? "Kejar Waktu cuma untuk main sendiri" : "Tanpa bot dan tanpa item, melawan lap terbaikmu") : "", onclick: tekan(() => opsi(peta, i)) }, nama)))),
+      h("section", {}, h("div", { class: "kartuPeta" }, ...PETA.map((p, i) => h("button", { "aria-label": p.nama, "aria-pressed": String(peta === i), disabled: kunci, title: penentu ? `Usulkan ke ${penentu}` : "", onclick: tekan(() => tekanPeta(i)) }, h("img", { src: GAMBAR_PETA[i]!, alt: "" }), usul[i]!.length ? h("i", { class: "usulPeta", "aria-label": `Diusulkan ${usul[i]!.map((o) => o.nama).join(", ")}` }, ...usul[i]!.map((o) => h("img", { src: dataUrl(koin(o.look), 1.5), alt: "" }))) : null, h("b", {}, p.nama), h("span", {}, p.ket))))),
+      ramai ? baris("Bot lawan", h("div", { class: "saklar tiga" }, ...NAMA_TINGKAT.map((n, i) => h("button", { "aria-pressed": String(!tanpaBot && tingkat === i), disabled: terkunci || tanpaBot, title: penentu ? `Dipilih ${penentu}` : "", onclick: tekan(() => opsi(peta, i)) }, n))),
+        h("button", { class: "isiBot", role: "switch", "aria-checked": String(!tanpaBot), disabled: terkunci, onclick: tekan(() => opsi(peta, pilih, tanpaBot)) }, h("i", {}), "Isi sisa dengan bot"))
+      : baris("Bot lawan", h("div", { class: "saklar empat" }, ...[...NAMA_TINGKAT, "Kejar Waktu"].map((nama, i) => h("button", { "aria-pressed": String((berdua && kejar ? tingkat : pilih) === i), disabled: kunci || (i === 3 && berdua), title: i === 3 ? (berdua ? "Kejar Waktu cuma untuk main sendiri" : "Tanpa bot dan tanpa item, melawan lap terbaikmu") : "", onclick: tekan(() => opsi(peta, i)) }, nama)))),
       kejar && !berdua
         ? baris("Rekor", h("span", { class: "namaGhost" }, sendiriLap ? h("i", { class: "titikGhost" }) : null, sendiriLap ? h("b", {}, `Rekor ${sendiriLap.nama}`) : "Belum ada. Lap pertamamu langsung jadi rekor", sendiriLap ? ` ${waktu(sendiriLap.ms)}` : ""))
         : baris("Ghost", h("div", { class: `saklar dua${g ? "" : " mati"}`, role: "group", "aria-label": "Ghost" }, ...([[true, "Nyala"], [false, "Mati"]] as const).map(([v, nama]) => h("button", { "aria-pressed": String(g !== null && nyala === v), disabled: g === null, onclick: tekan(() => { aturGhost(v); if (this.kini) this.tampil(this.kini); }) }, nama))),

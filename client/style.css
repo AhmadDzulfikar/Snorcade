@@ -153,6 +153,7 @@ button, input { font: inherit; color: inherit; }
 .laci { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 10px; border-radius: 22px; background: var(--susu); border: 4px solid var(--tinta); animation: muncul 0.2s ease-out; }
 .emote { min-width: 82px; min-height: 56px; padding: 2px 8px; border: 3px solid var(--tinta); border-radius: 14px; background: var(--krem); font-family: var(--judul); font-size: 16px; line-height: 1.05; cursor: pointer; touch-action: manipulation; }
 .emote img { display: block; height: 46px; margin: auto; }
+.tungguLobby[hidden] { display: none; } .layarKuota { z-index: 60; padding: 24px; text-align: center; } .layarKuota p { margin: 10px 0 0; }
 .tungguLobby { position: absolute; inset: 0; display: grid; place-items: center; background: var(--krem); }
 
 .lapis { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgb(22 48 61 / 0.55); touch-action: auto;

@@ -2,15 +2,15 @@ import { type Conn, RoomCore } from "../../server/core";
 import type { HasilBalap } from "../../server/games/balap";
 import { Balapan, DIAM } from "../../shared/balap/balapan";
 import type { KejadianItem } from "../../shared/balap/barang";
-import { Bareng, ID_ORANG, type KabarBareng, pesertaBerdua } from "../../shared/balap/bareng";
+import { Bareng, ID_ORANG, type KabarBareng, pesertaBareng } from "../../shared/balap/bareng";
 import { type Rekaman, UrusGhost } from "../../shared/balap/bayangan";
 import { DT, type Setir } from "../../shared/balap/kart";
 import { bacaBawaan, bacaOpsi, DATA_PETA, gabungBawaan } from "../../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../../shared/balap/supir";
 import { lookAcak } from "../../shared/look";
-import { type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type Pid, type SlotId } from "../../shared/protocol";
+import { type ClientMsg, PROTOCOL_VERSION, type ServerMsg, type Sesi, type Pid } from "../../shared/protocol";
 
-/** Server asli, dua pemain, dan jaringan buatan. Jamnya palsu, jadi balapan 3 menit selesai dalam beberapa detik. */
+/** Server asli, dua sampai enam pemain, dan jaringan buatan. Jamnya palsu, jadi balapan 3 menit selesai dalam beberapa detik. */
 export class Dunia {
   now = 1_700_000_000_000;
   core = new RoomCore(() => this.now);
@@ -26,8 +26,11 @@ export class Dunia {
     while (i > 0 && (this.antre[i - 1]!.t > e.t)) i--;
     this.antre.splice(i, 0, e);
   }
+  private siram = false;
   /** Sama dengan jadwal di Durable Object. */
   jadwalkan() {
+    const s = this.siram ? null : this.core.siramLagi();
+    if (s !== null) { this.siram = true; this.nanti(Math.max(4, s - this.now), () => { this.siram = false; this.core.siram(); this.jadwalkan(); }); }
     const t = this.core.berikutnya();
     if (t === null || this.timer <= t) return;
     const jatuh = Math.max(this.now + 250, t);
@@ -47,7 +50,7 @@ export class Dunia {
 
 export interface CatatanGerak { w: number; id: string; x: number; z: number; y: number; loncat: number }
 export class Klien {
-  /** Kursi di mesinnya. */ slot: SlotId = 0;
+  /** Kursi di mesinnya. */ slot = 0;
   private pid: Pid = 0;
   sesi: Sesi | null = null;
   bareng: Bareng | null = null;
@@ -64,7 +67,10 @@ export class Klien {
   asli = new Map<string, { x: number; z: number }>();
   /** Posisi kart dari jaringan yang ditampilkan, dan waktu aslinya yang seharusnya. */
   tampil: { id: string; w: number; n: number; x: number; z: number }[] = [];
-  host: SlotId[] = [];
+  host: number[] = [];
+  /** Banyaknya pesan posisi yang diterima dan dikirim. */ posMasuk = 0;
+  posKeluar = 0;
+  /** Kabar untuk yang menunggu di Garasi. */ tonton: { lap: number; dari: number } | null = null;
   /** Semua pesan game selain posisi. */ pesan: { tipe: string; isi: unknown }[] = [];
   /** Ghost di "browser" klien ini, dan yang sempat dipakai balapan berjalan. */
   ghost: Rekaman | null = null;
@@ -72,6 +78,7 @@ export class Klien {
   private urus: UrusGhost | null = null;
   private conn: Conn | null = null;
   private tibaTerakhir = [0, 0];
+  get nomor() { return this.pid; }
   private supir: Supir | null = null;
   private sejak = 0;
   galat: string[] = [];
@@ -108,6 +115,7 @@ export class Klien {
     const c = this.conn;
     if (!c) return;
     const s = JSON.stringify(m);
+    if (m.t === "game" && m.tipe === "pos") this.posKeluar++;
     this.antar(1, () => { if (this.conn !== c) return; this.d.core.pesan(c, s); this.d.jadwalkan(); });
   }
   private terima(m: ServerMsg) {
@@ -118,27 +126,29 @@ export class Klien {
       this.bareng?.sambung();
     } else if (m.t === "sesi") this.terimaSesi(m.sesi);
     else if (m.t === "game") {
-      if (m.tipe !== "pos") this.pesan.push({ tipe: m.tipe, isi: m.isi });
-      if (m.tipe === "host") this.host.push((m.isi as { slot: SlotId }).slot); this.bareng?.terima(m.tipe, m.isi); this.urus?.terima(m.tipe, m.isi); }
+      if (m.tipe !== "pos" && m.tipe !== "pos2") this.pesan.push({ tipe: m.tipe, isi: m.isi }); else this.posMasuk++;
+      if (m.tipe === "tonton") this.tonton = m.isi as { lap: number; dari: number };
+      if (m.tipe === "host") this.host.push((m.isi as { slot: number }).slot); this.bareng?.terima(m.tipe, m.isi, m.dari); this.urus?.terima(m.tipe, m.isi); }
   }
   private terimaSesi(s: Sesi) {
     const tadi = this.sesi?.status;
     this.sesi = s;
-    if (s.pemain.includes(this.pid)) this.slot = s.pemain.indexOf(this.pid) as SlotId;
+    if (s.pemain.includes(this.pid)) this.slot = s.pemain.indexOf(this.pid);
     this.mulaiAt = s.mulaiAt;
     if (s.status === "result" && !this.hasil) { this.hasil = s.hasil as HasilBalap; this.urus?.selesai(this.hasil.urutan); }
+    if (!s.ikut[this.slot]) return;
     if ((s.status === "countdown" && tadi !== "countdown") || (s.status === "playing" && !this.bareng)) this.d.nanti(this.o.muat ?? 900, () => this.mulai());
   }
   private mulai() {
     const s = this.sesi;
     if (!s || this.bareng) return;
-    const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, this.slot, ["a", "b"], [bacaBawaan(s.bawaan[0]!).jurus, bacaBawaan(s.bawaan[1]!).jurus]), Math.max(3.2, -this.jam()), s.seed);
+    const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBareng(s.seed, s.opsi, this.slot, s.ikut.flatMap((v, k) => (v ? [{ kursi: k, nama: "abcdef"[k]!, jurus: bacaBawaan(s.bawaan[k]!).jurus }] : []))), Math.max(3.2, -this.jam()), s.seed);
     this.r = r;
     this.supir = new Supir(LAWAN[this.slot]!, this.o.tingkat ?? 1, acakDari(s.seed + this.slot));
     this.bareng = new Bareng(r, this.slot, (tipe, isi) => this.kirim({ t: "game", tipe, isi }), this.jam);
     this.bareng.onKabar = (k) => this.kabar.push(k);
     this.bareng.sudahMuat();
-    const orang = (id: string) => (ID_ORANG as readonly string[]).includes(id);
+    const orang = (id: string) => ID_ORANG.includes(id);
     this.ghostDipakai = this.ghost;
     this.urus = new UrusGhost(r, { peta: bacaOpsi(s.opsi).peta, rupa: (p) => ({ bot: orang(p.id) ? null : p.id, look: orang(p.id) ? lookAcak("cowok", () => 0.5) : null, warna: 1, bentuk: 0 }), sekarang: () => this.d.now, kirim: (tipe, isi) => this.kirim({ t: "game", tipe, isi }), baca: () => this.ghost, simpan: (x) => { this.ghost = x; }, onSama: (x) => { this.ghostDipakai = x; } });
     this.urus.mulai();
@@ -166,7 +176,7 @@ export class Klien {
         const a = tadi[i]!;
         const k = p.kart;
         if (p.lokal) { this.asli.set(`${p.id}@${Math.round(r.waktu * 60)}`, { x: k.x, z: k.z }); return; }
-        this.tampil.push({ id: p.id, w: r.waktu, n: Math.round((r.waktu - bareng.tunda / 1000) * 60), x: k.x, z: k.z });
+        this.tampil.push({ id: p.id, w: r.waktu, n: Math.round((r.waktu - bareng.tundaDari(p) / 1000) * 60), x: k.x, z: k.z });
         if (bareng.menyusul || a.camar || k.camar > 0) return;
         const m = Math.hypot(k.x - a.x, k.z - a.z) - Math.max(a.v, Math.hypot(k.vx, k.vz)) * DT;
         if (m > 0.3) this.loncat.push({ id: p.id, w: r.waktu, m });
@@ -195,6 +205,23 @@ export function berdua(seed: number, o: { opsi?: number; a?: ConstructorParamete
   d.maju(400);
   Math.random = asli;
   return { d, a, b };
+}
+
+type Pilihan = NonNullable<ConstructorParameters<typeof Klien>[2]>;
+/** Beberapa pemain masuk room dan membuka mesin balapan. `siap` membuat semuanya, atau yang disebut saja, memasukkan koin. */
+export function ramai(seed: number, orang: readonly Pilihan[], o: { opsi?: number; delay?: number; jitter?: number; siap?: readonly number[] } = {}) {
+  const d = new Dunia(seed, o.delay, o.jitter);
+  const klien = orang.map((x, i) => { const k = new Klien(d, "abcdef"[i]!, { salahJam: ((i * 37) % 61) - 30, fps: [60, 45, 60, 30, 55, 60][i], ...x }).sambung(); d.maju(260); return k; });
+  for (const k of klien) { k.kirim({ t: "mesin", id: "balap" }); d.maju(200); }
+  klien[0]!.kirim({ t: "opsi", n: o.opsi ?? 2 });
+  d.maju(400);
+  const siap = o.siap ?? klien.map((_, i) => i);
+  const asli = Math.random;
+  Math.random = acakDari(seed);
+  for (const i of siap) klien[i]!.kirim({ t: "siap", v: true, bawaan: gabungBawaan({ warna: i, bentuk: 0, jurus: orang[i]!.jurus ?? 0 }) });
+  d.maju(400);
+  Math.random = asli;
+  return { d, klien };
 }
 
 /** Selisih antara yang ditampilkan satu layar dan yang dihitung layar satunya pada waktu yang sama, urut dari kecil. */

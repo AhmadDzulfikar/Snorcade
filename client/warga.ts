@@ -1,5 +1,6 @@
-import type { OrangTunggu } from "../shared/machines";
-import { type PemainPublik, type Pid, SEMUA_PID, type Sesi, type SlotId } from "../shared/protocol";
+import type { OrangDuduk, OrangTunggu } from "../shared/machines";
+import { type PemainPublik, type Pid, SEMUA_PID, type Sesi } from "../shared/protocol";
+import { MESIN } from "../shared/mesin";
 import type { Net } from "./net/net";
 
 export type Lawan = OrangTunggu & { mesin: string | null };
@@ -24,12 +25,21 @@ export class Warga {
   nama(p: Pid) { return this.orang[p]?.profile.name ?? "Dia"; }
   /** Semua orang selain kita. */
   lain() { return SEMUA_PID.filter((p) => p !== this.kamu && this.orang[p]).map((pid) => ({ pid, ...this.orang[pid]! })); }
-  /** Kursi kita di mesin berdua. Sebelum server menjawab, tebakannya sama dengan aturan server untuk mesin kosong. */
-  kursi(mesin: string): SlotId {
+  /** Kursi kita di sebuah mesin. Sebelum server menjawab, tebakannya sama dengan aturan server untuk mesin kosong. */
+  kursi(mesin: string): number {
     const k = this.sesi.get(mesin)?.pemain.indexOf(this.kamu) ?? -1;
-    return k === 0 || k === 1 ? k : this.kamu === 1 ? 1 : 0;
+    return k >= 0 ? k : this.kamu < (MESIN[mesin]?.kapasitas ?? SEMUA_PID.length) ? this.kamu : 0;
   }
-  /** Lawan main di mesin berdua: yang duduk di kursi sebelah. Kalau kosong dan cuma ada satu orang lain di room, dia yang ditunggu. */
+  /** Orang lain yang benar-benar ada di mesin ini, urut kursi. */
+  diMesin(mesin: string): OrangDuduk[] {
+    return (this.sesi.get(mesin)?.pemain ?? []).flatMap((pid, kursi) => {
+      const p = pid === null || pid === this.kamu ? null : this.di(pid);
+      return p?.mesin === mesin ? [{ kursi, nama: p.profile.name, look: p.profile.look, online: p.online, solo: p.solo, hp: p.hp }] : [];
+    });
+  }
+  /** Siapa pun yang punya kursi ini, walau dia sedang keluar sebentar. */
+  diKursi(mesin: string, kursi: number) { const pid = this.sesi.get(mesin)?.pemain[kursi] ?? null; return pid === null ? null : this.di(pid); }
+  /** Lawan main berdua: yang duduk di kursi sebelah. Kalau kosong dan cuma ada satu orang lain di room, dia yang ditunggu. */
   lawan(mesin: string): Lawan | null {
     const duduk = this.sesi.get(mesin)?.pemain.find((p) => p !== null && p !== this.kamu);
     const lain = this.lain();

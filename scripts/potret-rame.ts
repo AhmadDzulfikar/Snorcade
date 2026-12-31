@@ -1,11 +1,12 @@
 import { type Browser, chromium, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { gabungBawaan } from "../shared/balap/lintasan";
 import { lookAcak } from "../shared/look";
-import { kodeAcak, Tamu } from "../tests/e2e/bantu";
+import { berdiriDi, kodeAcak, Tamu } from "../tests/e2e/bantu";
 
 /**
  * Screenshot bermain ramai-ramai, di dua ukuran laptop. Butuh server mode uji di 4173.
- * npx tsx scripts/potret-rame.ts <bagian> [folder]. Bagian: lobby.
+ * npx tsx scripts/potret-rame.ts <bagian> [folder]. Bagian: lobby, garasi, atau semua.
  */
 const [bagian = "lobby", folder = "docs/visual/rame-rame"] = process.argv.slice(2);
 const UKURAN = [[1366, 625], [1911, 907]] as const;
@@ -31,6 +32,23 @@ const BAGIAN: Record<string, (b: Browser, w: number, h: number) => Promise<void>
     ([[1190, 790], [1120, 640], [780, 640], [830, 650], [1240, 690]] as const).forEach(([x, y], i) => t[i]!.kirim({ t: "gerak", x, y, arah: "bawah", jalan: false, at: 1 }));
     await p.waitForTimeout(2_200);
     await jepret(p, "01-lobby-enam-orang");
+    for (const x of t) x.pergi();
+  },
+  async garasi(b, w, h) {
+    const room = kodeAcak();
+    const p = await buka(b, room, w, h);
+    const t: Tamu[] = [];
+    await berdiriDi(p, "balap");
+    await p.getByRole("button", { name: /^Main/ }).click();
+    for (const [i, n] of NAMA.entries()) {
+      const x = await Tamu.baru(room, n);
+      t.push(x);
+      x.kirim({ t: "mesin", id: "balap" });
+      x.kirim({ t: "siap", v: i > 1, bawaan: gabungBawaan({ warna: (i * 3 + 1) % 8, bentuk: i % 3, jurus: i % 4 }) });
+      if (i === 1) { x.kirim({ t: "usul", n: 1 }); await p.waitForTimeout(2_600); await jepret(p, "02-garasi-tiga-orang"); }
+    }
+    await p.waitForTimeout(2_600);
+    await jepret(p, "03-garasi-enam-orang");
     for (const x of t) x.pergi();
   },
 };

@@ -3,12 +3,15 @@ import type { Look } from "../../../shared/look";
 import { C } from "../../art/svg";
 import { audio } from "../../audio";
 import { Kart3D, pemain3D } from "./kart3d";
+import { PETAK_DUA, type Petak, petakRamai } from "./petak";
 import { buang, Rakit } from "./rakit";
 
 /** Tinggi permukaan podium. */
 const ATAS = 0.62;
 const PODIUM = 1;
-interface Tempat { x: number; kart: Kart3D | null; kunci: string; kain: THREE.Mesh | null; tarik: number; putar: number; warnaBaru: (() => void) | null; arah: number; t: number }
+const LAPIS = [PODIUM, 0] as const;
+const LAPIS_KOSONG = 9;
+interface Tempat { x: number; podium: THREE.Mesh<THREE.BufferGeometry, THREE.MeshLambertMaterial>; /** Perlu digambar ulang. */ kotor: boolean; kart: Kart3D | null; kunci: string; kain: THREE.Mesh | null; tarik: number; putar: number; warnaBaru: (() => void) | null; arah: number; t: number; /** Sisa waktu melompat senang. */ gembira?: number }
 
 /** Kain penutup kart: kubah yang dilebarkan, dengan lipatan bergelombang di bagian bawah. */
 function bikinKain() {
@@ -39,7 +42,7 @@ function bikinPodium() {
 }
 
 /**
- * Dua kart di atas podium. Tiap benda digambar dulu ke tekstur, lalu diberi garis tepi tinta,
+ * Kart di atas podium, dari dua sampai seisi mesinnya, dengan satu renderer. Tiap benda digambar dulu ke tekstur, lalu diberi garis tepi tinta,
  * supaya menyatu dengan gambar 2D di sekelilingnya.
  */
 export class Garasi3D {
@@ -47,10 +50,12 @@ export class Garasi3D {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
   private kamera = new THREE.PerspectiveCamera(20, 1, 1, 60);
-  private rt: THREE.WebGLRenderTarget;
+  /** Podium dan kart digambar terpisah, supaya masing-masing punya garis tepinya sendiri. */
+  private rt: [THREE.WebGLRenderTarget, THREE.WebGLRenderTarget];
   private layar: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private kameraLayar = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  private tempat: [Tempat, Tempat];
+  private tempat: Tempat[] = [];
+  private petak: readonly Petak[] = PETAK_DUA;
   private bingkai = 0;
   private lalu = performance.now();
   private terakhir = 0;
@@ -60,16 +65,17 @@ export class Garasi3D {
   beku = false;
 
   /** `onUkur` memberi tahu di mana slot koinnya, dalam piksel dari atas. */
-  constructor(private wadah: HTMLElement, private tenang: boolean, private onUkur: (slot: number) => void) {
+  constructor(private wadah: HTMLElement, private tenang: boolean, private kursi: number, private onUkur: (slot: number) => void) {
     const r = new THREE.WebGLRenderer({ alpha: true, antialias: false, powerPreference: "default" });
     this.renderer = r;
     this.el = r.domElement;
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     r.autoClear = false;
     r.toneMapping = THREE.NeutralToneMapping;
-    this.rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType });
+    const bikinRt = () => new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.HalfFloatType });
+    this.rt = [bikinRt(), bikinRt()];
     this.layar = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
-      uniforms: { t: { value: this.rt.texture }, px: { value: new THREE.Vector2() } }, transparent: true, depthTest: false, depthWrite: false,
+      uniforms: { t: { value: this.rt[0].texture }, px: { value: new THREE.Vector2() } }, transparent: true, depthTest: false, depthWrite: false,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, premultipliedAlpha: true,
       vertexShader: "varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
       fragmentShader: `uniform sampler2D t; uniform vec2 px; varying vec2 v;
@@ -88,14 +94,7 @@ export class Garasi3D {
     const lampu = new THREE.DirectionalLight("#FFF1D8", 2.200);
     lampu.position.set(2.500, 8, 6);
     for (const l of [langit, lampu]) { l.layers.enableAll(); this.scene.add(l); }
-    this.tempat = [0, 1].map((i) => {
-      const x = i * 40;
-      const p = bikinPodium();
-      p.position.x = x;
-      p.layers.set(PODIUM);
-      this.scene.add(p);
-      return { x, kart: null, kunci: "", kain: null, tarik: 0, putar: 1, warnaBaru: null, arah: i ? 1.980 : 1.160, t: i * 3 };
-    }) as [Tempat, Tempat];
+    this.tata(false);
     wadah.prepend(this.el);
     this.pantau = new ResizeObserver(() => this.ukur());
     this.pantau.observe(wadah);
@@ -103,15 +102,39 @@ export class Garasi3D {
     this.bingkai = requestAnimationFrame(this.putaran);
   }
 
-  /** `orang` null berarti kart-nya masih ditutup kain. */
-  atur(i: 0 | 1, orang: { look: Look; warna: string; bentuk: number } | null) {
+  /** Berdua: dua podium besar. Ramai: kita di depan, yang lain berjajar di belakang. */
+  tata(ramai: boolean) {
+    this.petak = ramai ? petakRamai(this.kursi) : PETAK_DUA;
+    while (this.tempat.length < this.petak.length) {
+      const i = this.tempat.length;
+      const podium = bikinPodium();
+      podium.position.x = i * 40;
+      podium.layers.set(PODIUM);
+      this.scene.add(podium);
+      this.tempat.push({ x: i * 40, podium, kotor: true, kart: null, kunci: "", kain: null, tarik: 0, putar: 1, warnaBaru: null, arah: i ? 1.980 : 1.160, t: i * 3 });
+    }
+    while (this.tempat.length > this.petak.length) { const t = this.tempat.pop()!; this.lepasKart(t); if (t.kain) { this.scene.remove(t.kain); buang(t.kain); } this.scene.remove(t.podium); buang(t.podium); }
+    // Podium kosong di barisan ramai cukup redup, tanpa kain besar.
+    this.tempat.forEach((t, i) => { if (ramai && t.kain) { this.scene.remove(t.kain); buang(t.kain); t.kain = null; t.kunci = ""; } t.arah = !ramai ? (i ? 1.980 : 1.160) : i === 0 ? 1.160 : 1.32 + i * 0.1; });
+    this.ramai = ramai;
+    this.ukur();
+  }
+  private ramai = false;
+  /** Susunan petaknya berubah, jadi seluruh kanvasnya dibersihkan, bukan petak yang baru saja. */
+  private kosongkan = true;
+  /** `orang` null berarti tempatnya kosong: ditutup kain, atau podiumnya redup kalau sedang ramai. */
+  atur(i: number, orang: { look: Look; warna: string; bentuk: number } | null) {
     const t = this.tempat[i];
+    if (!t) return;
+    t.kotor = true;
+    t.podium.material.color.set(orang || !this.ramai ? "#ffffff" : "#6d7f88");
     const kunci = orang ? JSON.stringify([orang.look, orang.warna, orang.bentuk]) : "kain";
     if (t.kunci === kunci) return;
     const tadi = t.kunci;
     t.kunci = kunci;
     if (!orang) {
       this.lepasKart(t);
+      if (this.ramai) { t.tarik = 0; return; }
       if (!t.kain) { t.kain = bikinKain(); t.kain.position.set(t.x, ATAS, 0); t.kain.rotation.y = i ? 0.5 : -0.5; this.scene.add(t.kain); }
       t.tarik = 0;
       return;
@@ -125,7 +148,7 @@ export class Garasi3D {
     if (t.kain) { pasang(); audio.emit("garasi.kain"); t.tarik = 0.001; t.kart!.senang(); } else if (!tadi || !t.kart || this.tenang) pasang();
     else { t.warnaBaru = pasang; if (t.putar >= 1) t.putar = 0; }
   }
-  senang(i: 0 | 1) { this.tempat[i].kart?.senang(); }
+  senang(i: number) { const t = this.tempat[i]; if (t?.kart) { t.kart.senang(); t.gembira = 0.8; } }
 
   private lepasKart(t: Tempat) { if (t.kart) { this.scene.remove(t.kart.akar); t.kart.lepas(); buang(t.kart.akar); t.kart = null; } }
   private ukur() {
@@ -133,10 +156,19 @@ export class Garasi3D {
     if (!w || !h || this.mati) return;
     this.renderer.setSize(w, h, false);
     const d = this.renderer.getPixelRatio();
-    this.rt.setSize(Math.round(w * d), Math.round(h * d));
-    // Lebar kolom dan tingginya sama-sama harus muat.
+    for (const rt of this.rt) rt.setSize(Math.round(w * d), Math.round(h * d));
+    (this.layar.material.uniforms.px!.value as THREE.Vector2).set((3.200 * d) / this.rt[0].width, (3.200 * d) / this.rt[0].height);
+    const p = this.petak[0]!;
+    this.arahkan(p, w, h);
+    this.onUkur(h * (p.y + (p.h * (1 - new THREE.Vector3(0, 0.32, 2.4).project(this.kamera).y)) / 2));
+    for (const t of this.tempat) t.kotor = true;
+    this.kosongkan = true;
+    this.terakhir = 0;
+  }
+  /** Kamera untuk satu petak: podium dan kartnya harus muat, lebar dan tingginya. */
+  private arahkan(p: Petak, w: number, h: number) {
     const k = this.kamera;
-    k.aspect = w / 2 / h;
+    k.aspect = (w * p.w) / (h * p.h);
     const jarak = Math.max(4.450 / 2 / Math.tan((k.fov * Math.PI) / 360), 5.100 / 2 / (Math.tan((k.fov * Math.PI) / 360) * k.aspect)) + 1.500;
     const s = 0.23;
     // Podiumnya selalu duduk di bagian bawah, walau ruangnya tinggi.
@@ -145,9 +177,6 @@ export class Garasi3D {
     k.lookAt(0, tengah, 0);
     k.updateProjectionMatrix();
     k.updateMatrixWorld();
-    (this.layar.material.uniforms.px!.value as THREE.Vector2).set((3.200 * d) / this.rt.width, (3.200 * d) / this.rt.height);
-    this.onUkur(((1 - new THREE.Vector3(0, 0.32, 2.4).project(k).y) / 2) * h);
-    this.terakhir = 0;
   }
   private putaran = (saat: number) => {
     if (this.mati) return;
@@ -159,7 +188,12 @@ export class Garasi3D {
     const dt = Math.min(0.05, (saat - this.lalu) / 1000);
     this.lalu = saat;
     this.tempat.forEach((t, i) => {
-      t.t = this.beku ? 0 : t.t + (this.tenang ? 0 : dt);
+      // Di barisan belakang, kart yang tidak berubah tidak digambar ulang.
+      const gerak = t.putar < 1 || t.tarik > 0 || (t.gembira ?? 0) > 0;
+      if (t.gembira) t.gembira = Math.max(0, t.gembira - dt);
+      if (this.ramai && i > 0 && !gerak && !t.kotor) return;
+      t.kotor = true;
+      t.t = this.beku ? 0 : t.t + (this.tenang || (this.ramai && i > 0) ? 0 : dt);
       if (t.putar < 1) {
         t.putar = Math.min(1, t.putar + dt / 0.75);
         if (t.putar > 0.32 && t.warnaBaru) { t.warnaBaru(); t.warnaBaru = null; }
@@ -179,39 +213,41 @@ export class Garasi3D {
   };
   private gambar() {
     const r = this.renderer;
-    const { width: w, height: h } = this.rt;
-    r.setRenderTarget(null);
+    const { width: w, height: h } = this.rt[0];
+    const kotor = this.tempat.flatMap((t, i) => (t.kotor ? [[t, this.petak[i]!] as const] : []));
+    if (!kotor.length) return;
     r.setClearColor(0, 0);
-    r.clear();
-    for (const lapis of [PODIUM, 0]) {
-      // Batas potongnya diatur sebelum `setRenderTarget`, karena three.js menyalin nilainya saat itu juga.
-      // Kalau terbalik, yang dibersihkan hanya petak terakhir, dan kart di petak lain menumpuk.
-      this.rt.scissorTest = false;
-      this.rt.viewport.set(0, 0, w, h);
-      r.setRenderTarget(this.rt);
-      r.clear();
-      this.rt.scissorTest = true;
-      for (const [i, t] of this.tempat.entries()) {
-        const k = Math.round(w / 2);
-        this.rt.viewport.set(i * k, 0, k, h);
-        this.rt.scissor.set(i * k, 0, k, h);
-        r.setRenderTarget(this.rt);
-        const x = this.kamera.position.x;
+    LAPIS.forEach((lapis, n) => {
+      const rt = this.rt[n]!;
+      // Dirender sekali tanpa isi, karena hasil anti-geriginya baru disalin ke tekstur saat `render`, dan salinannya ikut dipotong.
+      if (this.kosongkan) { rt.scissorTest = false; rt.viewport.set(0, 0, w, h); r.setRenderTarget(rt); r.clear(); this.kamera.layers.set(LAPIS_KOSONG); r.render(this.scene, this.kamera); }
+      for (const [t, p] of kotor) {
+        const [x, y] = [Math.round(p.x * w), Math.round((1 - p.y - p.h) * h)];
+        const [l, g] = [Math.round((p.x + p.w) * w) - x, Math.round((1 - p.y) * h) - y];
+        // Batas potongnya diatur sebelum `setRenderTarget`, karena three.js menyalin nilainya saat itu juga.
+        // Kalau terbalik, yang dibersihkan petak sebelumnya, dan kart di petak ini menumpuk.
+        rt.scissorTest = true;
+        rt.viewport.set(x, y, l, g);
+        rt.scissor.set(x, y, l, g);
+        r.setRenderTarget(rt);
+        r.clear();
+        this.arahkan(p, w, h);
         this.kamera.position.x = t.x;
         this.kamera.layers.set(lapis);
         this.kamera.updateMatrixWorld();
         r.render(this.scene, this.kamera);
-        this.kamera.position.x = x;
-        this.kamera.updateMatrixWorld();
       }
-      r.setRenderTarget(null);
-      r.render(this.layar, this.kameraLayar);
-    }
+    });
+    this.kosongkan = false;
+    for (const [t] of kotor) t.kotor = false;
+    r.setRenderTarget(null);
+    r.clear();
+    for (const rt of this.rt) { this.layar.material.uniforms.t!.value = rt.texture; r.render(this.layar, this.kameraLayar); }
   }
   /** Untuk tes: semua gerakannya sudah selesai. */
   get diam() { return this.tempat.every((t) => t.putar >= 1 && t.tarik === 0 && !t.warnaBaru); }
   /** Untuk tes: gambar yang sedang tampil, dibaca langsung setelah digambar. */
-  potret() { this.gambar(); return this.el.toDataURL(); }
+  potret() { for (const t of this.tempat) t.kotor = true; this.gambar(); return this.el.toDataURL(); }
   tutup() {
     if (this.mati) return;
     this.mati = true;
@@ -220,7 +256,7 @@ export class Garasi3D {
     buang(this.scene);
     this.layar.geometry.dispose();
     this.layar.material.dispose();
-    this.rt.dispose();
+    for (const rt of this.rt) rt.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.el.remove();

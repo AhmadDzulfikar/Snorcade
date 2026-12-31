@@ -22,5 +22,5 @@ export function bacaKode(teks: string): { room: string; foto: boolean } | null {
   kode = kode.replace(/[\s\u00a0-]+/g, "").toUpperCase();
   return POLA_KODE.test(kode) ? { room: kode, foto: link !== null && /[?&]ke=foto\b/i.test(teks) } : null;
 }
-/** Jawaban pengecekan kode. "sering" berarti terlalu banyak mencoba. */
-export type JawabanKode = "ada" | "penuh" | "tidak ada" | "sering";
+/** Jawaban pengecekan kode. "sering" berarti terlalu banyak mencoba, "kuota" berarti jatah gratis hari ini habis. */
+export type JawabanKode = "ada" | "penuh" | "tidak ada" | "sering" | "kuota";

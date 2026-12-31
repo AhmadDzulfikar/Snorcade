@@ -12,6 +12,7 @@ export interface AksiTunggu {
   onSiap: (v: boolean) => void;
   onSendiri: () => void;
   onOpsi: (n: number) => void;
+  onUsul: (n: number) => void;
   onBawaan: (n: number) => void;
   onAjak: () => Promise<boolean>;
 }
@@ -33,6 +34,9 @@ export class RuangTunggu {
   private podium = [0, 1].map(() => ({ el: h("div", { class: "podium" }), slot: h("div", { class: "slotKoin" }), nama: h("b", {}), status: h("span", {}) }));
   private koinTadi = [false, false];
   private kini: KeadaanTunggu | null = null;
+  /** Ramai-ramai: berapa yang sudah siap, dan kapan mulainya. */
+  private hitungan = h("p", { class: "hitungSiap", role: "status", hidden: true });
+  private jam = window.setInterval(() => this.tulisHitungan(), 250);
   private lapisCara: HTMLElement | null = null;
   private salinSampai = 0;
 
@@ -46,13 +50,16 @@ export class RuangTunggu {
     this.el = h("div", { class: `ruangTunggu di-${def.id}` }, this.panggung.latar,
       h("header", {}, tombolIkon("kembali", "Kembali", aksi.onKembali), h("h2", {}, def.name), tombolIkon("baju", "Ganti baju", aksi.onBaju)),
       h("div", { class: "isiTunggu" }, this.panggung.el, this.panggung.panel ?? this.papan),
-      h("footer", {}, h("button", { class: "tombol", onclick: () => { audio.emit("ui.tekan"); this.bukaCara(); } }, "Cara main"), this.utama, this.kedua));
+      h("footer", {}, h("button", { class: "tombol", onclick: () => { audio.emit("ui.tekan"); this.bukaCara(); } }, "Cara main"), h("div", { class: "tengahKaki" }, this.utama, this.hitungan), this.kedua));
     if (!sudahTahu(def.id)) this.bukaCara();
   }
 
   private ada() { return this.kini?.dia?.online === true; }
   /** Tombol biasa: sendirian langsung main, berdua butuh dua koin. Mesin boleh punya aturannya sendiri. */
   private tombol(): ReturnType<NonNullable<PanggungTunggu["tombol"]>> {
+    const s = this.kini!;
+    if (s.tonton) return { utama: { teks: `Balapan lagi jalan, lap ${s.tonton.lap} dari ${s.tonton.dari}`, aksi: "koin", mati: true }, kedua: s.ramai ? "ajak" : this.def.supportsSolo ? "sendiri" : null };
+    if (s.ramai) return { utama: { teks: "Siap", aksi: "koin" }, kedua: "ajak" };
     const ada = this.ada();
     return this.panggung.tombol?.(this.kini!, ada) ?? { utama: ada ? { teks: this.def.label.berdua, aksi: "koin" } : { teks: this.def.label.sendiri, aksi: "sendiri" }, kedua: ada ? (this.def.supportsSolo ? "sendiri" : null) : "ajak" };
   }
@@ -81,8 +88,9 @@ export class RuangTunggu {
   tampil(s: KeadaanTunggu) {
     this.kini = s;
     const { sesi, kamu } = s;
-    const slot = [kamu, kamu === 0 ? 1 : 0] as const;
-    this.el.classList.toggle("menyala", sesi.status === "countdown");
+    const slot = [kamu, s.kursiDia] as const;
+    this.el.classList.toggle("menyala", sesi.status === "countdown" && !s.tonton);
+    this.el.classList.toggle("ramai", s.ramai);
     [s.aku, s.dia].forEach((o, i) => {
       const p = this.podium[i]!;
       const masuk = sesi.siap[slot[i]!] === true;
@@ -105,16 +113,28 @@ export class RuangTunggu {
   private tulisTombol() {
     const s = this.kini;
     if (!s) return;
-    const hitung = s.sesi.status === "countdown";
+    const hitung = s.sesi.status === "countdown" && !s.tonton;
     const t = this.tombol();
-    const siap = s.sesi.siap[s.kamu] && t.utama.aksi === "koin";
+    const siap = s.sesi.siap[s.kamu] && t.utama.aksi === "koin" && !s.tonton;
     const menyalin = performance.now() < this.salinSampai;
     this.utama.disabled = hitung || t.utama.mati === true;
     this.kedua.disabled = hitung;
-    if (!(menyalin && t.utama.aksi === "ajak")) this.utama.replaceChildren(...(t.utama.aksi === "koin" && !siap && !hitung ? [h("img", { src: dataUrl(koin(s.aku.look), 2), alt: "" })] : []), hitung ? "Mesinnya nyala!" : siap ? "Tarik koin" : t.utama.teks);
+    if (!(menyalin && t.utama.aksi === "ajak")) this.utama.replaceChildren(...(t.utama.aksi === "koin" && !siap && !hitung && !s.tonton ? [h("img", { src: dataUrl(koin(s.aku.look), 2), alt: "" })] : []), hitung ? "Mesinnya nyala!" : siap ? (s.ramai ? "Batal siap" : "Tarik koin") : t.utama.teks);
     this.utama.classList.toggle("utama", !siap || hitung);
     this.kedua.hidden = t.kedua === null;
-    if (!(menyalin && t.kedua === "ajak")) this.kedua.textContent = t.kedua === "sendiri" ? this.def.label.sendiri : "Salin ajakan";
+    if (!(menyalin && t.kedua === "ajak")) this.kedua.textContent = t.kedua === "sendiri" ? this.def.label.sendiri : s.ramai ? "Salin link" : "Salin ajakan";
+    this.tulisHitungan();
+  }
+  private tulisHitungan() {
+    const s = this.kini;
+    const tampil = s !== null && s.ramai && s.sesi.status === "waiting";
+    this.hitungan.hidden = !tampil;
+    if (!tampil) return;
+    const semua = 1 + s.orang.filter((o) => o.online && !o.solo).length;
+    const siap = s.sesi.siap.filter(Boolean).length;
+    const sisa = s.sisa();
+    const teks = `${siap} dari ${semua} siap${sisa === null ? "" : `, mulai ${Math.ceil(sisa)} detik lagi`}`;
+    if (this.hitungan.textContent !== teks) this.hitungan.textContent = teks;
   }
 
   private pilihan(s: KeadaanTunggu, kunci: boolean) {
@@ -134,5 +154,5 @@ export class RuangTunggu {
     }))));
     this.papan.replaceChildren(h("i", { class: "jepit" }), h("div", { class: "kertasPapan" }, ...isi));
   }
-  tutup() { this.panggung.tutup(); }
+  tutup() { clearInterval(this.jam); this.panggung.tutup(); }
 }

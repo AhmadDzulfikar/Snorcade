@@ -1,4 +1,5 @@
 import { APP_NAME, ROOM_MAX } from "../../shared/config";
+import { TEKS_KUOTA } from "../../shared/kuota";
 import { bacaKode, HURUF, type JawabanKode, PANJANG_KODE } from "../../shared/room";
 import { HEWAN, hewanUtuh, type Mood } from "../art/hewan";
 import { C, dataUrl, type Gambar, kotak } from "../art/svg";
@@ -75,13 +76,13 @@ function formKode(katak: Katak, masuk: (room: string, foto: boolean) => void, ba
     try {
       // Gelombangnya sempat terlihat, walau servernya menjawab dalam sekejap.
       const [r] = await Promise.all([fetch(`/ada?room=${k.room}`, { headers: { "X-Kd-Id": idRahasia() } }), new Promise((ok) => setTimeout(ok, 350))]);
-      status = r.ok || r.status === 429 ? ((await r.json()) as { status: JawabanKode }).status : "gagal";
+      status = r.ok || r.status === 429 || r.status === 503 ? ((await r.json()) as { status: JawabanKode }).status : "gagal";
     } catch { status = "gagal"; }
     sibuk = false;
     kirim.disabled = false;
     if (giliran !== ulang) return;
     if (status !== "ada") {
-      salah({ "tidak ada": "Kodenya nggak ketemu. Cek lagi ya", penuh: `Room-nya sudah penuh, isinya ${ROOM_MAX} orang`, sering: "Pelan-pelan, coba lagi sebentar", gagal: "Gagal mengecek kodenya. Cek koneksimu, lalu coba lagi" }[status]);
+      salah({ "tidak ada": "Kodenya nggak ketemu. Cek lagi ya", penuh: `Room-nya sudah penuh, isinya ${ROOM_MAX} orang`, sering: "Pelan-pelan, coba lagi sebentar", kuota: TEKS_KUOTA, gagal: "Gagal mengecek kodenya. Cek koneksimu, lalu coba lagi" }[status]);
       return gambar();
     }
     suasana("benar");

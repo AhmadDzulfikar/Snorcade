@@ -37,11 +37,13 @@ export type Korban = [siapa: string, arah: number];
  * Satu jurus adalah satu kabar. Yang memakai menentukan korbannya, dan tiap perangkat menggerakkan kart miliknya sendiri,
  * jadi hasilnya sama di semua layar.
  */
-export type PesanJurus = { j: "jurus"; siapa: string; jurus: Jurus; w: number; ke: Korban[] } | { j: "gandeng"; siapa: string; w: number };
+export type PesanJurus = { j: "jurus"; siapa: string; jurus: Jurus; w: number; ke: Korban[] } | { j: "gandeng"; siapa: string; /** Pasangan gandengannya. */ ke?: string; w: number };
+/** Dua pemain yang mungkin bergandengan: sudah berapa lama berdampingan, dan kapan boleh lagi. */
+interface Pasangan { a: Peserta; c: Peserta; isi: number; lagi: number; sisa: number }
 
 export class UrusJurus {
-  /** Sudah berapa lama dua pemain berdampingan, dan kapan gandengannya boleh dipakai lagi. */
-  readonly gandeng = { isi: 0, lagi: 6, sisa: 0 };
+  /** Semua pasang pemain. Berdua, isinya cuma satu. */
+  readonly pasangan: Pasangan[];
   private rnd: () => number;
   /** Waktu paling cepat tiap bot memakai jurusnya. */
   private sejak = new Map<string, number>();
@@ -49,7 +51,10 @@ export class UrusJurus {
   constructor(private b: Balapan, private barang: Barang, seed: number) {
     this.rnd = acakDari(seed ^ 0x51ed270b);
     for (const p of b.peserta) this.sejak.set(p.id, 9 + this.rnd() * 85);
+    const orang = b.peserta.filter((p) => p.manusia);
+    this.pasangan = orang.flatMap((a, i) => orang.slice(i + 1).map((c) => ({ a, c, isi: 0, lagi: 6, sisa: 0 })));
   }
+  get gandeng() { return this.pasangan[0] ?? { isi: 0, lagi: Infinity, sisa: 0 }; }
 
   boleh(p: Peserta) { return p.jurus !== null && !p.jurusSudah && p.total === null && this.b.waktu >= E.mulaiBoleh && p.kart.pusing <= 0 && p.kart.camar <= 0 && !(p.jurus === "bekal" && p.slot.length >= 2); }
 
@@ -78,7 +83,7 @@ export class UrusJurus {
     const p = this.b.peserta.find((x) => x.id === e.siapa);
     if (!p) return;
     const telat = Math.max(0, this.b.waktu - e.w);
-    if (e.j === "gandeng") this.sambar(e.w, telat);
+    if (e.j === "gandeng") { const g = this.pasangan.find((x) => x.a === p && (e.ke === undefined || x.c.id === e.ke)); if (g) this.sambar(g, e.w, telat); }
     else if (!p.jurusSudah) this.jalankan(p, e.jurus, e.ke, telat);
   }
 
@@ -115,31 +120,31 @@ export class UrusJurus {
   }
 
   /** Dua kart pemain melesat bareng. */
-  private sambar(w: number, telat: number) {
-    const g = this.gandeng;
+  private sambar(g: Pasangan, w: number, telat: number) {
     if (w < g.lagi - GANDENG.jeda + 1) return;
-    g.lagi = w + GANDENG.jeda;
-    g.isi = 0;
+    // Jedanya milik orangnya, jadi tidak bisa langsung pindah menggandeng orang lain.
+    for (const x of this.pasangan) if ([x.a, x.c].some((p) => p === g.a || p === g.c)) { x.lagi = w + GANDENG.jeda; x.isi = 0; }
     g.sisa = GANDENG.boost - Math.min(0.6, telat);
-    for (const p of this.b.peserta) if (p.manusia) {
+    for (const p of [g.a, g.c]) {
       if (p.lokal && p.total === null) beriBoost(p.kart, GANDENG.kali, GANDENG.boost);
       this.barang.catatJurus(p, { jenis: "gandeng" });
     }
   }
   private langkahGandeng() {
-    const g = this.gandeng;
+    for (const g of this.pasangan) this.langkahPasangan(g);
+  }
+  private langkahPasangan(g: Pasangan) {
     if (g.sisa > 0) g.sisa -= DT;
-    const [a, c, lebih] = this.b.peserta.filter((p) => p.manusia);
-    if (!a || !c || lebih) return;
+    const { a, c } = g;
     const [k, m] = [a.kart, c.kart];
     const dekat = this.b.waktu > g.lagi && [a, c].every((p) => p.total === null && !p.tebak && !p.pasif && p.kart.pusing <= 0 && p.kart.camar <= 0 && laju(p.kart) > 10)
       && k.di.r === m.di.r && Math.abs(k.di.d - m.di.d) < GANDENG.samping && this.barang.jarak(a, c) < GANDENG.depan;
     g.isi = Math.max(0, Math.min(GANDENG.lama, g.isi + (dekat ? DT : -2 * DT)));
-    // Pemain pertama yang memutuskan, supaya boost-nya satu kejadian untuk dua layar.
+    // Pemain pertama yang memutuskan, supaya boost-nya satu kejadian untuk semua layar.
     if (g.isi < GANDENG.lama - 1e-9 || !a.lokal) return;
     const w = Math.round(this.b.waktu * 1000) / 1000;
-    this.sambar(w, 0);
-    this.b.siar?.({ j: "gandeng", siapa: a.id, w });
+    this.sambar(g, w, 0);
+    this.b.siar?.({ j: "gandeng", siapa: a.id, ke: c.id, w });
   }
 
   langkah() {

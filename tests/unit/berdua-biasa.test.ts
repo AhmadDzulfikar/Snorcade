@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { botBerdua, sandi } from "../../shared/balap/bareng";
+import { botBareng, sandi } from "../../shared/balap/bareng";
 import { Jalur } from "../../shared/balap/jalur";
 import { DATA_PETA } from "../../shared/balap/lintasan";
 import { berdua, type Klien, selisihLayar } from "./duniaPalsu";
@@ -37,9 +37,9 @@ describe("balapan berdua, delay 150 ms", () => {
     for (const x of [a, b]) { expect(x.galat).toEqual([]); expect(x.loncat.filter((l) => l.m > 1)).toEqual([]); }
   });
   it("bot dan urutannya sama untuk seed yang sama, empat ekor", () => {
-    expect(botBerdua(77, 2).map((x) => x.id)).toEqual(botBerdua(77, 2).map((x) => x.id));
-    expect(new Set(botBerdua(77, 2).map((x) => x.id)).size).toBe(4);
-    expect(new Set([1, 2, 3, 4, 5, 6].map((s) => botBerdua(s, 2).map((x) => x.id).join())).size).toBeGreaterThan(3);
+    expect(botBareng(77, 2, 2).map((x) => x.id)).toEqual(botBareng(77, 2, 2).map((x) => x.id));
+    expect(new Set(botBareng(77, 2, 2).map((x) => x.id)).size).toBe(4);
+    expect(new Set([1, 2, 3, 4, 5, 6].map((s) => botBareng(s, 2, 2).map((x) => x.id).join())).size).toBeGreaterThan(3);
   });
   it("panjang lintasan yang dicatat untuk server cocok dengan bentuk aslinya", () => {
     for (const x of DATA_PETA) expect(Math.abs(new Jalur(x).panjang - x.panjang)).toBeLessThan(0.5);

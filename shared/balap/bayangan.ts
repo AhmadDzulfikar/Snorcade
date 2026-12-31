@@ -271,6 +271,8 @@ export class UrusGhost {
   terima(tipe: string, isi: unknown) {
     const { o } = this;
     const punyaku = o.baca();
+    // Mulai dari tiga orang, server yang membandingkan tanggalnya, lalu meminta satu orang saja mengirim.
+    if (tipe === "mintaGhost") { if (punyaku) this.siarkan(punyaku); return; }
     if (tipe === "punyaGhost") {
       const dia = (isi as { tgl?: unknown } | null)?.tgl ?? null;
       if (punyaku && (typeof dia !== "number" || punyaku.tgl > dia)) this.siarkan(punyaku);

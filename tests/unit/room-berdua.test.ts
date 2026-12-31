@@ -23,9 +23,9 @@ describe("room berisi dua orang", () => {
   it("mesin dan main sendiri dikabarkan, dan kursi di mesin sama dengan urutan masuk room", () => {
     b.kirim({ t: "mesin", id: "balap" });
     expect(a.akhir("mesin")).toMatchObject({ slot: 1, id: "balap", solo: false });
-    expect(a.akhir("sesi")!.sesi).toMatchObject({ mesin: "balap", hadir: [false, true] });
+    expect(a.akhir("sesi")!.sesi).toMatchObject({ mesin: "balap", hadir: [false, true, false, false, false, false] });
     a.kirim({ t: "mesin", id: "balap" });
-    expect(b.akhir("sesi")!.sesi.hadir).toEqual([true, true]);
+    expect(b.akhir("sesi")!.sesi.hadir.slice(0, 2)).toEqual([true, true]);
     b.kirim({ t: "solo", v: true });
     expect(a.akhir("mesin")).toMatchObject({ slot: 1, id: "balap", solo: true });
   });

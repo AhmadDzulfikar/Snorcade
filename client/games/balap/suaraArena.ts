@@ -14,8 +14,8 @@ export type SuaraOrang = "cowok" | "cewek";
 export interface BahanArena {
   r: Balapan;
   aku: Peserta;
-  dia: Peserta | null;
-  suara: { aku: SuaraOrang; dia: SuaraOrang | null };
+  suara: SuaraOrang;
+  /** Pemain lain di balapan ini. */ orang: readonly { p: Peserta; suara: SuaraOrang }[];
   seed: number;
   /** Balon dan subtitle di atas kepala. */ bicara: (o: Omongan, lama: number) => void;
   gerak: (id: string, a: AksiSupir, lama: number) => void;
@@ -52,7 +52,7 @@ export class SuaraArena {
   private hujan = false;
   private dikejar = false;
   private sudah = new Set<string>();
-  private diaTadi = { boost: false, udara: false };
+  private diaTadi = new Map<string, { boost: boolean; udara: boolean }>();
   private loop: Partial<Record<(typeof LOOP_ARENA)[number], Tetap>> | null = null;
   /** Podiumnya sudah tampil: yang masih balapan di belakang tidak terdengar lagi. */
   private tutup = false;
@@ -64,12 +64,12 @@ export class SuaraArena {
   private jeda(kunci: string, jeda: number) { const w = this.o.r.waktu; if (w < (this.lagi.get(kunci) ?? -Infinity)) return false; this.lagi.set(kunci, w + jeda); return true; }
   private sekali(kunci: string) { if (this.sudah.has(kunci)) return false; this.sudah.add(kunci); return true; }
 
+  private temanDari(id: string) { return this.o.orang.find((x) => x.p.id === id) ?? null; }
   /** Seruan pemain. Gerakannya selalu ada, suaranya kadang-kadang. */
-  seruan(siapa: "aku" | "dia", s: Seruan, pasti = false) {
-    const { aku, dia, suara, r } = this.o;
-    const p = siapa === "aku" ? aku : dia;
-    const jenis = siapa === "aku" ? suara.aku : suara.dia;
-    if (!p || !jenis) return;
+  seruan(siapa: "aku" | { p: Peserta; suara: SuaraOrang }, s: Seruan, pasti = false) {
+    const { aku, suara, r } = this.o;
+    const p = siapa === "aku" ? aku : siapa.p;
+    const jenis = siapa === "aku" ? suara : siapa.suara;
     const g = GERAK[s];
     if (g && (pasti || this.jeda(`gerak.${p.id}`, 1.4))) this.o.gerak(p.id, g, 1.1);
     if (r.waktu < this.celetuk.bicara && !pasti) return;
@@ -77,7 +77,7 @@ export class SuaraArena {
     if (v !== null) audio.emit(`pemain.${jenis}`, { variasi: nomorSeruan(s, v), pelaku: p.id, ...(siapa === "aku" ? {} : { posisi: p.kart }) });
   }
   /** Seruan yang menyertai emote. */
-  emote(siapa: "aku" | "dia", n: number) { const j = this.o.suara[siapa]; const p = this.o[siapa]; if (j && p) audio.emit(`pemain.${j}`, { variasi: nomorSeruan("emote", n), pelaku: p.id, tunda: 0.12, ...(siapa === "aku" ? {} : { posisi: p.kart }) }); }
+  emote(id: string, n: number) { const siapa = id === this.o.aku.id ? "aku" : this.temanDari(id); if (!siapa) return; const [j, p] = siapa === "aku" ? [this.o.suara, this.o.aku] : [siapa.suara, siapa.p]; audio.emit(`pemain.${j}`, { variasi: nomorSeruan("emote", n), pelaku: p.id, tunda: 0.12, ...(siapa === "aku" ? {} : { posisi: p.kart }) }); }
 
   /** Dipanggil setelah tiap langkah simulasi. */
   langkah() {
@@ -111,7 +111,7 @@ export class SuaraArena {
   }
 
   private item() {
-    const { r, aku, dia } = this.o;
+    const { r, aku } = this.o;
     const b = r.barang!;
     const w = r.waktu;
     for (const e of b.kejadian) {
@@ -129,7 +129,8 @@ export class SuaraArena {
           if (n) audio.emit(n, punyaku ? { tunda: 0.03 } : lain);
           if (punyaku) { this.celetuk.kena(w); this.seruan("aku", "kena"); if (e.dari) this.celetuk.picu(e.dari, "mengenai", w, 2.05); }
           else if (e.dari === aku.id) { this.seruan("aku", "mengenai"); this.celetuk.picu(e.siapa, "kena", w, 0.5); }
-          if (dia && e.siapa === dia.id) this.seruan("dia", "kena");
+          const teman = this.temanDari(e.siapa);
+          if (teman) this.seruan(teman, "kena");
           break;
         }
         case "pecah": audio.emit(`item.${e.oleh}.kena`, { posisi: { x: e.x, y: e.y, z: e.z }, pelaku: "pecah", tingkat: 4 }); break;
@@ -145,9 +146,9 @@ export class SuaraArena {
     for (const o of b.benda) if (o.jenis === "klepon") { if ((this.pantul.get(o.id) ?? o.pantul) > o.pantul) audio.emit("item.klepon.pantul", { posisi: o, pelaku: String(o.id) }); kini.set(o.id, o.pantul); }
     this.pantul = kini;
     // Kepedasan selama sambalnya menyala, lalu padam.
-    if (aku.sambal > 0) { if (this.jeda("huh", 1.15)) audio.emit("item.sambal.huh", { nada: this.o.suara.aku === "cewek" ? 1.25 : 1, tunda: this.sambal ? 0 : 0.7 }); } else if (this.sambal) audio.emit("item.sambal.padam");
+    if (aku.sambal > 0) { if (this.jeda("huh", 1.15)) audio.emit("item.sambal.huh", { nada: this.o.suara === "cewek" ? 1.25 : 1, tunda: this.sambal ? 0 : 0.7 }); } else if (this.sambal) audio.emit("item.sambal.padam");
     this.sambal = aku.sambal > 0;
-    if (this.esteh > 0 && (this.esteh -= DT) <= 0 && aku.kart.pusing <= 0) audio.emit("item.esteh.lega", { nada: this.o.suara.aku === "cewek" ? 1.3 : 1 });
+    if (this.esteh > 0 && (this.esteh -= DT) <= 0 && aku.kart.pusing <= 0) audio.emit("item.esteh.lega", { nada: this.o.suara === "cewek" ? 1.3 : 1 });
     const tali = b.tali.filter((t) => t.dari === aku.id || t.ke === aku.id).length;
     if (tali < this.tali) audio.emit("item.layangan.putus");
     this.tali = tali;
@@ -168,7 +169,7 @@ export class SuaraArena {
     if (this.depan && w > 3) for (const p of r.peserta) {
       if (p === aku) continue;
       if (kini.has(p.id) && !this.depan.has(p.id)) { this.celetuk.picu(p.id, "nyalip", w, 0.6); this.seruan("aku", "disalip"); }
-      else if (!kini.has(p.id) && this.depan.has(p.id)) { this.celetuk.picu(p.id, "disalip", w, 0.6); this.seruan("aku", "nyalip"); if (this.o.dia === p) this.seruan("dia", "disalip"); }
+      else if (!kini.has(p.id) && this.depan.has(p.id)) { this.celetuk.picu(p.id, "disalip", w, 0.6); this.seruan("aku", "nyalip"); const teman = this.temanDari(p.id); if (teman) this.seruan(teman, "disalip"); }
     }
     this.depan = kini;
     if (this.posisi && this.posisi !== aku.posisi && w > 3 && this.jeda("posisi", 0.7)) {
@@ -246,14 +247,17 @@ export class SuaraArena {
     else if (b.fase === 2 && !tanda && this.jeda("igau", 11)) audio.emit("kura.igau");
   }
 
-  /** Suara pasangan, dilihat dari kart-nya di layar ini. */
+  /** Suara pemain lain, dilihat dari kart-nya di layar ini. */
   private pasangan() {
-    const { dia } = this.o;
-    if (!dia || dia.total !== null) return;
-    const kini = { boost: dia.kart.boost > 0, udara: dia.kart.udara && laju(dia.kart) > 8 };
-    if (kini.boost && !this.diaTadi.boost) this.seruan("dia", "boost");
-    if (kini.udara && !this.diaTadi.udara) this.seruan("dia", "loncat");
-    this.diaTadi = kini;
+    for (const x of this.o.orang) {
+      const { kart, total, id } = x.p;
+      if (total !== null) continue;
+      const tadi = this.diaTadi.get(id) ?? { boost: false, udara: false };
+      const kini = { boost: kart.boost > 0, udara: kart.udara && laju(kart) > 8 };
+      if (kini.boost && !tadi.boost) this.seruan(x, "boost");
+      if (kini.udara && !tadi.udara) this.seruan(x, "loncat");
+      this.diaTadi.set(id, kini);
+    }
   }
 
   /** Suasana tiap bagian, hujan, dan dengung tudung. Dipanggil tiap frame. */
@@ -275,10 +279,11 @@ export class SuaraArena {
   /** Di podium: yang menang membual, yang lain mencari alasan. Pemainnya ikut bereaksi. */
   podium(urutan: readonly string[]) {
     this.tutup = true;
-    const { aku, dia } = this.o;
+    const { aku } = this.o;
     const ke = urutan.indexOf(aku.id);
     this.seruan("aku", ke === 0 ? "menang" : ke > 2 ? "kalah" : "mantap", true);
-    if (dia && urutan.indexOf(dia.id) === 0) this.seruan("dia", "menang", true);
+    const teman = this.temanDari(urutan[0] ?? "");
+    if (teman) this.seruan(teman, "menang", true);
     const bot = (urutan[0] && idBot(urutan[0]) ? urutan[0] : urutan.find((id) => idBot(id))) as IdBot | undefined;
     return bot ? () => this.mainkan(this.celetuk.pilih(bot, urutan[0] === bot ? "menang" : "kalah")) : null;
   }
