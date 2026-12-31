@@ -142,7 +142,7 @@ describe("lawan pasangan", () => {
       for (const x of [a, b]) x.game("sah", { ronde: r, v: true });
       for (const x of [a, b]) x.game("lanjut", { ronde: r });
     }
-    expect(a.masuk.filter((m) => m.t === "skor").at(-1)).toMatchObject({ skor: { menang: [1, 0, 0, 0, 0], main: 1 } });
+    expect(a.masuk.filter((m) => m.t === "skor").at(-1)).toMatchObject({ skor: { menang: [1, 0, 0, 0, 0, 0], main: 1 } });
     core = new RoomCore(() => now);
     mulai();
     b.kirim({ t: "mesin", id: null });
@@ -167,6 +167,6 @@ describe("berdua lawan bos", () => {
     expect(l.serangan.find((s) => s.dari === 0)!.kerusakan).toBeGreaterThanOrEqual(l.kata[0]!.total + l.kata[1]!.total - 1);
     expect(a.p.k.sisi[0].darah).toBeLessThan(a.p.k.sisi[0].maks);
     b.kirim({ t: "mesin", id: null });
-    expect(a.masuk.filter((m) => m.t === "skor").at(-1)).toMatchObject({ skor: { menang: [0, 0, 0, 0, 0] } });
+    expect(a.masuk.filter((m) => m.t === "skor").at(-1)).toMatchObject({ skor: { menang: [0, 0, 0, 0, 0, 0] } });
   });
 });

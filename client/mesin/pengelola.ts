@@ -50,7 +50,7 @@ export class Pengelola {
     const awal = gabungOpsi(def.opsi, []);
     this.opsi = p.opsi !== undefined && p.opsi < def.opsi.reduce((n, g) => n * g.pilihan.length, 1) && pisahOpsi(def.opsi, p.opsi).every((i, k) => !def.opsi[k]!.pilihan[i]!.mati) ? p.opsi : awal;
     this.bawaan = Math.min(p.bawaan ?? Math.floor(Math.random() * (def.bawaan?.warna.length ?? 1)), (def.bawaan?.banyak ?? def.bawaan?.warna.length ?? 1) - 1);
-    this.sesi = { mesin: def.id, pemain: [null, null], status: "waiting", hadir: [false, false], siap: [false, false], opsi: this.opsi, bawaan: [0, 0], mulaiAt: 0, seed: 0, hasil: null };
+    this.sesi = { mesin: def.id, pemain: [null, null], status: "waiting", hadir: [false, false], siap: [false, false], opsi: this.opsi, bawaan: [0, 0], ikut: [], pemilik: 0, usul: [], tenggat: null, mulaiAt: 0, seed: 0, hasil: null };
     if (o.sesi?.mesin === def.id) { this.sesi = o.sesi; this.opsi = o.sesi.opsi; }
     // Unduh gamenya selagi pemain membaca cara main.
     this.muatan = def.load();
@@ -67,7 +67,7 @@ export class Pengelola {
       onSendiri: () => void this.mainSendiri(),
       onOpsi: (n) => { this.opsi = n; this.simpan(); this.kirimOpsi(); this.gambar(); },
       // Dikirim walau koinnya belum masuk, supaya pasangan langsung melihat warna barunya.
-      onBawaan: (n) => { this.bawaan = n; this.simpan(); this.kirimSiap(this.sesi.siap[o.kamu()]); this.gambar(); },
+      onBawaan: (n) => { this.bawaan = n; this.simpan(); this.kirimSiap(this.sesi.siap[o.kamu()] === true); this.gambar(); },
       onAjak: o.ajak,
     }, o.tenang);
     this.lepas.push(net.on("sesi", (m) => { if (m.sesi.mesin === def.id) this.terima(m.sesi); }));

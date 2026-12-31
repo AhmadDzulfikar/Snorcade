@@ -50,12 +50,12 @@ test("dua browser bergerak halus dengan delay 150 ms", async ({ browser }) => {
   await expect.poll(() => b.evaluate(() => window.__kd.lobby.dia!.x)).toBeCloseTo(akhirA, 0);
 });
 
-test("orang keenam ditolak, refresh kembali ke room, tab lama berhenti", async ({ browser }) => {
+test("orang ketujuh ditolak, refresh kembali ke room, tab lama berhenti", async ({ browser }) => {
   const room = kode();
   const a = await buka(browser, room, "Ayam");
   const b = await buka(browser, room, "Bebek");
-  const tamu = await Promise.all(["Cicak", "Domba", "Elang"].map((n) => Tamu.baru(room, n)));
-  await expect(a.locator(".status")).toHaveText("Berlima");
+  const tamu = await Promise.all(["Cicak", "Domba", "Elang", "Flamingo"].map((n) => Tamu.baru(room, n)));
+  await expect(a.locator(".status")).toHaveText("Berenam");
   await expect(a.locator(".status")).toHaveAttribute("title", /Bebek.*Cicak|Cicak.*Bebek/);
   const c = await (await browser.newContext(KECIL)).newPage();
   await c.goto(`/?room=${room}`);

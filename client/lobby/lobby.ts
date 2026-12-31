@@ -132,15 +132,19 @@ export class Lobby extends Phaser.Scene {
   }
   private papanRamai(baris: { pid: Pid; nama: string; poin: number }[]) {
     const o = OBJEK.find((x) => x.jenis === "skor")!;
-    const t = Math.min(27, 104 / baris.length);
+    // Lebih dari empat orang: dua kolom, supaya hurufnya tetap terbaca dan papannya tidak membesar.
+    const dua = baris.length > 4;
+    const perKolom = dua ? Math.ceil(baris.length / 2) : baris.length;
+    const t = Math.min(dua ? 33 : 27, 104 / perKolom);
     const c = this.add.container(o.x, o.y - 118).setDepth(o.y + 1);
     c.add(this.add.graphics().fillStyle(0x16303d).fillRoundedRect(-96, -2, 192, 116, 14).fillStyle(0x274c5e).fillRoundedRect(-92, 2, 184, 108, 11));
     baris.forEach((b, i) => {
-      const y = 56 + (i - (baris.length - 1) / 2) * t;
-      const gaya = { fontFamily: '"Lilita One"', fontSize: `${Math.round(t * 0.72)}px`, color: C.krem, resolution: 3 };
-      const nama = this.add.text(-66, y, b.nama, gaya).setOrigin(0, 0.5);
-      nama.setScale(Math.min(1, 108 / Math.max(1, nama.width)));
-      c.add([this.add.circle(-78, y, t * 0.22, Number.parseInt(WARNA_PEMAIN[b.pid]!.slice(1), 16)).setStrokeStyle(2, 0xfff4dc), nama, this.add.text(80, y, String(b.poin), gaya).setOrigin(1, 0.5)]);
+      const y = 56 + ((i % perKolom) - (perKolom - 1) / 2) * t;
+      const [kiri, kanan] = !dua ? [-78, 80] : i < perKolom ? [-80, -6] : [12, 86];
+      const gaya = { fontFamily: '"Lilita One"', fontSize: `${Math.round(dua ? 18 : t * 0.72)}px`, color: C.krem, resolution: 3 };
+      const nama = this.add.text(kiri + (dua ? 9 : 12), y, b.nama, gaya).setOrigin(0, 0.5);
+      nama.setScale(Math.min(1, (dua ? 48 : 108) / Math.max(1, nama.width)));
+      c.add([this.add.circle(kiri, y, dua ? 5 : t * 0.22, Number.parseInt(WARNA_PEMAIN[b.pid]!.slice(1), 16)).setStrokeStyle(2, 0xfff4dc), nama, this.add.text(kanan, y, String(b.poin), gaya).setOrigin(1, 0.5)]);
     });
     return c;
   }

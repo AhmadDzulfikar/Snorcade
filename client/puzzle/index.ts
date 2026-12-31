@@ -123,6 +123,7 @@ export class Puzzle {
       return;
     }
     if (this.pemain.terima(tipe, isi)) { if (tipe === "status") this.aturStatus(isi as StatusPuzzle); if (tipe === "putar" && this.pemain.meja) { const g = kelompokDi(this.pemain.meja, (isi as { g: number }).g); meja?.ubah({ j: "ratakan", s: -1, t: [[g.id, g.x, g.y]] }, false, new Map()); } return; }
+    if (tipe === "gerak2") { for (const m of isi as { s: number; x: number; y: number; d?: [number, number] }[]) if (m.s !== this.kursi) meja?.gerakOrang(m.s, m.x, m.y, m.d); return; }
     if (tipe === "gerak") { const m = isi as { s: number; x: number; y: number; d?: [number, number] }; meja?.gerakOrang(m.s, m.x, m.y, m.d); } else if (tipe === "tunjuk") { const m = isi as { s: number; x: number; y: number }; this.main?.tunjuk(m.s, m.x, m.y); } else if (tipe === "petunjuk") meja?.sorotPetunjuk();
     else if (tipe === "kirimKe") void this.kirimBerkas((isi as { ke: number }).ke);
     else if (tipe === "rekor") void rekor.gabung((isi as { daftar: Rekor[] }).daftar).then((baru) => { if (baru) { this.ruang?.tampil(); this.hasil?.segarkan(); } });

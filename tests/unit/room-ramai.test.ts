@@ -4,29 +4,29 @@ import { type Orang, RuangPalsu } from "./ruangPalsu";
 
 let r: RuangPalsu;
 beforeEach(() => { r = new RuangPalsu(); });
-const berlima = () => [0, 1, 2, 3, 4].map((i) => r.orang(i)) as [Orang, Orang, Orang, Orang, Orang];
+const berenam = () => [0, 1, 2, 3, 4, 5].map((i) => r.orang(i)) as [Orang, Orang, Orang, Orang, Orang, Orang];
 const di = (x: number, y = 700) => ({ t: "gerak", x, y, arah: "kiri", jalan: true, at: 1 });
 const sesi = (o: Orang) => o.akhir("sesi")!.sesi;
 
-describe("lima orang satu room", () => {
-  it("lima orang masuk, orang keenam melihat penuh", () => {
-    const o = berlima();
-    expect(o.map((x) => x.akhir("halo")!.kamu)).toEqual([0, 1, 2, 3, 4]);
-    expect(o[4].akhir("halo")!.pemain.map((p) => p?.profile.name)).toEqual(["Ayam", "Bebek", "Cicak", "Domba", "Elang"]);
-    const enam = r.orang(5);
-    expect(enam.akhir("tolak")?.alasan).toBe("penuh");
-    expect(enam.kode).toBe(TUTUP.penuh);
+describe("enam orang satu room", () => {
+  it("enam orang masuk, orang ketujuh melihat penuh", () => {
+    const o = berenam();
+    expect(o.map((x) => x.akhir("halo")!.kamu)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(o[5].akhir("halo")!.pemain.map((p) => p?.profile.name)).toEqual(["Ayam", "Bebek", "Cicak", "Domba", "Elang", "Flamingo"]);
+    const tujuh = r.orang(6);
+    expect(tujuh.akhir("tolak")?.alasan).toBe("penuh");
+    expect(tujuh.kode).toBe(TUTUP.penuh);
     o[2].kirim({ t: "keluar" });
-    expect(r.orang(5).akhir("halo")?.kamu).toBe(2);
+    expect(r.orang(6).akhir("halo")?.kamu).toBe(2);
   });
-  it("gerak dan emote sampai ke empat orang lainnya", () => {
-    const o = berlima();
+  it("gerak dan emote sampai ke lima orang lainnya", () => {
+    const o = berenam();
     o[3].kirim(di(640)).kirim({ t: "emote", n: 1 });
-    for (const x of [o[0], o[1], o[2], o[4]]) { expect(x.akhir("gerak")).toMatchObject({ dari: 3, x: 640 }); expect(x.akhir("emote")).toMatchObject({ dari: 3, n: 1 }); }
+    for (const x of [o[0], o[1], o[2], o[4], o[5]]) { expect(x.akhir("gerak")).toMatchObject({ dari: 3, x: 640 }); expect(x.akhir("emote")).toMatchObject({ dari: 3, n: 1 }); }
     expect(o[3].dapat("gerak")).toHaveLength(0);
   });
   it("dua pasang bisa gandengan bersamaan, dan yang kelima tidak bisa merebut", () => {
-    const o = berlima();
+    const o = berenam();
     o.forEach((x, i) => x.kirim(di(400 + i * 60)));
     o[0].kirim({ t: "gandeng", aksi: "ajak", ke: 1 });
     expect(o[4].akhir("gandengan")!.daftar).toEqual([{ dari: 0, ke: 1, jadi: false }]);
@@ -44,7 +44,7 @@ describe("lima orang satu room", () => {
     expect(o[4].akhir("gandengan")!.daftar).toEqual([{ dari: 2, ke: 3, jadi: true }]);
   });
   it("mesin berdua hanya untuk dua orang pertama, siapa pun mereka", () => {
-    const o = berlima();
+    const o = berenam();
     o[3].kirim({ t: "mesin", id: "balap" });
     o[1].kirim({ t: "mesin", id: "balap" });
     expect(sesi(o[0]).pemain).toEqual([3, 1]);
@@ -57,7 +57,7 @@ describe("lima orang satu room", () => {
     expect(sesi(o[0]).pemain).toEqual([4, 1]);
   });
   it("orang ketiga dan keempat main balapan: poin masuk ke orang yang benar, dan yang lain tidak menerima pesan gamenya", () => {
-    const o = berlima();
+    const o = berenam();
     for (const x of [o[2], o[4]]) x.kirim({ t: "mesin", id: "kata" });
     expect(sesi(o[0]).pemain).toEqual([2, 4]);
     for (const x of [o[2], o[4]]) x.kirim({ t: "siap", v: true, bawaan: 0 });
@@ -71,10 +71,10 @@ describe("lima orang satu room", () => {
     o[0].kirim({ t: "game", tipe: "emote", isi: { n: 1 } });
     expect(o[4].dapat("game")).toHaveLength(tadi);
     o[2].kirim({ t: "mesin", id: null });
-    expect(o[0].akhir("skor")!.skor.menang).toEqual([0, 0, 0, 0, 1]);
+    expect(o[0].akhir("skor")!.skor.menang).toEqual([0, 0, 0, 0, 1, 0]);
   });
   it("kursi yang sedang dipakai main tetap milik orangnya walau dia sempat keluar", () => {
-    const o = berlima();
+    const o = berenam();
     for (const x of [o[1], o[2]]) x.kirim({ t: "mesin", id: "balap" }).kirim({ t: "siap", v: true, bawaan: 0 });
     for (const x of [o[1], o[2]]) x.kirim({ t: "game", tipe: "muat", isi: {} });
     r.jalan(12_000);
@@ -86,14 +86,14 @@ describe("lima orang satu room", () => {
     expect(sesi(o[1])).toMatchObject({ status: "playing", hadir: [true, true] });
   });
   it("poin ikut orangnya saat dia balik, dan tidak diwarisi orang baru", () => {
-    const o = berlima();
+    const o = berenam();
     for (const x of [o[0], o[1]]) x.kirim({ t: "mesin", id: "kata" }).kirim({ t: "siap", v: true, bawaan: 0 });
     for (const x of [o[0], o[1]]) x.kirim({ t: "game", tipe: "muat", isi: { versi: "x" } });
     r.jalan(9_000);
     o[0].kirim({ t: "mesin", id: null });
     expect(o[2].akhir("skor")!.skor.menang[1]).toBe(1);
     o[1].kirim({ t: "keluar" });
-    const baru = r.orang(5);
+    const baru = r.orang(6);
     expect(baru.akhir("halo")!.kamu).toBe(1);
     expect(baru.akhir("halo")!.skor.menang[1]).toBe(0);
     baru.kirim({ t: "keluar" });

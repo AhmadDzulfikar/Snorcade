@@ -1,20 +1,20 @@
+import { ROOM_MAX } from "./config";
 import type { Barang, KeadaanBarang, Pemberian } from "./barang";
 import type { Profile } from "./look";
 
 /** Naikkan setiap kali bentuk pesan berubah. Client lama akan diminta refresh. */
-export const PROTOCOL_VERSION = 8;
+export const PROTOCOL_VERSION = 9;
 export const MAX_PESAN = 16 * 1024;
 /** Satu bagian gambar puzzle, ditambah kepalanya. */
 export const MAKS_BINER = 210 * 1024;
 
 /** Nomor pemain di room. Sama selama dia ada di room, juga setelah refresh. */
-export type Pid = 0 | 1 | 2 | 3 | 4;
-export const SEMUA_PID: readonly Pid[] = [0, 1, 2, 3, 4];
-export const MAKS_PEMAIN = 5;
+export type Pid = 0 | 1 | 2 | 3 | 4 | 5;
+export const SEMUA_PID: readonly Pid[] = Array.from({ length: ROOM_MAX }, (_, i) => i as Pid);
 /** Warna nama tiap pemain. Sama di semua tempat: lobby, papan skor, dan tangan di puzzle. */
-export const WARNA_PEMAIN = ["#C93A24", "#F6B73C", "#2E7D5B", "#2B6CB0", "#7A4E9E"] as const;
+export const WARNA_PEMAIN = ["#C93A24", "#F6B73C", "#2E7D5B", "#2B6CB0", "#7A4E9E", "#B8437A"] as const;
 /** Tulisan yang terbaca di atas warna itu. */
-export const TINTA_PEMAIN = ["#FFFDF6", "#16303D", "#FFFDF6", "#FFFDF6", "#FFFDF6"] as const;
+export const TINTA_PEMAIN = ["#FFFDF6", "#16303D", "#FFFDF6", "#FFFDF6", "#FFFDF6", "#FFFDF6"] as const;
 
 /** Kursi di mesin berdua. Bukan nomor pemain: dua orang mana pun duduk di kursi 0 dan 1. */
 export type SlotId = 0 | 1;
@@ -43,11 +43,15 @@ export interface Sesi {
   mesin: string;
   /** Siapa yang duduk di kursi mana. Panjangnya sama dengan kapasitas mesin. */ pemain: (Pid | null)[];
   status: StatusSesi;
-  /** Tiga berikut ini urut kursi, dan hanya dipakai mesin berdua. */
-  hadir: [boolean, boolean];
-  siap: [boolean, boolean];
+  /** Semua daftar berikut ini urut kursi. */
+  hadir: boolean[];
+  siap: boolean[];
   /** Pilihan bersama, misalnya tingkat bot. */ opsi: number;
-  /** Pilihan masing-masing, misalnya warna kart. */ bawaan: [number, number];
+  /** Pilihan masing-masing, misalnya warna kart. */ bawaan: number[];
+  /** Kursi yang ikut di permainan yang sedang berjalan. Yang lain menunggu putaran berikutnya. */ ikut: boolean[];
+  /** Kursi orang pertama yang masuk. Mulai dari tiga orang, hanya dia yang menentukan pilihan bersama. */ pemilik: number;
+  /** Usul pilihan dari yang lain. */ usul: (number | null)[];
+  /** Jam server saat permainan mulai tanpa menunggu yang belum siap. */ tenggat: number | null;
   /** Jam server saat permainan mulai. */ mulaiAt: number;
   seed: number;
   hasil: unknown;
@@ -70,6 +74,7 @@ export type ClientMsg =
   | { t: "siap"; v: boolean; bawaan: number }
   /** `awal`: pilihan tersimpan saat baru masuk mesin. Diabaikan kalau pasangan sudah ada di sana. */
   | { t: "opsi"; n: number; awal?: boolean }
+  /** Usul pilihan bersama ke orang yang menentukan. */ | { t: "usul"; n: number }
   | { t: "lagi" }
   | { t: "game"; tipe: string; isi: unknown }
   /** Foto di dinding diturunkan oleh salah satu. Fotonya sendiri tidak pernah lewat server. */ | { t: "turun"; id: string }
@@ -101,6 +106,8 @@ export const TUTUP = { tabLain: 4001, penuh: 4002, versi: 4003, basi: 4004, kelu
 export const JUMLAH_EMOTE = 6;
 /** Jarak untuk bisa mengajak gandengan. */
 export const JARAK_GANDENG = 120;
+/** Kalau sudah ada dua orang yang siap, yang lain ditunggu paling lama segini. */
+export const TUNGGU_SIAP = 20_000;
 /** Jeda antara koin kedua masuk dan permainan mulai: koin jatuh, game dimuat, lampu 3 2 1. */
 export const JEDA_MULAI = 7_000;
 /** Lampu start pertama menyala 3 detik sebelum mulai, ditambah waktu untuk kabar di jalan. */

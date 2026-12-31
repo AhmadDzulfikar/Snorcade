@@ -1,7 +1,27 @@
 # Progress
 
-Terakhir diperbarui: 31 Desember 2026. Balapan final selesai, lihat bagian paling bawah.
+Terakhir diperbarui: 31 Desember 2026. Sedang mengerjakan main rame-rame (`PROMPT-RAME-RAME.md`), lihat bagian pertama di bawah.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
+
+
+## Main rame-rame sampai 6 orang (branch `lobby-adu-kata`)
+
+Spesifikasinya `PROMPT-RAME-RAME.md`, penjelasannya `docs/rame-rame-dialog.md`. Tag `sebelum-rame-rame` adalah keadaan sebelum mulai. Belum di-push dan belum di-deploy.
+
+- [x] Tahap 1: kart menumpuk di Garasi. Tag `perbaikan-kart`, bisa di-deploy duluan.
+- [x] Tahap 2: rekaman perilaku berdua, room 6 orang, dan Puzzle 6.
+- [ ] Tahap 3: Balapan sampai 6 orang.
+- [ ] Tahap 4: Photobooth sampai 4 laptop.
+- [ ] Tahap 5: hompimpa.
+- [ ] Tahap 6: Kubah Laut untuk semua orang.
+- [ ] Tahap 7: pengukuran, screenshot, semua tes, dokumen, dan laporan.
+
+Yang diputuskan sendiri:
+
+- **Paket gabungan baru dipakai mulai dari tiga orang.** Berdua, posisinya tetap diteruskan langsung, supaya tidak ada tambahan delay sedikit pun.
+- **Kapasitas room ditulis sekali di `shared/config.ts`, kapasitas mesin di `shared/mesin.ts`.** Kubah Laut tidak punya angka sendiri.
+- **Label nama yang kalah tempat hilang sepenuhnya**, bukan setengah pudar, karena dua label yang samar-samar bertumpuk tetap tidak terbaca. Hanya berlaku mulai dari tiga orang.
+- **Papan skor lebih dari empat orang memakai dua kolom**, supaya hurufnya tetap terbaca tanpa membesarkan papannya.
 
 
 ## Adu Kata (branch `lobby-adu-kata`)

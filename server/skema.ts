@@ -36,6 +36,7 @@ const lain = z.discriminatedUnion("t", [
   z.strictObject({ t: z.literal("solo"), v: z.boolean() }),
   z.strictObject({ t: z.literal("siap"), v: z.boolean(), bawaan: pilih(128) }),
   z.strictObject({ t: z.literal("opsi"), n: pilih(512), awal: z.boolean().optional() }),
+  z.strictObject({ t: z.literal("usul"), n: pilih(512) }),
   z.strictObject({ t: z.literal("lagi") }),
   z.strictObject({ t: z.literal("game"), tipe: z.string().max(16), isi: z.unknown() }),
   z.strictObject({ t: z.literal("turun"), id: z.string().regex(/^[a-z0-9-]{1,40}$/) }),

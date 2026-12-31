@@ -1,9 +1,10 @@
-import { APP_NAME } from "../../shared/config";
+import { APP_NAME, ROOM_MAX } from "../../shared/config";
 import { bacaKode, HURUF, type JawabanKode, PANJANG_KODE } from "../../shared/room";
 import { HEWAN, hewanUtuh, type Mood } from "../art/hewan";
 import { C, dataUrl, type Gambar, kotak } from "../art/svg";
 import { audio } from "../audio";
 import { idRahasia } from "../simpanan";
+import { sebutJumlah } from "../warga";
 import { h } from "./dom";
 
 /** Papan huruf di perut katak terbuka: ubinnya pindah ke meja, jadi raknya tinggal enam lekukan kosong. */
@@ -80,7 +81,7 @@ function formKode(katak: Katak, masuk: (room: string, foto: boolean) => void, ba
     kirim.disabled = false;
     if (giliran !== ulang) return;
     if (status !== "ada") {
-      salah({ "tidak ada": "Kodenya nggak ketemu. Cek lagi ya", penuh: "Room-nya sudah penuh, isinya 5 orang", sering: "Pelan-pelan, coba lagi sebentar", gagal: "Gagal mengecek kodenya. Cek koneksimu, lalu coba lagi" }[status]);
+      salah({ "tidak ada": "Kodenya nggak ketemu. Cek lagi ya", penuh: `Room-nya sudah penuh, isinya ${ROOM_MAX} orang`, sering: "Pelan-pelan, coba lagi sebentar", gagal: "Gagal mengecek kodenya. Cek koneksimu, lalu coba lagi" }[status]);
       return gambar();
     }
     suasana("benar");
@@ -114,7 +115,7 @@ export function layarDepan(o: { diajak: boolean; terakhir: string | null; masuk:
   const lanjut = (room: string | null) => { audio.emit("ui.tekan"); o.masuk(room); };
   const katak = katakColek();
   const isi = h("div", { class: "isiDepan" });
-  const utama = () => isi.replaceChildren(h("h1", {}, APP_NAME), h("p", {}, o.diajak ? "Kamu diajak main. Masuk, yuk!" : "Arcade kecil buat berdua, muat sampai berlima."), h("div", { class: "kolom" },
+  const utama = () => isi.replaceChildren(h("h1", {}, APP_NAME), h("p", {}, o.diajak ? "Kamu diajak main. Masuk, yuk!" : `Arcade kecil buat berdua, muat sampai ${sebutJumlah(ROOM_MAX)}.`), h("div", { class: "kolom" },
     h("button", { class: "tombol utama", onclick: () => lanjut(null) }, o.diajak ? "Masuk room" : "Bikin room"),
     o.diajak ? null : h("button", { class: "tombol", onclick: () => { audio.emit("ui.tekan"); katak.papan(true); const f = formKode(katak, (r, foto) => o.masuk(r, foto), () => { katak.papan(false); utama(); }); isi.replaceChildren(f.form); f.isi.focus(); } }, "Masuk pakai kode"),
     !o.diajak && o.terakhir !== null ? h("button", { class: "tautan", onclick: () => lanjut(o.terakhir) }, "Balik ke room terakhir") : null));

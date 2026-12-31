@@ -3,7 +3,7 @@ import { lookAcak } from "../../shared/look";
 import { PROTOCOL_VERSION, type ServerMsg } from "../../shared/protocol";
 
 export const look = lookAcak("cewek", () => 0.5);
-export const ID = ["a", "b", "c", "d", "e", "f"].map((x) => x.repeat(32));
+export const ID = ["a", "b", "c", "d", "e", "f", "0"].map((x) => x.repeat(32));
 
 /** Room dengan jam buatan, dan orang-orang yang tersambung ke sana. */
 export class RuangPalsu {
@@ -17,7 +17,7 @@ export class RuangPalsu {
     this.semua.length = 0;
   }
   readonly semua: Orang[] = [];
-  orang(i: number, nama = ["Ayam", "Bebek", "Cicak", "Domba", "Elang", "Flamingo"][i]!) {
+  orang(i: number, nama = ["Ayam", "Bebek", "Cicak", "Domba", "Elang", "Flamingo", "Gajah"][i]!) {
     const o = new Orang(this);
     this.semua.push(o);
     return o.kirim({ t: "hello", v: PROTOCOL_VERSION, id: ID[i], profile: { name: nama, look } });

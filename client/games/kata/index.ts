@@ -38,7 +38,7 @@ export function mount(ctx: GameContext): GameInstance {
   const mode = berdua ? (p0.mode === "bos" ? "bos" : "pasangan") : p0.mode === "petualangan" ? "petualangan" : "bot";
   const lawan: IdLawan | null = mode === "pasangan" ? null : mode === "bos" ? "uhu" : URUT_LAWAN[p0.lawan]!;
   const namaLawan = lawan ? NAMA_LAWAN[lawan] : ctx.partner!.name;
-  const jimat = NAMA_JIMAT[ctx.bawaan[ctx.me.slot]] ?? null;
+  const jimat = NAMA_JIMAT[ctx.bawaan[ctx.me.slot] ?? -1] ?? null;
   const tenang = ctx.settings.reducedMotion;
   const tanpaWaktu = !berdua && p0.tanpaWaktu;
   /** Lawannya memakai kata B2 sampai C2, dan kita belajar darinya. Tidak berlaku saat melawan pasangan. */

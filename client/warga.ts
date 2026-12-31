@@ -43,5 +43,8 @@ export class Warga {
   }
   tutup() { for (const f of this.lepas) f(); }
 }
+const SEBUTAN = ["", "sendirian", "berdua", "bertiga", "berempat", "berlima", "berenam", "bertujuh", "berdelapan"];
+/** Dua orang jadi "berdua", enam jadi "berenam". */
+export const sebutJumlah = (n: number) => SEBUTAN[n] ?? `ber-${n}`;
 /** "Delf", "Delf dan Dia", atau "Delf, Dia, dan Kirana". */
 export const sebutkan = (n: readonly string[]) => (n.length < 2 ? (n[0] ?? "") : n.length === 2 ? `${n[0]} dan ${n[1]}` : `${n.slice(0, -1).join(", ")}, dan ${n.at(-1)}`);

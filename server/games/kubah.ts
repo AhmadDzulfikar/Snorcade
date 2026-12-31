@@ -79,3 +79,4 @@ export const kubah: BikinGame = (g) => {
   };
 };
 kubah.langsung = true;
+kubah.kapasitas = 2;

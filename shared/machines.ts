@@ -1,15 +1,8 @@
+import { type InfoMesin, MESIN } from "./mesin";
 import type { Look } from "./look";
 import type { Sesi, SlotId } from "./protocol";
 
-/** Info mesin yang boleh diketahui lobby. Isi gamenya ditambahkan lewat MachineDefinition di Fase 3. */
-export interface InfoMesin { id: string; name: string; tagline: string; animal: string; siap: boolean }
-
-export const MESIN: Record<string, InfoMesin> = {
-  kata: { id: "kata", name: "Adu Kata", tagline: "Susun huruf jadi kata Inggris", animal: "katak", siap: true },
-  foto: { id: "foto", name: "Photobooth", tagline: "Foto berdua walau jauh", animal: "kudanil", siap: true },
-  balap: { id: "balap", name: "Balapan", tagline: "Go-kart tiga lap di dalam tempurung", animal: "kura", siap: true },
-  puzzle: { id: "puzzle", name: "Puzzle", tagline: "Susun bareng sampai jadi", animal: "gajah", siap: true },
-};
+export { type InfoMesin, MESIN };
 
 export interface Player { slot: SlotId; name: string; look: Look }
 
@@ -63,7 +56,7 @@ export interface GameContext {
   partner: Player | null;
   opsi: number;
   /** Pilihan masing-masing, urut slot. */
-  bawaan: readonly [number, number];
+  bawaan: readonly number[];
   /** Sama untuk dua pemain. */
   seed: number;
   /** Waktu server. */

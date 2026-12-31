@@ -36,7 +36,7 @@ const DUA = [0, 1] as const;
 export const kata: BikinGame = (g) => {
   const pilihan = pisahPilihan(g.opsi);
   const mode = pilihan.mode === "bos" ? "bos" : "pasangan";
-  let k: Keadaan = mulai({ mode, seed: g.seed, jimat: DUA.map((s) => NAMA_JIMAT[g.bawaan[s]] ?? null), lawan: mode === "bos" ? "uhu" : undefined, pakaiWaktu: true });
+  let k: Keadaan = mulai({ mode, seed: g.seed, jimat: DUA.map((s) => NAMA_JIMAT[g.bawaan[s] ?? -1] ?? null), lawan: mode === "bos" ? "uhu" : undefined, pakaiWaktu: true });
   let fase: Fase = "muat";
   let versi: [string | null, string | null] = [null, null];
   let beda = false;

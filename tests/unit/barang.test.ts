@@ -7,7 +7,7 @@ describe("aturan barang", () => {
     let k = kasih(ambil(barangKosong(), 0, "mawar"), 0, 1, 0);
     expect(k.tawaran).toHaveLength(1);
     k = ambil(k, 0, "minuman");
-    expect(k).toEqual({ pegang: ["minuman", null, null, null, null], tawaran: [] });
+    expect(k).toEqual({ pegang: ["minuman", null, null, null, null, null], tawaran: [] });
     expect(kasih(barangKosong(), 0, 1, 0).tawaran).toEqual([]);
     expect(kasih(k, 0, 0, 0).tawaran).toEqual([]);
   });
@@ -17,7 +17,7 @@ describe("aturan barang", () => {
     expect(terima(k, 2, 0)).toBeNull();
     const h = terima(k, 1, 10)!;
     expect(h.beri).toEqual({ dari: 0, ke: 1, barang: "mawar", tukar: "melati" });
-    expect(h.k).toEqual({ pegang: ["melati", "mawar", null, null, null], tawaran: [] });
+    expect(h.k).toEqual({ pegang: ["melati", "mawar", null, null, null, null], tawaran: [] });
     expect(basi(k, LAMA_TAWARAN).tawaran).toEqual([]);
     expect(basi(k, LAMA_TAWARAN).pegang).toEqual(k.pegang);
   });
@@ -78,7 +78,7 @@ describe("barang lewat server", () => {
     expect(o[0]!.akhir("barang")!.tawaran).toEqual([]);
     tawari();
     o[1]!.putus();
-    expect(o[2]!.akhir("barang")).toMatchObject({ tawaran: [], pegang: ["melati", null, null, null, null] });
+    expect(o[2]!.akhir("barang")).toMatchObject({ tawaran: [], pegang: ["melati", null, null, null, null, null] });
   });
   it("simpan menghilangkan barang di semua layar, dan yang baru datang melihat keadaan yang benar", () => {
     o[1]!.kirim({ t: "barang", aksi: "ambil", jenis: "minuman" });

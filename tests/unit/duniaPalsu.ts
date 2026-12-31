@@ -132,7 +132,7 @@ export class Klien {
   private mulai() {
     const s = this.sesi;
     if (!s || this.bareng) return;
-    const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, this.slot, ["a", "b"], [bacaBawaan(s.bawaan[0]).jurus, bacaBawaan(s.bawaan[1]).jurus]), Math.max(3.2, -this.jam()), s.seed);
+    const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, this.slot, ["a", "b"], [bacaBawaan(s.bawaan[0]!).jurus, bacaBawaan(s.bawaan[1]!).jurus]), Math.max(3.2, -this.jam()), s.seed);
     this.r = r;
     this.supir = new Supir(LAWAN[this.slot]!, this.o.tingkat ?? 1, acakDari(s.seed + this.slot));
     this.bareng = new Bareng(r, this.slot, (tipe, isi) => this.kirim({ t: "game", tipe, isi }), this.jam);

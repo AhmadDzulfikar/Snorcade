@@ -1,9 +1,8 @@
-import type { SlotId } from "../protocol";
+import { MESIN } from "../mesin";
 import { type Kelompok, kunci, type Meja, type MejaRingkas, type ModePuzzle, type Nampan, type Tempat } from "./aturan";
 import type { Gaya } from "./potong";
 
-export type KursiPuzzle = SlotId | 2 | 3 | 4;
-export const KURSI_PUZZLE = 5;
+export const KURSI_PUZZLE = MESIN.puzzle!.kapasitas;
 export const JUMLAH_KEPING = [60, 150, 300, 500, 1000, 1500, 2000] as const;
 
 /** Pilihan di ruang tunggu. Ditentukan pemegang kotak, dan terlihat semua orang. */
@@ -32,6 +31,7 @@ export type UbahPuzzle =
   | { j: "nampan"; n: number; isi: Nampan | null }
   | { j: "masuk"; g: number[]; n: number; z: number };
 /** Gerakan tangan dan keping yang diseret, 12 kali per detik. Boleh hilang satu dua. */
+export const LAJU_TANGAN = 1000 / 12;
 export interface GerakTangan { x: number; y: number; /** Kelompok yang diseret, dan geserannya sejak diambil. */ d?: [number, number] }
 
 const paksa = (m: Meja, a: Kelompok, b: Kelompok): Kelompok => {

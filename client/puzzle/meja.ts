@@ -3,7 +3,7 @@ import { batasMeja, dariMeja, type Kelompok, keMeja, kemajuan, type Meja, tempat
 import { kelompokDi, type UbahPuzzle } from "../../shared/puzzle/jaringan";
 import type { MejaPemain } from "../../shared/puzzle/pemain";
 import { dalamPoligon, pinggiran, type Potongan, pusatKeping } from "../../shared/puzzle/potong";
-import { WARNA_PEMAIN } from "../../shared/protocol";
+import { TINTA_PEMAIN, WARNA_PEMAIN } from "../../shared/protocol";
 import { raster } from "../art/raster";
 import { C } from "../art/svg";
 import { audio } from "../audio";
@@ -452,7 +452,7 @@ export class MejaPuzzle extends Phaser.Scene {
   tambahOrang(s: number, nama: string, pid: number) {
     this.hapusOrang(s);
     const img = this.add.image(0, 0, `tangan-${pid}-buka`).setScale(0.5).setOrigin(0.24, 0.15);
-    const t = this.add.text(30, 66, nama, { fontFamily: '"Lilita One"', fontSize: "17px", color: pid === 1 ? C.tinta : C.susu, backgroundColor: WARNA_PEMAIN[pid], padding: { x: 8, y: 3 }, resolution: 2 }).setOrigin(0.5, 0);
+    const t = this.add.text(30, 66, nama, { fontFamily: '"Lilita One"', fontSize: "17px", color: TINTA_PEMAIN[pid], backgroundColor: WARNA_PEMAIN[pid], padding: { x: 8, y: 3 }, resolution: 2 }).setOrigin(0.5, 0);
     const c = this.add.container(0, 0, [img, t]).setDepth(1e7 + 1).setVisible(false);
     this.orang.set(s, { s, nama, warna: angka(WARNA_PEMAIN[pid]!), x: 0, y: 0, tx: 0, ty: 0, gaya: "buka", diam: 0, sejak: pid, geser: [0, 0], tujuan: [0, 0], c, img });
   }

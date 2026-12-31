@@ -41,9 +41,9 @@ const langsung = (f: () => void) => f();
 beforeEach(() => { r = new RuangPalsu(); });
 
 describe("meja puzzle di server", () => {
-  it("satu sampai lima orang, yang pertama memegang kotak, dan digantikan kalau pergi", () => {
-    const o = [0, 1, 2, 3, 4].map((i) => r.orang(i));
-    for (const x of [o[2]!, o[0]!, o[1]!, o[3]!, o[4]!]) x.kirim({ t: "mesin", id: "puzzle" });
+  it("satu sampai enam orang, yang pertama memegang kotak, dan digantikan kalau pergi", () => {
+    const o = [0, 1, 2, 3, 4, 5].map((i) => r.orang(i));
+    for (const x of [o[2]!, o[0]!, o[1]!, o[3]!, o[4]!, o[5]!]) x.kirim({ t: "mesin", id: "puzzle" });
     expect(o[0]!.akhir("sesi")!.sesi.pemain.every((p) => p !== null)).toBe(true);
     const s = status(o[4]!);
     expect(o[0]!.akhir("sesi")!.sesi.pemain[s.pemegang]).toBe(2);
@@ -56,6 +56,44 @@ describe("meja puzzle di server", () => {
     expect(status(o[3]!).mau).toContain("the-kiss");
     o[2]!.kirim({ t: "mesin", id: null });
     expect(status(o[4]!).pemegang).not.toBe(s.pemegang);
+  });
+  it("gerakan tangan: berdua langsung diteruskan, mulai bertiga digabung jadi satu paket 12 kali per detik", () => {
+    const b = bahan(60, "garis");
+    const o = [0, 1, 2, 3, 4, 5].map((i) => r.orang(i));
+    const [x, y] = [o[0]!, o[1]!];
+    for (const p of [x, y]) p.kirim({ t: "mesin", id: "puzzle" });
+    kirimMulai(x, b);
+    const dari = (p: Orang, tipe: string) => p.dapat("game").filter((m) => m.tipe === tipe);
+    const goyang = (p: Orang, n: number) => p.kirim({ t: "game", tipe: "gerak", isi: { x: n, y: 1 } });
+    goyang(x, 1); goyang(x, 2);
+    expect(dari(y, "gerak").map((m) => m.isi)).toMatchObject([{ s: 0, x: 1 }, { s: 0, x: 2 }]);
+    for (const p of o.slice(2)) p.kirim({ t: "mesin", id: "puzzle" });
+    for (const p of o) p.bersih();
+    // Enam tangan, masing-masing 12 kali per detik, selama dua detik.
+    for (let ms = 0; ms < 2_000; ms += 1000 / 72) { r.now += 1000 / 72; goyang(o[Math.round(ms / (1000 / 72)) % 6]!, ms); r.core.siram(); }
+    for (const p of o) { expect(dari(p, "gerak")).toHaveLength(0); expect(dari(p, "gerak2").length).toBeGreaterThan(20); expect(dari(p, "gerak2").length).toBeLessThan(26); }
+    expect(new Set((dari(o[5]!, "gerak2").at(-3)!.isi as { s: number }[]).map((m) => m.s)).size).toBeGreaterThan(3);
+    // Gerakan terakhir yang tertahan tetap berangkat, dan tidak pernah menimpa keping yang sudah ditaruh.
+    for (const p of o) p.bersih();
+    goyang(x, 5); goyang(x, 777);
+    r.now += 100; r.core.siram();
+    expect(JSON.stringify(dari(y, "gerak2").at(-1)!.isi)).toContain("777");
+    expect(r.core.siramLagi()).toBeNull();
+    goyang(x, 8); goyang(x, 999);
+    x.kirim({ t: "game", tipe: "lepas", isi: {} }).kirim({ t: "game", tipe: "ambil", isi: { g: [3], u: 1 } });
+    r.now += 100; r.core.siram();
+    expect(JSON.stringify(dari(y, "gerak2").at(-1)!.isi)).not.toContain("999");
+  });
+  it("simpanan puzzle dari room lima orang tetap bisa dibuka, dan orang keenam ikut duduk", () => {
+    const b = bahan(60, "garis");
+    // Bentuk simpanan yang ditulis versi lima orang: posisi keping, tanpa daftar kursi.
+    const { kunci, judul, n, w, h, benih, bawaan, ...pilihan } = b.info;
+    r.core.pulihkan("puzzle", { pilihan, main: { status: { pilihan, info: { kunci, judul, n, w, h, benih, bawaan, ...pilihan }, petunjuk: 1, waktu: 61_000, tahap: "main" }, meja: { ...ringkas(b.meja), pegang: [] } } });
+    const o = [0, 1, 2, 3, 4, 5].map((i) => r.orang(i).kirim({ t: "mesin", id: "puzzle" }));
+    expect(status(o[5]!)).toMatchObject({ tahap: "main", petunjuk: 1, waktu: { lama: 61_000 } });
+    expect(status(o[5]!).punya).toHaveLength(6);
+    o[5]!.kirim({ t: "game", tipe: "ambil", isi: { g: [7], u: 1 } });
+    expect(o[0]!.dapat("game").filter((m) => m.tipe === "ubah").at(-1)!.isi).toMatchObject({ j: "ambil", s: 5, g: [7] });
   });
   it("keping yang ditarik ke nampan benar-benar lepas dari tangan, dan bisa diambil orang lain lagi", () => {
     const b = bahan(60, "garis");

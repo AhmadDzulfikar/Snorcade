@@ -157,7 +157,7 @@ async function balap(s: Sesi) {
   const giliran = ++balapan;
   console.log("Bot balapan!");
   const waktu = () => (jam() - mulaiAt) / 1000;
-  const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, aku, aku === 0 ? [profile.name, namaDia] : [namaDia, profile.name], [bacaBawaan(s.bawaan[0]).jurus, bacaBawaan(s.bawaan[1]).jurus]), Math.max(0.1, -waktu()), s.seed);
+  const r = new Balapan(DATA_PETA[bacaOpsi(s.opsi).peta]!, pesertaBerdua(s.seed, s.opsi, aku, aku === 0 ? [profile.name, namaDia] : [namaDia, profile.name], [bacaBawaan(s.bawaan[0]!).jurus, bacaBawaan(s.bawaan[1]!).jurus]), Math.max(0.1, -waktu()), s.seed);
   const saya = new Bareng(r, aku, (tipe, isi) => kirim({ t: "game", tipe, isi }), waktu);
   bareng = saya;
   saya.sudahMuat();

@@ -5,6 +5,7 @@ import type { Pid } from "../../shared/protocol";
 import { type Barang, NAMA_BARANG } from "../../shared/barang";
 import { tampilKode } from "../../shared/room";
 import type { StatusNet } from "../net/net";
+import { sebutJumlah } from "../warga";
 import { h } from "./dom";
 import { tombolIkon } from "./ikon";
 
@@ -134,7 +135,7 @@ export class Hud {
     const n = this.orang.length - hilang.length;
     this.titik.dataset.warna = !ok ? "tomat" : n ? "mint" : "kunyit";
     this.teks.textContent = !ok ? (this.status === "menyambung" ? "Menyambung..." : "Putus, nyambung lagi...")
-      : hilang.length ? `${hilang[0]!.nama} lagi hilang` : ["Sendirian dulu", "Berdua", "Bertiga", "Berempat", "Berlima"][n]!;
+      : hilang.length ? `${hilang[0]!.nama} lagi hilang` : n ? sebutJumlah(n + 1).replace("b", "B") : "Sendirian dulu";
     this.chip.title = n ? `Bareng ${this.orang.filter((p) => p.online).map((p) => p.nama).join(", ")}` : "";
     this.chip.disabled = !ok;
     this.kode.hidden = !ok;

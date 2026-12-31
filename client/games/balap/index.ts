@@ -78,7 +78,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
 
   // Peserta: pemain start di belakang supaya ada serunya menyalip.
   const bahan: BahanPeserta[] = latihan || kejar ? [] : [...LAWAN].sort(() => rnd() - 0.5).map((s, i) => ({ id: s.id, nama: s.nama, manusia: false, lokal: true, sifat: s, tingkat, bentuk: bentuk[i], rnd: acakDari(ctx.seed + i + 1) }));
-  const susunan = berdua ? pesertaBerdua(ctx.seed, ctx.opsi, me.slot, me.slot === 0 ? [me.name, partner.name] : [partner.name, me.name], [bacaBawaan(ctx.bawaan[0]).jurus, bacaBawaan(ctx.bawaan[1]).jurus]) : [...bahan, { id: AKU, nama: me.name, manusia: true, lokal: true, jurus: bacaBawaan(ctx.bawaan[me.slot] ?? 0).jurus }];
+  const susunan = berdua ? pesertaBerdua(ctx.seed, ctx.opsi, me.slot, me.slot === 0 ? [me.name, partner.name] : [partner.name, me.name], [bacaBawaan(ctx.bawaan[0]!).jurus, bacaBawaan(ctx.bawaan[1]!).jurus]) : [...bahan, { id: AKU, nama: me.name, manusia: true, lokal: true, jurus: bacaBawaan(ctx.bawaan[me.slot] ?? 0).jurus }];
   const r = new Balapan(latihan ? { ...data, lap: 999 } : data, susunan, latihan ? 0.1 : Math.max(3.2, (ctx.startAt - ctx.serverNow()) / 1000), ctx.seed);
   const j = r.jalur;
   const aku = r.peserta.find((p) => p.id === AKU)!;

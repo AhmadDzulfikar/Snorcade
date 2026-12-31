@@ -85,7 +85,7 @@ export class RuangTunggu {
     this.el.classList.toggle("menyala", sesi.status === "countdown");
     [s.aku, s.dia].forEach((o, i) => {
       const p = this.podium[i]!;
-      const masuk = sesi.siap[slot[i]!];
+      const masuk = sesi.siap[slot[i]!] === true;
       if (masuk && !this.koinTadi[i] && o) { p.slot.replaceChildren(h("img", { src: dataUrl(koin(o.look), 2), alt: `Koin ${o.nama}` })); audio.emit("tunggu.koin"); }
       if (!masuk) p.slot.replaceChildren();
       this.koinTadi[i] = masuk;

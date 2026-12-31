@@ -102,7 +102,13 @@ export class Avatar {
   /** Warna cahaya yang jatuh ke badannya. */ sinari(w: number) { this.sprite?.setTint(w); }
   /** Tambahan geser tampilan, misalnya saat diangkat. Tidak mengubah posisi aslinya. */ angkat = 0;
   /** Label nama yang memudar, misalnya di depan foto. */ pudar = 1;
-  pudarNama(v: number) { this.pudar = v; this.nama.setAlpha(v); this.label.setAlpha(v); }
+  pudarNama(v: number) { this.pudar = v; this.aturLabel(); }
+  /** Kalah tempat dari label lain yang lebih dekat. Bergerak pelan ke nilai tujuannya. */
+  private redup = 1;
+  redupNama(tuju: number, dt: number) { const v = this.tenang ? tuju : this.redup + (tuju - this.redup) * Math.min(1, dt * 9); if (Math.abs(v - this.redup) > 0.001 || v !== tuju) { this.redup = Math.abs(v - tuju) < 0.01 ? tuju : v; this.aturLabel(); } }
+  private aturLabel() { const v = this.pudar * this.redup; this.nama.setAlpha(v); this.label.setAlpha(v); }
+  /** Kotak label di ruangan, untuk memeriksa apakah dua label bertumpuk. */
+  kotakLabel() { const s = this.c.scaleX; const w = (this.nama.width + 26) * s; return { x: this.x - w / 2, y: this.y - this.angkat - 175 * s, w, h: 30 * s }; }
   /** Gambar pengganti badannya selama satu sikap khusus. Null mengembalikan badan biasanya. */
   private ganti: Phaser.GameObjects.Image | null = null;
   sikap(kunci: string | null) {
@@ -112,6 +118,7 @@ export class Avatar {
     this.ganti = this.scene.add.image(0, 0, kunci).setOrigin(SEL.kakiX / SEL.w, SEL.kakiY / SEL.h).setScale(1 / SKALA);
     this.c.addAt(this.ganti, this.c.getIndex(this.sprite) + 1);
   }
+  get alfaLabel() { return this.nama.alpha; }
   lihatNama(v: boolean) { this.nama.setVisible(v); this.label.setVisible(v); }
   lihat(v: boolean) { this.tampak = v; this.c.setVisible(v); }
 

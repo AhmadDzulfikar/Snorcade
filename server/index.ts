@@ -74,7 +74,11 @@ export class Room extends DurableObject<Env> {
     } catch { return Response.json({ iceServers: [] }, { headers: { "Cache-Control": "no-store" } }); }
   }
 
+  private siram: ReturnType<typeof setTimeout> | null = null;
   private jadwalkan() {
+    // Paket posisi punya jamnya sendiri, karena harus tepat dalam hitungan milidetik.
+    const s = this.siram === null ? this.core.siramLagi() : null;
+    if (s !== null) this.siram = setTimeout(() => { this.siram = null; this.core.siram(); this.jadwalkan(); }, Math.max(4, s - Date.now()));
     const t = this.core.berikutnya();
     if (t === null || (this.timer !== null && this.jatuhTempo <= t)) return;
     if (this.timer !== null) clearTimeout(this.timer);

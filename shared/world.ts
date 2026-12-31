@@ -57,7 +57,7 @@ export const HIASAN: Hiasan[] = [
 /** Keset di pintu masuk. Pemain muncul di atasnya. */
 export const PINTU = { x: 1132, y: 838 };
 /** Urut nomor pemain. */
-export const MUNCUL = [{ x: 1082, y: 800 }, { x: 1182, y: 800 }, { x: 1132, y: 764 }, { x: 1030, y: 772 }, { x: 1234, y: 772 }] as const;
+export const MUNCUL = [{ x: 1082, y: 800 }, { x: 1182, y: 800 }, { x: 1132, y: 764 }, { x: 1030, y: 772 }, { x: 1234, y: 772 }, { x: 1010, y: 716 }] as const;
 
 export { jepit, KAKI } from "./denah";
 export const HALANGAN: Kotak[] = [...OBJEK, ...HIASAN].flatMap((o) => (o.alas ? [{ x: o.x - o.alas.w / 2, y: o.y - o.alas.h, w: o.alas.w, h: o.alas.h }] : []));

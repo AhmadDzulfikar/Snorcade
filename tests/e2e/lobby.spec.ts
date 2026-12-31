@@ -177,17 +177,17 @@ test("masuk room lewat enam ubin: diketik, ditempel, salah, penuh, dan terlalu s
   await expect(a.locator(".status")).toHaveText("Berdua", { timeout: 15_000 });
   expect(new URL(page.url()).searchParams.get("room")).toBe(room);
 
-  // Orang keenam diberi tahu sebelum masuk. Yang sudah punya tempat tetap bisa balik lagi.
-  const tamu = await Promise.all(["Cicak", "Domba", "Elang"].map((n) => Tamu.baru(room, n)));
+  // Orang ketujuh diberi tahu sebelum masuk. Yang sudah punya tempat tetap bisa balik lagi.
+  const tamu = await Promise.all(["Cicak", "Domba", "Elang", "Flamingo"].map((n) => Tamu.baru(room, n)));
   const c = await (await browser.newContext({ baseURL: "http://localhost:4173" })).newPage();
   await c.goto("/");
   await c.getByRole("button", { name: "Masuk pakai kode" }).click();
   await tempel(c, `Main bareng yuk di Sepermainan! http://localhost:4173/?room=${room}`);
-  await expect(c.locator(".kabarKode")).toContainText("sudah penuh, isinya 5 orang");
+  await expect(c.locator(".kabarKode")).toContainText("sudah penuh, isinya 6 orang");
   await a.goto("/");
   await a.getByRole("button", { name: "Masuk pakai kode" }).click();
   await tempel(a, ` ${tampilKode(room).toLowerCase()} `);
-  await expect(a.locator(".status")).toHaveText("Berlima", { timeout: 15_000 });
+  await expect(a.locator(".status")).toHaveText("Berenam", { timeout: 15_000 });
   for (const t of tamu) t.pergi();
   // Menebak terus: ditahan sebentar.
   for (let i = 0; i < 14 && !(await c.locator(".kabarKode").textContent())!.includes("Pelan-pelan"); i++) { await tempel(c, kodeAcak()); await expect(c.locator(".nampanKode")).toHaveAttribute("data-keadaan", "salah"); }

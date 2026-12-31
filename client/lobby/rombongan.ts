@@ -242,7 +242,21 @@ export class Rombongan {
     this.perbaruiTawaran();
     aku.perbarui(dt);
     for (const { a } of this.lain.values()) a.perbarui(dt);
+    this.pisahkanLabel(dt);
     this.gambarTangan();
+  }
+  /** Tiga orang ke atas: label yang bertumpuk mengalah kepada yang lebih dekat ke kita. */
+  private pisahkanLabel(dt: number) {
+    const { aku } = this;
+    if (!aku) return;
+    const semua = [aku, ...[...this.lain.values()].map((x) => x.a).filter((a) => a.tampak).sort((a, b) => Math.hypot(a.x - aku.x, a.y - aku.y) - Math.hypot(b.x - aku.x, b.y - aku.y))];
+    const dipakai: ReturnType<Avatar["kotakLabel"]>[] = [];
+    for (const a of semua) {
+      const k = a.kotakLabel();
+      const kena = semua.length > 2 && dipakai.some((d) => k.x < d.x + d.w && d.x < k.x + k.w && k.y < d.y + d.h && d.y < k.y + k.h);
+      if (!kena) dipakai.push(k);
+      a.redupNama(kena ? 0 : 1, dt);
+    }
   }
   hancur() { this.aku?.hancur(); for (const { a } of this.lain.values()) a.hancur(); this.lain.clear(); this.tangan.destroy(); }
 }

@@ -111,7 +111,7 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
       warna[i] = c;
       if (tiga) tiga.atur(i as 0 | 1, ada && p ? { look: p.look, warna: WARNA_KART[c] ?? WARNA_KART[0], bentuk: milik.bentuk } : null);
       else kartEl[i]!.src = dataUrl(kart2D(ada && p ? p.look : null, WARNA_KART[c] ?? WARNA_KART[0]));
-      const masuk = s.sesi.siap[i === 0 ? s.kamu : s.kamu === 0 ? 1 : 0];
+      const masuk = s.sesi.siap[i === 0 ? s.kamu : s.kamu === 0 ? 1 : 0] === true;
       if (masuk && !siap[i]) tiga?.senang(i as 0 | 1);
       siap[i] = masuk;
     });
