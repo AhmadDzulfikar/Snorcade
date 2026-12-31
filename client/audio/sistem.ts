@@ -9,6 +9,7 @@ export interface OpsiEmit {
   /** Tambahan dB. */ vol?: number;
   /** Detik dari sekarang. */ tunda?: number;
   tingkat?: Tingkat;
+  /** Variasi tertentu, bukan yang diacak. Dipakai kalimat celetukan. */ variasi?: number;
 }
 interface Suara { nama: NamaSuara; tingkat: Tingkat; sumber: AudioBufferSourceNode; gain: GainNode; mulai: number; akhir: number }
 export const NAMA_JALUR = Object.keys(JALUR) as Jalur[];
@@ -141,7 +142,7 @@ export class SistemAudio {
   /** Berapa gelombang dari bank ini yang masih di memori. */
   sisaBank(nama: string) { const b = this.bank.get(nama) ?? {}; return [...this.buffer.keys()].filter((k) => k.slice(0, k.indexOf("#")) in b).length; }
   /** Buang suara satu bank dari memori. Resepnya tetap ada. */
-  lepasBank(nama: string) { for (const k of Object.keys(this.bank.get(nama) ?? {})) for (let v = 0; v < 8; v++) this.buffer.delete(`${k}#${v}`); }
+  lepasBank(nama: string) { const b = this.bank.get(nama) ?? {}; for (const k of [...this.buffer.keys()]) if (k.slice(0, k.indexOf("#")) in b) this.buffer.delete(k); }
   simpan(nama: NamaSuara, v: number, d: Float32Array) {
     const b = new AudioBuffer({ length: d.length, numberOfChannels: 1, sampleRate: SR });
     b.copyToChannel(d as Float32Array<ArrayBuffer>, 0);
@@ -212,8 +213,8 @@ export class SistemAudio {
     if (a.tunggal) for (const s of this.aktif) if (s.nama === nama) this.potong(s, t);
     if (!this.tempat(tingkat, t)) return tingkat === 4 && bolehTunda && this.nantikan(nama, o, t);
     const n = a.variasi ?? 1;
-    let v = Math.floor(Math.random() * n);
-    if (n > 1 && v === this.variasiLalu.get(nama)) v = (v + 1) % n;
+    let v = o.variasi ?? Math.floor(Math.random() * n);
+    if (o.variasi === undefined && n > 1 && v === this.variasiLalu.get(nama)) v = (v + 1) % n;
     const buffer = this.ambil(nama, v, tingkat <= 2);
     if (!buffer) return false;
     this.variasiLalu.set(nama, v);

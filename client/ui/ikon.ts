@@ -1,4 +1,5 @@
 import { C, dataUrl, lin } from "../art/svg";
+import { audio } from "../audio";
 import { h } from "./dom";
 
 const I = {
@@ -13,5 +14,7 @@ const I = {
 type NamaIkon = keyof typeof I;
 export const gambarIkon = (n: NamaIkon) => dataUrl({ w: 36, h: 36, isi: I[n] });
 export function tombolIkon(n: NamaIkon, label: string, onclick: () => void) {
-  return h("button", { class: "ikon", "aria-label": label, onclick }, h("img", { src: gambarIkon(n), alt: "" }));
+  // Tombol mundur dan tutup punya bunyi sendiri yang turun, sama di semua layar.
+  const balik = n === "kembali" || n === "tutup" || n === "keluar";
+  return h("button", { class: "ikon", "aria-label": label, onclick: balik ? () => { audio.emit("ui.kembali"); onclick(); } : onclick }, h("img", { src: gambarIkon(n), alt: "" }));
 }

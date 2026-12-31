@@ -71,3 +71,39 @@
 🧑🏻‍🚀 Syafiq: Kenapa kura-kuranya tidur di layar loading?
 
 🧛🏻‍♂ Gw: Soalnya di lap 3 dia bangun. Sambil lu lihat gelembungnya membesar, semua shader disusun di belakang. Dulu itu bikin tersendat di awal balapan.
+
+## Tahap 5: podium 3D
+
+🧑🏻‍🚀 Syafiq: Podiumnya ngitung ulang siapa yang menang?
+
+🧛🏻‍♂ Gw: Nggak. Urutannya sudah pasti waktu podiumnya muncul, dan berdua datang dari server. Podium cuma panggung: karakter dan kart-nya dipinjam dari balapan tadi, lalu diberdirikan di atas tempurung.
+
+🧑🏻‍🚀 Syafiq: Yang juara empat ke mana?
+
+🧛🏻‍♂ Gw: Berdiri di bawah, ikut tepuk tangan. Awalnya lemas dulu dua detik, namanya juga kalah.
+
+🧑🏻‍🚀 Syafiq: Kita tos-nya kapan?
+
+🧛🏻‍♂ Gw: Kalau dua-duanya di tiga besar. Kalian lompat turun ke depan podium, tos, balik lagi, dan diulang tiap beberapa detik.
+
+## Tahap 6: semua suara
+
+🧑🏻‍🚀 Syafiq: Suaranya dari file semua?
+
+🧛🏻‍♂ Gw: Sebagian besar dari rumus, dibuat di laptop lu sendiri waktu balapan dimuat. Jadi yang diunduh sedikit. Yang berupa file cuma penonton, ombak, camar, dan orang ngomong.
+
+🧑🏻‍🚀 Syafiq: Yang ngomong itu siapa?
+
+🧛🏻‍♂ Gw: Kokoro, program pengubah teks jadi suara yang jalan di laptop lu, bukan layanan berbayar. Nada tiap tokoh digeser: Oyen naik dan cepat, Joni turun dan pelan. Hasilnya 162 kalimat dalam 1,2 MB.
+
+🧑🏻‍🚀 Syafiq: Kalau semuanya bunyi bareng nggak pecah?
+
+🧛🏻‍♂ Gw: Ada antrean kepentingan. Hitung mundur dan "kita kena" selalu dapat tempat. Ayam dan penonton yang pertama dibuang. Di ujungnya ada pembatas, jadi volumenya nggak pernah lewat batas.
+
+🧑🏻‍🚀 Syafiq: Kapan mereka nyeletuk?
+
+🧛🏻‍♂ Gw: Cuma yang jaraknya di bawah 25 meter, nggak pernah dua orang sekaligus, dan diam selama lu dikejar atau baru kena. Aturan ini dites di 30 balapan simulasi.
+
+🧑🏻‍🚀 Syafiq: Jadi suaranya sudah enak?
+
+🧛🏻‍♂ Gw: Nggak tahu, gw nggak bisa dengar. Yang gw tahu cuma angkanya aman. Tolong cek pakai `docs/cek-suara.md`.

@@ -15,10 +15,10 @@ export function bikinRamai(s: SistemAudio) {
   type Acara = [saat: number, nama: NamaSuara, o?: Parameters<SistemAudio["emit"]>[1]];
   const acara: Acara[] = [
     [0.1, "mulai.go"], [0.12, "mulai.klakson"], [0.15, "penonton.sorak", { tingkat: 3 }], [0.2, "mulai.sempurna"],
-    [1.2, "gacha.buka"], [1.25, "gacha.kocok"], [2.05, "gacha.ngebut"], [2.1, "gacha.kilau"], [2.3, "nitro.besar"], [2.35, "mesin.letup"], [7.6, "contoh.bicara", { posisi: di(1, 2) }],
+    [1.2, "gacha.buka"], [1.25, "gacha.kocok"], [2.05, "gacha.ngebut"], [2.1, "gacha.kilau"], [2.3, "nitro.besar"], [2.35, "mesin.letup"], [7.6, "bicara.oyen", { posisi: di(1, 2) }],
     [3, "loncat.whoop"], [3.2, "loncat.gaya"], [3.9, "mendarat.kayu"], [3.92, "mendarat.mantap"], [3.95, "nitro.kecil"],
-    [4.4, "item.pakai", { posisi: di(2, 4), tingkat: 4 }], [4.45, "makhluk.ayam", { posisi: di(3, 4) }], [4.5, "notif.dikejar"], [4.75, "notif.dikejar"], [4.95, "notif.dikejar"], [5.1, "notif.dikejar"], [5.2, "notif.kena"], [5.2, "bentur"], [5.25, "mendarat.miring"],
-    [6, "notif.mengenai"], [6.02, "notif.tangkis"], [6.05, "nitro.besar"], [6.1, "contoh.bicara", { posisi: di(0, 6) }], [6.1, "makhluk.ayam", { posisi: di(1, 6), pelaku: "b" }], [6.12, "mendarat.air"], [6.15, "lap.baru"], [6.2, "cebur"], [6.25, "gacha.buka"],
+    [4.4, "item.klepon", { posisi: di(2, 4), tingkat: 4 }], [4.42, "item.awan", { posisi: di(1, 5), tingkat: 4 }], [5.3, "jurus.telolet"], [4.45, "makhluk.ayam", { posisi: di(3, 4) }], [4.5, "notif.dikejar"], [4.75, "notif.dikejar"], [4.95, "notif.dikejar"], [5.1, "notif.dikejar"], [5.2, "notif.kena"], [5.2, "bentur"], [5.25, "mendarat.miring"],
+    [6, "notif.mengenai"], [6.02, "notif.tangkis"], [6.05, "nitro.besar"], [6.1, "bicara.joni", { posisi: di(0, 6) }], [6.1, "makhluk.ayam", { posisi: di(1, 6), pelaku: "b" }], [6.12, "mendarat.air"], [6.15, "lap.baru"], [6.2, "cebur"], [6.25, "gacha.buka"],
     [7.5, "nitro.akhir"], [8, "finish.jepret"], [8.02, "finish.juara"], [8.05, "penonton.sorak", { tingkat: 3 }], [8.3, "finish.kembangApi"], [8.8, "finish.kembangApi"], [9, "hasil.tik"], [9.2, "hasil.ding"],
   ];
   for (let i = 0; i < 24; i++) acara.push([0.4 + i * 0.4, "bentur", { posisi: di(i % 5, i * 0.4), pelaku: String(i % 5) }]);

@@ -3,7 +3,10 @@ import { audio } from "../../audio";
 import { ikonEmote } from "../../art/perabot";
 import { bentuk, C, dataUrl, type Gambar, lin, oval } from "../../art/svg";
 import { h } from "../../ui/dom";
+import { kalimat, type Omongan } from "../../../shared/balap/celetuk";
 import type { AksiSupir } from "./kart3d";
+
+const SUARA_HEWAN: Record<Omongan["siapa"], string> = { oyen: "Mrrraow!", bebi: "Kwek!", joni: "Mbeeek.", tapi: "Hoaaam...", cici: "Ck ck ck." };
 
 /** Dua emote yang hanya ada di balapan. Empat lainnya memakai gambar dan suara lobby. */
 const JOGET: Gambar = { w: 90, h: 68, isi: oval(45, 16, 11, 11, C.kunyit) + lin("M45 28V46M45 32L26 22M45 32L62 42M45 46L34 62M45 46L60 58", 9) + lin("M45 28V46M45 32L26 22M45 32L62 42M45 46L34 62M45 46L60 58", 3.500, C.permen) + lin("M72 12v14M72 12l10 -3v12", 4) + oval(69, 27, 4, 3, C.tinta, false) + oval(79, 23, 4, 3, C.tinta, false) };
@@ -81,6 +84,12 @@ export class EmoteBalap {
   }
   /** Teriakan pendek di atas kepala, misalnya nama jurus. */
   teriak(id: string, teks: string) { this.gambar(id, h("b", {}, teks), "teriak", 1_500); }
+  /** Celetukan lawan: teks Inggris, dengan terjemahan kecil di bawahnya kalau dinyalakan. */
+  celetuk(o: Omongan, lama: number, terjemah: boolean) {
+    const k = kalimat(o);
+    const isi = k ? h("span", { class: "isiCeletuk" }, k[0], terjemah ? h("small", {}, k[1]) : null) : h("span", {}, SUARA_HEWAN[o.siapa]);
+    this.gambar(o.siapa, isi, "npc", Math.max(1_700, lama * 1000 + 700));
+  }
   private kembar(e: IsiEmote) {
     audio.emit("emote.kembar");
     const el = h("div", { class: "emoteKembar", role: "status" }, h("img", { src: dataUrl(e.gambar), alt: `${e.nama} bareng` }), h("b", {}, "Kompak!"));

@@ -7,7 +7,7 @@ export interface Layar { el: HTMLElement; tutup?: () => void }
 export const klik = () => audio.emit("ui.tekan");
 export const tombol = (teks: string, onclick: () => void, utama = false, kelas = "") => h("button", { class: `tombol${utama ? " utama" : ""}${kelas ? ` ${kelas}` : ""}`, onclick: () => { klik(); onclick(); } }, teks);
 export function kepala(judul: string, kembali: (() => void) | null, ...kanan: (Node | false)[]) {
-  return h("header", { class: "kepalaFoto" }, kembali ? tombolIkon("kembali", "Kembali", () => { klik(); kembali(); }) : h("i", {}), h("h2", {}, judul), h("div", { class: "kananKepala" }, ...kanan));
+  return h("header", { class: "kepalaFoto" }, kembali ? tombolIkon("kembali", "Kembali", kembali) : h("i", {}), h("h2", {}, judul), h("div", { class: "kananKepala" }, ...kanan));
 }
 /** Slider dengan tombol reset sendiri. Nilai di layar -100 sampai 100, kecuali diberi `tulis`. */
 export function slider(o: { label: string; nilai: () => number; min: number; maks: number; awal: number; langkah?: number; tulis?: (v: number) => string; ubah: (v: number) => void }) {

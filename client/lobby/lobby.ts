@@ -222,17 +222,19 @@ export class Lobby extends Phaser.Scene {
 
   private perbaruiMesin(dt: number, aku: Avatar) {
     let terdekat = Infinity;
+    let pendengkur = 0;
     const semua = [aku, ...[...this.r.lain.values()].filter((x) => x.online && x.a.tampak).map((x) => x.a)];
     for (const m of this.mesin.values()) {
       const jarak = (a: Avatar) => Math.hypot(a.x - m.o.x, (a.y - m.o.y) * 1.25);
       const a = semua.reduce((x, y) => (jarak(y) < jarak(x) ? y : x));
       m.perbarui(dt, jarak(a) < (m.mood === "tidur" ? 190 : 235) ? a : null);
-      if (m.mood === "tidur") terdekat = Math.min(terdekat, jarak(aku));
+      // Tiap mesin punya dengkurannya sendiri. Yang terdengar cuma yang paling dekat.
+      if (m.mood === "tidur" && jarak(aku) < terdekat) { terdekat = jarak(aku); pendengkur = Math.max(0, ["balap", "foto", "kata", "puzzle"].indexOf(m.o.id)); }
     }
     this.dengkur -= dt;
     if (this.dengkur < 0) {
       this.dengkur = 3.6;
-      if (terdekat < 480) audio.emit("hewan.dengkur", { vol: keDb(1 - terdekat / 520) });
+      if (terdekat < 480) audio.emit("hewan.dengkur", { variasi: pendengkur, vol: keDb(1 - terdekat / 520) });
     }
   }
 

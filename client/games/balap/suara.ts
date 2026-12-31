@@ -9,13 +9,14 @@ import { DIKEJAR, dariDb, MESIN, type NamaSuara } from "../../audio/mix";
 import { acakSuara, Kanvas, SR } from "../../audio/olah";
 import { RESEP_BALAP } from "../../audio/resep/balap";
 import type { Tetap, Titik } from "../../audio/sistem";
+import { type BahanArena, SuaraArena, type SuaraOrang } from "./suaraArena";
 
 audio.daftarkan("balap", RESEP_BALAP);
 /** Yang dibutuhkan lebih dulu, dipanggang lebih dulu. */
 const URUTAN: NamaSuara[] = (() => {
   const dulu: NamaSuara[] = ["mulai.musik", "mulai.ombak", "penonton.ramai", "mesin.nyala", "mesin.rendah", "mesin.tinggi", "mesin.lawan", "jalan.angin", "jalan.ban", "jalan.kayu", "nitro.api", "drift.decit", "loncat.kibar", "mulai.hitung", "mulai.go", "mulai.klakson", "mulai.sempurna", "mulai.terlaluCepat", "penonton.sorak", "bentur", "nitro.kecil", "mendarat.pasir", "gacha.buka", "gacha.kocok", "musik.balap"];
   const semua = Object.keys(RESEP_BALAP) as NamaSuara[];
-  return [...dulu, ...semua.filter((n) => !dulu.includes(n) && !n.startsWith("contoh"))];
+  return [...dulu, ...semua.filter((n) => !dulu.includes(n) && !/^(bicara|pemain)\./.test(n))];
 })();
 const LOOP = ["mesin.rendah", "mesin.tinggi", "mesin.lawan", "jalan.angin", "jalan.ban", "jalan.kayu", "nitro.api", "drift.decit", "loncat.kibar"] as const satisfies NamaSuara[];
 
@@ -55,8 +56,18 @@ export class SuaraBalap {
   private sejakGoa = -1;
   private rusak = false;
 
-  constructor(private r: Balapan, private aku: Peserta, private latihan: boolean) {
-    this.buang = audio.siapkanBank("balap", URUTAN);
+  /** Item, jurus, lingkungan, dan omongan. */
+  readonly arena: SuaraArena;
+  private bentuk: (typeof MESIN.bentuk)[number];
+
+  constructor(private r: Balapan, private aku: Peserta, private latihan: boolean, o: Omit<BahanArena, "r" | "aku"> & { bentuk: number }) {
+    const bank = audio.siapkanBank("balap", URUTAN);
+    const orang = [...new Set([o.suara.aku, o.suara.dia])].filter((x): x is SuaraOrang => x !== null).map((x) => [x, `pemain.${x}`] as const);
+    const bot = r.peserta.filter((p) => p.sifat).map((p) => [p.id, `bicara.${p.id}` as NamaSuara] as const);
+    const bicara = latihan ? () => {} : audio.siapkanBicara([...orang, ...bot]);
+    this.buang = () => { bicara(); bank(); };
+    this.bentuk = MESIN.bentuk[o.bentuk] ?? MESIN.bentuk[0]!;
+    this.arena = new SuaraArena({ ...o, r, aku });
   }
 
   /** Suara yang rusak tidak boleh menghentikan balapan. Dilaporkan sekali, lalu suaranya diam. */
@@ -64,7 +75,7 @@ export class SuaraBalap {
     if (this.rusak) return;
     try { f(); } catch (e) { this.rusak = true; reportError(e); }
   }
-  langkah(gas: number, tekanItem: boolean) { this.aman(() => this.kejadian(gas, tekanItem)); }
+  langkah(gas: number, tekanItem: boolean) { this.aman(() => { this.kejadian(gas, tekanItem); if (!this.latihan) this.arena.langkah(); }); }
   gambar(dt: number, kamera: Titik, kanan: Titik, berhenti: boolean) { this.aman(() => this.aturLoop(dt, kamera, kanan, berhenti)); }
 
   // ---- Kejadian, dipanggil sekali tiap langkah simulasi ----
@@ -109,11 +120,10 @@ export class SuaraBalap {
       if (e.jenis === "ambil") { audio.emit("gacha.buka"); audio.emit("gacha.kocok"); }
       else if (e.jenis === "dapat") { audio.emit(`gacha.${JENIS[e.item]}`); if (LANGKA.has(e.item)) audio.emit("gacha.kilau", { tunda: 0.06 }); }
       else if (e.jenis === "pakai") {
-        if (e.item === "esteh") this.nitro("sedang"); else if (e.item === "sambal") this.nitro("besar"); else audio.emit("item.pakai");
+        if (e.item === "esteh") this.nitro("sedang"); else if (e.item === "sambal") this.nitro("besar");
         tekan = false;
-      } else if (e.jenis === "ayam") audio.emit("makhluk.ayam");
-      else if (e.jenis === "geiser") audio.emit("makhluk.geiser");
-      else if (e.jenis === "kena") this.mantap = 0;
+      } else if (e.jenis === "kena") this.mantap = 0;
+      else if (e.jenis === "gandeng") this.nitro("sedang");
     }
     if (tekan && !aku.slot.length && aku.total === null) audio.emit("gacha.kosong");
     // Dikejar: bunyinya makin rapat saat bendanya makin dekat.
@@ -161,7 +171,18 @@ export class SuaraBalap {
     if (n === 4) { audio.emit("mulai.go"); audio.emit("mulai.klakson", { tunda: 0.09 }); audio.emit("penonton.sorak", { tunda: 0.12, tingkat: 3 }); }
   }
 
-  lap() { audio.emit("lap.baru"); }
+  /** Garis lap. Lap terakhir: fanfare pendek, lalu lagunya lebih cepat dengan lapisan drum. */
+  lap(o: { terakhir: boolean; tercepat: boolean }) {
+    if (!o.terakhir) return void audio.emit(o.tercepat ? "lap.tercepat" : "lap.baru");
+    audio.emit("lap.terakhir");
+    if (audio.siap("musik.balapAkhir")) audio.mintaMusik("musik.balapAkhir", 0.5);
+    audio.emit("penonton.sorak", { tunda: 0.5, vol: -3 });
+  }
+  /** Panggung penutup: mendarat di tempurung, tos, dan kembang api. */
+  podium(m: "naik" | "tos" | "kembangApi", posisi: number) {
+    if (m === "naik") audio.emit("podium.naik", { nada: [1, 1.335, 1.19, 1][posisi] ?? 1 });
+    else audio.emit(m === "tos" ? "podium.tos" : "finish.kembangApi", m === "tos" ? {} : { vol: -7 });
+  }
   /** Bersalipan dengan Ghost. */
   desir() { audio.emit("ghost.desir"); }
   finish(posisi: number) {
@@ -201,11 +222,11 @@ export class SuaraBalap {
     const vol = (terbang ? M.udara : 0) + (g.pindah > 0 ? M.pindahVol : 0) + (1 - g.beban) * M.lepasGas + (k.pusing > 0 ? -5 : 0) + jauh;
     const kencang = Math.max(0, Math.min(1, (g.rpm - 0.38) / 0.5));
     const PENUH = 104;
-    L["mesin.rendah"]!.atur(tutup ? -99 : M.volRendah + vol - kencang * 3, (g.rpm * PENUH * M.rendah) / 46, 0, 0.03);
-    L["mesin.tinggi"]!.atur(tutup || kencang <= 0.02 ? -99 : M.volTinggi + vol + 20 * Math.log10(kencang) + (boost ? 2 : 0), g.rpm * M.tinggi, 0, 0.03);
+    L["mesin.rendah"]!.atur(tutup ? -99 : M.volRendah + vol - kencang * 3, (g.rpm * PENUH * M.rendah * this.bentuk.rendah) / 46, 0, 0.03);
+    L["mesin.tinggi"]!.atur(tutup || kencang <= 0.02 ? -99 : M.volTinggi + vol + 20 * Math.log10(kencang) + (boost ? 2 : 0), g.rpm * M.tinggi * this.bentuk.tinggi, 0, 0.03);
     const t = audio.ctx!.currentTime;
     const buka = M.tutup[0] + (M.tutup[1] - M.tutup[0]) * kencang * (0.35 + 0.65 * g.beban);
-    this.saring!.frequency.setTargetAtTime(buka, t, 0.04);
+    this.saring!.frequency.setTargetAtTime(buka * this.bentuk.buka, t, 0.04);
     const goa = r.jalur.semua[k.di.r]!.bagian[k.di.i]!.id === "goa";
     // Gema hanya disambung selama di goa, karena paling berat dihitung.
     if (goa) { if (this.sejakGoa < 0) this.kirimGema!.connect(this.gema!); this.sejakGoa = t; }
@@ -221,6 +242,7 @@ export class SuaraBalap {
     L["nitro.api"]!.atur(tutup || !boost ? -99 : M.api + API[this.ukuran] + jauh, this.ukuran === "besar" ? 0.88 : 1.05, 0, boost ? 0.05 : 0.12);
     L["loncat.kibar"]!.atur(tutup || !k.udara || k.lamaUdara < 0.22 ? -99 : M.kibar, 0.9 + v * 0.4, 0, 0.1);
     this.kartLawan(dt, tutup && this.sejakFinish < 0, maks);
+    if (!this.latihan) this.arena.gambar(berhenti || this.sejakFinish > 1.5);
     audio.tik();
   }
 

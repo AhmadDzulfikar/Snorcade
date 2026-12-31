@@ -107,3 +107,8 @@
 @media (max-height: 480px) { .tandaPulau { top: calc(66px + var(--aman-t)); padding: 3px 14px 5px 7px; border-width: 3px; } .tandaPulau img { width: 38px; height: 38px; } .tandaPulau b { font-size: 18px; } .tandaPulau span { font-size: 13px; } .layarGame:has(.tandaPulau:not([hidden])) .notifAtas { top: calc(132px + var(--aman-t)); } .balonBalap.teriak { font-size: 22px; } .layarMuat p { padding: 5px 14px 7px; border-width: 3px; } }
 @media (max-height: 700px) and (min-height: 481px) { .fotoJurus:not(.hp) { top: calc(172px + var(--aman-t)); } }
 @media (prefers-reduced-motion: reduce) { .fotoJurus img, .tandaPulau, .balonBalap.teriak b { animation: none !important; } }
+
+/* Podium: pembukanya bisa dilewati, dan tabelnya tampil di samping. */
+.lewatPodium { position: absolute; z-index: 2; left: 50%; bottom: calc(18px + var(--aman-b)); translate: -50% 0; padding: 7px 18px 9px; border: 4px solid var(--tinta); border-radius: 18px; background: var(--krem); font: 400 18px/1.1 var(--judul); color: var(--tinta); cursor: pointer; animation: muncul 0.25s ease-out; }
+.isiCeletuk { display: grid; justify-items: center; max-width: 300px; white-space: normal; text-align: center; text-wrap: balance; } .isiCeletuk small { margin-top: 2px; font: 700 13px/1.2 "Nunito", sans-serif; color: var(--abu); }
+@media (max-height: 480px) { .isiCeletuk { max-width: 220px; font-size: 15px; } .isiCeletuk small { font-size: 12px; } }

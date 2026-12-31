@@ -1,0 +1,7 @@
+.latarTepuk { position: absolute; inset: 0; background: #8fd3b6; }
+.tepuk { position: absolute; inset: 0; display: grid; place-content: center; gap: 16px; background: #8fd3b6; font: 400 24px var(--judul); color: var(--tinta); text-align: center; }
+.jalurTepuk { display: grid; grid-template-columns: 110px 300px 50px; align-items: center; gap: 12px; }
+.jalurTepuk div { height: 26px; border: 4px solid var(--tinta); border-radius: 14px; background: var(--susu); overflow: hidden; }
+.jalurTepuk i { display: block; width: 0; height: 100%; background: var(--kunyit); }
+.tombolTepuk { justify-self: center; padding: 18px 60px; border: 5px solid var(--tinta); border-radius: 26px; background: var(--tomat); color: #fff; font: 400 36px var(--judul); cursor: pointer; }
+.tombolTepuk:disabled { opacity: 0.5; }

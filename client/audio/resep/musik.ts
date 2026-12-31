@@ -33,8 +33,16 @@ export function musikMulai(r: Acak) {
   b.bilah(3, 84, 0.4, 0.6); b.genjreng(3, C, 0.2); b.tendang(3, 0.5); b.bas(3, 36, 1.2);
   return b.k;
 }
-export function musikBalap(r: Acak) {
-  const b = new Band(132, 32, r, true);
+/** Lap terakhir: lagu yang sama, lebih cepat, dengan lapisan drum. */
+export const musikBalapAkhir = (r: Acak) => musikBalap(r, 147, true);
+export function musikBalap(r: Acak, laju = 132, genderang = false) {
+  const b = new Band(laju, 32, r, true);
+  if (genderang) for (let k = 0; k < 32; k++) {
+    b.tendang(k, k % 2 ? 0.2 : 0.38); b.tendang(k + 0.75, 0.16);
+    b.tepuk(k + 0.5, 0.09);
+    // Isian tom di akhir tiap delapan ketuk.
+    if (k % 8 === 7) for (const [i, f] of [150, 128, 108, 92].entries()) b.k.dentum(b.t(k + i * 0.25), f, 0.32, 0.14);
+  }
   const akor = [C, C, G, G, Am, Am, F, G];
   const lagu: [number, number][] = [
     [0, 76], [0.75, 79], [1.5, 76], [2.5, 74], [3, 72], [4, 74], [4.75, 76], [5.5, 79], [7, 76], [8, 74], [8.75, 79], [9.5, 74], [10.5, 71], [11, 74], [12, 71], [13, 74], [14, 79],

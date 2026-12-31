@@ -1,6 +1,7 @@
 import { GACHA_TIK, type NamaSuara } from "../mix";
 import { type Acak, jadiLoop, Kanvas, type Resep } from "../olah";
-import { musikBalap, musikJuara, musikMulai, musikPodium, musikSantai } from "./musik";
+import { oceh, RESEP_ARENA, VOKAL } from "./arena";
+import { musikBalap, musikBalapAkhir, musikJuara, musikMulai, musikPodium, musikSantai } from "./musik";
 
 /** Loop mesin: letusan piston berurutan, tiap silinder sedikit berbeda supaya terasa "brum" dan bukan dengungan. */
 function piston(r: Acak, dasar: number, letus: (k: Kanvas, t: number, kuat: number) => void) {
@@ -42,6 +43,21 @@ const pelan = (dari: number, ke: number, n: number) => Array.from({ length: n },
 
 /** Suara balapan. Dimuat bersama gamenya, bukan di lobby. */
 export const RESEP_BALAP: Partial<Record<NamaSuara, Resep>> = {
+  ...RESEP_ARENA,
+  // Pengganti selama file suaranya belum selesai diunduh.
+  "bicara.oyen": oceh(260, 0.12, [VOKAL.A, VOKAL.E, VOKAL.O]),
+  "bicara.bebi": oceh(330, 0.14, [VOKAL.E, VOKAL.A, VOKAL.U]),
+  "bicara.joni": oceh(105, 0.17, [VOKAL.O, VOKAL.A]),
+  "bicara.tapi": oceh(135, 0.24, [VOKAL.U, VOKAL.O], 0.05),
+  "bicara.cici": oceh(290, 0.1, [VOKAL.E, VOKAL.U, VOKAL.A]),
+  "pemain.cowok": oceh(190, 0.13, [VOKAL.O, VOKAL.A]),
+  "pemain.cewek": oceh(300, 0.13, [VOKAL.O, VOKAL.A]),
+  "bot.oyen": oceh(420, 0.24, [VOKAL.A], 0.05),
+  "bot.bebi": oceh(520, 0.13, [[950, 2100]]),
+  "bot.joni": oceh(230, 0.12, [VOKAL.E], 0.12),
+  "bot.tapi": oceh(120, 0.34, [VOKAL.O], 0.02),
+  "bot.cici": oceh(640, 0.075, [[1300, 2600]]),
+  "musik.balapAkhir": (_v, r) => musikBalapAkhir(r),
   "mulai.musik": (_v, r) => musikMulai(r),
   "mulai.hitung": (_v, r) => new Kanvas(0.42, r).bilah(0, 523.3, 0.6, 0.4, 0.2).nada({ f: 523.3, lama: 0.3, vol: 0.3, tipe: "triangle", serang: 0.004, lepas: 0.2 }).dentum(0, 70, 0.4, 0.12),
   "mulai.go": (_v, r) => { const k = new Kanvas(1.25, r); for (const [f, v] of [[1046.5, 0.5], [1318.5, 0.28], [1568, 0.24], [523.3, 0.3]] as const) k.bilah(0, f, v * 0.6, 0.6, 0.15).nada({ f, lama: 1.2, vol: v, tipe: "triangle", serang: 0.004, lepas: 0.75, getar: 0.004 }); return k.dentum(0, 58, 0.7, 0.3); },
@@ -123,17 +139,16 @@ export const RESEP_BALAP: Partial<Record<NamaSuara, Resep>> = {
   "gacha.kilau": (v, r) => { const k = new Kanvas(0.95, r); [1568, 1975.5, 2349.3, 2637, 3136].forEach((f, i) => k.lonceng(i * 0.065, f * (v ? 1.122 : 1), 0.3 - i * 0.03, 0.55)); return k; },
   "gacha.kosong": (v, r) => new Kanvas(0.09, r).nada({ f: 230 + v * 14, ke: 150, lama: 0.07, vol: 0.6, tipe: "triangle" }).desis({ f: 600, lama: 0.02, vol: 0.2 }),
 
-  "item.pakai": (v, r) => new Kanvas(0.32, r).nada({ f: 260 + v * 20, ke: 620, lama: 0.14, vol: 0.5, tipe: "triangle", lepas: 0.06 }).desis({ f: 700, ke: 2200, lama: 0.28, vol: 0.5, q: 1.2, serang: 0.05, lepas: 0.15 }),
-  "makhluk.ayam": (v, r) => { const k = new Kanvas(0.6, r); [0, 0.11, 0.2, 0.33].forEach((t, i) => k.nada({ f: 620 + v * 40 + i * 60, ke: i === 3 ? 1150 : 480, t, lama: i === 3 ? 0.24 : 0.07, vol: 0.4, tipe: "sawtooth", serang: 0.008, luruh: 3 })); return k.saring("bp", 1500, 0.7); },
-  "makhluk.geiser": (v, r) => new Kanvas(0.8, r).desis({ f: 500, ke: 2600 + v * 200, lama: 0.75, vol: 0.8, q: 0.7, serang: 0.05, luruh: 3 }).dentum(0, 60, 0.6, 0.25),
-  "lap.baru": (_v, r) => new Kanvas(0.95, r).lonceng(0, 988, 0.4, 0.5).lonceng(0.11, 1318.5, 0.45, 0.8),
-  "contoh.bicara": (v, r) => { const k = new Kanvas(1.3, r); for (let i = 0, t = 0; i < 7; i++, t += 0.13 + r() * 0.05) { const f = 210 + v * 30 + r() * 90; k.nada({ f, ke: f * (0.8 + r() * 0.4), t, lama: 0.12, vol: 0.5, tipe: "sawtooth", serang: 0.015, lepas: 0.05 }); } return k.saring("bp", 900, 0.6); },
 
   "finish.jepret": (_v, r) => new Kanvas(0.24, r).desis({ f: 2600, lama: 0.022, vol: 0.8, q: 0.8 }).nada({ f: 520, ke: 260, lama: 0.035, vol: 0.5, tipe: "triangle" }).desis({ f: 1700, t: 0.085, lama: 0.035, vol: 0.7, q: 0.8 }).nada({ f: 330, ke: 180, t: 0.085, lama: 0.05, vol: 0.5, tipe: "triangle" }).desis({ f: 900, t: 0.12, lama: 0.09, vol: 0.12 }),
   "finish.juara": (_v, r) => musikJuara(r),
   "finish.podium": (_v, r) => musikPodium(r),
   "finish.santai": (_v, r) => musikSantai(r),
   "finish.kembangApi": (v, r) => { const k = new Kanvas(1.5, r).nada({ f: 500 + v * 60, ke: 1500 + v * 90, lama: 0.4, vol: 0.09, serang: 0.05, lepas: 0.1, getar: 0.02, getarLaju: 22 }).dentum(0.42, 52 + v * 5, 1, 0.4).desis({ f: 1500, ke: 350, t: 0.42, lama: 0.6, vol: 0.7, q: 0.5 }); for (let i = 0; i < 26; i++) k.desis({ f: 2200 + r() * 2200, t: 0.6 + r() * 0.8, lama: 0.02, vol: 0.12 + r() * 0.2, q: 1.5 }); return k; },
+  // Mendarat di tempurung: ketukan berongga dan dua nada timpani kecil.
+  "podium.naik": (_v, r) => new Kanvas(0.6, r).dentum(0, 74, 0.8, 0.24).nada({ f: 300, ke: 210, lama: 0.12, vol: 0.4, tipe: "triangle" }).desis({ f: 900, lama: 0.04, vol: 0.4 }).bilah(0.02, 392, 0.4, 0.4, 0.3).bilah(0.1, 523.3, 0.42, 0.45, 0.3),
+  // Tepukan dua tangan yang renyah, lalu kilauan.
+  "podium.tos": (_v, r) => { const k = new Kanvas(0.9, r); for (const [t, v] of [[0, 1], [0.012, 0.7]] as const) k.desis({ f: 1500, ke: 900, t, lama: 0.07, vol: v, q: 0.7, serang: 0.001 }); k.dentum(0, 130, 0.5, 0.08); for (const [i, f] of [1318.5, 1760, 2093].entries()) k.lonceng(0.07 + i * 0.06, f, 0.2, 0.6); return k; },
   "hasil.tik": (_v, r) => new Kanvas(0.16, r).bilah(0, 659.3, 0.5, 0.14, 0.35),
   "hasil.ding": (_v, r) => new Kanvas(1.1, r).lonceng(0, 1046.5, 0.45, 1.05).bilah(0, 523.3, 0.2, 0.3),
 

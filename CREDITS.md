@@ -23,6 +23,20 @@ Semua rekaman berasal dari Freesound dengan lisensi [CC0 1.0](https://creativeco
 | `mulai.ombak-0.wav` | [QUERRE_Meline_2020_2021_OceanSide.mp3](https://freesound.org/s/542183/) | mlnqr | CC0 1.0 |
 <!-- /rekaman -->
 
+## Suara bicara
+
+Celetukan lawan dan seruan pemain di balapan dibuat dengan **Kokoro-82M v1.0** (model TTS dari hexgrad, Apache License 2.0) lewat **kokoro-onnx** (MIT). Naskahnya tulisan sendiri, di `content/voice-lines.ts` dan `content/player-lines.ts`. Nadanya digeser supaya tiap tokoh berbeda. Dibuat pada 31 Desember 2026 di laptop sendiri dengan `npm run bicara:build`. Modelnya tidak ikut di repo ini dan tidak ikut di-deploy.
+
+| File | Pembicara | Suara Kokoro |
+|---|---|---|
+| `bicara/oyen.mp3` | Oyen | am_puck |
+| `bicara/bebi.mp3` | Bebi | af_sky |
+| `bicara/joni.mp3` | Kambing Joni | am_onyx |
+| `bicara/tapi.mp3` | Tapi | am_echo |
+| `bicara/cici.mp3` | Cici | af_aoede |
+| `bicara/cowok.mp3` | Pemain cowok | am_michael |
+| `bicara/cewek.mp3` | Pemain cewek | af_heart |
+
 ## Foto
 
 Semua foto di bawah ini berlisensi [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Lisensinya dibaca dari halaman sumbernya pada 29 Desember 2026.

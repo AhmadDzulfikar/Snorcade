@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import { BERKAS } from "../../client/audio/berkas";
+import { LETAK_BICARA } from "../../client/audio/bicara";
 import { type Aturan, aturanSuara, GACHA_TIK, type NamaSuara, SUARA } from "../../client/audio/mix";
 import { jedaAwal, keras, panggang, puncak } from "../../client/audio/olah";
 import { RESEP_BALAP } from "../../client/audio/resep/balap";
@@ -14,7 +15,7 @@ import { Selubung } from "../../client/audio/sistem";
 const semua = { ...RESEP_UMUM, ...RESEP_BALAP, ...RESEP_FOTO, ...RESEP_KATA, ...RESEP_KUBAH, ...RESEP_PUZZLE };
 const nama = Object.keys(SUARA) as NamaSuara[];
 /** Suara yang memang datang perlahan. */
-const PELAN: NamaSuara[] = ["mulai.ombak", "penonton.ramai", "penonton.sorak", "finish.kembangApi"];
+const PELAN: NamaSuara[] = ["mulai.ombak", "penonton.ramai", "penonton.sorak", "finish.kembangApi", "kura.napas", "kura.igau", "pulau.air"];
 
 describe("bahan suara", () => {
   test("tiap suara punya tepat satu resep, dan suara balapan tidak ikut dimuat di lobby", () => {
@@ -78,8 +79,13 @@ test("ducking: turun 40 ms, bertahan, balik 300 ms, dan yang bertumpuk tidak mel
 
 test("semua file rekaman tercatat di CREDITS.md dengan lisensinya, dan totalnya di bawah 4 MB", () => {
   const kredit = readFileSync("CREDITS.md", "utf8");
-  const isi = readdirSync("public/audio");
+  const isi = readdirSync("public/audio").filter((f) => f.endsWith(".wav"));
   let total = 0;
+  // Suara bicara: satu file per orang, dan asalnya tertulis juga.
+  const bicara = readdirSync("public/audio/bicara");
+  expect(bicara.sort()).toEqual(Object.keys(LETAK_BICARA).map((x) => `${x}.mp3`).sort());
+  for (const f of bicara) { total += statSync(`public/audio/bicara/${f}`).size; expect(kredit).toContain(`\`bicara/${f}\``); }
+  expect(kredit).toMatch(/Kokoro.*Apache License 2\.0/);
   for (const f of isi) {
     total += statSync(`public/audio/${f}`).size;
     expect(kredit.split("\n").find((b) => b.includes(`\`${f}\``)), f).toMatch(/https:\/\/freesound\.org\/s\/\d+\/.*CC0/);

@@ -400,8 +400,8 @@ Spesifikasinya `PROMPT-BALAPAN-FINAL.md`. Branch `lobby-adu-kata`, titik mulai b
 - [x] Tahap 2: Ghost dan Kejar Waktu.
 - [x] Tahap 3: gambar enam bagian pulau, Bemo, dan Bak Mandi.
 - [x] Tahap 4: jurus, Boost Gandengan, pulau yang berubah, dan layar loading. `VERSI_TREK` naik ke 2, jadi Ghost dan rekor lap yang lama dibuang diam-diam.
-- [ ] Tahap 5: podium 3D.
-- [ ] Tahap 6: semua suara.
+- [x] Tahap 5: podium 3D.
+- [x] Tahap 6: semua suara. Belum pernah didengar, daftar ceknya di `docs/cek-suara.md`.
 - [ ] Tahap 7: performa akhir, dokumen, semua tes, laporan, tag `balapan-final`.
 
 ## Keputusan

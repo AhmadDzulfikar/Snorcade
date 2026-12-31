@@ -9,6 +9,7 @@ import { bacaBawaan, bacaOpsi, DATA_PETA, dataKejar, WARNA_KART } from "../../..
 import { acakDari, bentukBot, LAWAN, Supir } from "../../../shared/balap/supir";
 import type { GameContext, GameInstance } from "../../../shared/machines";
 import { C } from "../../art/svg";
+import { audio } from "../../audio";
 import { GACHA_TIK } from "../../audio/mix";
 import { h } from "../../ui/dom";
 import { EFEK_ITEM, type Item, INFO_ITEM } from "../../../shared/balap/itemTable";
@@ -21,10 +22,11 @@ import { Efek } from "./efek";
 import { EmoteBalap } from "./emote";
 import { HudBalap, JEDA_BARIS, layarHasil } from "./hud";
 import { Jurus3D, NAMA_DORONG, TERIAK } from "./jurus3d";
-import { bentukLawan, hewan3D, Kart3D, pemain3D } from "./kart3d";
+import { bentukLawan, berdirikan, hewan3D, Kart3D, pemain3D } from "./kart3d";
 import { Masukan } from "./masukan";
 import { LayarMuat } from "./muatan";
 import { kabarSerangan, Pemberitahu } from "./notif";
+import { BOLEH_LEWAT, Podium } from "./podium";
 import { buang, Rakit } from "./rakit";
 import { SuaraBalap } from "./suara";
 import "./balap.css";
@@ -86,7 +88,15 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
   const rupa = (p: Peserta): RupaBayangan => (p.sifat ? { bot: p.id, look: null, warna: 0, bentuk: bentukLawan(p.id) } : { bot: null, look: p.id === AKU ? me.look : partner!.look, warna: milik(p).warna, bentuk: milik(p).bentuk });
 
   // Suara dibuat di belakang layar selagi arena disusun.
-  const bunyi = new SuaraBalap(r, aku, latihan);
+  const orangSuara = (l: { jenis: string }): "cowok" | "cewek" => (l.jenis === "cewek" ? "cewek" : "cowok");
+  /** Getaran pendek di HP Android. iPhone tidak menyediakannya untuk halaman web. */
+  const getarHp = (ms: number) => { if (audio.pilihan.getar && !settings.reducedMotion && "vibrate" in navigator && matchMedia("(pointer: coarse)").matches) navigator.vibrate(ms); };
+  const bunyi = new SuaraBalap(r, aku, latihan, {
+    dia: berdua ? r.peserta.find((p) => p.manusia && p !== aku) ?? null : null, suara: { aku: orangSuara(me.look), dia: berdua ? orangSuara(partner.look) : null }, seed: ctx.seed, bentuk: milik(aku).bentuk,
+    bicara: (o, lama) => emote?.celetuk(o, lama, audio.pilihan.terjemah),
+    gerak: (id, a, lama) => { if (podium) podium.gerakkan(id, a, lama); else kart.get(id)?.gerakkan(a, lama); },
+    getar: (v) => { if (!settings.reducedMotion) guncang = Math.max(guncang, v); },
+  });
   const notif = new Pemberitahu(settings.reducedMotion);
 
   const lepas: (() => void)[] = [];
@@ -150,24 +160,25 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
   const letak = (id: string) => {
     const g = kart.get(id);
     if (!g) return null;
+    const kepala = podium?.kepala(id) ?? null;
     const w = container.clientWidth;
     const tinggi = container.clientHeight;
-    v3.copy(g.akar.position);
-    v3.y += 2.9;
+    if (kepala) v3.copy(kepala); else { v3.copy(g.akar.position); v3.y += 2.9; }
     v3.project(kamera);
     const belakang = v3.z > 1;
     const x = ((belakang ? -v3.x : v3.x) * 0.5 + 0.5) * w;
     const y = (-v3.y * 0.5 + 0.5) * tinggi;
-    const luar = belakang || x < 70 || x > w - 70 || y < 70 || y > tinggi - 10;
+    // Di podium semua orangnya memang di layar, jadi balonnya selalu di atas kepala.
+    const luar = !kepala && (belakang || x < 70 || x > w - 70 || y < 70 || y > tinggi - 10);
     return { x: luar ? (x < w / 2 ? 78 : w - 78) : x, y: luar ? tinggi * 0.5 : y, luar };
   };
   const emote = latihan ? null : new EmoteBalap({
-    aku: AKU, letak, kirim: (n) => { if (berdua) ctx.send("emote", { n }); },
-    aksi: (id, a, lama) => kart.get(id)?.gerakkan(a, lama),
+    aku: AKU, letak, kirim: (n) => { bunyi.arena.emote("aku", n); if (berdua) ctx.send("emote", { n }); },
+    aksi: (id, a, lama) => { if (podium) podium.gerakkan(id, a, lama); else kart.get(id)?.gerakkan(a, lama); },
     dekat: () => r.peserta.filter((p) => !p.manusia && Math.hypot(p.kart.x - aku.kart.x, p.kart.z - aku.kart.z) < 25).map((p) => p.id),
     berdekatan: () => bareng !== null && (selesai === "tampil" || Math.hypot(bareng.dia.kart.x - aku.kart.x, bareng.dia.kart.z - aku.kart.z) < 16),
   }, masukan.hp);
-  if (emote && berdua) lepas.push(ctx.on("emote", (isi) => emote.tampil(ID_ORANG[me.slot === 0 ? 1 : 0], (isi as { n: number }).n)));
+  if (emote && berdua) lepas.push(ctx.on("emote", (isi) => { const { n } = isi as { n: number }; emote.tampil(ID_ORANG[me.slot === 0 ? 1 : 0], n); bunyi.arena.emote("dia", n); }));
   const foto = r.barang && aku.jurus ? hud.pasangJurus(me.look, aku.jurus, masukan.hp, () => { if (r.waktu < 0 || aku.total !== null) return; if (aku.jurus === "bekal" && !aku.jurusSudah && aku.slot.length >= 2) notif.kabari("info", "Slotmu masih penuh"); masukan.ketukJurus(); }) : null;
   container.append(hud.el, notif.el, masukan.el, ...(emote ? [emote.el] : []), ...(foto ? [foto] : []), putar);
 
@@ -210,6 +221,9 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
   let lerengKamera = 0;
   let fov = 62;
   let selesai: "belum" | "menunggu" | "tampil" = "belum";
+  /** Panggung penutup. Menggantikan arena begitu hasilnya sudah pasti. */
+  let podium: Podium | null = null;
+  let tampilTabel: (() => void) | null = null;
   let arahPasti = 0;
   let kabarSalip = 0;
   let depan = new Set<string>();
@@ -218,7 +232,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
   let t = 0;
   const tadi = new Map<string, Rupa>();
   const tunda: number[] = [];
-  const uji = { get hantu() { return hantu; }, scene, kamera, bareng, otomatis: false, cepat: 1, /** Hentikan simulasi, gambar tetap jalan. */ beku: false, r, renderer, notif, bunyi, /** Kamera tetap untuk menilai gambar. */ sudut: null as { dari: [number, number, number]; ke: [number, number, number] } | null };
+  const uji = { get hantu() { return hantu; }, get podium() { return podium; }, scene, kamera, bareng, otomatis: false, cepat: 1, /** Hentikan simulasi, gambar tetap jalan. */ beku: false, r, renderer, notif, bunyi, /** Kamera tetap untuk menilai gambar. */ sudut: null as { dari: [number, number, number]; ke: [number, number, number] } | null };
   if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __balap: uji });
   const supirku = new Supir(undefined, 1, rnd);
 
@@ -278,7 +292,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
       } else if (e.jenis === "mendarat") {
         kart.get(p.id)!.hentak(e.kuat);
         efek.semprot(k.x, k.y + 0.2, k.z, debu(p), 9, { sebar: 3.4, besar: 0.3, naik: 1.2, lama: 0.5 });
-        if (punyaku) { guncang = Math.max(guncang, e.kuat * 0.5); if (e.gaya) notif.kabari("mantap", bunyi.mantap > 1 ? `Mantap x${bunyi.mantap}!` : "Mantap!"); }
+        if (punyaku) { guncang = Math.max(guncang, e.kuat * 0.5); if (e.kuat > 0.6) getarHp(35); if (e.gaya) notif.kabari("mantap", bunyi.mantap > 1 ? `Mantap x${bunyi.mantap}!` : "Mantap!"); }
       } else if (e.jenis === "lepas" || e.jenis === "pantul") {
         kart.get(p.id)!.hentak(-0.8);
       } else if (e.jenis === "raksasa") {
@@ -318,7 +332,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
       } else if (e.jenis === "ambil") efek.semprot(e.x, e.y + 1, e.z, C.kunyit, 8, { sebar: 3, besar: 0.18, naik: 2.4, jatuh: 6 });
       else if (e.jenis === "kena") {
         efek.semprot(e.x, e.y + 0.8, e.z, e.oleh === "boba" ? "#3A2A26" : e.oleh === "klepon" ? "#6FB56B" : e.oleh === "kelapa" ? "#7A4E2B" : "#F08A3C", 14, { sebar: 4, besar: 0.22, naik: 3, jatuh: 8 });
-        if (punyaku) guncang = Math.max(guncang, 0.8);
+        if (punyaku) { guncang = Math.max(guncang, 0.8); getarHp(70); }
       } else if (e.jenis === "tangkis") efek.semprot(e.x, e.y + 1.2, e.z, C.kunyit, 14, { sebar: 4.5, besar: 0.24, naik: 3, jatuh: 6 });
       else if (e.jenis === "pecah") efek.semprot(e.x, e.y + 1, e.z, e.oleh === "kerupuk" ? "#FFF1DC" : e.oleh === "klepon" ? "#6FB56B" : "#EBCB9B", 18, { sebar: 4.4, besar: 0.26, naik: 3.4, jatuh: 9, lama: 0.8 });
       else if (e.jenis === "ayam") { efek.semprot(e.x, e.y + 0.8, e.z, C.susu, 12, { sebar: 3.4, besar: 0.16, naik: 2.6, lama: 1 }); if (punyaku) notif.kabari("info", "Permisi, ayam lewat!"); }
@@ -393,9 +407,53 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
     notif.el.hidden = true;
     masukan.el.hidden = true;
     if (foto) foto.hidden = true;
-    bunyi.hasil(baris.length, hadiah.length, JEDA_BARIS);
-    container.append(layarHasil(judul, baris, hadiah, lawanGhost()));
-    ctx.finish(baris);
+    const urutan = server ? server.map((x) => x.id) : [...r.peserta].sort((a, b) => a.posisi - b.posisi).map((p) => p.id);
+    naikPodium(urutan);
+    const kalimat = lawanGhost();
+    tampilTabel = () => {
+      tampilTabel = null;
+      lewat.remove();
+      bunyi.hasil(baris.length, hadiah.length, JEDA_BARIS);
+      container.append(layarHasil(judul, baris, hadiah, kalimat));
+      ctx.finish(baris);
+    };
+  }
+  /** Petunjuk kecil untuk melewati pembuka podium. */
+  const lewat = h("button", { type: "button", class: "lewatPodium", onclick: () => podium?.lewati() }, masukan.hp ? "Ketuk buat lewati" : "Spasi buat lewati");
+  function naikPodium(urutan: readonly string[]) {
+    for (const p of r.peserta) kart.get(p.id)!.akar.visible = false;
+    if (barang) barang.akar.visible = false;
+    if (jurus3d) jurus3d.akar.visible = false;
+    if (hantu) hantu.akar.visible = false;
+    Rakit.kasar = hemat ? 1 : 0;
+    podium = new Podium(j, efek, r.peserta.map((p) => ({ id: p.id, posisi: urutan.indexOf(p.id), manusia: p.manusia, kart: kart.get(p.id)!, orang: () => berdirikan(() => (p.sifat ? hewan3D(p.sifat) : pemain3D(p.id === AKU ? me.look : partner!.look))) })), { hemat, tenang: settings.reducedMotion });
+    Rakit.kasar = 0;
+    podium.onMomen = (m, posisi) => bunyi.podium(m, posisi);
+    const membual = bunyi.arena.podium(urutan);
+    if (membual) tunda.push(window.setTimeout(membual, 4_300));
+    scene.add(podium.akar);
+    podium.akar.updateMatrixWorld(true);
+    // Lewat tombol, klik, atau ketukan di mana saja, asal sudah satu detik.
+    const lewati = (e: Event) => { if (!podium || podium.siap || podium.umur < BOLEH_LEWAT) return; if (e instanceof KeyboardEvent && !["Space", "Enter", "Escape"].includes(e.code)) return; e.preventDefault(); podium.lewati(); };
+    container.addEventListener("pointerdown", lewati);
+    addEventListener("keydown", lewati);
+    lepas.push(() => { container.removeEventListener("pointerdown", lewati); removeEventListener("keydown", lewati); });
+    if (!podium.siap) tunda.push(window.setTimeout(() => { if (podium && !podium.siap) container.append(lewat); }, BOLEH_LEWAT * 1000));
+  }
+  /** Seluruh gambar setelah balapan: podium, pantainya, dan kameranya. */
+  function gambarPodium(dt: number) {
+    const p = podium!;
+    const w = container.clientWidth;
+    const tinggi = container.clientHeight;
+    p.perbarui(dt * Math.min(4, uji.cepat), t);
+    if (p.siap && tampilTabel) tampilTabel();
+    geserHasil += ((p.siap && w > tinggi ? 1 : 0) - geserHasil) * (1 - Math.exp(-dt * 4));
+    p.aturKamera(kamera, w, tinggi, geserHasil, t);
+    efek.perbarui(dt);
+    dunia.perbarui(t, kamera.position, []);
+    if (dunia.surya.castShadow) { const c = p.titikPusat; dunia.surya.target.position.copy(c); dunia.surya.position.copy(c).addScaledVector(arahSurya, 130); }
+    emote?.perbarui();
+    renderer.render(scene, kamera);
   }
 
   /** Kalimat di layar hasil tentang Ghost yang tadi menemani. */
@@ -422,15 +480,17 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
       arahPasti = n;
       const lap = aku.lap[n - 1]!;
       const terbaikSemua = Math.min(...r.peserta.flatMap((p) => p.lap));
+      const tercepat = !kejar && lap <= terbaikSemua && lap < rekorLap;
       if (n === r.data.lap - 1) notif.kabari("info", "Lap terakhir!");
-      else if (!kejar && lap <= terbaikSemua && lap < rekorLap && n > 0) notif.kabari("info", "Lap tercepat!");
+      else if (tercepat) notif.kabari("info", "Lap tercepat!");
       if (hantu && !kejar && n <= hantu.rek.lap.length) { const beda = aku.lap.reduce((a, b) => a + b, 0) - hantu.pemutar.saatLap(n); hud.selisih(`${hantu.nama}  ${selisihTeks(beda)}`, beda < 0); }
       rekorLap = Math.min(rekorLap, lap);
-      bunyi.lap();
+      if (aku.total === null) bunyi.lap({ terakhir: n === r.data.lap - 1, tercepat });
     }
   }
 
   function gambar(dt: number, f: number) {
+    if (podium) return gambarPodium(dt);
     for (const p of r.peserta) {
       const k = p.kart;
       const a = tadi.get(p.id) ?? k;
@@ -536,14 +596,9 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
     const hadap = v > 5 ? arah + selisihSudut(Math.atan2(k.vz, k.vx), arah) * 0.65 : arah;
     const akhir = selesai === "tampil" || (aku.total !== null && !latihan);
     if (akhir) {
-      // Setelah finish kamera pindah ke depan samping, dan mobilnya digeser ke kiri tabel hasil.
+      // Setelah finish kamera pindah ke depan samping, sampai podiumnya siap.
       sudutAkhir += dt * 0.12;
       arahKamera += selisihSudut(arah + Math.PI - 0.62 + Math.sin(sudutAkhir) * 0.35, arahKamera) * (1 - Math.exp(-dt * 1.9));
-      const w = container.clientWidth;
-      const tinggi = container.clientHeight;
-      const mau = selesai === "tampil" && w > tinggi ? 1 : 0;
-      geserHasil += (mau - geserHasil) * (1 - Math.exp(-dt * 3));
-      kamera.setViewOffset(w, tinggi, w * 0.24 * geserHasil, 0, w, tinggi);
     }
     else arahKamera += selisihSudut(hadap, arahKamera) * (1 - Math.exp(-dt * 6.5));
     const lihat = masukan.lihatBelakang && !akhir ? arahKamera + Math.PI : arahKamera;

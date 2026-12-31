@@ -30,7 +30,7 @@ test("tombol suara ada di semua layar, tersimpan setelah refresh, dan punya pane
   // Klik kanan membuka panel, dan isinya tersimpan.
   await speaker(page).click({ button: "right" });
   await page.getByRole("slider", { name: "Mesin" }).fill("40");
-  await expect(page.locator(".panelSuara label")).toHaveCount((await page.evaluate(() => "audioSession" in navigator)) ? 6 : 5);
+  await expect(page.locator(".panelSuara label")).toHaveCount(await page.evaluate(() => 6 + Number("audioSession" in navigator) + Number("vibrate" in navigator && matchMedia("(pointer: coarse)").matches)));
   await page.keyboard.press("Escape");
   await expect(page.locator(".panelSuara")).toBeHidden();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("kd.suara")!).volume.mesin)).toBe(40);

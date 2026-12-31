@@ -1,6 +1,8 @@
 import { bacaSuara, type PilihanSuara, simpanSuara } from "../simpanan";
 import { BERKAS } from "./berkas";
+import { LETAK_BICARA } from "./bicara";
 import { ATURAN, BATAS, type NamaSuara } from "./mix";
+import { rapikan, SR } from "./olah";
 import { RESEP_UMUM } from "./resep/umum";
 import { SistemAudio } from "./sistem";
 
@@ -109,6 +111,18 @@ class AudioGame extends SistemAudio {
     // Rekaman yang gagal diunduh diam-diam diganti versi sintetisnya saat dibutuhkan.
     const w = this.panggangkan(urutan.filter((n) => !BERKAS[n]), () => { for (const n of urutan) if (!BERKAS[n]) selesai(n); });
     return () => { batal.abort(); w(); for (const n of urutan) this.menunggu.delete(n); this.lepasBank(bank); };
+  }
+  /** Unduh suara beberapa pembicara, satu file tiap orang, lalu potong per kalimat. Yang gagal diganti ocehan sintetis. */
+  siapkanBicara(daftar: readonly (readonly [siapa: string, nama: NamaSuara])[]): () => void {
+    if (typeof OfflineAudioContext === "undefined") return () => {};
+    const batal = new AbortController();
+    for (const [siapa, nama] of daftar) void fetch(`/audio/bicara/${siapa}.mp3`, { signal: batal.signal }).then(async (r) => {
+      if (!r.ok) return;
+      const isi = (await new OfflineAudioContext(1, 1, SR).decodeAudioData(await r.arrayBuffer())).getChannelData(0);
+      if (batal.signal.aborted) return;
+      LETAK_BICARA[siapa]?.forEach(([t, l], v) => this.simpan(nama, v, rapikan(isi.slice(Math.max(0, Math.round((t - 0.012) * SR)), Math.round((t + l + 0.07) * SR)))));
+    }).catch(() => {});
+    return () => batal.abort();
   }
   /** Musik berganti dengan halus. Kalau belum jadi, dipanggang dulu lalu menyusul. */
   mintaMusik(nama: NamaSuara | null, lenyap = 0.5) {

@@ -36,13 +36,13 @@ export function bahanProfil(): { name: string; bawaan: Partial<Look> } {
   } catch { return { name: "", bawaan: {} }; }
 }
 export const simpanProfil = (p: Profile) => tulis(K.profil, JSON.stringify(p));
-export interface PilihanSuara { bisu: boolean; /** 0 sampai 100. */ volume: { musik: number; mesin: number; efek: number; karakter: number; suasana: number }; /** iPhone: tetap bunyi walau mode silent. */ silent: boolean }
+export interface PilihanSuara { bisu: boolean; /** 0 sampai 100. */ volume: { musik: number; mesin: number; efek: number; karakter: number; suasana: number }; /** iPhone: tetap bunyi walau mode silent. */ silent: boolean; /** Terjemahan kecil di bawah celetukan lawan. */ terjemah: boolean; /** Getaran pendek di HP Android. */ getar: boolean }
 /** Satu simpanan untuk semua pilihan suara. Tombol musik dan suara yang lama ikut terbawa. */
 export function bacaSuara(): PilihanSuara {
   let p: Partial<PilihanSuara> = {};
   try { p = JSON.parse(baca(K.suara) ?? "{}") as Partial<PilihanSuara>; } catch { /* pakai bawaan */ }
   const v = (n: keyof PilihanSuara["volume"], awal = 100) => { const x = Number(p.volume?.[n] ?? awal); return Number.isFinite(x) ? Math.min(100, Math.max(0, Math.round(x))) : 100; };
-  return { bisu: p.bisu ?? baca(K.muted) === "1", silent: p.silent === true, volume: { musik: v("musik", baca(K.musik) === "0" ? 0 : 100), mesin: v("mesin"), efek: v("efek"), karakter: v("karakter"), suasana: v("suasana") } };
+  return { bisu: p.bisu ?? baca(K.muted) === "1", silent: p.silent === true, terjemah: p.terjemah !== false, getar: p.getar !== false, volume: { musik: v("musik", baca(K.musik) === "0" ? 0 : 100), mesin: v("mesin"), efek: v("efek"), karakter: v("karakter"), suasana: v("suasana") } };
 }
 export const simpanSuara = (p: PilihanSuara) => tulis(K.suara, JSON.stringify(p));
 /** Kode lama yang 10 huruf sudah tidak berlaku, jadi sekalian dihapus. */

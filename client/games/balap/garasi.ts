@@ -1,3 +1,4 @@
+import { audio } from "../../audio";
 import { bacaBawaan, bacaOpsi, WARNA_KART } from "../../../shared/balap/lintasan";
 import type { Look } from "../../../shared/look";
 import type { BahanPanggung, KeadaanTunggu, PanggungTunggu } from "../../../shared/machines";
@@ -94,6 +95,7 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
     if (mati) return;
     try { tiga = new m.Garasi3D(tempat3d, o.tenang, (y) => el.style.setProperty("--slot", `${y.toFixed(1)}px`)); } catch { return; /* tanpa WebGL: gambar 2D-nya yang dipakai */ }
     el.classList.add("tiga");
+    audio.emit("garasi.pintu");
     if (kini) isi(kini);
     if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __garasi: { warna } });
   }).catch(() => {});

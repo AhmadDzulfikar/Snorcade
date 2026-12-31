@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { Look } from "../../../shared/look";
 import { C } from "../../art/svg";
+import { audio } from "../../audio";
 import { Kart3D, pemain3D } from "./kart3d";
 import { buang, Rakit } from "./rakit";
 
@@ -119,7 +120,7 @@ export class Garasi3D {
       this.scene.add(t.kart.akar);
     };
     // Pasangan baru datang: kart-nya sudah ada di bawah kain, lalu kainnya ditarik.
-    if (t.kain) { pasang(); t.tarik = 0.001; t.kart!.senang(); } else if (!tadi || !t.kart || this.tenang) pasang();
+    if (t.kain) { pasang(); audio.emit("garasi.kain"); t.tarik = 0.001; t.kart!.senang(); } else if (!tadi || !t.kart || this.tenang) pasang();
     else { t.warnaBaru = pasang; if (t.putar >= 1) t.putar = 0; }
   }
   senang(i: 0 | 1) { this.tempat[i].kart?.senang(); }

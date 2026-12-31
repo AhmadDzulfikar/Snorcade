@@ -131,6 +131,8 @@ export function kartUtuh(bentuk: number, orang: THREE.BufferGeometry): THREE.Buf
 
 /** Sikap lengan: memegang setir, dua tangan ke atas, satu tangan ke atas, dan dua tangan bertemu di depan. */
 const LENGAN = {
+  /** Berdiri santai, untuk podium. */
+  turun: (z: number) => ({ siku: [-0.37, 1.0, z * 0.41] as V, putar: [z * 0.2, 0, 0.05] as V, tangan: [-0.33, 0.69, z * 0.48] as V }),
   setir: (z: number) => ({ siku: [-0.09, 1.13, z * 0.31] as V, putar: [z * 0.24, 0, 1.28] as V, tangan: [0.19, 1.12, z * 0.2] as V }),
   atas: (z: number) => ({ siku: [-0.3, 1.52, z * 0.52] as V, putar: [z * 0.5, 0, 0.1] as V, tangan: [-0.28, 1.86, z * 0.72] as V }),
   satu: (z: number) => (z > 0 ? LENGAN.atas(z) : LENGAN.setir(z)),
@@ -146,19 +148,26 @@ function lengan(kulit: string, baju: string, sikap: keyof typeof LENGAN) {
  * Urutannya: 0 dua tangan ke atas, 1 satu tangan ke atas, 2 dua tangan di depan.
  */
 function denganLengan(badan: THREE.BufferGeometry, kulit: string, baju: string): THREE.BufferGeometry {
-  const sikap = (["setir", "atas", "satu", "depan"] as const).map((s) => lengan(kulit, baju, s));
+  const sikap = ([berdiri ? "turun" : "setir", "atas", "satu", "depan"] as const).map((s) => lengan(kulit, baju, s));
   const g = mergeGeometries([badan, sikap[0]!]);
   const p = badan.attributes.position!.array as Float32Array;
   g.morphAttributes.position = sikap.slice(1).map((s) => { const isi = new Float32Array(g.attributes.position!.count * 3); isi.set(p); isi.set(s.attributes.position!.array as Float32Array, p.length); return new THREE.BufferAttribute(isi, 3); });
   for (const x of [badan, ...sikap]) x.dispose();
   return g;
 }
+/** Selama menyusun orang untuk podium, kakinya lurus ke bawah. */
+let berdiri = false;
+/** Orang yang sama, tapi berdiri dengan telapak kaki di y = 0. */
+export function berdirikan(orang: () => THREE.BufferGeometry): THREE.BufferGeometry {
+  berdiri = true;
+  try { const g = orang(); g.translate(0.36, 0, 0); return g; } finally { berdiri = false; }
+}
 /** Badan dan kepala dasar, sama untuk semua pengemudi. Lengannya dipasang terakhir lewat `denganLengan`. */
 function pengemudi(kulit: string, baju: string, celana: string) {
   const r = new Rakit()
     .bola(0.37, baju, { di: [-0.38, 1.1, 0], skala: [0.85, 1.12, 1.02] })
     .bola(0.53, kulit, { di: KEPALA, skala: [0.98, 0.94, 1.03] });
-  for (const z of [-1, 1]) r.tabung(0.13, 0.13, 0.7, celana, { di: [0.06, 0.78, z * 0.2], putar: [0, 0, 1.45] }, 8);
+  for (const z of [-1, 1]) if (berdiri) r.tabung(0.15, 0.13, 0.74, celana, { di: [-0.37, 0.48, z * 0.18] }, 8).bola(0.16, "#3A2A26", { di: [-0.3, 0.1, z * 0.19], skala: [1.45, 0.62, 0.95] }, 1); else r.tabung(0.13, 0.13, 0.7, celana, { di: [0.06, 0.78, z * 0.2], putar: [0, 0, 1.45] }, 8);
   return r;
 }
 /** Titik di permukaan kepala. `a` sudut dari depan, `b` ke atas. */
@@ -298,6 +307,19 @@ function bikinBendera(nomor: number, warna: string, z: number) {
 
 /** Gerakan pendek pengemudi, dipakai suara, emote, dan podium. */
 export type AksiSupir = "sorak" | "lambai" | "tunjuk" | "kepal" | "tepuk" | "hati" | "joget" | "toleh" | "ngambek" | "ngakak" | "lemas";
+/** Kuatnya tiga sikap lengan (dua ke atas, satu ke atas, bertemu di depan) untuk satu gerakan. `kepak` berayun -1 sampai 1. */
+export function sikapLengan(apa: AksiSupir, kepak: number, t: number): [number, number, number] {
+  switch (apa) {
+    case "sorak": return [0.85 + kepak * 0.15, 0, 0];
+    case "lambai": return [0, 0.8 + kepak * 0.2, 0];
+    case "tunjuk": case "kepal": return [0, 0.92, 0];
+    case "tepuk": return [0, 0, 0.6 + kepak * 0.4];
+    case "hati": return [0, 0, 1];
+    case "joget": return Math.sin(t * 6) > 0 ? [0, 1, 0] : [0.7, 0, 0];
+    case "lemas": return [0, 0, 0.25];
+    default: return [0, 0, 0];
+  }
+}
 const LUMPUR = new THREE.Color("#8A6238");
 export interface Gerak3D {
   /** Sedang diangkat burung camar, jadi tangannya tidak melambai. */ camarPegang?: boolean;
@@ -433,6 +455,19 @@ export class Kart3D {
     this.akar.add(this.mesh, bayang, teduh);
   }
 
+  /** Diparkir di samping podium: tanpa pengemudi, tanpa api, dan rodanya diam. */
+  parkir() {
+    this.bodi.rotation.set(0, 0, 0);
+    this.bodi.position.set(0, 0, 0);
+    this.bodi.updateMatrixWorld(true);
+    this.u.bodiM.value.copy(this.bodi.matrixWorld);
+    this.u.supirM.value.makeScale(0, 0, 0);
+    this.u.apiBesar.value = this.u.nyalaRem.value = this.u.belokRoda.value = 0;
+    this.u.naikRoda.value.set(0, 0, 0, 0);
+    this.bayang.position.y = 0.05;
+    this.tembus(1);
+    this.jarak(0);
+  }
   senang() { this.lompat = 0.6; }
   /** Gerakan pengemudi yang pendek. Yang baru menggantikan yang lama. */
   gerakkan(apa: AksiSupir, lama = 1) { this.aksi = { apa, sisa: lama }; if (apa === "sorak") this.lompat = Math.max(this.lompat, 0.6); }
@@ -489,7 +524,7 @@ export class Kart3D {
     const apa = this.aksi?.apa ?? null;
     const kepak = Math.sin(t * 13);
     // Di udara dua tangan terangkat sendiri. Yang lain mengikuti aksi pendeknya.
-    const mau: [number, number, number] = apa === "sorak" ? [0.85 + kepak * 0.15, 0, 0] : apa === "lambai" ? [0, 0.8 + kepak * 0.2, 0] : apa === "tunjuk" || apa === "kepal" ? [0, 0.92, 0] : apa === "tepuk" ? [0, 0, 0.6 + kepak * 0.4] : apa === "hati" ? [0, 0, 1] : apa === "joget" ? (Math.sin(t * 6) > 0 ? [0, 1, 0] : [0.7, 0, 0]) : apa === "lemas" ? [0, 0, 0.25] : [g.udara && g.camarPegang !== true ? 0.8 : 0, 0, 0];
+    const mau: [number, number, number] = apa ? sikapLengan(apa, kepak, t) : [g.udara && g.camarPegang !== true ? 0.8 : 0, 0, 0];
     const cepat = Math.min(1, dt * 14);
     for (const i of [0, 1, 2] as const) this.sikap[i] += (mau[i] - this.sikap[i]) * cepat;
     const m = this.mesh.morphTargetInfluences;

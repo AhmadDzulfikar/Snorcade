@@ -32,7 +32,13 @@ export function pasangTombolSuara() {
     const silent = h("input", { type: "checkbox" });
     silent.checked = audio.pilihan.silent;
     silent.addEventListener("change", () => { audio.aturPilihan({ silent: silent.checked }); silent.blur(); });
-    panel.replaceChildren(...baris, ...(audio.bisaSilent ? [h("label", { class: "silent" }, silent, h("span", {}, "Tetap bunyi walau mode silent", h("small", {}, "Musik dari app lain bisa berhenti")))] : []));
+    const centang = (kunci: "terjemah" | "getar", nama: string, ket: string) => {
+      const c = h("input", { type: "checkbox" });
+      c.checked = audio.pilihan[kunci];
+      c.addEventListener("change", () => { audio.aturPilihan({ [kunci]: c.checked }); c.blur(); });
+      return h("label", { class: "silent" }, c, h("span", {}, nama, h("small", {}, ket)));
+    };
+    panel.replaceChildren(...baris, centang("terjemah", "Terjemahan celetukan", "Lawan di balapan ngomong Inggris"), ...("vibrate" in navigator && matchMedia("(pointer: coarse)").matches ? [centang("getar", "Getar di HP", "Pas kena serangan dan mendarat keras")] : []), ...(audio.bisaSilent ? [h("label", { class: "silent" }, silent, h("span", {}, "Tetap bunyi walau mode silent", h("small", {}, "Musik dari app lain bisa berhenti")))] : []));
   }
   const tahan = () => { ditahan = true; buka(true); };
   tombol.addEventListener("pointerdown", (e) => { if (e.button === 0) { ditahan = false; timer = window.setTimeout(tahan, TAHAN); } });

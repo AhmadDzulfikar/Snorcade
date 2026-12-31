@@ -4,6 +4,7 @@ import { bacaBawaan, bacaOpsi, gabungBawaan, NAMA_TINGKAT, PETA, WARNA_KART } fr
 import type { AksiPanggung, KeadaanTunggu } from "../../../shared/machines";
 import { bentuk, C, dataUrl, type Gambar, garis, kotak, lin, oval } from "../../art/svg";
 import { audio } from "../../audio";
+import type { NamaSuara } from "../../audio/mix";
 import { h } from "../../ui/dom";
 import { GAMBAR_PETA } from "./gambar";
 import { aturGhost, bacaGhost, bacaRekorLap, ghostNyala, namaGhost } from "./ghost";
@@ -56,7 +57,7 @@ export class PanelGarasi {
     const k = JSON.stringify([s.opsi, s.bawaan, kunci, berdua, nyala, g?.tgl, sendiriLap?.ms]);
     if (k === this.kunci) return;
     this.kunci = k;
-    const tekan = (f: () => void) => () => { audio.emit("ui.tekan"); f(); };
+    const tekan = (f: () => void, bunyi: NamaSuara = "ui.tekan", variasi?: number) => () => { audio.emit(bunyi, { variasi }); f(); };
     const opsi = (p: number, t: number) => this.aksi.onOpsi(p + 2 * t);
     const pilih = kejar ? 3 : tingkat;
     const baris = (judul: string, ...isi: (Node | null)[]) => h("section", { class: "barisGarasi" }, h("h3", {}, judul), h("div", {}, ...isi.filter((x): x is Node => x !== null)));
@@ -71,11 +72,11 @@ export class PanelGarasi {
         ? baris("Rekor", h("span", { class: "namaGhost" }, sendiriLap ? h("i", { class: "titikGhost" }) : null, sendiriLap ? h("b", {}, `Rekor ${sendiriLap.nama}`) : "Belum ada. Lap pertamamu langsung jadi rekor", sendiriLap ? ` ${waktu(sendiriLap.ms)}` : ""))
         : baris("Ghost", h("div", { class: `saklar dua${g ? "" : " mati"}`, role: "group", "aria-label": "Ghost" }, ...([[true, "Nyala"], [false, "Mati"]] as const).map(([v, nama]) => h("button", { "aria-pressed": String(g !== null && nyala === v), disabled: g === null, onclick: tekan(() => { aturGhost(v); if (this.kini) this.tampil(this.kini); }) }, nama))),
           h("span", { class: "namaGhost" }, ...(g ? [h("i", { class: "titikGhost" }), h("b", {}, namaGhost(g)), ` ${waktu(g.ms)}`] : ["Main sekali dulu, nanti Ghost-nya muncul"]))),
-      baris("Kart", h("div", { class: "pilihKart" }, ...["Buggy", "Bemo", "Bak Mandi"].map((nama, i) => h("button", { "aria-label": nama, title: nama, "aria-pressed": String(milik.bentuk === i), disabled: kunci, onclick: tekan(() => this.aksi.onBawaan(gabungBawaan({ ...milik, bentuk: i }))) }, h("img", { src: dataUrl(gambarKart(i, WARNA_KART[milik.warna]!)), alt: "" })))),
-        h("div", { class: "warna" }, ...WARNA_KART.map((w, i) => { const b = h("button", { "aria-label": `Warna kart ${i + 1}`, "aria-pressed": String(milik.warna === i), disabled: kunci, onclick: tekan(() => this.aksi.onBawaan(gabungBawaan({ ...milik, warna: i }))) }); b.style.backgroundColor = w; return b; }))),
+      baris("Kart", h("div", { class: "pilihKart" }, ...["Buggy", "Bemo", "Bak Mandi"].map((nama, i) => h("button", { "aria-label": nama, title: nama, "aria-pressed": String(milik.bentuk === i), disabled: kunci, onclick: tekan(() => this.aksi.onBawaan(gabungBawaan({ ...milik, bentuk: i })), "garasi.kart") }, h("img", { src: dataUrl(gambarKart(i, WARNA_KART[milik.warna]!)), alt: "" })))),
+        h("div", { class: "warna" }, ...WARNA_KART.map((w, i) => { const b = h("button", { "aria-label": `Warna kart ${i + 1}`, "aria-pressed": String(milik.warna === i), disabled: kunci, onclick: tekan(() => this.aksi.onBawaan(gabungBawaan({ ...milik, warna: i })), "garasi.warna") }); b.style.backgroundColor = w; return b; }))),
       baris("Jurus", h("div", { class: "pilihJurus" }, ...JURUS_PEMAIN.map((j, i) => {
         const img = h("img", { src: dataUrl(gambarJurus(j, false)), alt: "" });
-        const b = h("button", { "aria-label": INFO_JURUS[j].nama, "aria-pressed": String(milik.jurus === i), disabled: kunci, onclick: tekan(() => this.aksi.onBawaan(gabungBawaan({ ...milik, jurus: i }))) }, img);
+        const b = h("button", { "aria-label": INFO_JURUS[j].nama, "aria-pressed": String(milik.jurus === i), disabled: kunci, onclick: tekan(() => this.aksi.onBawaan(gabungBawaan({ ...milik, jurus: i })), "garasi.jurus", i) }, img);
         // Contoh pendeknya hanya bergerak selama disentuh kursor.
         b.addEventListener("pointerenter", () => { img.src = dataUrl(gambarJurus(j, true)); tulisKet(j); });
         b.addEventListener("pointerleave", () => { img.src = dataUrl(gambarJurus(j, false)); tulisKet(jurusKini); });

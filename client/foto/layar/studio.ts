@@ -238,7 +238,7 @@ export function layarStudio(o: OpsiStudio): Studio {
   const saranJam = setInterval(() => { const t = menghitung || !p.otak.siap || !p.pilihan.hapusLatar ? null : saranMuka(p.muka, s.nama, !o.dua); saran.hidden = t === null; if (t && saran.textContent !== t) saran.textContent = t; }, 700);
 
   const judul = h("p", { class: "judulStudio" }, h("b", {}, s.data.nama), " · ", p.pilihan.latar === "kita" ? "Foto kita" : p.pilihan.latar === "polos-bebas" ? "Warna bebas" : cariLatar(p.pilihan.latar).nama);
-  const el = h("section", { class: "studioFoto" }, h("div", { class: "atasStudio" }, h("div", { class: "kiriAtasStudio" }, tombolIkon("kembali", "Ganti frame dan latar", () => { klik(); o.kembali(); }), judul), h("div", { class: "kananAtasStudio" }, o.status ?? null, tombol("Keluar", o.keluar, false, "kecil"))), h("div", { class: "tengahStudio" }, area, panel), bawah);
+  const el = h("section", { class: "studioFoto" }, h("div", { class: "atasStudio" }, h("div", { class: "kiriAtasStudio" }, tombolIkon("kembali", "Ganti frame dan latar", () => o.kembali()), judul), h("div", { class: "kananAtasStudio" }, o.status ?? null, tombol("Keluar", o.keluar, false, "kecil"))), h("div", { class: "tengahStudio" }, area, panel), bawah);
   // Setelah diklik mouse, fokus dilepas supaya Spasi selalu berarti Jepret.
   el.addEventListener("click", (e) => { if (e.detail > 0 && !(e.target as HTMLElement).closest("input, select")) (document.activeElement as HTMLElement | null)?.blur(); });
   p.luar = 0.62;
