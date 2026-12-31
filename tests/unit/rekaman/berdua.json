@@ -1,0 +1,3573 @@
+{
+ "balapan": {
+  "a": [
+   {
+    "t": "pemain",
+    "slot": 1,
+    "p": {
+     "x": 1182,
+     "y": 800,
+     "arah": "bawah",
+     "profile": {
+      "name": "Bebek",
+      "look": {
+       "jenis": "cewek",
+       "kulit": 3,
+       "kepala": "rambut",
+       "rambut": 4,
+       "warnaRambut": 4,
+       "kerudung": 2,
+       "warnaKerudung": 4,
+       "mata": 2,
+       "mulut": 2,
+       "aksen": false,
+       "kacamata": false,
+       "baju": 3,
+       "warnaBaju": 4,
+       "bawahan": 1,
+       "warnaBawahan": 3,
+       "sepatu": 2,
+       "topi": false,
+       "peci": false,
+       "headphone": false,
+       "bando": false,
+       "pita": false,
+       "tas": false
+      }
+     },
+     "online": true,
+     "kursi": null,
+     "mesin": null,
+     "solo": false,
+     "hp": false
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 0,
+    "id": "balap",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [],
+     "status": "waiting",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [],
+     "status": "waiting",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 1,
+    "id": "balap",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      false,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      0,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [
+      0,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1007000,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1008700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1009700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1010700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "playing",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1010700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 300,
+     "k": [
+      20,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      20
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 370,
+     "k": [
+      21,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      21
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 440,
+     "k": [
+      22,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      22
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 510,
+     "k": [
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      23
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 580,
+     "k": [
+      24,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      24
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 650,
+     "k": [
+      25,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      25
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "item",
+    "isi": {
+     "j": "ambil",
+     "siapa": "p1",
+     "n": 1,
+     "w": 1.1
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "emote",
+    "isi": {
+     "n": 2
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "lap",
+    "isi": {
+     "id": "p0",
+     "lap": [
+      41000
+     ],
+     "total": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "babak",
+    "isi": {
+     "ke": 2,
+     "w": 44.4
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 41100,
+     "k": [
+      45,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      45
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "lap",
+    "isi": {
+     "id": "p0",
+     "lap": [
+      41000,
+      41000
+     ],
+     "total": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "babak",
+    "isi": {
+     "ke": 3,
+     "w": 85.4
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 82100,
+     "k": [
+      90,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      90
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "lap",
+    "isi": {
+     "id": "p0",
+     "lap": [
+      41000,
+      41000,
+      41000
+     ],
+     "total": 123000
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "pos",
+    "isi": {
+     "w": 123100,
+     "k": [
+      135,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      135
+     ]
+    }
+   },
+   {
+    "t": "pemain",
+    "slot": 1,
+    "p": {
+     "x": 1182,
+     "y": 800,
+     "arah": "bawah",
+     "profile": {
+      "name": "Bebek",
+      "look": {
+       "jenis": "cewek",
+       "kulit": 3,
+       "kepala": "rambut",
+       "rambut": 4,
+       "warnaRambut": 4,
+       "kerudung": 2,
+       "warnaKerudung": 4,
+       "mata": 2,
+       "mulut": 2,
+       "aksen": false,
+       "kacamata": false,
+       "baju": 3,
+       "warnaBaju": 4,
+       "bawahan": 1,
+       "warnaBawahan": 3,
+       "sepatu": 2,
+       "topi": false,
+       "peci": false,
+       "headphone": false,
+       "bando": false,
+       "pita": false,
+       "tas": false
+      }
+     },
+     "online": false,
+     "kursi": null,
+     "mesin": "balap",
+     "solo": false,
+     "hp": false
+    }
+   },
+   {
+    "t": "skor",
+    "skor": {
+     "menang": [
+      1
+     ],
+     "main": 1,
+     "lapCepat": {
+      "nama": "Ayam",
+      "ms": 41000
+     }
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "result",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1010700,
+     "seed": 794568949,
+     "hasil": {
+      "urutan": [
+       {
+        "id": "p0",
+        "lap": [
+         41000,
+         41000,
+         41000
+        ],
+        "total": 123000,
+        "perkiraan": false
+       },
+       {
+        "id": "p1",
+        "lap": [],
+        "total": null,
+        "perkiraan": false
+       },
+       {
+        "id": "cici",
+        "lap": [],
+        "total": 3602627,
+        "perkiraan": true
+       },
+       {
+        "id": "bebi",
+        "lap": [],
+        "total": 3632156,
+        "perkiraan": true
+       },
+       {
+        "id": "oyen",
+        "lap": [],
+        "total": 3662174,
+        "perkiraan": true
+       },
+       {
+        "id": "joni",
+        "lap": [],
+        "total": 3692692,
+        "perkiraan": true
+       }
+      ]
+     }
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 0,
+    "id": null,
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      null,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      false,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 794568949,
+     "hasil": null
+    }
+   }
+  ],
+  "b": [
+   {
+    "t": "mesin",
+    "slot": 0,
+    "id": "balap",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [],
+     "status": "waiting",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [],
+     "status": "waiting",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 1,
+    "id": "balap",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      false,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      0,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [
+      0,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "waiting",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1007000,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1008700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1009700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "countdown",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1010700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "balap",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "playing",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "opsi": 2,
+     "bawaan": [
+      1,
+      4
+     ],
+     "mulaiAt": 1010700,
+     "seed": 794568949,
+     "hasil": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 300,
+     "k": [
+      10,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      10
+     ],
+     "b": [
+      [],
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 370,
+     "k": [
+      11,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      11
+     ],
+     "b": [
+      [
+       1,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       1
+      ],
+      [
+       2,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3
+      ],
+      [
+       4,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       4
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 440,
+     "k": [
+      12,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      12
+     ],
+     "b": [
+      [
+       2,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       2
+      ],
+      [
+       3,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3
+      ],
+      [
+       4,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       4
+      ],
+      [
+       5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 510,
+     "k": [
+      13,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      13
+     ],
+     "b": [
+      [
+       3,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       3
+      ],
+      [
+       4,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       4
+      ],
+      [
+       5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      [
+       6,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       6
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 580,
+     "k": [
+      14,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      14
+     ],
+     "b": [
+      [
+       4,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       4
+      ],
+      [
+       5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      [
+       6,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       6
+      ],
+      [
+       7,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       7
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 650,
+     "k": [
+      15,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      15
+     ],
+     "b": [
+      [
+       5,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       5
+      ],
+      [
+       6,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       6
+      ],
+      [
+       7,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       7
+      ],
+      [
+       8,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       8
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "item",
+    "isi": {
+     "j": "ambil",
+     "siapa": "p0",
+     "n": 0,
+     "w": 1
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "ambilTolak",
+    "isi": {
+     "n": 0,
+     "siapa": "p1",
+     "lagi": 5
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "item",
+    "isi": {
+     "j": "jurus",
+     "siapa": "p0",
+     "jurus": "telolet",
+     "w": 2,
+     "ke": [
+      [
+       "p1",
+       1
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "item",
+    "isi": {
+     "j": "gandeng",
+     "siapa": "p0",
+     "w": 3
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "lap",
+    "isi": {
+     "id": "p0",
+     "lap": [
+      41000
+     ],
+     "total": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "babak",
+    "isi": {
+     "ke": 2,
+     "w": 44.4
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 41100,
+     "k": [
+      50,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      50
+     ],
+     "b": [
+      [
+       40,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       40
+      ],
+      [
+       41,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       41
+      ],
+      [
+       42,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       42
+      ],
+      [
+       43,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       43
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "lap",
+    "isi": {
+     "id": "p0",
+     "lap": [
+      41000,
+      41000
+     ],
+     "total": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "babak",
+    "isi": {
+     "ke": 3,
+     "w": 85.4
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 82100,
+     "k": [
+      100,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      100
+     ],
+     "b": [
+      [
+       80,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       80
+      ],
+      [
+       81,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       81
+      ],
+      [
+       82,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       82
+      ],
+      [
+       83,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       83
+      ]
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "lap",
+    "isi": {
+     "id": "p0",
+     "lap": [
+      41000,
+      41000,
+      41000
+     ],
+     "total": 123000
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "pos",
+    "isi": {
+     "w": 123100,
+     "k": [
+      150,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      150
+     ],
+     "b": [
+      [
+       120,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       120
+      ],
+      [
+       121,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       121
+      ],
+      [
+       122,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       122
+      ],
+      [
+       123,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       123
+      ]
+     ]
+    }
+   }
+  ]
+ },
+ "photobooth": {
+  "a": [
+   {
+    "t": "pemain",
+    "slot": 1,
+    "p": {
+     "x": 1182,
+     "y": 800,
+     "arah": "bawah",
+     "profile": {
+      "name": "Bebek",
+      "look": {
+       "jenis": "cewek",
+       "kulit": 3,
+       "kepala": "rambut",
+       "rambut": 4,
+       "warnaRambut": 4,
+       "kerudung": 2,
+       "warnaKerudung": 4,
+       "mata": 2,
+       "mulut": 2,
+       "aksen": false,
+       "kacamata": false,
+       "baju": 3,
+       "warnaBaju": 4,
+       "bawahan": 1,
+       "warnaBawahan": 3,
+       "sepatu": 2,
+       "topi": false,
+       "peci": false,
+       "headphone": false,
+       "bando": false,
+       "pita": false,
+       "tas": false
+      }
+     },
+     "online": true,
+     "kursi": null,
+     "mesin": null,
+     "solo": false,
+     "hp": false
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 0,
+    "id": "foto",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [],
+     "status": "playing",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "kamera",
+     "nama": [
+      "Ayam",
+      ""
+     ],
+     "siap": [],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 1,
+    "id": "foto",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "playing",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "kamera",
+     "nama": [
+      "Ayam",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": 1,
+    "tipe": "ice",
+    "isi": {
+     "c": 1
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "kamera",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "kamera",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "pilih",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "pilih",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 1,
+      "sudah": [],
+      "lalu": null
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 1,
+      "sudah": [
+       true
+      ],
+      "lalu": null
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 2,
+      "sudah": [],
+      "lalu": {
+       "ronde": 1,
+       "tangan": [
+        1,
+        1
+       ],
+       "menang": null
+      }
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 2,
+      "sudah": [
+       true
+      ],
+      "lalu": {
+       "ronde": 1,
+       "tangan": [
+        1,
+        1
+       ],
+       "menang": null
+      }
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 3,
+      "sudah": [],
+      "lalu": {
+       "ronde": 2,
+       "tangan": [
+        0,
+        2
+       ],
+       "menang": 1
+      }
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": {
+      "ke": 0,
+      "id": 1,
+      "mulai": 1006000,
+      "saat": 1009250,
+      "oleh": 1
+     },
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1
+     ],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": {
+      "ke": 1,
+      "id": 2,
+      "mulai": 1010000,
+      "saat": 1013250,
+      "oleh": 1
+     },
+     "foto": [
+      1
+     ],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": 1014700,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": 1014700,
+     "pajang": [
+      false,
+      true
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": {
+      "ke": 1,
+      "id": 3,
+      "mulai": 1014000,
+      "saat": 1017250,
+      "oleh": 0
+     },
+     "foto": [
+      1
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 1,
+    "id": null,
+    "solo": false
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "playing",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 0,
+    "id": null,
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [],
+     "status": "playing",
+     "hadir": [],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   }
+  ],
+  "b": [
+   {
+    "t": "mesin",
+    "slot": 0,
+    "id": "foto",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [],
+     "status": "playing",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 1,
+    "id": "foto",
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "playing",
+     "hadir": [
+      true,
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "kamera",
+     "nama": [
+      "Ayam",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "sdp",
+    "isi": {
+     "jenis": "tawar",
+     "isi": "x"
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "kamera",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "kamera",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "pilih",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "pilih",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 1,
+      "sudah": [],
+      "lalu": null
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 1,
+      "sudah": [
+       true
+      ],
+      "lalu": null
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 2,
+      "sudah": [],
+      "lalu": {
+       "ronde": 1,
+       "tangan": [
+        1,
+        1
+       ],
+       "menang": null
+      }
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 2,
+      "sudah": [
+       true
+      ],
+      "lalu": {
+       "ronde": 1,
+       "tangan": [
+        1,
+        1
+       ],
+       "menang": null
+      }
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "suit",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [
+      true,
+      true
+     ],
+     "pilihan": null,
+     "milik": {
+      "frame": null,
+      "latar": null
+     },
+     "suit": {
+      "ronde": 3,
+      "sudah": [],
+      "lalu": {
+       "ronde": 2,
+       "tangan": [
+        0,
+        2
+       ],
+       "menang": 1
+      }
+     },
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": {
+      "ke": 0,
+      "id": 1,
+      "mulai": 1006000,
+      "saat": 1009250,
+      "oleh": 1
+     },
+     "foto": [],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1
+     ],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": {
+      "ke": 1,
+      "id": 2,
+      "mulai": 1010000,
+      "saat": 1013250,
+      "oleh": 1
+     },
+     "foto": [
+      1
+     ],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 0,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "rt",
+    "isi": {
+     "x": 1
+    }
+   },
+   {
+    "t": "game",
+    "dari": 0,
+    "tipe": "berkas",
+    "isi": {
+     "ke": 0,
+     "isi": "abc"
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": 1014700,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "hasil",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1,
+      2
+     ],
+     "depan": 1,
+     "cetakAt": 1014700,
+     "pajang": [
+      false,
+      true
+     ]
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": {
+      "ke": 1,
+      "id": 3,
+      "mulai": 1014000,
+      "saat": 1017250,
+      "oleh": 0
+     },
+     "foto": [
+      1
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "game",
+    "dari": null,
+    "tipe": "status",
+    "isi": {
+     "sesi": 794568950,
+     "langkah": "studio",
+     "nama": [
+      "Delf",
+      "Bebek"
+     ],
+     "siap": [],
+     "pilihan": {
+      "frame": "strip",
+      "latar": "mulut",
+      "warna": "#8fd3b6"
+     },
+     "milik": {
+      "frame": 1,
+      "latar": 0
+     },
+     "suit": null,
+     "jepret": null,
+     "foto": [
+      1
+     ],
+     "depan": 1,
+     "cetakAt": null,
+     "pajang": []
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 1,
+    "id": null,
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [
+      0,
+      1
+     ],
+     "status": "playing",
+     "hadir": [
+      true
+     ],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   },
+   {
+    "t": "mesin",
+    "slot": 0,
+    "id": null,
+    "solo": false
+   },
+   {
+    "t": "sesi",
+    "sesi": {
+     "mesin": "foto",
+     "pemain": [],
+     "status": "playing",
+     "hadir": [],
+     "siap": [],
+     "opsi": 2,
+     "bawaan": [],
+     "mulaiAt": 0,
+     "seed": 0,
+     "hasil": null
+    }
+   }
+  ]
+ }
+}
