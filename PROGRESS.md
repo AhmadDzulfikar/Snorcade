@@ -1,6 +1,6 @@
 # Progress
 
-Terakhir diperbarui: 31 Desember 2026. Sedang mengerjakan main rame-rame (`PROMPT-RAME-RAME.md`), lihat bagian pertama di bawah.
+Terakhir diperbarui: 31 Desember 2026. Main rame-rame (`PROMPT-RAME-RAME.md`) selesai, belum di-push dan belum di-deploy.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 
@@ -14,18 +14,7 @@ Spesifikasinya `PROMPT-RAME-RAME.md`, penjelasannya `docs/rame-rame-dialog.md`. 
 - [x] Tahap 4: Photobooth sampai 4 laptop.
 - [x] Tahap 5: hompimpa.
 - [x] Tahap 6: Kubah Laut untuk semua orang.
-- [ ] Tahap 7: pengukuran, screenshot, semua tes, dokumen, dan laporan. **Berhenti di sini, 31 Desember 2026 sore.**
-
-Sisa Tahap 7, urut:
-
-1. Uji ketahanan 30 menit, `npx tsx scripts/awet.ts 30`, dari awal. Yang tadi dihentikan di menit ke-7, jadi belum dihitung. **Yang perlu diperhatikan:** browser diam di 16,5 sampai 17,5 MB, tapi memori server naik terus, 188, 196, 208, 225, 229 MB. Belum tahu apakah itu bocor atau hanya belum dibersihkan. Kalau masih naik sampai menit ke-30, cari sebabnya.
-2. Build ulang, lalu tes baru yang **belum pernah dijalankan**: dua tes "kuota habis" di `tests/e2e/depan.spec.ts`.
-3. `npx tsx scripts/ukur-kuota.ts` (belum pernah dijalankan), lalu perbarui tabel "Perkiraan pemakaian free plan" di `README.md`, yang masih angka lama.
-4. Screenshot `npx tsx scripts/potret-rame.ts lobby|garasi|balap|undian|foto` ke `docs/visual/rame-rame/`. Kubah Laut sudah ada di `privat/rame-rame/`.
-5. Satu putaran penuh semua tes. Sejak perubahan besar, tesnya baru dijalankan per bagian. `ramai-balap` (unit) belum diulang setelah dua tesnya dibetulkan. Setelah itu `npm run cek:deploy`, tanpa deploy.
-6. Dialog Tahap 7, `LAPORAN-RAME-RAME.md`, dan commit akhir.
-
-Untuk laporan, soal TURN: 1.000 GB pertama gratis, lalu $0,05 per GB. Empat laptop yang semuanya lewat TURN memakai sekitar 2,2 GB per jam. Belum pasti apakah akunnya harus punya kartu pembayaran.
+- [x] Tahap 7: pengukuran, screenshot, semua tes, dokumen, dan laporan. Tag `rame-rame`, laporannya `LAPORAN-RAME-RAME.md`.
 
 Yang diputuskan sendiri:
 
@@ -65,7 +54,9 @@ Yang diputuskan sendiri:
 | 14 | Enam orang 30 menit | Satu browser dan lima bot | `scripts/awet.ts` |
 | 15 | Semua masuk Kubah Laut | Dua browser dan empat pemain tiruan | `kubah-ramai.spec` |
 | 16 | Kartu dan botol hanya ke penerimanya | Browser dan tiruan | `kubah-ramai` |
-| 18 | Semua tes lama | | lihat baris berikut |
+| 18 | Semua tes lama | Unit dan browser | 441 unit dan 140 browser lolos: laptop, tiruan Android, dan tiruan iPhone |
+
+Tes empat laptop menjalankan empat AI kamera di satu laptop, jadi kadang satu halaman beku. Tesnya boleh menjepret ulang paling banyak dua kali, dan mencatatnya. Di lima putaran terakhir tidak pernah perlu.
 
 
 ## Adu Kata (branch `lobby-adu-kata`)
