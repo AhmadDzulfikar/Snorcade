@@ -113,17 +113,24 @@ Hanya untuk laptop. Dibuka dari kuda nil di lobby, atau langsung lewat link ajak
 
 Menurut [docs Cloudflare](https://developers.cloudflare.com/realtime/turn/faq/), 1.000 GB pertama tiap bulan gratis, lalu $0,05 per GB. Belum dipastikan apakah akunnya harus punya kartu pembayaran.
 
-## Perkiraan pemakaian free plan
+## Pemakaian free plan
 
-Hitungan terburuk: 3 jam sehari, dua orang, tidak pernah berhenti bergerak. Angka batas dicek di docs Cloudflare, Desember 2026.
+Diukur 31 Desember 2026 dengan `npx tsx scripts/ukur-kuota.ts`, yang menghitung pesan yang benar-benar dikirim browser. Batasnya 100.000 permintaan per hari untuk satu akun. 20 pesan WebSocket yang masuk ke server dihitung satu permintaan, dan pesan keluar gratis.
 
-| | Hitungan | Pakai per hari | Batas gratis per hari |
+| Kegiatan, tanpa henti | Pesan per detik tiap orang | Permintaan per jam | Cukup untuk |
 |---|---|---|---|
-| Request, di lobby (12 pesan/dtk + ping) | 12,25 x 2 x 10.800 dtk / 20 | sekitar 13.200 | 100.000 |
-| Request, kalau 3 jam balapan (15 pesan/dtk + ping, bot ikut di pesan yang sama) | 15,25 x 2 x 10.800 dtk / 20 | sekitar 16.500 | 100.000 |
-| Request, puzzle berlima (12 pesan/dtk saat bergerak + ping) | 12,25 x 5 x 10.800 dtk / 20 | sekitar 33.100, atau 11.000 per jam | 100.000 |
-| Durasi Durable Object | 10.800 dtk x 0,128 GB | sekitar 1.400 GB-s | 13.000 GB-s |
-| Baris yang ditulis, hanya puzzle (posisi keping + jadwal hapus, tiap 5 dtk) | 2 x 10.800 / 5 | sekitar 4.300 | 100.000 |
-| Storage | posisi 2.000 keping sekitar 50 KB per room, dihapus setelah 24 jam | di bawah 1 MB | 5 GB |
+| Balapan 6 orang | 15,1 | 16.300 | 6 jam per hari |
+| Balapan 2 orang | 14,4 sampai 15,5 | 5.200 sampai 5.600 | 18 jam per hari |
+| Puzzle 6 orang, tangan bergerak terus | 11,0 | 11.800 | 8 jam per hari |
+| Lobby 2 orang, jalan terus | 11,1 | 4.000 | 25 jam |
+| Diam di lobby, garasi, atau puzzle, tiap orang | 0,25 sampai 0,4 | 45 sampai 75 | tidak terasa |
 
-Pesan WebSocket yang masuk dihitung 20 banding 1, dan pesan keluar gratis. Jadi masih jauh di bawah batas. Puzzle berlima yang paling berat pun baru sepertiganya, dan aslinya jauh lebih sedikit karena tangan yang diam tidak mengirim apa-apa. Batas baris tulis dicek di [docs Cloudflare](https://developers.cloudflare.com/durable-objects/platform/pricing/), 30 Desember 2026.
+Batasnya untuk semua room digabung. Dua room berisi enam orang yang balapan terus berarti 3 jam, bukan 6. Kalau habis, layarnya bilang "Kuota hari ini habis, balik lagi jam 7 pagi ya", lalu menyambung sendiri setelah kuotanya kembali pukul 00.00 UTC.
+
+| Batas lain | Pakai | Batas gratis per hari |
+|---|---|---|
+| Durasi Durable Object, 0,128 GB x detik | sekitar 460 GB-s per jam untuk satu room | 13.000 GB-s, cukup untuk satu room 24 jam penuh |
+| Baris yang ditulis, hanya puzzle (posisi keping + jadwal hapus, tiap 5 dtk) | sekitar 1.440 per jam | 100.000 |
+| Storage, 2.000 keping sekitar 50 KB per room, dihapus setelah 24 jam | di bawah 1 MB | 5 GB |
+
+Angka batasnya dicek di [docs Cloudflare](https://developers.cloudflare.com/durable-objects/platform/pricing/), 31 Desember 2026.

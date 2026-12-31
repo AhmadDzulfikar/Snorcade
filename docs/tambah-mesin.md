@@ -14,13 +14,15 @@ Perintah itu menyalin project ke folder sementara, menjalankan semua langkah di 
 
 | Ke | Apa | Contoh |
 |---|---|---|
-| 1 | Daftarkan namanya di `shared/machines.ts` | `tepuk: { id: "tepuk", name: "Tepuk Cepat", tagline: "...", animal: "katak", siap: true }` |
+| 1 | Daftarkan namanya di `shared/mesin.ts` | `tepuk: { id: "tepuk", name: "Tepuk Cepat", tagline: "...", animal: "katak", siap: true, kapasitas: 2 }` |
 | 2 | Taruh mesinnya di lantai lobby, di `shared/world.ts` bagian `OBJEK` | `{ id: "tepuk", jenis: "mesin", x: 1130, y: 640, alas: mesin, berdiri: depan }` |
 | 3 | Beri warna papannya di `WARNA_MESIN`, `client/art/ruangan.ts` | `tepuk: "#8FD3B6"` |
 | 4 | Tulis aturannya di `server/games/tepuk.ts`, lalu daftarkan di `server/games/daftar.ts` | `docs/contoh-mesin/server.ts` |
 | 5 | Tulis layarnya di `client/games/tepuk/index.ts`, lalu daftarkan di `client/games/daftar.ts` | `docs/contoh-mesin/layar.ts` |
 
 Isi persis tiap langkah ada di `docs/contoh-mesin/langkah.json`.
+
+`kapasitas` adalah paling banyak berapa orang sekaligus, dan hanya ditulis di sini. Dua berarti orang ketiga melihat "penuh". Untuk lebih dari dua orang, server dan layarnya harus siap menerima kursi 0 sampai `kapasitas - 1`: tulis `BikinGame<number>`, dan pakai `k.ikut` untuk tahu kursi mana yang ikut. Contohnya `server/games/balap.ts`.
 
 `animal` harus salah satu yang sudah digambar di `client/art/hewan.ts`. Hewan baru berarti menggambar tiga suasananya (tidur, bangun, senang) dan menambah suara `hewan.<nama>` di `client/audio/`.
 

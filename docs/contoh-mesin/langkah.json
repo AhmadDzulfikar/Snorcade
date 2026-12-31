@@ -5,7 +5,7 @@
     ["docs/contoh-mesin/tepuk.css", "client/games/tepuk/tepuk.css"]
   ],
   "sisip": [
-    { "file": "shared/machines.ts", "setelah": "export const MESIN: Record<string, InfoMesin> = {\n", "isi": "  tepuk: { id: \"tepuk\", name: \"Tepuk Cepat\", tagline: \"Siapa paling cepat tepuk 20 kali\", animal: \"katak\", siap: true },\n" },
+    { "file": "shared/mesin.ts", "setelah": "export const MESIN: Record<string, InfoMesin> = {\n", "isi": "  tepuk: { id: \"tepuk\", name: \"Tepuk Cepat\", tagline: \"Siapa paling cepat tepuk 20 kali\", animal: \"katak\", siap: true, kapasitas: 2 },\n" },
     { "file": "shared/world.ts", "setelah": "export const OBJEK: Objek[] = [\n", "isi": "  { id: \"tepuk\", jenis: \"mesin\", x: 1130, y: 640, alas: mesin, berdiri: depan },\n" },
     { "file": "client/art/ruangan.ts", "setelah": "export const WARNA_MESIN: Record<string, string> = { ", "isi": "tepuk: \"#8FD3B6\", " },
     { "file": "server/games/daftar.ts", "setelah": "import { puzzle } from \"./puzzle\";\n", "isi": "import { tepuk } from \"./tepuk\";\n" },

@@ -1,16 +1,18 @@
 /**
  * Menghitung pesan yang benar-benar dikirim satu orang ke server, lalu mengubahnya jadi pemakaian kuota gratis.
- *   npx tsx scripts/ukur-kuota.ts [KELUARAN.json]
+ *   npx tsx scripts/ukur-kuota.ts [berdua|berenam|puzzle|semua] [KELUARAN.json]
+ * Tiap bagian sekitar satu sampai dua menit, dan hasilnya digabung ke file yang sama.
  * Butuh server mode uji di port 4173. 20 pesan WebSocket masuk dihitung satu permintaan, pesan keluar server gratis.
  */
 import { execSync, spawn } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium, type Page } from "@playwright/test";
 import { lookAcak } from "../shared/look";
 import { berdiriDi, kodeAcak, Tamu } from "../tests/e2e/bantu";
 
-const keluar = process.argv[2] ?? "docs/visual/rame-rame/kuota.json";
-const DETIK = 30;
+const [bagian = "semua", keluar = "docs/visual/rame-rame/kuota.json"] = process.argv.slice(2);
+const perlu = (x: string) => bagian === "semua" || bagian === x;
+const DETIK = 20;
 const b = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
 const hasil: Record<string, { pesanPerDetik: number; orang: number; permintaanPerJam: number; jamPerHari: number }> = {};
 
@@ -34,6 +36,7 @@ async function hitung(p: Page, nama: string, orang: number, sambil?: () => Promi
 }
 
 for (const n of [2, 6]) {
+  if (!perlu(n === 2 ? "berdua" : "berenam")) continue;
   const room = kodeAcak();
   const p = await buka(room);
   if (n === 2) {
@@ -46,7 +49,8 @@ for (const n of [2, 6]) {
   await berdiriDi(p, "balap");
   await p.getByRole("button", { name: /^Main/ }).click();
   await p.waitForTimeout(6_000);
-  if (n === 6) await hitung(p, "garasi, menunggu", 6);
+  // Hanya berdua: bertiga ke atas, garasinya tidak menunggu yang belum siap lebih dari 20 detik.
+  if (n === 2) await hitung(p, "garasi, menunggu", 2);
   await p.evaluate(() => (document.querySelector(".tombolKoin") as HTMLButtonElement).click());
   await p.waitForFunction(() => !!window.__balap?.bareng, null, { timeout: 90_000 });
   await p.evaluate(() => { window.__balap!.otomatis = true; });
@@ -55,14 +59,15 @@ for (const n of [2, 6]) {
   matikan(teman);
   await p.context().close();
 }
-{
+if (perlu("puzzle")) {
   const room = kodeAcak();
   const p = await buka(room);
-  const t = await Tamu.baru(room, "Kai");
-  t.kirim({ t: "mesin", id: "puzzle" });
   await berdiriDi(p, "puzzle");
   await p.getByRole("button", { name: /^Main/ }).click();
   await p.locator('[data-gambar="great-wave"]').click();
+  // Belakangan, karena yang duduk pertama yang memegang kotaknya.
+  const t = await Tamu.baru(room, "Kai");
+  t.kirim({ t: "mesin", id: "puzzle" });
   await p.getByRole("button", { name: "60", exact: true }).click();
   await p.getByRole("button", { name: "TUMPAHKAN" }).click();
   await p.waitForFunction(() => { const m = (window as unknown as { __puzzle?: { main?: { meja?: { siap: boolean; sedangTumpah: boolean } } } }).__puzzle?.main?.meja; return !!m?.siap && !m.sedangTumpah; }, null, { timeout: 60_000 });
@@ -72,4 +77,5 @@ for (const n of [2, 6]) {
   t.pergi();
 }
 await b.close();
-writeFileSync(keluar, `${JSON.stringify(hasil, null, 1)}\n`);
+const lama = existsSync(keluar) ? (JSON.parse(readFileSync(keluar, "utf8")) as typeof hasil) : {};
+writeFileSync(keluar, `${JSON.stringify({ ...lama, ...hasil }, null, 1)}\n`);

@@ -1,0 +1,44 @@
+{
+ "lobby, diam": {
+  "pesanPerDetik": 0.4,
+  "orang": 2,
+  "permintaanPerJam": 144,
+  "jamPerHari": 695.3
+ },
+ "lobby, jalan terus": {
+  "pesanPerDetik": 11.09,
+  "orang": 2,
+  "permintaanPerJam": 3991,
+  "jamPerHari": 25.1
+ },
+ "garasi, menunggu": {
+  "pesanPerDetik": 0.25,
+  "orang": 2,
+  "permintaanPerJam": 90,
+  "jamPerHari": 1112.9
+ },
+ "balapan 2 orang": {
+  "pesanPerDetik": 15.52,
+  "orang": 2,
+  "permintaanPerJam": 5587,
+  "jamPerHari": 17.9
+ },
+ "balapan 6 orang": {
+  "pesanPerDetik": 15.08,
+  "orang": 6,
+  "permintaanPerJam": 16282,
+  "jamPerHari": 6.1
+ },
+ "puzzle, tangan bergerak terus": {
+  "pesanPerDetik": 10.96,
+  "orang": 6,
+  "permintaanPerJam": 11840,
+  "jamPerHari": 8.4
+ },
+ "puzzle, tangan diam": {
+  "pesanPerDetik": 0.3,
+  "orang": 6,
+  "permintaanPerJam": 324,
+  "jamPerHari": 308.8
+ }
+}

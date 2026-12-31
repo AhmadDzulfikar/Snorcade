@@ -1,0 +1,174 @@
+{
+ "menit": 30,
+ "galat": [],
+ "catatan": [
+  {
+   "menit": 0.4,
+   "apa": "mulai",
+   "browserMB": 9,
+   "objekMB": 2.89,
+   "serverMB": 82,
+   "orang": 6
+  },
+  {
+   "menit": 2.3,
+   "apa": "balapan 1",
+   "browserMB": 16.7,
+   "objekMB": 2.95,
+   "serverMB": 86,
+   "orang": 6
+  },
+  {
+   "menit": 4.3,
+   "apa": "balapan 2",
+   "browserMB": 16.4,
+   "objekMB": 2.92,
+   "serverMB": 82,
+   "orang": 6
+  },
+  {
+   "menit": 6.2,
+   "apa": "balapan 3",
+   "browserMB": 16.6,
+   "objekMB": 2.93,
+   "serverMB": 76,
+   "orang": 6
+  },
+  {
+   "menit": 6.7,
+   "apa": "kubah",
+   "browserMB": 17.4,
+   "objekMB": 2.95,
+   "serverMB": 74,
+   "orang": 6
+  },
+  {
+   "menit": 8.6,
+   "apa": "balapan 4",
+   "browserMB": 17.8,
+   "objekMB": 2.93,
+   "serverMB": 77,
+   "orang": 6
+  },
+  {
+   "menit": 10.5,
+   "apa": "balapan 5",
+   "browserMB": 18,
+   "objekMB": 3,
+   "serverMB": 79,
+   "orang": 6
+  },
+  {
+   "menit": 12.3,
+   "apa": "balapan 6",
+   "browserMB": 18.2,
+   "objekMB": 3,
+   "serverMB": 81,
+   "orang": 6
+  },
+  {
+   "menit": 12.8,
+   "apa": "kubah",
+   "browserMB": 18.2,
+   "objekMB": 2.96,
+   "serverMB": 82,
+   "orang": 6
+  },
+  {
+   "menit": 14.8,
+   "apa": "balapan 7",
+   "browserMB": 18.5,
+   "objekMB": 3.01,
+   "serverMB": 84,
+   "orang": 6
+  },
+  {
+   "menit": 16.7,
+   "apa": "balapan 8",
+   "browserMB": 18.4,
+   "objekMB": 3,
+   "serverMB": 80,
+   "orang": 6
+  },
+  {
+   "menit": 18.7,
+   "apa": "balapan 9",
+   "browserMB": 18.6,
+   "objekMB": 2.96,
+   "serverMB": 81,
+   "orang": 6
+  },
+  {
+   "menit": 19.1,
+   "apa": "kubah",
+   "browserMB": 18.6,
+   "objekMB": 2.97,
+   "serverMB": 81,
+   "orang": 6
+  },
+  {
+   "menit": 21.2,
+   "apa": "balapan 10",
+   "browserMB": 18.8,
+   "objekMB": 2.96,
+   "serverMB": 81,
+   "orang": 6
+  },
+  {
+   "menit": 23.2,
+   "apa": "balapan 11",
+   "browserMB": 18.8,
+   "objekMB": 2.96,
+   "serverMB": 84,
+   "orang": 6
+  },
+  {
+   "menit": 25.3,
+   "apa": "balapan 12",
+   "browserMB": 18.8,
+   "objekMB": 2.96,
+   "serverMB": 84,
+   "orang": 6
+  },
+  {
+   "menit": 25.7,
+   "apa": "kubah",
+   "browserMB": 18.8,
+   "objekMB": 2.98,
+   "serverMB": 85,
+   "orang": 6
+  },
+  {
+   "menit": 27.7,
+   "apa": "balapan 13",
+   "browserMB": 19,
+   "objekMB": 2.98,
+   "serverMB": 87,
+   "orang": 6
+  },
+  {
+   "menit": 29.6,
+   "apa": "balapan 14",
+   "browserMB": 19.1,
+   "objekMB": 3.01,
+   "serverMB": 89,
+   "orang": 6
+  },
+  {
+   "menit": 31.5,
+   "apa": "balapan 15",
+   "browserMB": 19.1,
+   "objekMB": 3.01,
+   "serverMB": 79,
+   "orang": 6
+  },
+  {
+   "menit": 31.9,
+   "apa": "kubah",
+   "browserMB": 19,
+   "objekMB": 2.99,
+   "serverMB": 82,
+   "orang": 6
+  }
+ ]
+}
