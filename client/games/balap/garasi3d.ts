@@ -56,6 +56,8 @@ export class Garasi3D {
   private terakhir = 0;
   private pantau: ResizeObserver;
   private mati = false;
+  /** Untuk tes: kart berhenti bergoyang, supaya dua gambar bisa dibandingkan. */
+  beku = false;
 
   /** `onUkur` memberi tahu di mana slot koinnya, dalam piksel dari atas. */
   constructor(private wadah: HTMLElement, private tenang: boolean, private onUkur: (slot: number) => void) {
@@ -157,7 +159,7 @@ export class Garasi3D {
     const dt = Math.min(0.05, (saat - this.lalu) / 1000);
     this.lalu = saat;
     this.tempat.forEach((t, i) => {
-      t.t += this.tenang ? 0 : dt;
+      t.t = this.beku ? 0 : t.t + (this.tenang ? 0 : dt);
       if (t.putar < 1) {
         t.putar = Math.min(1, t.putar + dt / 0.75);
         if (t.putar > 0.32 && t.warnaBaru) { t.warnaBaru(); t.warnaBaru = null; }
@@ -182,9 +184,11 @@ export class Garasi3D {
     r.setClearColor(0, 0);
     r.clear();
     for (const lapis of [PODIUM, 0]) {
-      r.setRenderTarget(this.rt);
+      // Batas potongnya diatur sebelum `setRenderTarget`, karena three.js menyalin nilainya saat itu juga.
+      // Kalau terbalik, yang dibersihkan hanya petak terakhir, dan kart di petak lain menumpuk.
       this.rt.scissorTest = false;
       this.rt.viewport.set(0, 0, w, h);
+      r.setRenderTarget(this.rt);
       r.clear();
       this.rt.scissorTest = true;
       for (const [i, t] of this.tempat.entries()) {
@@ -204,6 +208,10 @@ export class Garasi3D {
       r.render(this.layar, this.kameraLayar);
     }
   }
+  /** Untuk tes: semua gerakannya sudah selesai. */
+  get diam() { return this.tempat.every((t) => t.putar >= 1 && t.tarik === 0 && !t.warnaBaru); }
+  /** Untuk tes: gambar yang sedang tampil, dibaca langsung setelah digambar. */
+  potret() { this.gambar(); return this.el.toDataURL(); }
   tutup() {
     if (this.mati) return;
     this.mati = true;

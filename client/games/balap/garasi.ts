@@ -97,7 +97,7 @@ export function garasi(o: BahanPanggung): PanggungTunggu {
     el.classList.add("tiga");
     audio.emit("garasi.pintu");
     if (kini) isi(kini);
-    if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __garasi: { warna } });
+    if (import.meta.env.DEV || import.meta.env.MODE === "uji") Object.assign(window, { __garasi: { warna, tiga } });
   }).catch(() => {});
 
   function isi(s: KeadaanTunggu) {
