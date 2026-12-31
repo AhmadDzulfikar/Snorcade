@@ -347,7 +347,7 @@ export class AlurDua {
   private halamanRak() {
     const { b } = this;
     const p = b.panggung();
-    const terserah = tombol("Terserah kamu", () => this.kirim("terserah", {}), false, "kecil");
+    const terserah = tombol(this.status?.ramai ? "Terserah kalian" : "Terserah kamu", () => this.kirim("terserah", {}), false, "kecil");
     b.ganti(() => layarRak({
       p, s: b.s, milik: () => b.fotoMilik, unggah: b.bukaFoto, tombol: "Pilih ini", ket: terserah,
       kembali: null, lanjut: () => this.kirim("pilih", { frame: b.s.frame, latar: p.pilihan.latar, warna: p.pilihan.warna.toLowerCase() }),

@@ -21,7 +21,7 @@ export function layarRoom(o: { kode: string; /** Urut kursi, termasuk kita. */ o
   const ket = h("small", { role: "status" }, "Kode room");
   let jam = 0;
   const kabar = (t: string) => { ket.textContent = t; clearTimeout(jam); jam = window.setTimeout(() => { ket.textContent = "Kode room"; }, 1800); };
-  const link = tombol("Salin link", () => void o.salin(o.ajakan).then((ok) => kabar(ok ? "Link tersalin. Kirim ke dia!" : "Gagal menyalin")), false, "kecil");
+  const link = tombol("Salin link", () => void o.salin(o.ajakan).then((ok) => kabar(!ok ? "Gagal menyalin" : o.orang().length > 2 ? "Link tersalin. Kirim ke temanmu!" : "Link tersalin. Kirim ke dia!")), false, "kecil");
   const WARNA_KURSI = ["#E8674F", C.mint, C.kunyit, C.karpet];
   const kotak = Array.from({ length: KURSI_FOTO }, (_, i) => { const gambar = h("div", { class: "gambarKursi" }, h("img", { src: dataUrl(kursi(WARNA_KURSI[i % WARNA_KURSI.length]!), 2), alt: "" })); const label = h("div", { class: "labelKursi", role: "status" }); return { gambar, label, el: h("div", { class: "kursiFoto" }, gambar, label), tadi: "" }; });
   const barisan = h("div", { class: "duaKursi" });

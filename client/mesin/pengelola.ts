@@ -202,7 +202,7 @@ export class Pengelola {
     const p = o.profil();
     const me: Player = { slot: kamu, name: p.name, look: p.look, pid: o.warga.kamu };
     // Tempatnya bisa sudah dikosongkan kalau orangnya lama hilang. Kart-nya tetap ada.
-    const orang = mode === "sendiri" ? [me] : this.sesi.ikut.flatMap((v, k): Player[] => { if (k === kamu) return [me]; const x = o.warga.diKursi(o.def.id, k)?.profile; return v ? [{ slot: k, name: x?.name ?? "Dia", look: x?.look ?? lookAcak("cowok"), pid: this.sesi.pemain[k] ?? undefined }] : []; });
+    const orang = mode === "sendiri" ? [me] : this.sesi.ikut.flatMap((v, k): Player[] => { if (k === kamu) return [me]; const x = o.warga.diKursi(o.def.id, k)?.profile; return v ? [{ slot: k, name: x?.name ?? (this.sesi.ikut.filter(Boolean).length > 2 ? "Teman" : "Dia"), look: x?.look ?? lookAcak("cowok"), pid: this.sesi.pemain[k] ?? undefined }] : []; });
     this.game = modul.mount({
       container: wadah, mode, seed, opsi: mode === "berdua" ? this.sesi.opsi : this.opsi,
       bawaan: mode === "berdua" ? this.sesi.bawaan : this.sesi.pemain.map(() => this.bawaan),

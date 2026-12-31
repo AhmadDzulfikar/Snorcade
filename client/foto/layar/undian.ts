@@ -42,7 +42,7 @@ export function layarUndian(o: { kamu: number; orang: OrangUndi[]; pilih: (t: nu
   const arena = h("div", { class: "arenaUndian" }, h("img", { class: "lidahUndi", src: dataUrl(lidah(), 1.5), alt: "" }), kata, ...[...tangan.values()].map((t) => t.el));
   const pilihan = h("div", { class: "pilihanSuit pilihanUndian" });
   const lewat = tombol("Terserah kalian", () => { lewat.disabled = true; o.terserah(); }, false, "kecil");
-  const nama = (k: number) => tangan.get(k)?.nama ?? "Dia";
+  const nama = (k: number) => tangan.get(k)?.nama ?? "Teman";
   const saya = tangan.get(o.kamu)!;
   const gambarPilihan = (c: CaraUndi, t: number, kulit: string, warna: string) => dataUrl(c === "suit" ? gambarSuit(t as Tangan, kulit, warna) : gambarSisi(t as Sisi, kulit, warna), 2);
   let kini: Undian | null = null;
