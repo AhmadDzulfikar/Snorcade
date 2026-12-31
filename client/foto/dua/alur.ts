@@ -218,6 +218,9 @@ export class AlurDua {
     // Dari hasil, status "ganti" membuat frame dan latarnya disusun ulang di dua laptop.
     if (lama && s.langkah === "hasil" && lama.langkah === "hasil" && JSON.stringify(lama.pilihan) !== JSON.stringify(s.pilihan)) this.tampil = "";
     this.halaman(s);
+    // Satu laptop gagal menangkapnya, atau ada yang mengulang: tanpa kabar, fotonya seperti hilang begitu saja di layar yang lain.
+    const kosong = s.ramai && s.langkah === "studio" && lama?.langkah === "studio" && lama.sesi === s.sesi ? s.foto.findIndex((id, i) => !id && lama.foto[i]) : -1;
+    if (kosong >= 0) this.b.studio?.kabar(`Foto ${kosong + 1} perlu dijepret lagi.`);
     if (s.ramai) return;
     if (s.langkah === "hasil" && s.pajang[this.slotDia] && !s.pajang[this.slot] && !lama?.pajang[this.slotDia]) this.hasil?.kabari(`${this.namaDia} mau majang foto ini di lobby. Tekan "Pajang di lobby" kalau kamu setuju.`);
     const setuju = (x: StatusFoto | null) => x !== null && x.peserta.length > 1 && x.peserta.every((k) => x.pajang[k]);
@@ -366,7 +369,7 @@ export class AlurDua {
     const st: Studio = b.ganti(() => layarStudio({
       p, s: b.s, efek: efek.panel, mulai: this.berikut(s), dua: true, status: this.chip,
       kembali: () => this.gantiRak("studio"), selesai: () => this.kirim("selesai", {}),
-      jepret: (i, detik) => this.kirim("jepret", { ke: i, detik, jumlah: b.s.jumlah }), batal: () => this.kirim("tunggu", {}),
+      jepret: (i, detik) => { if (b.o.net.status !== "tersambung") return b.studio?.kabar("Sambunganmu lagi putus. Tunggu sebentar, lalu tekan Jepret lagi."); this.kirim("jepret", { ke: i, detik, jumlah: b.s.jumlah }); }, batal: () => this.kirim("tunggu", {}),
       ulang: (i) => this.kirim("ulang", { ke: [i] }), berubah: () => { this.rtKotor = true; },
       rapikan: () => this.rapikanAku(), tambahan: this.alat(),
       keluar: () => pastikanKeluar(st.el, b.s.foto.some(Boolean) && !b.s.diunduh, () => b.tutup()),

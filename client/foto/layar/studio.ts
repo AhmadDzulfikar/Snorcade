@@ -34,6 +34,7 @@ export interface OpsiStudio {
 export interface Studio extends Layar {
   hitung: (detikLagi: number | null, dari: number, siapa?: string) => void;
   kilat: () => void;
+  /** Kabar satu baris di samping tombol Jepret. */ kabar: (t: string) => void;
   tersimpan: (i: number) => void;
   segar: () => void;
   readonly ke: number;
@@ -268,6 +269,7 @@ export function layarStudio(o: OpsiStudio): Studio {
       if (n === null) delete angka.dataset.n;
       if (tadi !== menghitung) { segar(); if (menghitung) tulisPita(siapa ? `${siapa} menekan Jepret. Siap-siap!` : `Foto ${ke + 1}. Siap-siap!`); else if (dari < 0) tulisPita("Oke, dibatalin. Tekan Jepret kalau sudah siap."); }
     },
+    kabar: (t) => tulisPita(t),
     kilat: () => { kilat.classList.remove("nyala"); void kilat.offsetWidth; kilat.classList.add("nyala"); audio.emit("foto.jepret"); },
     tersimpan: (i) => {
       salinSel(i);

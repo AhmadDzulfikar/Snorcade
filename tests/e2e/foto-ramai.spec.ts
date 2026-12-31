@@ -40,8 +40,26 @@ async function satuFoto(p: Page[], siapa: number) {
   for (const h of p) await expect(h.getByRole("button", { name: "Jepret" })).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => p[0]!.evaluate(() => window.__foto.booth.dua!.temanSiap), { timeout: 40_000 }).toBe(p.length - 1);
   await p[siapa]!.waitForTimeout(1_500);
-  await p[siapa]!.getByRole("button", { name: "Jepret" }).click();
-  await expect.poll(() => Promise.all(p.map((h) => h.evaluate(() => window.__foto.booth.s.foto[0]?.orang.length ?? 0))), { timeout: 90_000 }).toEqual(p.map(() => p.length));
+  // Seperti orang sungguhan: empat AI bisa membuat satu halaman beku sampai sambungannya putus, dan fotonya batal. Tekan lagi, paling banyak dua kali.
+  for (let n = 0; ; n++) {
+    await p[siapa]!.getByRole("button", { name: "Jepret" }).click();
+    if (await fotoJadi(p)) break;
+    console.log(`dijepret ulang, isi foto: ${(await isiFoto(p)).join(",")}`);
+    expect(n, "Foto tidak jadi setelah tiga kali menekan Jepret").toBeLessThan(2);
+  }
+}
+const isiFoto = (p: Page[]) => Promise.all(p.map((h) => h.evaluate(() => window.__foto.booth.s.foto[0]?.orang.length ?? 0)));
+/** True kalau semua orang ada di foto pertama, di semua laptop. False kalau server tidak punya fotonya dan tidak sedang menghitung. */
+async function fotoJadi(p: Page[]) {
+  let sepi = 0;
+  for (let t = 0; t < 90; t++) {
+    if ((await isiFoto(p)).every((n) => n === p.length)) return true;
+    const ada = await p[0]!.evaluate(() => { const s = window.__foto.booth.dua!.status!; return Boolean(s.foto[0] || s.jepret); });
+    sepi = ada ? 0 : sepi + 1;
+    if (sepi > 6) return false;
+    await p[0]!.waitForTimeout(1_000);
+  }
+  throw new Error(`Fotonya tersangkut, isinya ${(await isiFoto(p)).join(",")}`);
 }
 async function pngSama(p: Page[]) {
   await p[0]!.getByRole("button", { name: "Lihat hasil" }).click();
@@ -145,6 +163,16 @@ test("npm run bot --jumlah 3: tiga teman palsu ikut hompimpa dan berfoto dengan 
     // Pilihan bot acak, jadi biasanya hompimpa dulu. Yang tidak memilih tangan dipilihkan setelah 5 detik.
     await expect(p.getByRole("button", { name: "Jepret" })).toBeVisible({ timeout: 100_000 });
     await expect.poll(() => p.evaluate(() => window.__foto.booth.dua!.temanSiap), { timeout: 60_000 }).toBe(3);
+    // Ditekan waktu sambungannya putus: dijelaskan, bukan diam saja.
+    await p.evaluate(() => window.__kd.net.putusSebentar(1_500));
+    await p.getByRole("button", { name: "Jepret" }).click();
+    await expect(p.locator(".pitaFoto")).toContainText("Sambunganmu lagi putus");
+    await expect.poll(() => p.evaluate(() => window.__kd.net.status), { timeout: 15_000 }).toBe("tersambung");
+    await p.getByRole("button", { name: "Jepret" }).click();
+    await expect.poll(() => p.evaluate(() => window.__foto.booth.s.foto[0]?.orang.length ?? 0), { timeout: 60_000 }).toBe(4);
+    // Satu laptop gagal menangkapnya: semua orang diberi tahu, lalu fotonya bisa diulang.
+    await p.evaluate(() => window.__kd.net.kirim({ t: "game", tipe: "gagal", isi: { id: window.__foto.booth.dua!.status!.foto[0]! } }));
+    await expect(p.locator(".pitaFoto")).toContainText("Foto 1 perlu dijepret lagi");
     await p.getByRole("button", { name: "Jepret" }).click();
     await expect.poll(() => p.evaluate(() => window.__foto.booth.s.foto[0]?.orang.length ?? 0), { timeout: 60_000 }).toBe(4);
     expect(masalah).toEqual([]);
