@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { lookAcak } from "../../shared/look";
+import { type Look, lookAcak } from "../../shared/look";
 import { type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg } from "../../shared/protocol";
 import { idRahasiaBaru, kodeBaru } from "../../shared/room";
 import { OBJEK } from "../../shared/world";
@@ -13,15 +13,15 @@ export class Tamu {
   readonly masuk: ServerMsg[] = [];
   private ws: WebSocket;
   private ping: ReturnType<typeof setInterval>;
-  private constructor(room: string, readonly nama: string, readonly id = idRahasiaBaru()) {
+  private constructor(room: string, readonly nama: string, readonly id = idRahasiaBaru(), look?: Look) {
     const Ctor = WebSocket as unknown as new (u: string, o: { headers: Record<string, string> }) => WebSocket;
     this.ws = new Ctor(`ws://localhost:4173/ws?room=${room}`, { headers: { Origin: "http://localhost:4173", "X-Kd-Id": this.id } });
-    this.ws.onopen = () => this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id, profile: { name: nama, look: lookAcak("cewek", () => (nama.length * 0.13) % 1) } });
+    this.ws.onopen = () => this.kirim({ t: "hello", v: PROTOCOL_VERSION, id: this.id, profile: { name: nama, look: look ?? lookAcak("cewek", () => (nama.length * 0.13) % 1) } });
     this.ws.onmessage = (e) => { if (typeof e.data !== "string") return; const m = JSON.parse(String(e.data)) as ServerMsg; this.masuk.push(m); if (m.t === "halo") this.kamu = m.kamu; if (m.t === "tolak") this.tolak = m.alasan; };
     this.ping = setInterval(() => this.kirim({ t: "ping", c: Date.now() }), 3000);
   }
-  static async baru(room: string, nama: string, id?: string) {
-    const t = new Tamu(room, nama, id);
+  static async baru(room: string, nama: string, id?: string, look?: Look) {
+    const t = new Tamu(room, nama, id, look);
     for (let i = 0; i < 200 && t.kamu === null && t.tolak === null; i++) await new Promise((ok) => setTimeout(ok, 25));
     return t;
   }

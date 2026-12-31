@@ -138,6 +138,7 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
   if (barang) scene.add(barang.akar);
   const jurus3d = r.barang ? new Jurus3D(r, efek) : null;
   if (jurus3d) scene.add(jurus3d.akar);
+  Kart3D.batasHp = ramai ? 9 : 13;
   const kart = new Map<string, Kart3D>(r.peserta.map((p, i) => {
     const bentuk = () => (p.sifat ? hewan3D(p.sifat) : pemain3D(pengemudi(p.id).look));
     const k = new Kart3D(warna(p), bentuk, p.sifat ? i + 2 : p.id === AKU ? 1 : 7 + ctx.orang.filter((o) => o !== me).indexOf(pengemudi(p.id)), p.sifat ? bentukLawan(p.id) : milik(p).bentuk);
@@ -605,8 +606,17 @@ export function mulaiBalap(ctx: GameContext, latihan: boolean, muat: LayarMuat |
     }).sort((a, b) => a.jauh - b.jauh);
     const panah = isi.filter((x) => x.luar).slice(0, 2);
     const naik = { kiri: 0, kanan: 0 };
+    /** Label yang sudah ditaruh. Yang lebih dekat didahulukan, sisanya naik setingkat supaya tidak bertumpuk. */
+    const terpasang: { x: number; y: number; l: number }[] = [];
     hud.tandai(isi.filter((x) => !x.luar || panah.includes(x)).map((x) => {
-      if (!x.luar) return x;
+      if (!x.luar) {
+        if (!ramai) return x;
+        const l = 15 + x.nama.length * 5.6;
+        let y = x.y;
+        for (let n = 0; n < orang.length && terpasang.some((q) => Math.abs(q.x - x.x) < q.l + l && Math.abs(q.y - y) < 32); n++) y -= 33;
+        terpasang.push({ x: x.x, y, l });
+        return { ...x, y };
+      }
       const sisi = x.x < w / 2 ? "kiri" : "kanan";
       return { ...x, x: sisi === "kiri" ? 70 : w - 70, y: tinggi * (ramai ? 0.56 : 0.45) + 46 * naik[sisi]++ };
     }));

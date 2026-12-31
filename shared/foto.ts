@@ -34,7 +34,7 @@ export interface StatusFoto {
   /** Setuju memajang di dinding, urut kursi. */ pajang: boolean[];
 }
 export const WAKTU_FOTO = {
-  /** Sudah ada dua yang siap, yang lain masih menyiapkan kamera. */ kamera: 60_000,
+  /** Sudah ada dua yang siap, yang lain masih menyiapkan kamera. */ kamera: 90_000,
   /** Memilih frame dan latar diam-diam. */ pilih: 40_000,
   /** Memilih tangan. */ tangan: 5_000,
   /** Melihat hasil satu putaran, dan hasil akhirnya. */ buka: 3_000, menang: 4_200,

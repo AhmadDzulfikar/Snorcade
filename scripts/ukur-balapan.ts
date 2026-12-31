@@ -1,16 +1,19 @@
 /**
  * Mengukur beratnya Pulau Tempurung di 10 titik kamera tetap yang sama dengan `npm run visual`, dengan enam kart di sekitar pemain.
- *   npx tsx scripts/ukur-balapan.ts KELUARAN.json [laptop|hp] [folder potret titik paling ramai]
+ *   npx tsx scripts/ukur-balapan.ts KELUARAN.json [laptop|hp|semua] [folder potret titik paling ramai] [orang]
+ * Dengan `orang`, keenam kart-nya pemain dengan baju dan rambut yang paling banyak segitiganya, bukan bot.
  * Butuh server mode uji di port 4173. Jalankan sendirian: program lain ikut menurunkan fps-nya.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { Balapan } from "../shared/balap/balapan";
 import { Perekam } from "../shared/balap/bayangan";
-import { PULAU } from "../shared/balap/lintasan";
+import { gabungBawaan, PULAU } from "../shared/balap/lintasan";
 import { acakDari, LAWAN } from "../shared/balap/supir";
 import { lookAcak } from "../shared/look";
 import { OBJEK } from "../shared/world";
+import { Tamu } from "../tests/e2e/bantu";
+import { karakterTerberat } from "./karakter-terberat";
 import { TITIK } from "./visual-titik";
 
 /** Satu balapan simulasi untuk Ghost-nya. */
@@ -20,24 +23,34 @@ function rekam() {
   while (r.peserta[0]!.total === null && r.waktu < 300) { r.langkah(new Map()); p.langkah(); }
   return p.ambil("oyen", { peta: 0, rupa: { bot: "oyen", look: null, warna: 0, bentuk: 0 }, tgl: Date.now() });
 }
-const [keluar = "ukur.json", hanya, potret] = process.argv.slice(2);
+const [keluar = "ukur.json", pilihan, potret, isi] = process.argv.slice(2);
+const hanya = pilihan === "semua" ? undefined : pilihan;
+const berat = isi === "orang" ? karakterTerberat(6) : null;
 const mesin = OBJEK.find((o) => o.id === "balap")!;
 const b = await chromium.launch({ channel: "chromium", args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
 const hasil: Record<string, Record<string, { draw: number; segitiga: number; fps: number; ghost?: boolean }>> = existsSync(keluar) ? JSON.parse(readFileSync(keluar, "utf8")) : {};
 for (const u of hanya ? [hanya] : ["laptop", "hp"]) {
   const c = await b.newContext(u === "hp" ? { viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1440, height: 810 } });
-  await c.addInitScript((v) => { localStorage.setItem("kd.profil", v); localStorage.setItem("kd.cara.balap", "1"); }, JSON.stringify({ name: "Ukur", look: { ...lookAcak("cowok", () => 0.2), rambut: 1 } }));
+  await c.addInitScript((v) => { localStorage.setItem("kd.profil", v); localStorage.setItem("kd.cara.balap", "1"); }, JSON.stringify({ name: "Ukur", look: berat?.[0] ?? { ...lookAcak("cowok", () => 0.2), rambut: 1 } }));
   // Rekaman Ghost pendek yang sah, supaya bayangannya ikut diukur.
   await c.addInitScript((g) => localStorage.setItem("kd.ghost.0", g), JSON.stringify(rekam()));
   // tsx menyisipkan pemanggilan __name ke dalam fungsi yang dikirim ke halaman.
   await c.addInitScript("window.__name = (f) => f");
   const p = await c.newPage();
-  await p.goto(`http://localhost:4173/?room=${Array.from({ length: 6 }, () => "ABCDEFGHJK"[Math.floor(Math.random() * 10)]).join("")}`);
+  const room = Array.from({ length: 6 }, () => "ABCDEFGHJK"[Math.floor(Math.random() * 10)]).join("");
+  await p.goto(`http://localhost:4173/?room=${room}`);
   await p.waitForFunction(() => Boolean(window.__kd?.lobby.aku));
   await p.evaluate(([x, y]) => window.__kd.lobby.aku.pindah(x!, y!, "atas", false), [mesin.x, mesin.y + 40]);
   await p.getByRole("button", { name: /^Main/ }).click();
   await p.getByRole("button", { name: "Pulau Tempurung" }).click();
-  await p.getByRole("button", { name: "Main sendiri" }).click();
+  const tamu: Tamu[] = [];
+  if (berat) {
+    for (const [i, l] of berat.slice(1).entries()) { const x = await Tamu.baru(room, `Teman ${i + 1}`, undefined, l); x.kirim({ t: "mesin", id: "balap" }); tamu.push(x); }
+    await p.waitForTimeout(1_200);
+    for (const [i, x] of tamu.entries()) { x.kirim({ t: "siap", v: true, bawaan: gabungBawaan({ warna: i, bentuk: i % 3, jurus: 0 }) }); }
+    await p.evaluate(() => (document.querySelector(".tombolKoin") as HTMLButtonElement).click());
+    for (const x of tamu) x.kirim({ t: "game", tipe: "muat", isi: {} });
+  } else await p.getByRole("button", { name: "Main sendiri" }).click();
   await p.waitForFunction(() => Boolean(window.__balap && window.__balap.r.waktu > 0.2), null, { timeout: 60_000 });
   hasil[u] = {};
   for (const t of TITIK) {
@@ -89,6 +102,7 @@ for (const u of hanya ? [hanya] : ["laptop", "hp"]) {
   const d = Object.entries(hasil[u]!);
   console.log(u);
   console.table(Object.fromEntries(d.map(([k, v]) => [k, { draw: v.draw, "segitiga (ribu)": Math.round(v.segitiga / 1000), fps: v.fps }])));
+  for (const x of tamu) x.pergi();
   await c.close();
 }
 writeFileSync(keluar, `${JSON.stringify(hasil, null, 1)}\n`);

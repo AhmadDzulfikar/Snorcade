@@ -538,8 +538,10 @@ export class Kart3D {
     this.supir.rotation.x = -g.setir * Math.min(1, g.v / 14) * 0.12 + (g.pusing > 0 ? Math.sin(t * 16) * 0.14 : 0);
   }
   private condong = 0;
-  /** Lebih dari 30 meter, bentuk ringannya sudah tidak bisa dibedakan. Di layar HP cukup 13 meter. */
-  private batas = Rakit.kasar ? 13 : 30;
+  /** Batas untuk layar HP, dalam meter. Dirapatkan kalau semua kart-nya pemain, karena baju mereka lebih rumit daripada hewan. */
+  static batasHp = 13;
+  /** Lebih dari 30 meter, bentuk ringannya sudah tidak bisa dibedakan. */
+  private batas = Rakit.kasar ? Kart3D.batasHp : 30;
   jarak(d: number) { const g = this.geo[d > this.batas ? 1 : 0]; if (this.mesh.geometry !== g) this.mesh.geometry = g; }
   /** Bentuk yang sedang tidak dipakai juga harus dilepas. */
   lepas() { for (const g of this.geo) g.dispose(); }

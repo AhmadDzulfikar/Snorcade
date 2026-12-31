@@ -1,3 +1,4 @@
+import { type ChildProcess, spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { lookAcak } from "../../shared/look";
@@ -118,4 +119,35 @@ test("mesin photobooth menerima sampai empat orang dari lobby", async ({ page })
   t[2]!.kirim({ t: "mesin", id: null });
   await expect(page.locator(".kabar")).toHaveText("Giliranmu! Ada kursi kosong di Photobooth");
   for (const x of t) x.pergi();
+});
+
+test("npm run bot --jumlah 3: tiga teman palsu ikut hompimpa dan berfoto dengan kamera siluet @berat", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const masalah: string[] = [];
+  const room = kodeAcak();
+  const k = await browser.newContext(LAYAR);
+  await k.addInitScript((v) => localStorage.setItem("kd.profil", v), JSON.stringify({ name: "Delf", look: lookAcak("cowok", () => 0.3) }));
+  const p = await k.newPage();
+  p.on("pageerror", (e) => masalah.push(e.message));
+  await p.goto(`/?room=${room}&ke=foto`);
+  await expect(p.getByRole("button", { name: "Siapin kamera" })).toBeVisible({ timeout: 30_000 });
+  const bot: ChildProcess = spawn(process.execPath, ["node_modules/tsx/dist/cli.mjs", "scripts/bot.ts", `http://localhost:4173/?room=${room}`, "--jumlah", "3"]);
+  try {
+    await expect(p.locator(".labelKursi.ada")).toHaveCount(4, { timeout: 60_000 });
+    await p.getByRole("button", { name: "Siapin kamera" }).click();
+    await p.getByRole("button", { name: "Nyalain kamera" }).click();
+    await expect(p.locator(".daftarCek .ok").nth(1)).toBeVisible({ timeout: 60_000 });
+    await p.getByRole("button", { name: "Sip, lanjut" }).click();
+    await p.getByRole("button", { name: "Frame Sampul Album" }).click({ timeout: 20_000 });
+    await p.getByRole("button", { name: "Pilih ini" }).click();
+    // Pilihan bot acak, jadi biasanya hompimpa dulu. Yang tidak memilih tangan dipilihkan setelah 5 detik.
+    await expect(p.getByRole("button", { name: "Jepret" })).toBeVisible({ timeout: 100_000 });
+    await expect.poll(() => p.evaluate(() => window.__foto.booth.dua!.temanSiap), { timeout: 60_000 }).toBe(3);
+    await p.getByRole("button", { name: "Jepret" }).click();
+    await expect.poll(() => p.evaluate(() => window.__foto.booth.s.foto[0]?.orang.length ?? 0), { timeout: 60_000 }).toBe(4);
+    expect(masalah).toEqual([]);
+  } finally {
+    // Anak-anaknya ikut dihentikan.
+    if (process.platform === "win32") spawn("taskkill", ["/F", "/T", "/PID", String(bot.pid)]); else bot.kill("SIGTERM");
+  }
 });

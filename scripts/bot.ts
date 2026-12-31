@@ -3,7 +3,8 @@
  *   npm run bot                       bikin room baru di server lokal
  *   npm run bot -- KODE_ATAU_LINK     masuk ke room yang ada
  *   npm run bot -- KODE --jumlah 5    satu sampai lima teman sekaligus
- * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, balapan sampai finish, bertarung di Adu Kata, dan ikut menyusun puzzle.
+ * Dia jalan-jalan, ikut masuk mesin, memasukkan koin, balapan sampai finish, bertarung di Adu Kata, ikut menyusun puzzle,
+ * hompimpa, dan berfoto dengan kamera palsu berupa siluet.
  *   npm run bot -- KODE --puzzle      langsung duduk di puzzle. Bisa digabung dengan --jumlah
  */
 import { spawn } from "node:child_process";
@@ -21,9 +22,10 @@ import { bacaBawaan, bacaOpsi, DATA_PETA } from "../shared/balap/lintasan";
 import { acakDari, LAWAN, Supir } from "../shared/balap/supir";
 import { ROOM_MAX } from "../shared/config";
 import { lookAcak } from "../shared/look";
-import { type Arah, type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg, type Sesi } from "../shared/protocol";
+import { type Arah, type ClientMsg, type Pid, PROTOCOL_VERSION, type ServerMsg, type Sesi, WARNA_PEMAIN } from "../shared/protocol";
 import { idRahasiaBaru, kodeBaru, POLA_KODE } from "../shared/room";
 import { geser, MUNCUL, OBJEK } from "../shared/world";
+import { BotFoto } from "./bot-foto";
 import { BotPuzzle } from "./bot-puzzle";
 
 const arg = process.argv.slice(2).find((a) => !a.startsWith("-")) ?? "";
@@ -49,6 +51,7 @@ if (jumlah > 1 && nomor === null) {
 const langsungPuzzle = process.argv.includes("--puzzle");
 const NAMA = ["Bot Tahu", "Bot Tempe", "Bot Oncom", "Bot Cireng", "Bot Cilok"];
 let puzzle: BotPuzzle | null = null;
+let foto: BotFoto | null = null;
 
 const LAJU = 200;
 const id = idRahasiaBaru();
@@ -70,6 +73,8 @@ let sesi: Sesi | null = null;
 /** Mesin tempat pasangan menunggu berdua. */
 let diajak: string | null = null;
 let diMesin = false;
+/** Baru ditolak karena penuh, jadi jalan-jalan dulu. */
+let penuhSampai = 0;
 let balapan = 0;
 let bareng: Bareng | null = null;
 let mulaiAt = 0;
@@ -108,7 +113,7 @@ function terima(m: ServerMsg) {
     if (diMesin && milik?.mesin === "kata") kirim({ t: "game", tipe: "minta", isi: {} });
     console.log(`Bot masuk room. Buka: ${link.origin}/?room=${room}`);
   } else if (m.t === "pemain") { namaOrang[m.slot] = m.p?.profile.name ?? null; teman ??= m.slot; if (m.slot !== teman) return; if (!m.p) teman = null; Object.assign(pasangan, m.p ? { x: m.p.x, y: m.p.y, ada: m.p.online } : { ada: false }); }
-  else if (m.t === "game") { if (puzzle) puzzle.terima(m.tipe, m.isi); else if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi, m.dari); }
+  else if (m.t === "game") { if (foto) foto.terima(m.tipe, m.isi, m.dari); else if (puzzle) puzzle.terima(m.tipe, m.isi); else if (sesi?.mesin === "kata") terimaKata(m.tipe, m.isi); else bareng?.terima(m.tipe, m.isi, m.dari); }
   else if (m.t === "gerak") { if (m.dari === teman) Object.assign(pasangan, { x: m.x, y: m.y }); }
   else if (m.t === "mesin" && m.slot === teman) {
     diajak = m.solo ? null : m.id;
@@ -118,13 +123,17 @@ function terima(m: ServerMsg) {
     // Puzzle tidak memakai koin. Begitu dapat kursi, langsung ikut.
     const k = m.sesi.pemain.indexOf(pid);
     if (k >= 0 && diMesin) { if (!puzzle) { puzzle = new BotPuzzle((tipe, isi) => kirim({ t: "game", tipe, isi }), (d) => ws.send(d)); puzzle.mulai(k); console.log("Bot ikut menyusun puzzle."); } puzzle.m.kursi = k; }
+  } else if (m.t === "sesi" && m.sesi.mesin === "foto") {
+    // Photobooth: kameranya palsu, berupa siluet buatan sendiri.
+    const k = m.sesi.pemain.indexOf(pid);
+    if (k >= 0 && diMesin && !foto) { foto = new BotFoto(profile.look, WARNA_PEMAIN[pid], (tipe, isi) => kirim({ t: "game", tipe, isi }), (d) => ws.send(d), jam); foto.mulai(k); console.log("Bot masuk photobooth."); }
   } else if (m.t === "sesi") { if (m.sesi.pemain.includes(pid)) { aku = m.sesi.pemain.indexOf(pid); void ikutSesi(m.sesi); } }
-  else if (m.t === "mesinPenuh") diMesin = false;
+  else if (m.t === "mesinPenuh") { diMesin = false; penuhSampai = Date.now() + 20_000; }
   else if (m.t === "gandengan" && m.daftar.some((g) => g.ke === pid && !g.jadi)) setTimeout(() => kirim({ t: "gandeng", aksi: "mau" }), 900);
   else if (m.t === "tolak") { console.log(`Ditolak: ${m.alasan}`); process.exit(1); }
 }
 
-function keluarMesin() { diMesin = false; puzzle?.tutup(); puzzle = null; kirim({ t: "mesin", id: null }); }
+function keluarMesin() { diMesin = false; puzzle?.tutup(); puzzle = null; foto?.tutup(); foto = null; kirim({ t: "mesin", id: null }); }
 
 /** Seed permainan yang sedang diikuti. Berubah kalau ada yang mundur saat hitung mundur. */
 let benih = -1;
@@ -222,7 +231,7 @@ for (;;) {
   await tidur(700 + Math.random() * 1500);
   if (!siap || diMesin) continue;
   if (langsungPuzzle) { diMesin = true; kirim({ t: "mesin", id: "puzzle" }); continue; }
-  if (diajak) {
+  if (diajak && Date.now() > penuhSampai) {
     const o = OBJEK.find((x) => x.id === diajak);
     if (o) { await jalanKe(o.x + 60, o.y + o.berdiri.y); if (diajak === o.id) { diMesin = true; kirim({ t: "mesin", id: o.id }); console.log(`Bot masuk mesin ${o.id}.`); } }
     continue;

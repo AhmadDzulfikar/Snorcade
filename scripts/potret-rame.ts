@@ -6,7 +6,8 @@ import { berdiriDi, kodeAcak, Tamu } from "../tests/e2e/bantu";
 
 /**
  * Screenshot bermain ramai-ramai, di dua ukuran laptop. Butuh server mode uji di 4173.
- * npx tsx scripts/potret-rame.ts <bagian> [folder]. Bagian: lobby, garasi, balap, undian, foto, atau semua.
+ * npx tsx scripts/potret-rame.ts <bagian> [folder]. Bagian: lobby, garasi, balap, undian, foto, kubah, atau semua.
+ * Kubah Laut memuat foto pribadi, jadi hasilnya selalu ke privat/, yang tidak pernah masuk git.
  */
 const [bagian = "lobby", folder = "docs/visual/rame-rame"] = process.argv.slice(2);
 const UKURAN = [[1366, 625], [1911, 907]] as const;
@@ -20,12 +21,11 @@ async function buka(b: Browser, room: string, w: number, h: number, nama = "Delf
   await p.waitForFunction(() => window.__kd?.lobby?.aku);
   return p;
 }
-const jepret = async (p: Page, nama: string) => { const [w, h] = [p.viewportSize()!.width, p.viewportSize()!.height]; mkdirSync(`${folder}/${w}x${h}`, { recursive: true }); await p.screenshot({ path: `${folder}/${w}x${h}/${nama}.jpg`, quality: 82, type: "jpeg" }); };
+const jepret = async (p: Page, nama: string, tujuan = folder) => { const [w, h] = [p.viewportSize()!.width, p.viewportSize()!.height]; mkdirSync(`${tujuan}/${w}x${h}`, { recursive: true }); await p.screenshot({ path: `${tujuan}/${w}x${h}/${nama}.jpg`, quality: 82, type: "jpeg" }); };
 
 /** Dari halaman booth sampai kameranya siap. */
-async function nyalakan(p: Page) {
-  await p.getByRole("button", { name: "Siapin kamera" }).click();
-  await p.getByRole("button", { name: "Nyalain kamera" }).click();
+async function nyalakan(p: Page, sudah = false) {
+  if (!sudah) { await p.getByRole("button", { name: "Siapin kamera" }).click(); await p.getByRole("button", { name: "Nyalain kamera" }).click(); }
   await p.locator(".daftarCek .ok").nth(1).waitFor({ timeout: 90_000 });
   await p.getByRole("button", { name: "Sip, lanjut" }).click();
 }
@@ -106,20 +106,43 @@ const BAGIAN: Record<string, (b: Browser, w: number, h: number) => Promise<void>
     for (const x of t) x.pergi();
     await p.context().close();
   },
+  /** Dua orang makan dan dua pasang berdansa, dilihat dari layar salah satu penarinya. */
+  async kubah(b, w, h) {
+    const room = kodeAcak();
+    const p = await buka(b, room, w, h);
+    const t: Tamu[] = [];
+    for (const n of NAMA) t.push(await Tamu.baru(room, n));
+    await berdiriDi(p, "kubah");
+    await p.getByRole("button", { name: /^Masuk/ }).waitFor();
+    await p.keyboard.press("e");
+    await p.waitForFunction(() => Boolean(window.__kubah?.panggung.r?.aku), null, { timeout: 30_000 });
+    for (const x of t) x.kirim({ t: "mesin", id: "kubah" });
+    const aksi = (x: Tamu, isi: object) => x.kirim({ t: "game", tipe: "aksi", isi });
+    await p.waitForTimeout(3_000);
+    t.slice(1, 3).forEach((x, i) => { aksi(x, { j: "duduk", di: `meja${i}` }); aksi(x, { j: "pesan", makan: 2 + i, minum: i }); });
+    aksi(t[3]!, { j: "ajakDansa", santai: true, ke: 5 }); aksi(t[4]!, { j: "jawabDansa", v: true });
+    aksi(t[0]!, { j: "ajakDansa", santai: false, ke: 0 });
+    await p.getByRole("button", { name: "Ayo!" }).click();
+    await p.waitForTimeout(6_500);
+    await jepret(p, "13-kubah-ramai", "privat/rame-rame");
+    for (const x of t) x.pergi();
+    await p.context().close();
+  },
   /** Susunan foto tiga dan empat orang, memakai video wajah tes yang bebas dipakai. */
   async foto(b, w, h) {
     for (const [n, nama] of [[3, "11-foto-tiga-orang"], [4, "12-foto-empat-orang"]] as const) {
       const room = kodeAcak();
       const p: Page[] = [];
       for (let i = 0; i < n; i++) {
-        const x = i ? await buka(b, room, 520, 380, NAMA[i - 1]) : await buka(b, room, w, h);
-        await berdiriDi(x, "foto");
-        await x.getByRole("button", { name: /^Foto/ }).click();
-        await x.getByRole("button", { name: /^Banyak laptop/ }).click();
+        const x = await (await b.newContext({ viewport: i ? { width: 760, height: 480 } : { width: w, height: h }, screen: { width: 1920, height: 1080 } })).newPage();
+        await x.addInitScript((v) => { if (!localStorage.getItem("kd.profil")) localStorage.setItem("kd.profil", v); }, JSON.stringify({ name: i ? NAMA[i - 1] : "Delf", look: lookAcak(i % 2 ? "cewek" : "cowok", () => 0.3) }));
+        await x.goto(`http://localhost:4173/?room=${room}&ke=foto`);
+        await x.getByRole("button", { name: "Siapin kamera" }).waitFor({ timeout: 60_000 }).catch(async (e: unknown) => { await x.screenshot({ path: "test-results/potret-gagal.png" }); throw e; });
         p.push(x);
       }
       await p[0]!.locator(".labelKursi.ada").nth(n - 1).waitFor({ timeout: 20_000 });
-      for (const x of p) await nyalakan(x);
+      for (const x of p) { await x.getByRole("button", { name: "Siapin kamera" }).click(); await x.getByRole("button", { name: "Nyalain kamera" }).click(); }
+      for (const x of p) await nyalakan(x, true);
       for (const x of p) { await x.getByRole("button", { name: "Frame Polos Klasik" }).click(); await x.getByRole("button", { name: "Pilih ini" }).click(); }
       await p[0]!.getByRole("button", { name: "Jepret" }).waitFor({ timeout: 30_000 });
       await p[0]!.waitForFunction((m) => window.__foto.booth.dua!.temanSiap >= m, n - 1, { timeout: 90_000 });
