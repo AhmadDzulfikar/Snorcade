@@ -1,12 +1,14 @@
 # Progress
 
-Terakhir diperbarui: 31 Desember 2026. Main rame-rame (`PROMPT-RAME-RAME.md`) selesai, belum di-push dan belum di-deploy.
+Terakhir diperbarui: 1 Januari 2027. Main rame-rame (`PROMPT-RAME-RAME.md`) selesai, sudah di-push ke `main` dan sudah online.
 Spec yang berlaku: `SPEC-ARCADE.md` (versi tanpa database, login, dan tiket). Versi lama diabaikan.
 
 
 ## Main rame-rame sampai 6 orang (branch `lobby-adu-kata`)
 
-Spesifikasinya `PROMPT-RAME-RAME.md`, penjelasannya `docs/rame-rame-dialog.md`. Tag `sebelum-rame-rame` adalah keadaan sebelum mulai. Belum di-push dan belum di-deploy.
+Spesifikasinya `PROMPT-RAME-RAME.md`, penjelasannya `docs/rame-rame-dialog.md`. Tag `sebelum-rame-rame` adalah keadaan sebelum mulai. Di-push dan di-deploy 1 Januari 2027 dari commit `1f174a2`. Kalau perlu mundur: `npx wrangler rollback 9a5c642e-b029-4cb6-b566-1157ca22d95d`.
+
+Sesudah laporan, ruang tunggu "Banyak laptop" diberi panah kembali ke pilihan laptop, dan "Keluar" langsung ke lobby. Dua tes Kubah Laut juga dibetulkan: pesannya dikirim dari sambungan berbeda tanpa menunggu server.
 
 - [x] Tahap 1: kart menumpuk di Garasi. Tag `perbaikan-kart`, bisa di-deploy duluan.
 - [x] Tahap 2: rekaman perilaku berdua, room 6 orang, dan Puzzle 6.

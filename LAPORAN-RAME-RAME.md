@@ -1,6 +1,6 @@
 # Laporan main rame-rame
 
-Semua 7 tahap dikerjakan. Branch `lobby-adu-kata`, tag `rame-rame`. Tidak di-push dan tidak di-deploy. Kalau cuma mau perbaikan kart, tag `perbaikan-kart` bisa di-deploy duluan.
+Semua 7 tahap dikerjakan. Branch `lobby-adu-kata`, tag `rame-rame`. Di-push ke `main` dan di-deploy 1 Januari 2027.
 
 ## Yang jadi
 
@@ -35,7 +35,7 @@ Semua 7 tahap dikerjakan. Branch `lobby-adu-kata`, tag `rame-rame`. Tidak di-pus
 Tes empat laptop awalnya lolos, lalu gagal 2 dari 4 kali saat diulang. Dua sebabnya nyata dan sudah dibetulkan. Sekarang lolos 5 dari 5.
 
 - Yang sambungannya putus sebentar saat menyiapkan kamera langsung ditinggal. Sekarang ditunggu sampai batas waktunya
-- "Sip, lanjut" hilang kalau ditekan tepat saat sambungan putus. **Ini juga ada di versi yang sekarang online**
+- "Sip, lanjut" hilang kalau ditekan tepat saat sambungan putus. Bug ini juga ada di versi online sebelum 1 Januari 2027
 
 ## Kalau video sering gagal nyambung
 
