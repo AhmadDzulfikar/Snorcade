@@ -39,7 +39,11 @@ test("semua orang di room masuk: dua orang makan, dua pasang berdansa bersamaan,
   await a.getByRole("dialog", { name: "Ajak Dia dansa?" }).getByRole("button", { name: /^Dansa santai/ }).click();
   await expect(b.locator(".tanyaKubah")).toContainText("Delf ngajak dansa santai");
   await b.getByRole("button", { name: "Ayo!" }).click();
-  aksi(t[2]!, { j: "ajakDansa", santai: false, ke: 5 }); aksi(t[3]!, { j: "jawabDansa", v: true });
+  // Setiap orang punya sambungannya sendiri, jadi urutannya hanya pasti kalau ditunggu. Di layar sungguhan tombolnya pun baru muncul setelah ajakannya sampai.
+  await expect.poll(() => keadaan(t[3]!).lantai.map((d) => d.orang)).toEqual([[0, 1]]);
+  aksi(t[2]!, { j: "ajakDansa", santai: false, ke: 5 });
+  await expect.poll(() => keadaan(t[3]!).ajakDansa?.dari).toBe(4);
+  aksi(t[3]!, { j: "jawabDansa", v: true });
   await expect.poll(() => keadaan(t[0]!).lantai.map((d) => d.orang)).toEqual([[0, 1], [4, 5]]);
   // Pasangan lain berpanah, tapi panahnya hanya muncul di layar mereka sendiri.
   for (const p of [a, b]) await expect(p.locator(".panahDansa")).toBeHidden();

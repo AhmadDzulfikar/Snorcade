@@ -132,8 +132,11 @@ test.describe("Kubah Laut di laptop", () => {
     await a.getByRole("button", { name: "Pesan", exact: true }).click();
     await a.getByRole("button", { name: "Makan", exact: true }).click({ timeout: 8_000 });
     await a.getByRole("button", { name: "Suapin" }).click();
+    const meja = () => (b.dapat("game").filter((m) => m.tipe === "keadaan").at(-1)!.isi as { meja: { suapin: number | null; pesan: { sisa: number }[] } }).meja;
+    // Sendoknya harus sudah disodorkan sebelum dia mangap.
+    await expect.poll(() => meja().suapin).toBe(0);
     kunci(b, { j: "mangap" });
-    await expect.poll(() => (b.dapat("game").filter((m) => m.tipe === "keadaan").at(-1)!.isi as { meja: { pesan: { sisa: number }[] } }).meja.pesan[0]!.sisa).toBe(4);
+    await expect.poll(() => meja().pesan[0]!.sisa).toBe(4);
     await a.reload();
     await a.waitForFunction(() => window.__kubah?.panggung.r?.aku?.duduk === true, null, { timeout: 25_000 });
     await expect(a.getByRole("button", { name: "Cheers" })).toBeVisible();
