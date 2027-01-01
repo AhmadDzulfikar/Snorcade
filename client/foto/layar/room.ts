@@ -16,7 +16,7 @@ const kursi = (warna: string): Gambar => ({ w: 200, h: 210, isi: oval(100, 198, 
 export interface OrangRoom { nama: string; look: Look; ada: boolean; kursi: number }
 export interface LayarRoom extends Layar { segar: () => void }
 /** Kodenya sama dengan kode room yang sedang aktif. Tidak ada room kedua. */
-export function layarRoom(o: { kode: string; /** Urut kursi, termasuk kita. */ orang: () => OrangRoom[]; namaku: string; salin: (t: string) => Promise<boolean>; ajakan: string; nama: (n: string) => void; keluar: () => void; pindah: (kode: string) => void; lanjut: () => void }): LayarRoom {
+export function layarRoom(o: { kode: string; /** Urut kursi, termasuk kita. */ orang: () => OrangRoom[]; namaku: string; salin: (t: string) => Promise<boolean>; ajakan: string; nama: (n: string) => void; /** Mundur ke pilihan satu atau banyak laptop. */ kembali: () => void; /** Langsung ke lobby. */ keluar: () => void; pindah: (kode: string) => void; lanjut: () => void }): LayarRoom {
   const salin = tombolFoto("salin", "Salin kode", () => { klik(); void o.salin(o.kode).then((ok) => kabar(ok ? "Kodenya tersalin" : "Gagal menyalin")); });
   const ket = h("small", { role: "status" }, "Kode room");
   let jam = 0;
@@ -58,7 +58,7 @@ export function layarRoom(o: { kode: string; /** Urut kursi, termasuk kita. */ o
   segar();
   return {
     segar,
-    el: h("section", { class: "halamanFoto halamanRoom" }, kepala("Banyak laptop", null, tombol("Keluar", o.keluar, false, "kecil")), h("div", { class: "tengahFoto" },
+    el: h("section", { class: "halamanFoto halamanRoom" }, kepala("Banyak laptop", o.kembali, tombol("Keluar", o.keluar, false, "kecil")), h("div", { class: "tengahFoto" },
       h("div", { class: "tiketRoom" }, ket, h("div", { class: "kodeRoom" }, h("b", {}, o.kode), salin), link),
       barisan,
       h("div", { class: "bawahRoom" }, lanjut), h("div", { class: "bawahRoom kecilRoom" }, h("label", { class: "punyaKode" }, "Nama di frame", nama), form))),

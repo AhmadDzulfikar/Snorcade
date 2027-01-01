@@ -329,7 +329,7 @@ export class AlurDua {
           if (!booth.length && d) booth.push({ nama: d.nama, look: d.look, ada: d.online, kursi: this.slot === 0 ? 1 : 0 });
           return [aku, ...booth].sort((x, y) => x.kursi - y.kursi);
         },
-        nama: (nama) => this.kirim("nama", { nama }), keluar: () => b.selesaiDua(), pindah: b.o.onPindah,
+        nama: (nama) => this.kirim("nama", { nama }), kembali: () => b.selesaiDua(), keluar: () => b.tutup(), pindah: b.o.onPindah,
         lanjut: () => { this.lokal = "kamera"; if (this.status) this.halaman(this.status); },
       }));
     });
